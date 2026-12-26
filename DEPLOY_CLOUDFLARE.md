@@ -19,18 +19,16 @@
    - `sitemap.xml`（181 条正式 URL）、`robots.txt`、`site.webmanifest`
    - **不包含** `server/`、`services.json`、`go-targets.json`、`offline-go-map.js`
 
-## 二、创建 Cloudflare Pages 项目与上传
+## 二、Cloudflare Workers + Static Assets 部署（推荐 · 匹配 `npx wrangler deploy`）
 
-- **方式 A（Wrangler CLI）**：
-  ```powershell
-  npm install -g wrangler
-  wrangler login
-  wrangler pages deploy dist --project-name=jichangceyice
-  ```
-- **方式 B（Git / 控制台）**：
-  - 构建命令：`npm run build`
-  - 构建输出目录：`dist`
-  - Functions 目录：`functions`（仓库根目录自动识别 `functions/go/[id].js`）
+本项目根目录 `wrangler.toml` 已配置为 Cloudflare Workers + Static Assets 模式：
+
+- 构建命令：`npm run build`
+- 部署命令：`npx wrangler deploy`
+- Worker 入口：`src/worker.js`（负责 `/go/<id>` 无感 302 跳转与安全头）
+- 静态资源目录：`./dist`（绑定 `ASSETS`，`not_found_handling = "404-page"`，`run_worker_first = ["/go/*"]`）
+
+若需改用传统 Cloudflare Pages 控制台手动部署，可执行 `wrangler pages deploy dist --project-name=jichangceyice`（对应 `functions/go/[id].js`）。
 
 ## 三、注入私有 `/go/<id>` 302 跳转环境变量
 
@@ -38,11 +36,11 @@
    ```powershell
    node scripts/print-cf-secret.mjs
    ```
-2. 登录 Cloudflare Dashboard → **Workers & Pages** → **jichangceyice** → **Settings → Environment variables**。
-3. 新建 **Encrypted（加密）** 环境变量：
+2. 登录 Cloudflare Dashboard → **Workers & Pages** → **ceyice** → **Settings → Variables and Secrets**。
+3. 新建 **Secret（加密）** 环境变量：
    - 变量名：`GO_TARGETS_JSON`
    - 变量值：上一步输出的单行 JSON（含全部 23 条官方入口与原始邀请码）
-4. 在 Production 与 Preview 环境均保存后，触发一次重新部署使 Functions 读取新变量。
+4. 保存后重新触发部署即可生效。
 
 ## 四、DNS、HTTPS 与主域名规范配置
 
