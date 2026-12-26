@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude 桌面端、CLI 与跨境网络配置｜机场测一测</title>
+  <meta name="description" content="面向开发者与进阶用户的 Claude 桌面端及命令行协作手册，拆解安装流程、不同工作模式、权限管理、与网页端差异、使用限制及网络故障排查要点。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/claude/desktop-code-client-and-network-rules/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Claude 桌面端、CLI 与跨境网络配置｜机场测一测">
+  <meta property="og:description" content="面向开发者与进阶用户的 Claude 桌面端及命令行协作手册，拆解安装流程、不同工作模式、权限管理、与网页端差异、使用限制及网络故障排查要点。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/claude/desktop-code-client-and-network-rules/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Claude 桌面端、CLI 与跨境网络配置｜机场测一测">
+  <meta name="twitter:description" content="面向开发者与进阶用户的 Claude 桌面端及命令行协作手册，拆解安装流程、不同工作模式、权限管理、与网页端差异、使用限制及网络故障排查要点。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/claude/desktop-code-client-and-network-rules/#webpage","url":"https://jichangceyice.homes/ai-tools/claude/desktop-code-client-and-network-rules/","name":"Claude 桌面端、CLI 与跨境网络配置｜机场测一测","description":"面向开发者与进阶用户的 Claude 桌面端及命令行协作手册，拆解安装流程、不同工作模式、权限管理、与网页端差异、使用限制及网络故障排查要点。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"Claude","item":"https://jichangceyice.homes/ai-tools/claude/"},{"@type":"ListItem","position":4,"name":"CY-AI-CLD2","item":"https://jichangceyice.homes/ai-tools/claude/desktop-code-client-and-network-rules/"}]},{"@type":"Article","headline":"Claude 桌面端与 CLI 工具链：MCP 扩展、终端代理与网络分流规则","description":"面向开发者与进阶用户的 Claude 桌面端及命令行协作手册，拆解安装流程、不同工作模式、权限管理、与网页端差异、使用限制及网络故障排查要点。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/claude/desktop-code-client-and-network-rules/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么浏览器已经能打开 Claude 网页，终端命令行工具却一直报连接超时？","acceptedAnswer":{"@type":"Answer","text":"大多数浏览器插件只接管该浏览器自身的流量，系统级 HTTP 代理也未必会被所有命令行运行时自动读取。先在终端导出 `HTTPS_PROXY` 和 `HTTP_PROXY` 指向代理客户端监听端口，并把 `localhost` 与 `127.0.0.1` 放进 `NO_PROXY`；如果运行在容器或子系统里，还需确认宿主地址映射正确。想省心统一接管时，可以在代理软件开启 TUN 虚拟网卡模式并绕过内网网段。"}},{"@type":"Question","name":"给桌面客户端配置 MCP 本地扩展时，最容易忽略的安全隐患是什么？","acceptedAnswer":{"@type":"Answer","text":"常见隐患是授权目录过宽以及接入未经审查的第三方脚本。若把整个用户主目录或含私钥的目录开放给扩展，遇到网页或文档里暗藏的提示词注入，就可能造成敏感资料外传。务必只挂载独立空目录或脱敏工作副本，优先选用透明维护的可靠扩展，并对写入、删除与外发请求保留逐次人工确认。"}},{"@type":"Question","name":"CLI 执行交互登录时，浏览器提示授权成功但终端毫无反应怎么办？","acceptedAnswer":{"@type":"Answer","text":"命令行授权会在本地临时监听回环端口接收令牌。如果代理软件把 `localhost` 或 `127.0.0.1` 错误转发到远端节点，或者系统安全软件拦住了临时入站回调，终端就会一直干等。把回环地址加入直连绕过列表，核对终端与浏览器使用完全一致的受支持出口地区，清理卡住的登录进程后重新发起一次授权即可恢复。"}},{"@type":"Question","name":"刚接手一个大型老项目时，该选 CLI 的哪种工作模式最稳妥？","acceptedAnswer":{"@type":"Answer","text":"推荐先从只读规划模式起步，让它只阅读代码结构和测试入口并提交改造清单，确认没有误读现有接口契约后再切回交互审批模式逐块落地改动。同时提前新建独立分支并配置忽略规则文件，避免把庞大的编译产物和依赖缓存塞进上下文白白浪费额度，每改完一模块就运行测试并检查差异。"}},{"@type":"Question","name":"终端工具消耗的是订阅额度还是 API 按量计费，如何避免误扣费？","acceptedAnswer":{"@type":"Answer","text":"CLI 既可能衔接个人或团队订阅授权，也可能通过环境变量读取开发者控制台的按量 API 密钥，两套入口的统计页面与速率约束相互独立。按 2026-12-25 核验原则，本站不列举未经实时控制台核对的单价数字；开工前务必先看清当前命令行使用的是哪套凭据，并给按量项目设好消费上限告警防止循环重试导致费用陡增。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/claude/">Claude</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-CLD2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-CLD2</span>
+            <span class="badge">客户端与网络</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>Claude 桌面端与 CLI 工具链：MCP 扩展、终端代理与网络分流规则</h1>
+          <p class="page-lead">除浏览器外，Claude 还提供桌面原生应用和面向代码仓库的终端 CLI 工具链，并可通过 MCP 等扩展连接本地工具与资料源。本文全面梳理安装步骤、多工作模式切换、最小权限治理、与网页端的核心差异、终端代理变量配置及密钥安全防护。内容按 2026-12-25 公开开发者指南脉络整理。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#desktop-cli-positioning">桌面端与命令行工具的定位与受众</a></li><li><a href="#install-and-work-modes">桌面端与 CLI 安装流程及不同工作模式</a></li><li class="toc-sub"><a href="#desktop-and-cli-install">两类入口的官方安装与首次验证动作</a></li><li class="toc-sub"><a href="#cli-work-modes-explained">CLI 常见工作模式：从只读规划到受控执行</a></li><li><a href="#web-vs-local-differences">桌面端、CLI 与网页端的核心差异对照</a></li><li><a href="#permission-and-mcp-governance">权限管理：MCP 扩展与工具执行最小授权</a></li><li><a href="#real-dev-workflow">真实工作流示范：跨文件模块重构与审查</a></li><li class="toc-sub"><a href="#context-ignore-and-compact">利用忽略规则文件给仓库上下文降噪</a></li><li><a href="#limits-and-troubleshooting">使用限制、网络分流与典型故障排查</a></li><li class="toc-sub"><a href="#env-proxy-and-billing-hygiene">代理分流治理与密钥安全红线</a></li><li><a href="#claude-cli-closing">小结：用可控边界换取本地研发加速度</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向桌面系统与开发终端的 Claude 工具组合，覆盖原生客户端窗口、本地扩展协议接入以及基于命令行的代码协作助手。</dd></div><div><dt>当前公开资料</dt><dd>依 2026-12-25 核实信息，本地工具链涉及 OAuth 回调登录、API 密钥鉴权、多档审批模式及进程级代理分流，计费细节以官方控制台为准。</dd></div><div><dt>重点核查项</dt><dd>重点排查命令行是否继承代理环境变量、桌面端与终端出口地区是否一致、OAuth 本地回环是否误走代理，以及扩展目录权限是否过宽。</dd></div><div><dt>判断依据</dt><dd>依据开发机常见代理隔离结构、命令行网络排障实践与桌面扩展安全准则编写，不含任何编造的延迟或吞吐数值。</dd></div><div><dt>待核实/未知项</dt><dd>客户端安装包系统支持清单、命令行工具迭代参数与 API 调用计费细则可能随版本频繁调整，请务必查阅官方开发者文档。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="desktop-cli-positioning">
+          <h2>桌面端与命令行工具的定位与受众</h2>
+          <p>当手头的活计从“改顺一段文案”升级到“跨十几个源码文件定位故障”或“让助手在受控目录里读表生成差异补丁”时，网页端反复复制粘贴很快会成为效率瓶颈。Claude 桌面客户端把快捷呼出窗口与本地扩展协议整合进操作系统桌面，而 CLI 命令行工具直接扎根在你的 Git 仓库里，读目录、改文件、跑测试一气呵成。文内涉及的安装入口与交互逻辑核对于 2026-12-25，后续参数变更和收费方案请查阅 Anthropic 开发者官方文档。</p><p>这套更贴近本地系统的工具链并非人人都需要；但对于熟悉键盘流、分支回滚和环境变量的团队而言，它能把窗口切换成本压到最低。</p>
+          <ul><li>需要跨多文件排查错误、统一调整接口契约或批量重构补丁的软件研发人员。</li><li>希望借助受控 MCP 扩展在桌面窗口查询本地笔记、待办或数据库结构的进阶效率用户。</li><li>熟悉包管理器、SSH 会话、终端代理与 Git 差异审查的运维与技术负责人。</li><li>计划在构建流水线或内部自动化工具里接入官方 API 的工程团队。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="install-and-work-modes">
+          <h2>桌面端与 CLI 安装流程及不同工作模式</h2>
+          <p>开始前先确认开发机已经配好稳定的受支持地区出口，并避免同时运行多个互相抢占虚拟网卡的代理客户端。安装本身并不复杂，真正决定体验顺畅与否的是初始化时选对了工作模式。</p>
+          
+          
+          
+          <div class="prose-sub" id="desktop-and-cli-install">
+            <h3>两类入口的官方安装与首次验证动作</h3>
+            <p>桌面客户端务必从 Anthropic 官网下载对应芯片架构的安装包，校验系统签名提示后再启动完成浏览器跳转登录；进设置面板先配置呼出快捷键与开机策略，再确认扩展配置文件所在路径。命令行 CLI 则通过官方指定的包管理器或安装脚本部署，装完先在新终端执行版本查询命令确认二进制已写入路径，再进入一个空测试目录或独立练习仓库发起登录鉴权，看到账号识别成功且能列出当前目录结构后，才算完成基础连通验证。</p>
+            
+          </div>
+          <div class="prose-sub" id="cli-work-modes-explained">
+            <h3>CLI 常见工作模式：从只读规划到受控执行</h3>
+            <p>命令行协作通常提供多层自动化松紧度，切忌一上手就无条件放开全自动落盘。面对陌生老仓库时，优先进入只读规划模式：此时助手只能浏览文件结构、分析依赖关系并输出修改方案，绝不能改动磁盘内容。方案经你拍板后，再切回交互审批模式，每当它准备编辑文件或执行终端命令，都会停下来展示差异并等待你确认。只有针对测试覆盖完善、且已建好回滚分支的机械批量改动，才考虑在限定命令范围的自动编辑模式里推进；若用在自动化脚本或 CI 环境里，则应配合无交互单次输出参数并严格收紧可调用工具清单。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="web-vs-local-differences">
+          <h2>桌面端、CLI 与网页端的核心差异对照</h2>
+          <p>不少人纠结“有了网页版还需要折腾桌面端和终端吗”。把三者放到同一张表里对比，各自擅长的领地和网络特征立刻清晰起来。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">对比维度</th><th scope="col">浏览器网页版</th><th scope="col">桌面原生客户端</th><th scope="col">CLI 命令行工具</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>上下文来源</td><td>手动上传附件或放入 Projects 知识库</td><td>除对话附件外可通过扩展连接指定本地资源</td><td>直接按需读取仓库源码、目录树与命令输出</td></tr><tr><td>产物与预览</td><td>借助 Artifacts 沙盒直观预览网页与文档</td><td>独立桌面窗口管理，可快捷唤起与联动扩展</td><td>直接生成本地文件差异并搭配 IDE 与 Git 查看</td></tr><tr><td>默认网络路径</td><td>遵循浏览器代理扩展或系统 HTTP 代理</td><td>优先读系统代理，回调和子进程易出现分叉</td><td>仅在显式配置代理变量或开启 TUN 时走代理</td></tr><tr><td>鉴权与账单入口</td><td>浏览器账号登录，受订阅档位额度约束</td><td>浏览器跳回完成 OAuth 授权，同属账号体系</td><td>可联动对应授权或使用项目级 API 按量密钥</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="permission-and-mcp-governance">
+          <h2>权限管理：MCP 扩展与工具执行最小授权</h2>
+          <p>本地化程度越高的助手，越需要用制度而不是“感觉挺靠谱”来约束权限边界。桌面扩展和终端执行命令这两处，是日常最容易失守的薄弱点。</p>
+          <ul><li>MCP 扩展严格按目录授权：只挂载当前任务所需的独立工作文件夹或脱敏副本，绝不图省事直接开放用户主目录、浏览器配置夹或存放 SSH 私钥的位置。</li><li>区分“只读”与“可写可删”：接入数据库或文档平台时优先创建只读账号和只读令牌；凡是涉及写入、删除、对外发请求或发送消息的操作，一律保留逐次人工确认。</li><li>审慎筛选第三方扩展源：安装社区 MCP 工具前先检查公开仓库源码、维护状态和依赖权限，切勿随意运行来源不明的一键安装脚本。</li><li>隔离敏感环境变量：启动命令行重构会话前，检查当前终端是否意外导出了生产环境数据库密码、云端管理令牌或支付私钥，避免助手运行调试指令时把它们打印进上下文。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="real-dev-workflow">
+          <h2>真实工作流示范：跨文件模块重构与审查</h2>
+          <p>假设你要为一个中型工具库补充统一的错误处理逻辑，涉及十几个分散的源码文件和对应测试。如果手动一个个贴进网页版不仅效率低下，还极易漏改角落里的隐蔽调用。</p><p>更可靠的流程是先在本地拉出独立重构分支，在仓库根目录启动 CLI 并先用只读规划模式让它通读模块结构、测试命令和现有异常类型，产出一条分批次修改计划。人工逐条核对不会破坏外部接口契约后，切到交互审批模式分步落盘：每完成一个子模块，立刻跑本地测试套件，再用 <code>git diff</code> 逐行扫视改动边界，剔除多余依赖或顺手修改的无关注释。确认所有测试通过且差异干净后再分提交记录归档，始终把人类审批卡在落盘与合并主分支之间。</p>
+          
+          
+          
+          <div class="prose-sub" id="context-ignore-and-compact">
+            <h3>利用忽略规则文件给仓库上下文降噪</h3>
+            <p>开始扫描大型项目前，先检查仓库根目录的忽略规则是否已排除构建输出、依赖包、测试快照和大体积日志。把无关生成物挡在视野外，不仅能让 CLI 更快定位真正的核心业务代码，还能显著降低单轮上下文膨胀，避免中途触发配额冷却或输出质量被噪声拉偏。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="limits-and-troubleshooting">
+          <h2>使用限制、网络分流与典型故障排查</h2>
+          <p>在开发机上使用本地工具链，既要留意平台侧的使用限制，也要处理好操作系统层面的多层代理冲突。使用限制方面，高强度跨文件代码分析会快速消耗滚动窗口配额或 API 调用预算，且超大二进制产物、完整依赖缓存目录（如 <code>node_modules</code>）绝不应被无差别纳入上下文扫描，应提前写好忽略规则文件缩小检索范围。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">常见报错现象</th><th scope="col">高概率根因</th><th scope="col">推荐排查与修复步骤</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>网页正常但 CLI 连接超时</td><td>终端进程未继承图形界面的系统代理设置</td><td>在当前 Shell 导出 HTTPS_PROXY 与 HTTP_PROXY，或改开 TUN 接管</td></tr><tr><td>交互式登录回调卡死</td><td>localhost/127.0.0.1 被代理误转发或防火墙拦截</td><td>将本地回环与内网网段写入 NO_PROXY 及直连绕过名单后重试</td></tr><tr><td>MCP 工具启动即失败</td><td>本地运行环境缺失依赖或子进程未拿到代理</td><td>单独在终端手动跑通对应命令，再排查扩展配置里的环境变量</td></tr><tr><td>长重构流式输出中断</td><td>代理节点抖动、超时或出口中途自动切换</td><td>固定单一稳定节点，先查 git status 确认半截补丁再决定回退重跑</td></tr><tr><td>SSL 证书校验报错</td><td>公司内网抓包代理或安全软件做了 TLS 拦截</td><td>核查本机代理与企业证书链，勿在未知网络随意关闭证书校验</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+          <div class="prose-sub" id="env-proxy-and-billing-hygiene">
+            <h3>代理分流治理与密钥安全红线</h3>
+            <p>开发者机器常同时挂着内网 VPN、容器网桥与国内包镜像加速。最清晰的规则是按域名和网段分流：内网和国内镜像直连，Claude 官方接口与开发者域名固定走同一受支持地区出口，并核对浏览器与终端两边出口归属一致。涉及 API 密钥时，将其视为等同于云主机密码的核心资产——绝对不要硬编码进源码或发到公开群聊，改用环境变量与密钥管理工具加载，并在控制台按项目设置预算告警与定期轮换周期。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="claude-cli-closing">
+          <h2>小结：用可控边界换取本地研发加速度</h2>
+          <p>桌面端和 CLI 把助手从“只给建议的聊天对象”推进成了“能直接动手的协作伙伴”，同时也顺理成章把风险从“文字出错”放大到了“误改文件、密钥泄露与代理断层”。把安装源守紧、把默认模式放在只读规划与交互审批、给 MCP 和环境变量做好最小隔离、再用独立 Git 分支与 <code>git diff</code> 兜住底线，你就能在安全可逆的前提下充分享受跨文件排查和本地自动化的流畅体验。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>为什么浏览器已经能打开 Claude 网页，终端命令行工具却一直报连接超时？</summary>
+            <p class="faq-answer">大多数浏览器插件只接管该浏览器自身的流量，系统级 HTTP 代理也未必会被所有命令行运行时自动读取。先在终端导出 <code>HTTPS_PROXY</code> 和 <code>HTTP_PROXY</code> 指向代理客户端监听端口，并把 <code>localhost</code> 与 <code>127.0.0.1</code> 放进 <code>NO_PROXY</code>；如果运行在容器或子系统里，还需确认宿主地址映射正确。想省心统一接管时，可以在代理软件开启 TUN 虚拟网卡模式并绕过内网网段。</p>
+          </details>
+          <details class="faq-item">
+            <summary>给桌面客户端配置 MCP 本地扩展时，最容易忽略的安全隐患是什么？</summary>
+            <p class="faq-answer">常见隐患是授权目录过宽以及接入未经审查的第三方脚本。若把整个用户主目录或含私钥的目录开放给扩展，遇到网页或文档里暗藏的提示词注入，就可能造成敏感资料外传。务必只挂载独立空目录或脱敏工作副本，优先选用透明维护的可靠扩展，并对写入、删除与外发请求保留逐次人工确认。</p>
+          </details>
+          <details class="faq-item">
+            <summary>CLI 执行交互登录时，浏览器提示授权成功但终端毫无反应怎么办？</summary>
+            <p class="faq-answer">命令行授权会在本地临时监听回环端口接收令牌。如果代理软件把 <code>localhost</code> 或 <code>127.0.0.1</code> 错误转发到远端节点，或者系统安全软件拦住了临时入站回调，终端就会一直干等。把回环地址加入直连绕过列表，核对终端与浏览器使用完全一致的受支持出口地区，清理卡住的登录进程后重新发起一次授权即可恢复。</p>
+          </details>
+          <details class="faq-item">
+            <summary>刚接手一个大型老项目时，该选 CLI 的哪种工作模式最稳妥？</summary>
+            <p class="faq-answer">推荐先从只读规划模式起步，让它只阅读代码结构和测试入口并提交改造清单，确认没有误读现有接口契约后再切回交互审批模式逐块落地改动。同时提前新建独立分支并配置忽略规则文件，避免把庞大的编译产物和依赖缓存塞进上下文白白浪费额度，每改完一模块就运行测试并检查差异。</p>
+          </details>
+          <details class="faq-item">
+            <summary>终端工具消耗的是订阅额度还是 API 按量计费，如何避免误扣费？</summary>
+            <p class="faq-answer">CLI 既可能衔接个人或团队订阅授权，也可能通过环境变量读取开发者控制台的按量 API 密钥，两套入口的统计页面与速率约束相互独立。按 2026-12-25 核验原则，本站不列举未经实时控制台核对的单价数字；开工前务必先看清当前命令行使用的是哪套凭据，并给按量项目设好消费上限告警防止循环重试导致费用陡增。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/claude/web-projects-and-long-doc-workflow/">Claude 网页版 Projects 与长文档工作流</a></li><li><a href="../../../articles/developer-terminal-git-proxy-pitfalls/">开发者终端与 Git 代理配置避坑指南</a></li><li><a href="../../../clients/linux/">Linux 客户端与透明代理配置参考</a></li><li><a href="../../../clients/macos/">macOS 客户端权限与代理配置参考</a></li><li><a href="../../../ai-tools/coding/">AI 编程工具导航专题</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#desktop-cli-positioning">桌面端与命令行工具的定位与受众</a></li><li><a href="#install-and-work-modes">桌面端与 CLI 安装流程及不同工作模式</a></li><li class="toc-sub"><a href="#desktop-and-cli-install">两类入口的官方安装与首次验证动作</a></li><li class="toc-sub"><a href="#cli-work-modes-explained">CLI 常见工作模式：从只读规划到受控执行</a></li><li><a href="#web-vs-local-differences">桌面端、CLI 与网页端的核心差异对照</a></li><li><a href="#permission-and-mcp-governance">权限管理：MCP 扩展与工具执行最小授权</a></li><li><a href="#real-dev-workflow">真实工作流示范：跨文件模块重构与审查</a></li><li class="toc-sub"><a href="#context-ignore-and-compact">利用忽略规则文件给仓库上下文降噪</a></li><li><a href="#limits-and-troubleshooting">使用限制、网络分流与典型故障排查</a></li><li class="toc-sub"><a href="#env-proxy-and-billing-hygiene">代理分流治理与密钥安全红线</a></li><li><a href="#claude-cli-closing">小结：用可控边界换取本地研发加速度</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

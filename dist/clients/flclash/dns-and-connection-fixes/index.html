@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlClash DNS 设置（Fake-IP）与连接异常排查指南｜机场测一测</title>
+  <meta name="description" content="从底层逻辑拆解 FlClash 的 DNS Fake-IP 与 Redir-Host 取舍，覆盖内网域名打不开、系统排除项斜杠错误、协议握手超时、Linux 黑屏与退出断网恢复。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/flclash/dns-and-connection-fixes/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="FlClash DNS 设置（Fake-IP）与连接异常排查指南｜机场测一测">
+  <meta property="og:description" content="从底层逻辑拆解 FlClash 的 DNS Fake-IP 与 Redir-Host 取舍，覆盖内网域名打不开、系统排除项斜杠错误、协议握手超时、Linux 黑屏与退出断网恢复。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/flclash/dns-and-connection-fixes/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FlClash DNS 设置（Fake-IP）与连接异常排查指南｜机场测一测">
+  <meta name="twitter:description" content="从底层逻辑拆解 FlClash 的 DNS Fake-IP 与 Redir-Host 取舍，覆盖内网域名打不开、系统排除项斜杠错误、协议握手超时、Linux 黑屏与退出断网恢复。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/flclash/dns-and-connection-fixes/#webpage","url":"https://jichangceyice.homes/clients/flclash/dns-and-connection-fixes/","name":"FlClash DNS 设置（Fake-IP）与连接异常排查指南｜机场测一测","description":"从底层逻辑拆解 FlClash 的 DNS Fake-IP 与 Redir-Host 取舍，覆盖内网域名打不开、系统排除项斜杠错误、协议握手超时、Linux 黑屏与退出断网恢复。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"FlClash","item":"https://jichangceyice.homes/clients/flclash/"},{"@type":"ListItem","position":4,"name":"CY-CT-FLC5","item":"https://jichangceyice.homes/clients/flclash/dns-and-connection-fixes/"}]},{"@type":"Article","headline":"FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复","description":"从底层逻辑拆解 FlClash 的 DNS Fake-IP 与 Redir-Host 取舍，覆盖内网域名打不开、系统排除项斜杠错误、协议握手超时、Linux 黑屏与退出断网恢复。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/flclash/dns-and-connection-fixes/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在终端 ping 海外域名看到返回 198.18.x.x 是不是电脑中毒或被劫持了？","acceptedAnswer":{"@type":"Answer","text":"不是中毒，这正是 mihomo 内核 Fake-IP 增强模式的正常特征。`198.18.0.0/15` 是国际标准预留给基准测试与内部转发的特殊地址段，不会与公网或常规家庭局域网（如 `192.168.x.x`）冲突。FlClash 临时给域名分配该段虚拟地址后，在应用发起实际连接时会立刻还原真实域名去匹配分流规则，因此只要网页和业务正常连通就无需担心。"}},{"@type":"Question","name":"遇到个别网站加载异常时，开启全局模式测试有什么诊断价值？","acceptedAnswer":{"@type":"Answer","text":"全局模式是一个非常高效的二分定位工具。如果某个站点在规则模式下打不开，切到全局模式后立刻恢复正常，就证明机场节点本身和 DNS 通路是好的，问题百分之百出在分流规则漏判或被国内直连规则误命中；反之，如果连全局模式也照样超时或报错，那么重点就应转向节点线路可用性、目标站点风控策略以及本地网络阻断上。验证完毕后记得切回规则模式。"}},{"@type":"Question","name":"为什么在浏览器设置了安全 DNS（DoH）后，FlClash 的部分分流规则似乎不灵了？","acceptedAnswer":{"@type":"Answer","text":"现代浏览器内置的“安全 DNS / DNS over HTTPS”会把域名解析请求封装成 HTTPS 直接发往浏览器指定的外部服务器，如果这个外部地址绕开了代理规则或干扰了 Fake-IP 映射，FlClash 就可能拿不到准确的域名上下文，从而退化为按纯 IP 匹配规则导致分流偏差。在使用 FlClash 接管系统或 TUN 流量时，通常建议关闭浏览器内部独立的安全 DNS 选项，把加密解析统一收敛到 FlClash 核心层面。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/flclash/">FlClash</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-FLC5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">FlClash</span>
+        <span class="mono">CY-CT-FLC5</span>
+        <span>系列第 5 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复</h1>
+      <p class="page-lead">节点延迟显示绿色，网页却转圈超时；开启代理后，路由器后台与公司 GitLab 瞬间失联；软件退出后，浏览器干脆全部打不开。本文沿着“界面状态 → DNS 解析 → 协议握手 → 系统残留”四层逻辑，把 FlClash 最常见的 DNS 冲突与连接疑难逐一拆穿，并附完整的远程办公排障实录。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep-triage-order">使用前准备：养成由近到远的四层排障习惯</a></li><li><a href="#dns-modes-comparison">适用环境与 DNS 解析模式：Fake-IP 和 Redir-Host 怎么选</a></li><li><a href="#step-by-step-dns-fix">详细操作步骤：用覆写脚本补齐内网跳过与加密 DNS</a></li><li><a href="#worked-example-remote-work">实际操作示例：远程办公三连故障的联动定位实录</a></li><li><a href="#common-errors-table">配置说明与高频故障速查对照表</a></li><li><a href="#deep-troubleshooting">进阶排查细节：系统排除项斜杠陷阱与 DNS 泄漏自查</a></li><li><a href="#security-dns-cautions">安全注意事项：不要随意填入来历不明的公共 DNS 地址</a></li><li><a href="#summary-dns">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 FlClash 用户的 DNS 配置调优与全链路常见故障定位手册。</dd></div><div><dt>适用前提</dt><dd>FlClash 在「工具」→「进阶配置」→「DNS」提供解析参数设置，并兼容覆写脚本编辑 config.dns；底层 mihomo 支持 Fake-IP 与 Redir-Host 增强模式、fake-ip-filter 跳过名单及主流加密 DNS 上游。</dd></div><div><dt>核查重点</dt><dd>重点排查 fake-ip-filter 内网域名遗漏、系统代理排除项末尾误加斜杠、VLESS/Reality 与 Hysteria2 握手依赖的系统时钟与 UDP 策略，以及强退后的代理端口残留。</dd></div><div><dt>整理依据</dt><dd>依据 FlClash 公开排障记录、mihomo DNS 工作原理与跨平台系统网络层常见异常经验总结。</dd></div><div><dt>限制边界</dt><dd>部分运营商宽带或企业防火墙存在特殊的 UDP 限速或内部 DNS 劫持策略，实际表现需结合现场抓包或连接日志交叉确认。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep-triage-order">
+          <h2>使用前准备：养成由近到远的四层排障习惯</h2>
+          <p>连接异常最容易让人陷入“瞎改参数”的死循环——这边刚刚删掉一条规则，那边又把代理模式从规则改成了全局，结果原本只有一个小问题变成了三四个叠加故障。排查 FlClash 时，建议先拿出五分钟准备两个对照工具：FlClash 界面自带的实时连接面板（观察请求究竟命中了什么规则、走哪个出口、返回什么状态），以及系统自带的命令行测试工具或浏览器无痕窗口（排除浏览器扩展与 DNS 缓存干扰）。</p><p>牢记分层定位顺序：先确认本地网络本身直连正常，再确认 FlClash 核心与代理状态无残留冲突，接着检查 DNS 解析是否被 Fake-IP 或错误上游干扰，最后才去怀疑协议版本兼容或机场节点线路故障。按照这个顺序查，通常无需重装软件就能准确找到根因。</p><ul><li>先关闭或暂停浏览器里的其他代理扩展，防止和 FlClash 系统代理端口抢占控制权。</li><li>确认当前设备的系统日期、时间与时区保持自动校准，严重时钟偏差会直接导致 TLS、Reality 等现代协议握手失败。</li><li>准备一个可直连的国内站点（如常规门户）、一个内网或路由器地址以及一个海外测试目标作为三组对照样本。</li><li>改动 DNS 或进阶配置前先导出一份本地 <code>.zip</code> 备份，方便随时撤销回退到已知状态。</li></ul>
+        </section>
+        <section class="prose-section" id="dns-modes-comparison">
+          <h2>适用环境与 DNS 解析模式：Fake-IP 和 Redir-Host 怎么选</h2>
+          <p>在 mihomo 核心体系里，DNS 增强模式主要分为 Fake-IP 与 Redir-Host 两条路线。Fake-IP 会迅速给应用返回一个保留网段内的虚拟 IP（例如 <code>198.18.x.x</code>），内核拦截到发往该虚拟地址的数据包时直接还原原始域名并送入分流规则，因此启动快、防 DNS 污染能力强且能大幅减少无意义的本地解析等待；但它的副作用是：某些对虚拟地址敏感的内网工具、路由器后台、校园网登录认证页或硬件局域网发现协议，如果没有被放进 <code>fake-ip-filter</code> 跳过名单，就会出现“明明能 ping 通但业务报错或打不开”。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>对比维度</th><th>Fake-IP 模式（主流推荐）</th><th>Redir-Host 模式（兼容备选）</th></tr></thead><tbody><tr><td>域名解析响应速度</td><td>极快，直接下发虚拟映射地址</td><td>相对稍慢，需先完成上游真实解析</td></tr><tr><td>防 DNS 劫持与污染</td><td>强，海外域名可直接交由远端节点解析</td><td>依赖上游加密 DNS 与分流规则严密配合</td></tr><tr><td>内网/路由器/认证页兼容</td><td>需完善 <code>fake-ip-filter</code> 跳过内网后缀</td><td>较贴近传统真实 IP 行为，兼容性略好</td></tr><tr><td>排查直觉难度</td><td><code>ping</code> 显示 <code>198.18.x.x</code> 易让新手困惑</td><td>看到真实 IP，对网络调试工具更友好</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="step-by-step-dns-fix">
+          <h2>详细操作步骤：用覆写脚本补齐内网跳过与加密 DNS</h2>
+          <p>如果机场下发的默认 DNS 配置导致你的内网域名、NAS 管理页或本地开发服务异常，可以在「工具」→「进阶配置」→「DNS」先检查当前模式与过滤名单；若希望跨订阅更新长期固化，最干净的做法是在 FlClash 覆写脚本里统一维护 <code>config.dns</code> 的跳过列表与国内加密上游。</p><ol><li>在修改前确认是全局设置还是覆写脚本正在控制 DNS，排障阶段建议只保留单一配置源避免互相打架。</li><li>将上述 <code>fake-ip-filter</code> 中的后缀替换为自己真实的内网域名（例如公司内部 GitLab 或 NAS 使用的私有后缀）。</li><li>返回「代理」与设置页面重载配置并清理一次系统 DNS 缓存，在 Windows 可运行 <code>ipconfig /flushdns</code>，浏览器无痕窗口复测内网地址。</li><li>核对网络设置里的「系统代理排除项 / 绕过列表」：特别留意每一项域名或网段<strong>末尾切勿误带斜杠字符</strong>（例如写成 <code>example.com/</code> 会导致系统代理写入异常或局部绕过失效）。</li></ol><pre class="code-block"><code>function main(config) {
+  // 仅在原配置基础上按需补全，保留已有的合法字段
+  config.dns = config.dns || {};
+  config.dns.enable = true;
+  config.dns[&#39;enhanced-mode&#39;] = &#39;fake-ip&#39;;
+
+  // 使用国内可靠的加密 DoH 上游解析基础与直连域名
+  config.dns.nameserver = [
+    &#39;https://dns.alidns.com/dns-query&#39;,
+    &#39;https://doh.pub/dns-query&#39;,
+  ];
+
+  // 补齐内网、局域网与常见系统连通性检测后缀，防止被 Fake-IP 抢占
+  const existingFilter = Array.isArray(config.dns[&#39;fake-ip-filter&#39;]) ? config.dns[&#39;fake-ip-filter&#39;] : [];
+  const extraBypass = [
+    &#39;*.lan&#39;,
+    &#39;*.local&#39;,
+    &#39;*.internal&#39;,
+    &#39;+.msftconnecttest.com&#39;,
+    &#39;+.msftncsi.com&#39;,
+    &#39;router.asus.com&#39;,
+  ];
+  config.dns[&#39;fake-ip-filter&#39;] = Array.from(new Set([...existingFilter, ...extraBypass]));
+
+  return config;
+}</code></pre>
+        </section>
+        <section class="prose-section" id="worked-example-remote-work">
+          <h2>实际操作示例：远程办公三连故障的联动定位实录</h2>
+          <p>周工程师在家远程办公时同时撞上了三件怪事：连着 FlClash 时路由器后台 <code>router.lan</code> 始终转圈打不开；晚间访问某海外 AI 文档站偶尔报握手超时；某次电脑强制关机重启后，哪怕没打开 FlClash，连普通国内网页都全部提示“代理服务器连接失败”。</p><p>他没有盲目重装软件，而是按四层顺序逐个拆解。第一步先解决整机断网：打开 Windows 设置里的网络与代理面板，发现手动代理开关依然指向 <code>127.0.0.1</code> 的旧端口，关闭该开关后国内网页瞬间恢复——这正是异常退出留下的代理残留。第二步重新启动 FlClash 并打开连接日志，访问 <code>router.lan</code> 时看到请求竟然被 Fake-IP 分配了虚拟地址且试图匹配外部规则，于是在覆写脚本把 <code>*.lan</code> 与公司域名加入 <code>fake-ip-filter</code> 并在顶部插入 <code>DIRECT</code> 规则，路由器后台当场秒开；顺手检查排除列表时他还删掉了一条末尾多敲了斜杠的内网域名。第三步排查海外站偶发超时：查看节点信息发现那几条是新增的 Hysteria2 节点，而当地宽带晚高峰对 UDP 存在波动丢包，切换回同地区的 VLESS/Reality TCP 线路后连接立刻稳定下来。</p>
+        </section>
+        <section class="prose-section" id="common-errors-table">
+          <h2>配置说明与高频故障速查对照表</h2>
+          <p>遇到陌生报错或反直觉现象时，先对照这张速查表筛选最可能的原因，比在搜索引擎漫无目的地试错节省大量时间。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>典型故障现象</th><th>高频真正根因</th><th>建议核查位置与处理动作</th></tr></thead><tbody><tr><td>退出 FlClash 后所有网页打不开</td><td>强退或断电遗留失效的系统代理地址</td><td>系统网络与代理设置 → 关闭手动代理，或重开客户端后先关开关再退出</td></tr><tr><td>延迟显示绿色但实际打开网页超时</td><td>纯端口测速不代表远端握手/DNS 正常，或系统时间偏差</td><td>切换真连接检测、校准自动系统时间、排查目标站是否限制当前出口 IP</td></tr><tr><td>VLESS/Reality 或 Hysteria2 全部失败</td><td>客户端旧版核心缺参数支持，或运营商限制 UDP（Hysteria2）</td><td>升级官方新版 FlClash、核对订阅字段、测试切换 TCP 类节点对照</td></tr><tr><td>内网、NAS 或校园网认证页打不开</td><td>未加入 <code>fake-ip-filter</code> 或被规则误送代理</td><td>补齐跳过后缀、在规则顶部插入直连条目、核对系统排除项末尾无斜杠</td></tr><tr><td>Linux Wayland 打开窗口全黑</td><td>Flutter 图形后端在特定驱动或合成器下超时</td><td>终端尝试 <code>GDK_BACKEND=x11 flclash</code> 启动，并核对显卡驱动与系统更新</td></tr><tr><td>GNOME 桌面右上角没有托盘图标</td><td>GNOME 默认隐藏 StatusNotifierItem 托盘接口</td><td>安装并启用 AppIndicator and KStatusNotifierItem Support 扩展</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="deep-troubleshooting">
+          <h2>进阶排查细节：系统排除项斜杠陷阱与 DNS 泄漏自查</h2>
+          <p>有一个非常隐蔽却高频出现的 FlClash 桌面端踩坑点，就是用户在「系统代理排除项 / 绕过列表」里从浏览器地址栏直接复制网址时，连带着末尾的斜杠 <code>/</code> 甚至开头的 <code>https://</code> 一并贴了进去。系统代理绕过名单接受的是主机名或通配域名（如 <code>*.mycompany.com</code>、<code>localhost</code>、<code>127.0.0.1</code>），一旦混入斜杠字符，不仅该条规则可能失效，部分平台甚至会导致整个系统代理写入失败。</p><p>至于大家常关心的 DNS 泄漏排查，核心方法其实很朴素：在保持 FlClash 规则模式运行的前提下，用浏览器无痕窗口打开任意公开的 DNS 泄漏检测页面，观察列出的递归解析服务器归属。如果访问海外检测站时全部出现的是本地宽带运营商 DNS 且远端页面被阻断或加载错误，说明 DNS 规则没有把海外域名送到远端加密通道或代理侧解析，此时检查是否开启了本地强制直连 DNS、或者浏览器是否自行启用了另一套安全 DNS 覆盖了代理路由。</p>
+        </section>
+        <section class="prose-section" id="security-dns-cautions">
+          <h2>安全注意事项：不要随意填入来历不明的公共 DNS 地址</h2>
+          <p>不少论坛帖子热衷于推荐陌生的小众公共 DNS IP 号称能“秒开提速”，但 DNS 服务器掌控着你全部明文或加密域名的访问轨迹，把流量指向未知来源的第三方 DNS，相当于把上网记录完整交给了来路不明的中间人，还可能遭遇恶意劫持跳转至钓鱼登录页。日常配置优先选用口碑透明、支持标准 DoH/DoT 加密传输的主流公共解析服务，或者直接使用受信任机场订阅自带且经过核验的 DNS 结构。</p><p>此外，排查完故障后记得把日志级别从排障时临时调高的 <code>debug</code> 改回常规水平（如 <code>warning</code> 或 <code>info</code>），以免长期写入庞大明文访问日志占用磁盘空间并增加无谓的隐私留痕。</p>
+        </section>
+        <section class="prose-section" id="summary-dns">
+          <h2>总结</h2>
+          <p>FlClash 的绝大多数疑难杂症其实并不神秘：退出断网往往源于代理残留，内网失联多半卡在 <code>fake-ip-filter</code> 与规则置顶，排除项报错要盯紧多余的斜杠符号，而新协议超时则需要把系统时钟、核心版本与宽带 UDP 策略放到一起看。学会沿着“系统层 → DNS 层 → 协议层 → 日志核验”的顺序从容排障，你不仅能立刻修好眼前故障，也能顺便摸透整套 mihomo 分流机制。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>在终端 ping 海外域名看到返回 198.18.x.x 是不是电脑中毒或被劫持了？</summary>
+              <p class="faq-answer">不是中毒，这正是 mihomo 内核 Fake-IP 增强模式的正常特征。<code>198.18.0.0/15</code> 是国际标准预留给基准测试与内部转发的特殊地址段，不会与公网或常规家庭局域网（如 <code>192.168.x.x</code>）冲突。FlClash 临时给域名分配该段虚拟地址后，在应用发起实际连接时会立刻还原真实域名去匹配分流规则，因此只要网页和业务正常连通就无需担心。</p>
+            </details>
+            <details class="faq-item">
+              <summary>遇到个别网站加载异常时，开启全局模式测试有什么诊断价值？</summary>
+              <p class="faq-answer">全局模式是一个非常高效的二分定位工具。如果某个站点在规则模式下打不开，切到全局模式后立刻恢复正常，就证明机场节点本身和 DNS 通路是好的，问题百分之百出在分流规则漏判或被国内直连规则误命中；反之，如果连全局模式也照样超时或报错，那么重点就应转向节点线路可用性、目标站点风控策略以及本地网络阻断上。验证完毕后记得切回规则模式。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么在浏览器设置了安全 DNS（DoH）后，FlClash 的部分分流规则似乎不灵了？</summary>
+              <p class="faq-answer">现代浏览器内置的“安全 DNS / DNS over HTTPS”会把域名解析请求封装成 HTTPS 直接发往浏览器指定的外部服务器，如果这个外部地址绕开了代理规则或干扰了 Fake-IP 映射，FlClash 就可能拿不到准确的域名上下文，从而退化为按纯 IP 匹配规则导致分流偏差。在使用 FlClash 接管系统或 TUN 流量时，通常建议关闭浏览器内部独立的安全 DNS 选项，把加密解析统一收敛到 FlClash 核心层面。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/flclash/webdav-sync-and-backup/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/flclash/">FlClash 客户端完整档案</a><a class="related-chip" href="../../../clients/flclash/webdav-sync-and-backup/">上一篇：WebDAV 同步与配置备份</a><a class="related-chip" href="../../../clients/flclash/subscription-and-override-rules/">订阅导入与覆写脚本实战</a><a class="related-chip" href="../../../clients/flclash/tun-and-android-per-app/">TUN 与 Android 分应用控制</a><a class="related-chip" href="../../../clients/linux/">Linux 平台客户端指南</a><a class="related-chip" href="../../../clients/macos/">macOS 平台客户端指南</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/flclash/">← 返回 FlClash 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep-triage-order">使用前准备：养成由近到远的四层排障习惯</a></li><li><a href="#dns-modes-comparison">适用环境与 DNS 解析模式：Fake-IP 和 Redir-Host 怎么选</a></li><li><a href="#step-by-step-dns-fix">详细操作步骤：用覆写脚本补齐内网跳过与加密 DNS</a></li><li><a href="#worked-example-remote-work">实际操作示例：远程办公三连故障的联动定位实录</a></li><li><a href="#common-errors-table">配置说明与高频故障速查对照表</a></li><li><a href="#deep-troubleshooting">进阶排查细节：系统排除项斜杠陷阱与 DNS 泄漏自查</a></li><li><a href="#security-dns-cautions">安全注意事项：不要随意填入来历不明的公共 DNS 地址</a></li><li><a href="#summary-dns">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

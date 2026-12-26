@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stash 分流规则、Override 覆写与策略组编排指南｜机场测一测</title>
+  <meta name="description" content="详解 Stash 的 .stoverride 无损覆写机制、#!replace 替换语法、rule-providers 分类行为以及 select 与 url-test 策略组编排实践。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/stash/rules-overrides-and-policy-groups/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Stash 分流规则、Override 覆写与策略组编排指南｜机场测一测">
+  <meta property="og:description" content="详解 Stash 的 .stoverride 无损覆写机制、#!replace 替换语法、rule-providers 分类行为以及 select 与 url-test 策略组编排实践。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/stash/rules-overrides-and-policy-groups/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stash 分流规则、Override 覆写与策略组编排指南｜机场测一测">
+  <meta name="twitter:description" content="详解 Stash 的 .stoverride 无损覆写机制、#!replace 替换语法、rule-providers 分类行为以及 select 与 url-test 策略组编排实践。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/stash/rules-overrides-and-policy-groups/#webpage","url":"https://jichangceyice.homes/clients/stash/rules-overrides-and-policy-groups/","name":"Stash 分流规则、Override 覆写与策略组编排指南｜机场测一测","description":"详解 Stash 的 .stoverride 无损覆写机制、#!replace 替换语法、rule-providers 分类行为以及 select 与 url-test 策略组编排实践。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Stash","item":"https://jichangceyice.homes/clients/stash/"},{"@type":"ListItem","position":4,"name":"CY-CT-STH2","item":"https://jichangceyice.homes/clients/stash/rules-overrides-and-policy-groups/"}]},{"@type":"Article","headline":"Stash 分流规则、Override 覆写与策略组编排指南","description":"详解 Stash 的 .stoverride 无损覆写机制、#!replace 替换语法、rule-providers 分类行为以及 select 与 url-test 策略组编排实践。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/stash/rules-overrides-and-policy-groups/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"覆写文件里的 rules 和原订阅里的 rules 冲突时谁的优先级更高？","acceptedAnswer":{"@type":"Answer","text":"Stash 在加载阶段会以基础订阅为底稿，再按启用顺序叠加各份覆写文件，因此覆写中声明的规则优先级高于基础订阅。不过如果同时启用了多份覆写且彼此包含相互矛盾的域名条目，后加载或排在最上方的具体命中项将决定最终走向，排错时建议先逐个关闭其他覆写验证。"}},{"@type":"Question","name":"为什么我加了一条 IP-CIDR 直连规则，打开网页前反而变卡了？","acceptedAnswer":{"@type":"Answer","text":"如果在这条 IP 网段规则末尾忘记加上 no-resolve 参数，每当一个域名尚未命中前面的域名规则时，客户端就不得不先向 DNS 发起真实解析拿到 IP 后才能判断是否落入该网段，这既拖慢了海外站点的首包响应，也可能制造不必要的本地 DNS 查询。给纯 IP 规则补上 no-resolve 通常即可解决。"}},{"@type":"Question","name":"日常访问 AI 工具和流媒体，为什么不推荐用 url-test 自动测速组？","acceptedAnswer":{"@type":"Answer","text":"url-test 会根据周期性测速结果自动切换到延迟最低的节点。对于普通浏览这很省心，但对于风控敏感的 AI 平台或严格校验地区的流媒体服务来说，会话中途出口 IP 突然跨地区跳动很容易触发登录复核、对话中断或提示地区受限。这类服务更适合交给 select 手动组固定可靠节点。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/stash/">Stash</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-STH2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Stash</span>
+        <span class="mono">CY-CT-STH2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Stash 分流规则、Override 覆写与策略组编排指南</h1>
+      <p class="page-lead">解决机场订阅每次刷新就冲掉自定义规则的痛点，系统讲解 Stash 中 Override 模块化覆写、rule-providers 的 domain/ipcidr/classical 选型以及四类策略组的合理分工，并给出办公与家庭内网分流示例。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Stash 分流规则、Override 覆写与策略组编排指南 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备与核心心法</a></li><li><a href="#env">适用环境与策略组类型选型</a></li><li><a href="#steps">详细操作步骤：编写并启用模块化覆写</a></li><li><a href="#example">实际操作示例：隔离办公内网、家庭 NAS 与开发规则</a></li><li><a href="#config-notes">rule-providers 三种 behavior 与合并指令说明</a></li><li><a href="#troubleshooting">常见故障解决：覆写生效异常与规则冲突</a></li><li><a href="#security">安全注意事项：审慎引入第三方覆写</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>帮助用户建立“订阅归订阅、定制归覆写”长期维护架构的 Stash 规则与策略组实战教程。</dd></div><div><dt>适用前提</dt><dd>Stash 覆写使用 .stoverride YAML 格式且优先级高于基础订阅；字典键默认递归合并，显式 #!replace 指令可整段替换；rule-providers 支持 domain、ipcidr、classical 三种 behavior。</dd></div><div><dt>核查重点</dt><dd>核实多层覆写文件是否存在 dns 或 rules 互相打架、IP 规则是否合理附带 no-resolve、策略组名称是否与引用的节点和 RULE-SET 目标完全一致。</dd></div><div><dt>整理依据</dt><dd>依据 stash.wiki 关于 Override、Rule Providers 与 Proxy Groups 的公开语法规范整理。</dd></div><div><dt>限制边界</dt><dd>不同机场原订阅的策略组命名千差万别，示例中的组名须按个人实际订阅文件替换后生效。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备与核心心法</h2>
+          <p>许多 Stash 用户在刚连上网的头几天兴致勃勃地打开主配置文件，一口气加了二十条公司内网域名和流媒体分流规则，结果次日早上机场订阅自动更新，全部心血被服务器返回的新文本静默抹除。想要摆脱这种反复手工补丁的恶性循环，第一步就是彻底改变维护观念：远程托管订阅只能当作上游节点池和基础骨架，任何属于你个人的分流逻辑都必须落到独立的 Override 覆写文件里。</p><p>动手编写覆写之前，先打开当前正在运行的主订阅文件，抄下三个关键信息：一是默认主代理策略组的精确名称（注意区分中文空格与大小写），二是机场自带了哪些 <code>rule-providers</code> 键名以免重名冲突，三是哪些域名或局域网网段确实需要长期直连。提前做好这份小清单，能避免后续覆写加载时出现“找不到目标策略组”的尴尬报错。</p><ul><li>已按入门流程成功导入一份语法合法、可正常联网的基础 Clash YAML 订阅。</li><li>记下主订阅里常用策略组的准确名称（如总代理组、地区自动测速组或直连策略）。</li><li>梳理个人需要固化的例外规则，按功能拆分成办公内网、规则集合与 DNS 三类小型模块。</li><li>准备纯文本编辑习惯，确保缩进统一使用两个英文空格且不混入中文逗号。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>适用环境与策略组类型选型</h2>
+          <p>这套模块化覆写架构在 iOS、iPadOS 与 macOS 上通用，尤其适合同时打理多台苹果设备、偶尔切换公司网络与家庭宽带、或者喜欢针对特定应用精细分配出口地区的用户。Stash 原生支持四类经典 <code>proxy-groups</code> 调度方式，合理搭配它们比把几十个节点全塞进一个巨型列表里好用得多。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>策略组类型</th><th>切换机制</th><th>常见参数与特点</th><th>推荐适用场景</th></tr></thead><tbody><tr><td>select</td><td>完全由用户手动点选</td><td>切换直观稳定，不会在会话中途突然跳 IP</td><td>AI 平台会话、流媒体固定地区、主入口切换</td></tr><tr><td>url-test</td><td>按周期测速自动择优</td><td>需搭配 url 与 interval，延迟较低优先</td><td>日常网页检索、GitHub 下载与轻量资讯浏览</td></tr><tr><td>fallback</td><td>按顺序探测故障回退</td><td>主节点正常时绝不乱跳，挂掉才顺位顶上</td><td>远程 SSH 终端、长时间视频会议或稳定长连接</td></tr><tr><td>load-balance</td><td>按策略把请求分散到多节点</td><td>可提升并发下载分散度，但出口 IP 不固定</td><td>不敏感的批量资源拉取，不建议用于登录敏感业务</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：编写并启用模块化覆写</h2>
+          <p>Stash 的 <code>.stoverride</code> 文件本质上仍是 YAML 文本，开头通常携带 <code>name</code>、<code>desc</code> 等元信息字段方便在界面里辨识。以下五步带你从零建起第一套不怕订阅更新冲刷的个人覆写体系。</p><ol><li>在 Stash 中进入覆写管理页面，选择新建本地覆写，先为单一目标命名（例如“办公内网与NAS直连”），避免把所有改动塞进一个动辄几百行的大杂烩文件。</li><li>按 YAML 格式填写 <code>name</code>、<code>desc</code> 描述头，再编写需要叠加的 <code>rule-providers</code>、<code>proxy-groups</code> 或 <code>rules</code> 片段；若仅想覆盖某一顶层段而不保留原订阅里的旧条目，在该键名后加上 <code>#!replace</code> 指令。</li><li>保存本地覆写后检查界面是否给出语法异常红字提示；如果存在提示，优先核查冒号后是否漏掉空格、列表短横线是否对齐。</li><li>在覆写列表中开启刚刚创建的条目开关；若同时启用了多份覆写，留意它们的加载顺序，确保专门负责全局直连兜底的覆写不会被其他泛匹配规则抢走优先级。</li><li>返回仪表盘重新加载配置，访问目标内网地址与常规境外站点，打开连接明细页面逐条核对命中的规则来源与实际走出的策略组名称。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：隔离办公内网、家庭 NAS 与开发规则</h2>
+          <p>想象一个很常见的混合办公场景：读者白天在公司连接企业 Wi-Fi 访问 <code>*.corp.internal</code> 内部系统，晚上回家需要直连内网 <code>192.168.50.0/24</code> 网段里的 NAS 存储盘，同时希望开发文档和特定 AI 服务走手动固定的新加坡或日本节点。借助下面这份小型 <code>.stoverride</code> 文件，即使机场每周重构三次主订阅，他的核心直连与开发分组依然纹丝不动。</p><p>演示示例把纯域名列表定义为 <code>domain</code> 行为，把内网网段匹配交给 <code>ipcidr</code> 并在引用时附带 <code>no-resolve</code> 标志，从而防止本应走代理的未知域名在匹配 IP 规则前被迫做一次多余的本地解析。</p><pre class="code-block"><code>name: 办公与家庭内网分流补丁
+desc: 固定公司内部域名、家庭 NAS 网段与高频规则集，订阅刷新不丢失
+
+rule-providers:
+  dev-proxy-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://example.com/rules/dev-domain.yaml
+    path: ./rules/dev-domain.yaml
+    interval: 86400
+  lan-private-cidr:
+    type: http
+    behavior: ipcidr
+    format: yaml
+    url: https://example.com/rules/private-cidr.yaml
+    path: ./rules/private-cidr.yaml
+    interval: 86400
+
+rules:
+  - DOMAIN-SUFFIX,corp.internal,DIRECT
+  - IP-CIDR,192.168.50.0/24,DIRECT,no-resolve
+  - RULE-SET,lan-private-cidr,DIRECT,no-resolve
+  - RULE-SET,dev-proxy-domain,节点选择</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>rule-providers 三种 behavior 与合并指令说明</h2>
+          <p>编写覆写时最容易被忽视的性能细节，是 <code>rule-providers</code> 中的 <code>behavior</code> 选型以及 <code>#!replace</code> 的作用边界。下面表格对照了三类规则集合行为的真实差异，方便你针对不同体量的清单做出更省内存的决策。</p><ul><li>字典合并特性：覆写与原订阅同属字典结构（如 <code>rule-providers</code>）时默认执行递归合并，仅替换同名子键，不误删原订阅其他条目。</li><li>整段替换指令：当原订阅里某组配置彻底不合心意时，可在键名后写上 <code>#!replace</code>，例如 <code>rule-providers: #!replace</code> 会直接清空旧定义并用覆写内容取而代之。</li><li>规则顺序铁律：流量自上而下逐条比对，一旦命中立刻停止并转发，因此更精确的内网域名和直连例外应当尽量排在泛规则与 <code>MATCH</code> 之前。</li></ul><div class="table-wrap"><table class="data-table"><thead><tr><th>behavior 类型</th><th>适用清单内容</th><th>匹配效率与内存开销</th><th>常见搭配参数</th></tr></thead><tbody><tr><td>domain</td><td>纯域名与域名后缀集合</td><td>按树形索引优化，加载快且占用低，推荐主力使用</td><td>format: yaml / text / mrs</td></tr><tr><td>ipcidr</td><td>纯 IPv4 或 IPv6 网段集合</td><td>网段检索效率高，不会误判非 IP 字符串</td><td>引用时常配 no-resolve</td></tr><tr><td>classical</td><td>混合域名、关键字、IP 的传统规则</td><td>解析与常驻开销相对偏高，仅用于少量复合清单</td><td>避免加载数万行超大文件</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：覆写生效异常与规则冲突</h2>
+          <p>当你叠加了超过两份覆写却发现某个网站既不直连也不走预期节点时，通常不是引擎坏了，而是规则顺序或目标策略组出现了隐性冲突。以下几种典型现象可以直接按对应思路收窄排查范围。</p><ul><li>开启覆写后提示目标策略组不存在：原订阅把主组改名了（比如从“节点选择”改成了“Proxy”），打开连接或配置日志确认精确组名并同步修改覆写文件即可。</li><li>NAS 或打印机地址突然超时：检查是否漏写 <code>IP-CIDR,192.168.50.0/24,DIRECT,no-resolve</code>，或在多份覆写里误用了 <code>#!replace</code> 把原订阅自带的局域网绕过规则冲掉了。</li><li>远程 rule-provider 长期拉取失败：部分托管在境外代码站上的规则文件在弱网下无法直连下载，可在对应 provider 下检查 <code>proxy</code> 字段配置或改用可靠可访问的源地址，同时调高 <code>interval</code> 避免频繁重试。</li><li>每次修改覆写后仍看到旧走向：先断开再重连一次主开关，确保新配置已完成内存编译；若仍走旧通道，关闭其他非必要覆写执行二分法隔离测试。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：审慎引入第三方覆写</h2>
+          <p>社区里流传着大量宣称“一键全能优化”的远程 <code>.stoverride</code> 链接，但远程覆写本身拥有修改 DNS 上游、篡改规则走向甚至挂载 JavaScript 脚本的高权限。一旦远程作者仓库被盗或恶意修改，你的客户端在后台静默自动更新后就会把流量引导至不明节点，甚至拦截敏感 API 响应。</p><p>更稳妥的工程实践是只订阅少量你亲自读过源码、长期信誉清晰的规则集，而把真正涉及核心策略和内网拓扑的覆写文件保存在本地或自己控制的私有云盘中。如果确实想参考某个开源覆写，可以先复制内容审阅确认无异常 <code>script-providers</code> 与陌生代理出口，再精简成自己的本地版本。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>把个人需求从机场主订阅里抽离出来，是长期用好 Stash 最省力也最不容易翻车的分水岭。通过“职责单一的小型 <code>.stoverride</code> 文件 + 合理搭配 <code>select</code>/<code>url-test</code>/<code>fallback</code> 策略组 + 优先使用 <code>domain</code>/<code>ipcidr</code> 行为的 <code>rule-providers</code>”，你既能随时无痛刷新机场节点更新，又能牢牢掌控办公内网、家庭设备与重点海外服务的分流边界。下一步建议继续了解如何用轻量磁贴与 iCloud 同步，把这套规则秩序优雅地带到你的全部苹果设备。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>覆写文件里的 rules 和原订阅里的 rules 冲突时谁的优先级更高？</summary>
+              <p class="faq-answer">Stash 在加载阶段会以基础订阅为底稿，再按启用顺序叠加各份覆写文件，因此覆写中声明的规则优先级高于基础订阅。不过如果同时启用了多份覆写且彼此包含相互矛盾的域名条目，后加载或排在最上方的具体命中项将决定最终走向，排错时建议先逐个关闭其他覆写验证。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我加了一条 IP-CIDR 直连规则，打开网页前反而变卡了？</summary>
+              <p class="faq-answer">如果在这条 IP 网段规则末尾忘记加上 no-resolve 参数，每当一个域名尚未命中前面的域名规则时，客户端就不得不先向 DNS 发起真实解析拿到 IP 后才能判断是否落入该网段，这既拖慢了海外站点的首包响应，也可能制造不必要的本地 DNS 查询。给纯 IP 规则补上 no-resolve 通常即可解决。</p>
+            </details>
+            <details class="faq-item">
+              <summary>日常访问 AI 工具和流媒体，为什么不推荐用 url-test 自动测速组？</summary>
+              <p class="faq-answer">url-test 会根据周期性测速结果自动切换到延迟最低的节点。对于普通浏览这很省心，但对于风控敏感的 AI 平台或严格校验地区的流媒体服务来说，会话中途出口 IP 突然跨地区跳动很容易触发登录复核、对话中断或提示地区受限。这类服务更适合交给 select 手动组固定可靠节点。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/stash/install-and-clash-yaml-import/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Stash 安装核验与 Clash YAML 订阅无损导入全流程</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/stash/tiles-scripts-and-apple-sync/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/stash/">返回 Stash 详情页</a><a class="related-chip" href="../../../clients/stash/install-and-clash-yaml-import/">上一篇：安装核验与 YAML 导入</a><a class="related-chip" href="../../../clients/stash/tiles-scripts-and-apple-sync/">下一篇：磁贴脚本与 iCloud 同步</a><a class="related-chip" href="../../../clients/surge/">Surge 客户端对比</a><a class="related-chip" href="../../../clients/ipados/">iPadOS 客户端专区</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/stash/">← 返回 Stash 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Stash 分流规则、Override 覆写与策略组编排指南 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备与核心心法</a></li><li><a href="#env">适用环境与策略组类型选型</a></li><li><a href="#steps">详细操作步骤：编写并启用模块化覆写</a></li><li><a href="#example">实际操作示例：隔离办公内网、家庭 NAS 与开发规则</a></li><li><a href="#config-notes">rule-providers 三种 behavior 与合并指令说明</a></li><li><a href="#troubleshooting">常见故障解决：覆写生效异常与规则冲突</a></li><li><a href="#security">安全注意事项：审慎引入第三方覆写</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

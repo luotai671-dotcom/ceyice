@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clash Verge Rev订阅导入与配置文件管理｜机场测一测</title>
+  <meta name="description" content="详解 Clash Verge Rev 远程订阅导入、本地 YAML 文件加载、卡片激活逻辑、自动更新周期设定以及利用 Merge 扩展配置与 JS 脚本防止改动被覆盖的完整实践。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/clash-verge-rev/subscription-and-profiles/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Clash Verge Rev订阅导入与配置文件管理｜机场测一测">
+  <meta property="og:description" content="详解 Clash Verge Rev 远程订阅导入、本地 YAML 文件加载、卡片激活逻辑、自动更新周期设定以及利用 Merge 扩展配置与 JS 脚本防止改动被覆盖的完整实践。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/clash-verge-rev/subscription-and-profiles/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Clash Verge Rev订阅导入与配置文件管理｜机场测一测">
+  <meta name="twitter:description" content="详解 Clash Verge Rev 远程订阅导入、本地 YAML 文件加载、卡片激活逻辑、自动更新周期设定以及利用 Merge 扩展配置与 JS 脚本防止改动被覆盖的完整实践。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/clash-verge-rev/subscription-and-profiles/#webpage","url":"https://jichangceyice.homes/clients/clash-verge-rev/subscription-and-profiles/","name":"Clash Verge Rev订阅导入与配置文件管理｜机场测一测","description":"详解 Clash Verge Rev 远程订阅导入、本地 YAML 文件加载、卡片激活逻辑、自动更新周期设定以及利用 Merge 扩展配置与 JS 脚本防止改动被覆盖的完整实践。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Clash Verge Rev","item":"https://jichangceyice.homes/clients/clash-verge-rev/"},{"@type":"ListItem","position":4,"name":"CY-CT-CVR2","item":"https://jichangceyice.homes/clients/clash-verge-rev/subscription-and-profiles/"}]},{"@type":"Article","headline":"Clash Verge Rev订阅导入与配置文件管理","description":"详解 Clash Verge Rev 远程订阅导入、本地 YAML 文件加载、卡片激活逻辑、自动更新周期设定以及利用 Merge 扩展配置与 JS 脚本防止改动被覆盖的完整实践。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/clash-verge-rev/subscription-and-profiles/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"同一家机场的节点在旧电脑正常，导入新电脑的 Clash Verge Rev 却报错怎么办？","acceptedAnswer":{"@type":"Answer","text":"先对比两台电脑上所选用的 Clash Verge Rev 与内置 mihomo 核心版本是否一致，若新电脑是较旧版本则先升级客户端；其次检查是否不小心粘贴了另一份旧的通用格式链接；最后核对新电脑是否挂载了全局扩展脚本，脚本内若引用了不存在的策略组名字也会导致解析中断。"}},{"@type":"Question","name":"我可以把机场的通用 Base64 链接直接改成 Clash 格式导入吗？","acceptedAnswer":{"@type":"Answer","text":"仅修改 URL 后缀字符并不能转换数据格式，能否输出 Clash YAML 完全取决于机场服务端接口是否支持。建议直接回机场后台复制专用订阅入口；若服务商确实只提供单格式，优先在本地可信工具链（例如内置本地 Sub-Store 的 Clash Party）中完成转换，避免把订阅交给陌生公网转换站。"}},{"@type":"Question","name":"为什么我在扩展脚本里过滤掉了广告或到期提示节点后，规则匹配提示找不到节点？","acceptedAnswer":{"@type":"Answer","text":"因为许多机场的默认 YAML 会在 proxy-groups 策略组的 proxies 数组里同时引用那些提示节点名称。如果在 JS 脚本里只从顶层 proxies 删掉了节点本体，却没有同步清理 proxy-groups 里对应的引用字符串，mihomo 启动校验时就会报出引用缺失错误，需要一并做数组过滤处理。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/clash-verge-rev/">Clash Verge Rev</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-CVR2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Clash Verge Rev</span>
+        <span class="mono">CY-CT-CVR2</span>
+        <span>系列第 2 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Clash Verge Rev订阅导入与配置文件管理</h1>
+      <p class="page-lead">全面梳理 Clash YAML 订阅格式校验、导入与卡片激活区别、多订阅切换与自动更新周期设定，重点演示如何借助 Merge 扩展配置和 JavaScript 扩展脚本持久化个人分流规则与内网白名单，并规避公共在线订阅转换泄密风险。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Clash Verge Rev订阅导入与配置文件管理 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#sub-prepare">使用前准备：识别合法的 Clash 订阅格式</a></li><li><a href="#sub-env">适用环境与多订阅场景划分</a></li><li><a href="#sub-steps">详细操作步骤：导入、激活、刷新与覆写绑定</a></li><li class="toc-sub"><a href="#import-remote">第一步：粘贴并导入远程订阅</a></li><li class="toc-sub"><a href="#activate-profile">第二步：点击卡片激活并核对更新周期</a></li><li class="toc-sub"><a href="#bind-merge-script">第三步：创建并绑定扩展配置与扩展脚本</a></li><li><a href="#sub-example">实际操作示例：用 JS 扩展脚本前置内网直连规则</a></li><li><a href="#sub-config-details">配置文件加载优先级与右键菜单常用功能说明</a></li><li><a href="#sub-troubleshooting">常见订阅拉取与解析故障解决</a></li><li><a href="#sub-security">订阅链接安全与隐私保护注意事项</a></li><li><a href="#sub-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导用户在 Clash Verge Rev 中规范导入机场订阅、管理多份配置文件并通过覆写机制安全定制规则的操作指南。</dd></div><div><dt>适用前提</dt><dd>Clash Verge Rev 通过远程 YAML 订阅与本地配置文件统一调度 mihomo 内核，支持基于 Merge YAML 的配置合并及基于 boa_engine 的 JavaScript 扩展脚本。</dd></div><div><dt>核查重点</dt><dd>确认订阅链接返回标准 Clash YAML 格式、区分卡片导入与点击激活两个动作，并留意新版 Merge 中 dns 与 hosts 字段整体替换的行为变化。</dd></div><div><dt>整理依据</dt><dd>依据官方配置增强文档、mihomo 配置规范及日常多机场订阅维护中的常见失效原因整理。</dd></div><div><dt>限制边界</dt><dd>不同机场后台的 User-Agent 识别策略、流量信息响应头以及订阅频率限制存在差异，出现拉取拦截需结合服务商说明核验。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="sub-prepare">
+          <h2>使用前准备：识别合法的 Clash 订阅格式</h2>
+          <p>在把一串链接贴进客户端之前，先确认它的数据格式至关重要。许多新手导入报错的根本原因并不是软件坏了，而是复制了通用 Base64 节点列表、sing-box JSON 接口或者机场官网的登录页网址。Clash Verge Rev 底层运转的是 mihomo 内核，它期待读取的是包含 proxies、proxy-groups 与 rules 等标准段落的 YAML 文本配置。</p><p>登录机场服务商面板后，请仔细查找标注为 Clash、Clash Meta、mihomo 或 Clash Verge 的专用一键订阅按钮，选择复制链接地址而非直接下载网页。如果服务商后台同时提供多个域名节点作为备用订阅入口，建议优先挑选支持 HTTPS 加密传输且标注最新核心规范的地址；在网络受限环境下拉取失败时，再测试官方提供的备用同步域名。</p><ul><li>确认当前电脑的系统日期与时间已启用自动校准，时间误差过大可能导致 HTTPS 证书校验失败并拦截订阅拉取。</li><li>如果电脑正处于旧版失效代理状态，先关闭系统代理与 TUN，确保软件可以正常通过本地宽带向机场订阅地址发起请求。</li><li>若机场同时存在多个订阅组，建议在导入后第一时间修改卡片备注名，标注机场名称、到期日与流量周期，方便后续核对。</li></ul>
+        </section>
+        <section class="prose-section" id="sub-env">
+          <h2>适用环境与多订阅场景划分</h2>
+          <p>无论你是仅有一条主力机场订阅的日常用户，还是同时持有专线主线、备用按量包与公司内网分流文件的工程师，Clash Verge Rev 的订阅页都能把它们各自抽象为互不干扰的配置卡片。同一时刻只会有某一张选中的卡片被编译并加载进 mihomo 内核运行，其他卡片静默保存在 profiles 目录中随时待命。</p><p>需要特别留意的是，远程订阅链接本质上是一把免密码读取你账户节点的访问钥匙。对于公司办公电脑、实验室公用终端或多人轮流使用的设备，切勿盲目导入主账户长期订阅，更不要在未经确认的情况下开启自动拉取与云端同步。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>配置文件类型</th><th>数据来源与维护方式</th><th>适用场景</th><th>更新覆盖风险</th></tr></thead><tbody><tr><td>远程订阅（Remote）</td><td>填入机场 HTTPS URL 并按周期拉取</td><td>主力与备用机场日常使用，自动同步节点变动</td><td>每次更新会全量覆盖该文件本身</td></tr><tr><td>本地配置（Local）</td><td>从磁盘导入 YAML 或在客户端内手工创建</td><td>自建服务器节点、离线内网规则调试</td><td>不受远端影响，需自行维护备份</td></tr><tr><td>扩展配置（Merge）</td><td>独立 YAML 片段，挂载到全局或指定订阅</td><td>持久化追加 DNS、hosts、固定规则或策略项</td><td>独立保存，刷新订阅后仍持续生效</td></tr><tr><td>扩展脚本（Script）</td><td>JavaScript main 函数动态改写配置对象</td><td>批量过滤高倍率节点、按正则重构地区策略组</td><td>独立保存，需确保语法兼容以免中断</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="sub-steps">
+          <h2>详细操作步骤：导入、激活、刷新与覆写绑定</h2>
+          <p>理解“导入”与“激活”是两个独立动作，是避免新手对着空代理页发愣的关键。另外，一旦你打算加入哪怕一条公司内网直连规则，也应该立刻切换到扩展配置或扩展脚本，绝不要直接用文本编辑器去修改远程订阅卡片对应的缓存文件。</p>
+          <div class="prose-sub" id="import-remote">
+            <h3>第一步：粘贴并导入远程订阅</h3>
+            <p>点击左侧导航栏的订阅菜单，可以看到页面顶部有一条订阅地址输入框与右侧的导入按钮。将刚才从机场后台复制的 Clash 专用 URL 粘贴进去，点击导入。此时客户端会带着兼容 Clash 的请求头向远端服务器发起拉取，成功后界面下方会新增一张显示名称、剩余流量、已用比例与更新时间的信息卡片。</p><p>如果机场开启了严格的防火墙限制或首次拉取超时，可以右键卡片选择编辑信息，检查是否需要开启通过代理更新选项（前提是你当前有另一张可用节点卡片正在工作），或者核实链接末尾是否意外混入了多余空格与中文字符。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="activate-profile">
+            <h3>第二步：点击卡片激活并核对更新周期</h3>
+            <p>导入成功并不代表它已经开始接管运行。你必须左键点击一次新生成的配置卡片主体，直到卡片边缘出现明显的高亮选中边框，此时客户端才会把它交给 mihomo 内核重载解析。接着右键该卡片打开编辑弹窗，设置合理的自动更新间隔：对于节点变动不算频繁的稳定机场，填 1440 分钟（每天自动更新一次）最为妥当；若更新过于频繁，既增加请求失败概率，也可能触发部分机场的接口频率限制。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="bind-merge-script">
+            <h3>第三步：创建并绑定扩展配置与扩展脚本</h3>
+            <p>为了防止每次自动刷新冲掉个人规则，可以在订阅页下方的增强板块或全局扩展管理中新建一份 Merge 扩展配置或 Script 扩展脚本。将它启用并关联至目标订阅后，Clash Verge Rev 每次切换或更新订阅时，都会自动按照先载入原始订阅、再应用 Merge、最后执行 Script 的管线顺序生成最终运行配置。</p><p>特别提醒一个容易踩坑的版本细节：自较新版本起，写在 Merge 扩展配置里的 dns 与 hosts 字段可能会直接整体替换原订阅中的对应区块，而不是逐条追加。因此如果你只是想往原订阅的规则列表最前面插几条直连域名，建议优先采用 Script 脚本对 rules 数组执行前置拼接操作，这样既干净又不会误伤机场原本配好的精细 DNS 参数。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="sub-example">
+          <h2>实际操作示例：用 JS 扩展脚本前置内网直连规则</h2>
+          <p>假设你在公司办公时需要访问内网代码仓库域名 git.corp.internal 与某国内科研镜像站，同时希望订阅每次自动更新后这些域名始终走本地直连，而且不希望破坏机场原有的 DNS 和策略组结构。此时可以在 Clash Verge Rev 的扩展脚本中新建一条脚本并填入以下示例代码。</p><p>该脚本利用客户端内置的 boa_engine 执行环境，在每次重新编译订阅时自动读取原有 rules 数组，并将自定义直连规则拼接到最顶部，确保拥有最高匹配优先级。</p><ul><li>上述规则里的 no-resolve 参数非常实用，它能避免 mihomo 为了匹配私有内网网段而去触发无谓的外部 DNS 查询。</li><li>过滤掉诸如剩余流量或套餐到期这类伪节点提示项时，要确保这些名称没有被某个只有它们一人的策略组强行引用，否则内核校验会报错；如有引用可同步过滤对应 proxy-groups 的 proxies 数组。</li><li>保存脚本后，回到订阅页右键目标卡片点击重新激活或刷新，即可在规则视图顶部看到刚刚插入的自定义条目。</li></ul><pre class="code-block"><code>// Clash Verge Rev 扩展脚本示例：前置自定义直连规则与排除无效提示节点
+const prependRules = [
+  &quot;DOMAIN-SUFFIX,corp.internal,DIRECT&quot;,
+  &quot;IP-CIDR,10.20.0.0/16,DIRECT,no-resolve&quot;,
+  &quot;DOMAIN-SUFFIX,mirrors.tuna.tsinghua.edu.cn,DIRECT&quot;,
+];
+
+function main(config, profileName) {
+  if (!config || typeof config !== &quot;object&quot;) {
+    return config;
+  }
+  const existingRules = Array.isArray(config.rules) ? config.rules : [];
+  config.rules = prependRules.concat(existingRules);
+
+  // 可选：仅在日志需要排查时核对当前处理的是哪份订阅
+  if (Array.isArray(config.proxies)) {
+    config.proxies = config.proxies.filter((item) =&gt; {
+      return item &amp;&amp; item.name &amp;&amp; !/剩余流量|套餐到期|官网地址/.test(item.name);
+    });
+  }
+  return config;
+}</code></pre>
+        </section>
+        <section class="prose-section" id="sub-config-details">
+          <h2>配置文件加载优先级与右键菜单常用功能说明</h2>
+          <p>在日常管理多份配置时，理解每项设置的作用域有助于避免规则冲突。Clash Verge Rev 的订阅卡片右键菜单集成了查看文件、编辑规则、编辑信息、打开所在目录以及更新等多种快捷入口，但其中有些操作属于临时查看，有些则会持久影响内核生成结果。</p><ul><li>使用与查看：使用菜单会把当前配置投入内核运行；查看菜单则让你以只读形式检查最终合并后的 YAML 内容，排障时对照它能一眼看清某条规则到底有没有生效。</li><li>编辑信息与更新选项：可修改卡片显示名、订阅源地址、用户代理标识、更新周期，以及勾选是否强制通过代理去拉取该订阅源。</li><li>单订阅关联 vs 全局扩展：全局 Merge 与全局 Script 会对所有被激活的订阅卡片生效，适合存放通用的办公直连规则；单订阅扩展则只绑定某一家机场，适合处理该家特有的策略组名称差异。</li><li>流量展示头解析：卡片上的已用流量和到期日期取决于机场服务器在 HTTP 响应头中是否规范返回 subscription-userinfo 字段，若显示为空通常只是机场未下发该元数据，不影响节点正常使用。</li></ul>
+        </section>
+        <section class="prose-section" id="sub-troubleshooting">
+          <h2>常见订阅拉取与解析故障解决</h2>
+          <p>订阅更新失败或弹出红色解析报错提示时，先别急着四处寻找第三方订阅转换网站，按照下列错误特征逐个核查往往就能立刻找到突破口。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>常见报错特征</th><th>最可能的底层原因</th><th>推荐处理办法</th></tr></thead><tbody><tr><td>HTTP 401 或 403 拒绝访问</td><td>订阅令牌已重置过期，或机场拦截了默认请求头</td><td>重新登录机场后台复制新链接，或核对 User-Agent 设置</td></tr><tr><td>Unexpected token 或 YAML 缩进错误</td><td>拉取到的是网页 HTML、Base64 字符串，或机场文件语法损坏</td><td>用浏览器无痕模式试开链接看返回内容是否为合法 YAML 文本</td></tr><tr><td>Connection timed out 请求超时</td><td>订阅域名在国内直连受阻，或本机开启了错误的上游代理</td><td>切换本地网络试拉取，或在有效备用节点下勾选通过代理更新</td></tr><tr><td>启用脚本后整个卡片无法激活</td><td>JavaScript 语法笔误，或脚本误删了被规则引用的策略组名称</td><td>先临时禁用新增脚本确认裸订阅正常，再到日志页定位脚本报错行</td></tr><tr><td>流量条数字长期不刷新</td><td>未启用自动更新，或机场接口限制频繁拉取缓存结果</td><td>右键手动点击更新一次，确认返回响应头是否包含最新用量数据</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="sub-security">
+          <h2>订阅链接安全与隐私保护注意事项</h2>
+          <p>订阅链接之所以危险，是因为任何拿到该完整 URL 的人都可以随时下载你的全套节点密码并消耗你的账户流量，甚至借此关联你的出口行为记录。因此，请坚决杜绝把真实订阅地址直接粘贴进搜索引擎、陌生微信群、公开 GitHub Gist 或来源不明的免费在线订阅转换站点。</p><p>当你发现自己不得不向他人发送截图寻求排错帮助时，务必先遮挡订阅地址中的 Token 参数、节点服务器域名以及 uuid 密钥字段。如果不慎将包含真实订阅的链接发出或上传到了公开网盘，应当第一时间登录机场控制面板执行重置订阅链接操作，让旧 URL 立刻失效，随后再回到 Clash Verge Rev 里替换新链接。</p>
+        </section>
+        <section class="prose-section" id="sub-summary">
+          <h2>总结</h2>
+          <p>高效管理 Clash Verge Rev 配置文件的核心原则只有两条：远端订阅只负责同步节点与基础规则，所有个人定制统一交给独立的 Merge 扩展配置或 JavaScript 扩展脚本维护。养成核对 HTTPS 来源、备注清晰卡片名、设定 24 小时合理更新周期以及绝不外泄订阅令牌的习惯后，即便同时管理多家机场订阅，切换起来也会清晰稳定。下一步可继续学习代理模式与规则模式实战，搞清楚每一笔流量是怎样被精确分流的。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>同一家机场的节点在旧电脑正常，导入新电脑的 Clash Verge Rev 却报错怎么办？</summary>
+              <p class="faq-answer">先对比两台电脑上所选用的 Clash Verge Rev 与内置 mihomo 核心版本是否一致，若新电脑是较旧版本则先升级客户端；其次检查是否不小心粘贴了另一份旧的通用格式链接；最后核对新电脑是否挂载了全局扩展脚本，脚本内若引用了不存在的策略组名字也会导致解析中断。</p>
+            </details>
+            <details class="faq-item">
+              <summary>我可以把机场的通用 Base64 链接直接改成 Clash 格式导入吗？</summary>
+              <p class="faq-answer">仅修改 URL 后缀字符并不能转换数据格式，能否输出 Clash YAML 完全取决于机场服务端接口是否支持。建议直接回机场后台复制专用订阅入口；若服务商确实只提供单格式，优先在本地可信工具链（例如内置本地 Sub-Store 的 Clash Party）中完成转换，避免把订阅交给陌生公网转换站。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我在扩展脚本里过滤掉了广告或到期提示节点后，规则匹配提示找不到节点？</summary>
+              <p class="faq-answer">因为许多机场的默认 YAML 会在 proxy-groups 策略组的 proxies 数组里同时引用那些提示节点名称。如果在 JS 脚本里只从顶层 proxies 删掉了节点本体，却没有同步清理 proxy-groups 里对应的引用字符串，mihomo 启动校验时就会报出引用缺失错误，需要一并做数组过滤处理。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/clash-verge-rev/install-first-launch/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Clash Verge Rev下载安装与首次启动完整指南</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/clash-verge-rev/proxy-modes-and-rules/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Clash Verge Rev代理模式及规则模式实战</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/clash-verge-rev/">Clash Verge Rev 详情页</a><a class="related-chip" href="../../../clients/clash-verge-rev/install-first-launch/">上一篇：下载安装与首次启动指南</a><a class="related-chip" href="../../../clients/clash-verge-rev/proxy-modes-and-rules/">下一篇：代理模式及规则模式实战</a><a class="related-chip" href="../../../clients/mihomo-party/">查看 Clash Party（内置 Sub-Store）</a><a class="related-chip" href="../../../clients/">返回全部客户端教程</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/clash-verge-rev/">← 返回 Clash Verge Rev 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Clash Verge Rev订阅导入与配置文件管理 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#sub-prepare">使用前准备：识别合法的 Clash 订阅格式</a></li><li><a href="#sub-env">适用环境与多订阅场景划分</a></li><li><a href="#sub-steps">详细操作步骤：导入、激活、刷新与覆写绑定</a></li><li class="toc-sub"><a href="#import-remote">第一步：粘贴并导入远程订阅</a></li><li class="toc-sub"><a href="#activate-profile">第二步：点击卡片激活并核对更新周期</a></li><li class="toc-sub"><a href="#bind-merge-script">第三步：创建并绑定扩展配置与扩展脚本</a></li><li><a href="#sub-example">实际操作示例：用 JS 扩展脚本前置内网直连规则</a></li><li><a href="#sub-config-details">配置文件加载优先级与右键菜单常用功能说明</a></li><li><a href="#sub-troubleshooting">常见订阅拉取与解析故障解决</a></li><li><a href="#sub-security">订阅链接安全与隐私保护注意事项</a></li><li><a href="#sub-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

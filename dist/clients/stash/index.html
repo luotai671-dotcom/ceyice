@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stash 评测与配置指南：Clash YAML 兼容、覆写磁贴与苹果多端同步 | 机场测一测</title>
+  <meta name="description" content="全面剖析 Stash 在 macOS、iOS 与 iPadOS 上的 Clash/mihomo 兼容引擎、Dashboard 状态磁贴、Override 覆写语法及 iCloud 跨端协同，厘清其与开源内核的功能差异。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/stash/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Stash 评测与配置指南：Clash YAML 兼容、覆写磁贴与苹果多端同步 | 机场测一测">
+  <meta property="og:description" content="全面剖析 Stash 在 macOS、iOS 与 iPadOS 上的 Clash/mihomo 兼容引擎、Dashboard 状态磁贴、Override 覆写语法及 iCloud 跨端协同，厘清其与开源内核的功能差异。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/stash/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stash 评测与配置指南：Clash YAML 兼容、覆写磁贴与苹果多端同步 | 机场测一测">
+  <meta name="twitter:description" content="全面剖析 Stash 在 macOS、iOS 与 iPadOS 上的 Clash/mihomo 兼容引擎、Dashboard 状态磁贴、Override 覆写语法及 iCloud 跨端协同，厘清其与开源内核的功能差异。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/stash/#webpage","url":"https://jichangceyice.homes/clients/stash/","name":"Stash 评测与配置指南：Clash YAML 兼容、覆写磁贴与苹果多端同步 | 机场测一测","description":"全面剖析 Stash 在 macOS、iOS 与 iPadOS 上的 Clash/mihomo 兼容引擎、Dashboard 状态磁贴、Override 覆写语法及 iCloud 跨端协同，厘清其与开源内核的功能差异。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Stash","item":"https://jichangceyice.homes/clients/stash/"}]},{"@type":"Article","headline":"Stash：完整使用手册、配置指南与独立教程库","description":"全面剖析 Stash 在 macOS、iOS 与 iPadOS 上的 Clash/mihomo 兼容引擎、Dashboard 状态磁贴、Override 覆写语法及 iCloud 跨端协同，厘清其与开源内核的功能差异。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/stash/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Stash 既然兼容 Clash YAML 配置，是不是直接内置了开源 mihomo 内核？","acceptedAnswer":{"@type":"Answer","text":"并不是。Stash 使用的是团队面向苹果生态独立开发的闭源商业引擎，只是在配置文件规范上高度兼容 Clash 与 mihomo 常见的 proxies、proxy-groups、rules 与 rule-providers 语法。这种设计带来更好的功耗控制、状态磁贴和苹果原生体验，但面对极少数刚刚发布的冷门内核专属扩展参数时，仍可能存在解析差异，遇到报错应先查阅官方 Wiki 确认字段支持范围。"}},{"@type":"Question","name":"在 Stash 里直接修改了远程订阅文件后，为什么下次自动更新就全没了？","acceptedAnswer":{"@type":"Answer","text":"远程订阅每次刷新都会用服务商服务器返回的最新 YAML 内容完整覆盖本地缓存文件，所以直接写进主订阅里的自定义规则一定会丢失。Stash 正确的长期维护方式是把个人分流、内网直连、DNS 调整和脚本统一写进独立的覆写文件（.stoverride），开启覆写后无论远程订阅更新多少次，软件都会在加载阶段自动把你的个性化改动无损叠加在订阅之上。"}},{"@type":"Question","name":"开启 Stash 的 iCloud 同步后，Mac 和 iPhone 之间配置冲突该如何排查？","acceptedAnswer":{"@type":"Answer","text":"当两台设备几乎同时编辑同一份覆写或长时间处于离线状态再联网时，iCloud 容器偶尔会产生旧版缓存滞留。建议只在一台主力设备上集中修改覆写与策略结构，修改完毕后等待数秒让上传完成，再打开另一台设备刷新配置文件列表。同时检查两端是否登录了相同的 iCloud 账户并且系统设置中已允许 Stash 访问云盘数据，避免把本地临时测试配置误当成同步模板。"}},{"@type":"Question","name":"Stash 首页的状态磁贴（Tiles）会不会显著增加手机耗电和内存负担？","acceptedAnswer":{"@type":"Answer","text":"一般只展示静态说明或低频脚本查询的轻量化磁贴开销很小，因为它们通常只在打开主面板或手动下拉刷新时才执行一次。但如果你添加了过多需要高频请求外部接口、解析大体积响应 JSON 或依赖常驻重写脚本的第三方磁贴，就可能拖慢界面打开速度并增加移动端负担。日常建议只保留两到三个真正高频查看的核心状态磁贴，其余调试类磁贴按需关闭即可。"}},{"@type":"Question","name":"同一个 Clash 订阅在电脑端 Clash Verge Rev 能用，导入 Stash 却提示解析失败怎么办？","acceptedAnswer":{"@type":"Answer","text":"先确认订阅链接返回的确实是合法 YAML 文本而非网页登录提示或 Base64 节点列表，再重点检查文件内是否包含了 Stash 尚未兼容的特殊传输参数或缩进语法错误。最稳妥的排查步骤是关闭全部第三方覆写文件后单独导入裸订阅，逐段定位报错行号；若确认是机场下发了过度激进的实验性内核字段，可在后台切换回通用 Clash 格式订阅后再行导入。"}},{"@type":"Question","name":"App Store 里的通用版 Stash 和独立 Stash Mac 桌面版有什么差别？","acceptedAnswer":{"@type":"Answer","text":"商店编号为 id1596063349 的通用版面向 iPhone、iPad、Apple TV、Apple Vision 以及搭载 Apple Silicon 芯片的 Mac 分发，授权与更新统一走 App Store 体系；而独立的 Stash Mac 原生桌面版额外覆盖了 Intel 处理器机型，并针对桌面工作流强化了进程级分流规则、菜单栏快捷键和局域网网关增强模式等能力。选购前宜先核对自身 Mac 芯片型号与是否需要进程规则，再对照 stash.wiki 的最新授权说明下单。"}},{"@type":"Question","name":"iPhone 上后台挂着 Stash 偶尔自动断流闪退，通常怎么压缩内存占用？","acceptedAnswer":{"@type":"Answer","text":"苹果对移动端 Network Extension 进程设有严格的内存上限，配置越臃肿越容易被系统静默回收。优化时建议优先把动辄数万行的 classical 混合规则集替换为按 domain 和 ipcidr 分类索引的精简规则集合，条件允许时选用压缩比更高的 mrs 格式；同时精简并发查询的 DoH、DoT 或 DoQ 上游 DNS 数量，并停用长期不用的重写脚本与 MITM 抓包规则，通常就能明显改善后台驻留稳定性。"}},{"@type":"Question","name":"使用 .stoverride 覆写时，怎样避免新增规则和原订阅里的同类配置打架？","acceptedAnswer":{"@type":"Answer","text":"覆写文件与基础订阅合并时默认采用字典递归合并策略，因此多层覆写同时修改 dns 或 rule-providers 容易造成字段互相覆盖。最佳实践是按功能拆分小型覆写，例如单独建一份内网直连覆写和一份 DNS 调优覆写，而不是把所有修改塞进同一文件；当确实需要彻底丢弃订阅自带的某一段集合时，可以在对应键名后显式声明 #!replace 指令，改完后务必查看加载日志确认最终生效顺序。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Stash</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">ST</span>
+        <span class="badge badge-primary">Clash/mihomo 兼容商业引擎</span>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Stash：完整使用手册、配置指南与独立教程库</h1>
+      <p class="page-lead">为苹果全生态打造的现代化规则代理客户端，以原生兼容 Clash YAML 配置体系、可视化仪表盘磁贴与无损覆写能力见长，大幅降低桌面与移动跨端迁移成本。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Stash 页面目录（移动端）">
+        <summary>客户端目录（展开 / 收起）</summary>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </details>
+        
+    
+    <section class="geo-card geo-card-review" aria-label="客户端核心信息直答卡">
+        <div class="geo-card-title">客户端直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>软件是什么</dt><dd>Stash 是一款面向苹果生态开发的闭源商业规则代理客户端，采用兼容 Clash 与 mihomo YAML 配置规范的独立引擎，内置节点管理、分流规则、脚本重写与状态磁贴看板。</dd></div><div><dt>公开核验事实</dt><dd>官方提供 iOS、iPadOS 与 macOS 原生客户端（另有 tvOS 与 visionOS 延伸支持）；支持 VLESS Reality、Hysteria 2、TUIC、WireGuard 与 Shadowsocks 等协议；具备 Override 覆写、Rule Set 与 iCloud 同步能力。</dd></div><div><dt>重点核查项</dt><dd>核查机场下发的 Clash/mihomo YAML 中是否包含 Stash 暂未支持的冷门扩展字段、覆写文件顺序是否互相覆盖 DNS 设定，以及开启 iCloud 同步后多端配置文件是否产生版本冲突。</dd></div><div><dt>整理依据</dt><dd>基于 Stash 官方文档站点（stash.wiki）协议与语法说明、App Store 商品页（id1596063349）兼容清单整理，核验日期为 2026-12-26。</dd></div><div><dt>待确认边界</dt><dd>引擎为闭源独立实现，未公开源码；App Store 各区域定价、家庭共享策略及个别新增传输扩展的兼容进度以官方 Wiki 与商店结算页实时信息为准。</dd></div></dl>
+      </section>
+    <article class="prose-panel" id="client-overview">
+      <section class="prose-section">
+        <h2>一、软件品牌介绍、定位发展与获取方式</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>客户端名称</dt><dd>Stash</dd></div>
+          <div><dt>维护状态</dt><dd><span class="ai-brand-status ai-brand-status--active">活跃维护</span></dd></div>
+          <div><dt>底层核心</dt><dd>Clash/mihomo 兼容商业引擎</dd></div>
+          <div><dt>授权与分发</dt><dd>闭源商业付费软件（App Store 一次买断，跨平台适用范围与定价以商店实时公示为准）</dd></div>
+          <div><dt>支持协议</dt><dd>Shadowsocks、Shadowsocks-2022、VMess、VLESS、Reality、Trojan、Hysteria、Hysteria 2、TUIC、WireGuard、SOCKS5、HTTP/HTTPS</dd></div>
+          <div><dt>官方入口</dt><dd><a href="https://stash.wiki" target="_blank" rel="noopener noreferrer nofollow">https://stash.wiki</a></dd></div>
+          <div class="ai-spec-full"><dt>支持的操作系统</dt><dd class="client-os-link-row"><a class="btn btn-outline btn-sm" href="../../clients/macos/">macOS客户端</a><a class="btn btn-outline btn-sm" href="../../clients/ios/">iOS客户端</a><a class="btn btn-outline btn-sm" href="../../clients/ipados/">iPadOS客户端</a></dd></div>
+        </dl>
+        <h3>1. 品牌介绍</h3>
+        <p>如果你在 Windows 或 Linux 桌面端长期使用 Clash Verge Rev、Mihomo Party 等基于 Clash YAML 体系的工具，切换到 iPhone、iPad 或 Mac 时往往最头疼如何把现成的策略组与规则原封不动搬过去。Stash 的诞生正是为了填补这一生态断层：它不必依赖外部订阅转换服务把配置翻译成另一种语法，而是直接读取标准的 YAML 配置文件，让同一套订阅地址和分流思路在桌面与移动端之间无缝流转。</p><p>与直接把开源内核套上简单界面的工具不同，Stash 选择以独立的原生商业引擎配合苹果设计规范重做体验。它的主面板不仅清晰展示实时上传下载速率、当前活跃连接与策略组选中状态，还引入了颇具辨识度的状态磁贴（Tiles）系统——用户可以在首页直观看到节点延迟概览、流量余量提示或自定义脚本返回的环境信息，既保留了极客可玩性，又让界面始终保持克制整洁。</p><p>在长期维护上，Stash 推崇以覆写（Overrides）代替直接修改远程订阅的做法。机场订阅通常每隔一段时间就会自动拉取更新，一旦把自定义规则写死在主文件里，更新后就会被全部抹除。把个人分流、DNS 调优、重写规则和脚本集中放进独立的覆写文件后，每次更新节点列表都能自动叠加个人设置，维护负担大幅减轻。</p>
+        <h3>2. 定位与发展情况</h3><p>Stash 切入的是 Clash YAML 生态与苹果原生系统之间的空白地带：早年 iPhone 与 iPad 上主流规则代理软件多采用 Surge 风格的 INI 分节配置，与桌面端广泛流行的 Clash YAML 语法相互割裂，导致跨端用户频繁依赖在线转换服务。Stash 自推出以来持续坚持独立闭源商业引擎路线，以 SwiftUI 原生交互贴近苹果设计语言，并逐步把 Override 覆写文件、Dashboard 状态磁贴、JavaScript 脚本扩展与 iCloud 多端同步整合进同一套工作流。近年来，开发团队又跟进扩展了 Apple Silicon Mac、独立 Stash Mac 桌面形态、tvOS 以及 visionOS 兼容适配，并同步支持 VLESS Reality、Hysteria 2 与 TUIC 等新协议特性。</p>
+        <h3>3. 系统版本与设备要求</h3><p>根据 App Store 商品页（id1596063349）与 Stash 官方 Wiki 公开要求，移动及通用商店版本需要 iOS 16.0 或更高版本、iPadOS 16.0 或更高版本，tvOS 需 17.0 及以上，并已适配 Apple Vision 设备；部分较新的界面过渡效果依赖 iOS 17 及以上系统。在 macOS 端需要明确区分两种形态：通过 App Store 直接安装的通用版本要求 macOS 13.0 及以上并搭载 Apple Silicon（M1 及后续芯片）；独立的 Stash Mac 原生桌面版则同时兼顾 Intel 与 Apple Silicon 架构，提供进程级规则路由、网关增强模式及菜单栏快捷控制等完整桌面特性。实际最低系统门槛与许可划分请以官方 Wiki 和商店实时页面为准。</p>
+        <h3>4. 官方下载与获取方式</h3><p>正版移动与通用版 Stash 仅通过非中国大陆地区的 App Store 发行（应用编号 id1596063349），下载前需使用本人持有且开启双重认证的非国区 Apple ID 登录 App Store 应用商店。切勿将任何网页兜售或免费共享的陌生账户登录至系统设置顶部的 iCloud 栏位，以免触发远程锁机或导致相册与通讯录泄露。购买时请留意核对开发者标识与 stash.wiki 官方指引；若在 macOS 上需要使用进程分流或 Intel 芯片支持，请对照官方 Wiki 说明了解独立 Stash Mac 与商店版之间的授权范围差异。切忌从第三方破解站下载来源不明的描述文件或篡改版安装包。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-capabilities">
+      <section class="prose-section">
+        <h2>二、核心功能解析、协议兼容与 DNS / TUN 机制</h2>
+        <div class="ai-feature-list">
+          
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">01</span>原生兼容 Clash YAML 与规则集体系</h3>
+                <p>直接支持 proxies、proxy-groups、rules 与 rule-providers 等核心 YAML 配置段，大多数服务商提供的 Clash 或 mihomo 标准订阅链接都能直接导入运行。配合基于域名的规则集按需拉取，既避免手动逐条维护规则列表，也减少无谓的第三方订阅转换隐私暴露风险。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">02</span>可视化仪表盘与可定制状态磁贴</h3>
+                <p>Dashboard 页面把连接健康度、流量趋势图、快捷模式开关与策略切换聚合在一个符合苹果操作直觉的卡片布局里。借助磁贴机制，用户还能通过轻量脚本把外部状态检测或当前网络环境卡片直接固定在首页，方便一眼确认出口与分流状态是否符合预期。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">03</span>无损覆写架构保护个性化配置</h3>
+                <p>Overrides 机制允许在不篡改远程订阅原始内容的前提下，按规则叠加额外节点、前置直连域名、自定义 DNS 上游或 HTTP 重写脚本。多份覆写文件支持按顺序启用或单独停用，当某条新增规则引发网页异常时，只需拨动对应开关就能瞬间排查根因。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">04</span>iCloud 跨设备配置协同与现代协议覆盖</h3>
+                <p>依托苹果原生的 iCloud 容器同步能力，在一台设备上编辑好的覆写规则、脚本资源与订阅偏好可以自动推送到其余已登录同一账户的 Mac、iPhone 与 iPad。协议端也保持着积极的更新节奏，覆盖 VLESS 加 Reality、Hysteria 2、TUIC 与 WireGuard 等主流现代传输。</p>
+              </div>
+        </div>
+        <h3>平台兼容与发行形态</h3>
+        <p>Stash 对 iOS、iPadOS 与 macOS 均提供了原生架构适配，在配备 Apple Silicon 芯片的 Mac 上运行高效，菜单栏图标与主窗口切换流畅。iPadOS 端充分利用宽屏优势展开多栏策略与连接明细，支持外接键盘快捷键浏览日志。在系统网络接管层，macOS 可视场景选择系统代理或增强模式虚拟网卡，iOS 与 iPadOS 则遵循标准网络扩展机制运行；此外官方 Wiki 也注明其已延伸支持 tvOS 与 visionOS 等苹果衍生终端，但不同端之间的购买与可用性应以对应商店页为准。</p>
+        <h3>VLESS 等协议兼容情况</h3><p>尽管引擎闭源且独立编写，Stash 对主流现代代理协议的跟进较为积极。除经典的 Shadowsocks、VMess、Trojan、SOCKS5 与 HTTP/HTTPS 外，已原生涵盖 Shadowsocks-2022、VLESS（含 VLESS-TCP-REALITY 及相关 TLS/SNI 参数）、Hysteria、Hysteria 2（支持端口跳跃、ECN 与 Salamander 等混淆选项）、TUIC 以及 WireGuard，官方 Wiki 还陆续收录了对 AnyTLS、NaiveProxy 等协议的支持记录。需要注意的是，它并非直接打包开源 mihomo 核心，因此遇到上游内核刚刚引入的冷门实验性传输参数时，仍可能出现忽略字段或解析报错，应优先对照 stash.wiki 实时兼容表逐项核查。</p>
+        <h3>代理模式与分流规则</h3><p>Stash 延续了清晰的规则、全局与直连三种运行模式，日常使用应长期保持规则模式以兼顾国内访问速度与流量节约。规则引擎除支持常规 DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD 与 IP-CIDR 条目外，更鼓励借助 rule-providers 按需加载远程规则集合。其中 behavior 选项区分 domain、ipcidr 与 classical 三类：前两者针对纯域名与纯网段做了专门索引优化，匹配速度更快且内存占用更低，IP 类规则配合 no-resolve 可避免不必要的本地预解析。若需在远端订阅之上补充内网直连或特定软件规则，应新建独立 .stoverride 覆写文件，必要时使用 #!replace 指令整体替换对应键值而非直接修改原配置。</p>
+        <h3>DNS 设置与解析策略</h3><p>Stash 内置 DNS 服务并兼容 enhanced-mode 下的 fake-ip 与 redir-host 两种增强模式。fake-ip 模式（默认常见网段 198.18.0.1/16）能以虚拟地址快速应答应用域名查询，减少首包等待并在真正发起连接时依据规则决定远端解析，但必须配合完善的 fake-ip-filter 跳过名单（例如 *.lan、STUN 域名与内网私有域），否则路由器后台、企业内网或部分依赖真实 IP 的应用可能异常。上游配置方面，宜合理划分 nameserver 与 fallback，避免盲目堆砌过多 DoH、DoT 或 DoQ 上游地址——Stash 官方文档明确提醒并发加密 DNS 请求会明显抬升移动端的内存与耗电开销。</p>
+        <h3>系统代理与 TUN 功能说明</h3><p>在 macOS 上，Stash 提供系统代理与增强模式（Enhanced Mode）两类流量接管思路：系统代理只影响主动遵守操作系统 HTTP/SOCKS 设置的浏览器及常规应用，对局域网设备与内网通信干扰极小；增强模式通过虚拟网卡接管系统级 TCP 与 UDP 流量，能够覆盖终端命令行、Docker 工具以及忽略系统代理的桌面软件，但开启时应预先在跳过名单或直连规则里放行局域网与公司内网网段，并留意退出软件前还原状态。iOS 与 iPadOS 则受限于苹果沙盒与 Network Extension 框架，统一以虚拟网络接口方式承接流量，并受系统对后台扩展的严格内存上限约束。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-operations">
+      <section class="prose-section">
+        <h2>三、安装启动、订阅管理、备份安全与故障排查</h2>
+        <h3>安装与首次启动步骤</h3>
+        <ol class="ai-tutorial-steps">
+          
+              <li>
+                <h3>核对商店信息并完成正版下载</h3>
+                <p>通过非中国大陆地区 App Store 搜索 Stash 或直达应用 ID 1596063349 完成一次买断下载。在 Mac 与移动设备上使用同一个自持账户即可统一管理后续更新与 iCloud 数据容器。</p>
+              </li>
+              <li>
+                <h3>直接导入 Clash 兼容格式订阅链接</h3>
+                <p>打开应用后进入配置页面，点击添加按钮并选择从 URL 下载，粘贴机场后台提供的 Clash YAML 订阅地址。建议同时开启合理的自动更新间隔，并先检查语法校验提示确认无解析报错。</p>
+              </li>
+              <li>
+                <h3>按需添加覆写文件隔离自定义规则</h3>
+                <p>如果需要在默认订阅之外补充办公内网直连、特定域名走指定策略组或精简 DNS 配置，前往覆写标签页创建本地或导入经过核验的远程覆写文件，并确认其启用状态处于开启位置。</p>
+              </li>
+              <li>
+                <h3>配置运行模式与网络扩展权限</h3>
+                <p>回到首页将模式保持在规则模式，点击启动开关并按照系统提示授权创建 VPN 配置（macOS 首次启用增强模式时需按指引授权相关系统权限）。等待界面显示已连接并观察顶部速率指示是否活跃。</p>
+              </li>
+              <li>
+                <h3>通过策略页与连接明细核验分流效果</h3>
+                <p>在策略页面执行一次组内延迟测试并确认主力节点响应正常，随后打开连接日志访问一个国内网站和一个海外站点，检查二者是否分别命中直连与对应代理策略组，再开启 iCloud 同步备份至其他苹果设备。</p>
+              </li>
+        </ol>
+        <h3>订阅导入要点</h3><p>Stash 原生读取标准 Clash 与 mihomo 规范的 YAML 配置文件，大多数机场后台只要提供 Clash 订阅入口，便可直接复制链接并在配置列表中选择从 URL 导入。导入前应先核对链接返回的是完整 YAML 文本，而非网页登录提示或纯 Base64 节点列表；同时为远程订阅设置合理的自动更新间隔（如 12 小时或 24 小时），避免频繁拉取触发服务端限流。若多个机场需要合并或希望删减高倍率节点，优先利用本地工具处理，尽量减少将含个人鉴权 Token 的真实订阅地址上传至来路不明的公共在线转换网站，同时切勿直接手改托管订阅正文，所有个性化调整均应下沉至独立覆写文件。</p>
+        <h3>节点与配置管理</h3><p>在策略组与节点运维上，Stash 完整支持 select 手动选择、url-test 自动测速优选、fallback 故障自动回退以及 load-balance 负载均衡等策略组类型，用户也可通过 proxy-providers 配合外部节点池实现模块化引用。日常排查节点健康时，建议结合真实 URL 响应检测与首页活动连接明细共同判断，避免单凭一次低延迟数值断定特定流媒体或 AI 平台可用。面对节点数量庞大的订阅，可在本地覆写文件中按地区或用途收敛出精简策略组，既能减少手动翻找的耗时，也能避免后台并发测速在移动网络下造成不必要的流量消耗与电量流失。</p>
+        <h3>版本更新与配置备份</h3><p>客户端本体更新直接通过 App Store（或对应 Stash Mac 官方更新通道）完成。每次大版本升级前或准备大幅调整覆写规则时，建议先保留一份可正常工作的基线配置，并将自建的 .stoverride 覆写文件、本地规则集合与必要脚本归档至独立文件夹备份。依托苹果原生 iCloud 容器，登录同一账户的 Mac、iPhone 与 iPad 可以自动同步配置与覆写资源，但工程上应坚持“单机主改、等待上传、多端刷新”的习惯：不要在两台设备离线或同时编辑同一份覆写文件，以免触发旧缓存覆盖或产生同步冲突副本，排查前也可随时关闭第三方覆写回退至裸订阅验证。</p>
+        <h3>安全与隐私注意事项</h3><p>虽然 Stash 界面精致且原生支持 HTTPS 脚本重写、MITM 与 JavaScript 磁贴扩展，但开启高权限能力时务必保持最小必要原则。安装自签 CA 根证书并启用 MITM 只应针对明确需要调试的少数域名填写 hostname，绝不要使用全局通配符解密，以免破坏金融与社交应用的证书锁定安全机制或引入隐私暴露面。对于社区流传的第三方 .stoverride 覆写包与远程 JavaScript 脚本，导入前应审阅其 URL 来源与请求行为，避免授权不可信脚本读取响应体或外发节点信息；同时，闭源软件意味着普通用户无法自行审计内核源码，选用时应权衡生态便利性与开源透明度需求。</p>
+        <h3>常见故障排查思路</h3><p>排查 Stash 故障可遵循由浅入深的五步隔离法：首先核查订阅 URL 本身返回的是否为有效 YAML 且无缩进报错，优先关闭全部覆写文件以裸订阅测试启动；其次在官方 Wiki 对照检查机场是否下发了 Stash 尚未兼容的冷门协议参数；第三步检查规则模式是否误选为全局或直连，以及多层 .stoverride 中的 DNS 字段是否发生意外覆盖；第四步观察 iOS 后台是否因庞大 classical 规则集或过多加密 DNS 上游触发内存上限被系统回收，可改用精简 domain/ipcidr 规则集或 mrs 格式验证；最后在 macOS 上检查增强模式与企业 VPN、虚拟机网段是否冲突，并在异常退出后核验系统代理残余状态。</p>
+        <div class="ai-env-note"><strong>已知局限与迁移边界：</strong>尽管 Stash 兼容 Clash YAML 配置规范，但它并非直接内嵌开源 mihomo 内核二进制，而是独立编写的闭源商业实现。这意味着在遇到某些极新或高度小众的 mihomo 专属参数时，仍可能出现字段被忽略或行为存在微调的现象，复杂配置需对照官方 Wiki 的兼容清单核验。另一方面，多层覆写文件和脚本磁贴虽然强大，但若同时堆叠大量来源不明的第三方覆写，极易产生 DNS 设定互相覆盖、规则优先级混乱乃至内存占用偏高的问题。此外该软件只服务于苹果生态，若日常主力电脑是 Windows 或 Linux，则需配合其他兼容 YAML 的开源客户端协同使用。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="client-tutorials" aria-labelledby="client-tut-heading">
+      <div class="section-head">
+        <h2 id="client-tut-heading">四、独立教程文章目录（共 5 篇）</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核验日期：2026-12-26</span>
+      </div>
+      <p class="section-sub">点击下方任意篇目进入独立教程文章页阅读完整步骤、实操示例、配置说明、目录定位与上一篇/下一篇连续学习。</p>
+      <div class="client-tut-highlights">
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">热门教程（优先阅读）</div>
+                  <ul>
+                    <li><a href="../../clients/stash/install-and-clash-yaml-import/">Stash 安装核验与 Clash YAML 订阅无损导入全流程</a></li><li><a href="../../clients/stash/rules-overrides-and-policy-groups/">Stash 分流规则、Override 覆写与策略组编排指南</a></li>
+                  </ul>
+                </div>
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">最新教程（近期更新）</div>
+                  <ul>
+                    <li><a href="../../clients/stash/troubleshooting-and-backup/">Stash 常见故障分层排查、日志定位与配置备份回滚</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/stash/dns-memory-limit-and-tuning/">Stash DNS 解析调优与 iOS 后台内存上限压降实战</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/stash/tiles-scripts-and-apple-sync/">Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步</a><span class="mono client-tut-date">2026-12-26</span></li>
+                  </ul>
+                </div>
+        </div>
+      <div class="questions-grid">
+        
+    <a class="question-card" href="../../clients/stash/install-and-clash-yaml-import/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-STH1</span>
+        <span class="q-cat">第 1 篇 · 安装导入</span>
+      </div>
+      <h3 class="q-title">Stash 安装核验与 Clash YAML 订阅无损导入全流程</h3>
+      <p class="q-summary">面向从 Clash Verge Rev 或 Mihomo 生态迁入苹果设备的用户，拆解 Stash 正版商店下载核验、系统门槛对照、标准 YAML 订阅直导步骤、典型字段兼容排查与首次分流验证流程，帮助在 Mac、iPhone 与 iPad 上稳妥落地。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/stash/rules-overrides-and-policy-groups/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-STH2</span>
+        <span class="q-cat">第 2 篇 · 规则覆写</span>
+      </div>
+      <h3 class="q-title">Stash 分流规则、Override 覆写与策略组编排指南</h3>
+      <p class="q-summary">解决机场订阅每次刷新就冲掉自定义规则的痛点，系统讲解 Stash 中 Override 模块化覆写、rule-providers 的 domain/ipcidr/classical 选型以及四类策略组的合理分工，并给出办公与家庭内网分流示例。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/stash/tiles-scripts-and-apple-sync/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-STH3</span>
+        <span class="q-cat">第 3 篇 · 磁贴同步</span>
+      </div>
+      <h3 class="q-title">Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步</h3>
+      <p class="q-summary">聚焦 Stash 最具辨识度的两大原生体验——基于 JavaScript 的 Dashboard 状态磁贴与苹果 iCloud 多端配置协同。文章给出轻量状态探测磁贴配置示例、脚本权限边界控制及“单机主改”防冲突同步工作流。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/stash/dns-memory-limit-and-tuning/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-STH4</span>
+        <span class="q-cat">第 4 篇 · DNS调优</span>
+      </div>
+      <h3 class="q-title">Stash DNS 解析调优与 iOS 后台内存上限压降实战</h3>
+      <p class="q-summary">针对 Stash 在 iPhone 与 iPad 上偶发的息屏断流、内网域名打不开以及 DNS 解析延迟偏高问题，系统拆解 fake-ip 机制、上游分工策略与 rule-providers 瘦身技巧，给出经官方建议核对的精简 YAML 调优模板。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/stash/troubleshooting-and-backup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-STH5</span>
+        <span class="q-cat">第 5 篇 · 排障备份</span>
+      </div>
+      <h3 class="q-title">Stash 常见故障分层排查、日志定位与配置备份回滚</h3>
+      <p class="q-summary">提供一套面向真实运维场景的 Stash 排障与灾备手册：从订阅 YAML 解析报错、绿字测速却打不开网页、多层覆写规则撞车到 macOS 退出后代理残留断网，完整配套七项症状定位速查表、五层隔离复盘示例与按日期版本化的加密本地归档回滚策略。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+      </div>
+      <h3 class="ai-sub-group-title" style="margin-top:1.25rem;">所属系统综合 12 步实操长文（2 篇）</h3>
+             <div class="questions-grid">
+               
+    <a class="question-card" href="../../clients/ios/shadowrocket-stash-ios-guide/">
+      <div class="q-meta">
+        <span class="q-code">CY-CLI-IOS</span>
+        <span class="q-cat">系统综合指南</span>
+      </div>
+      <h3 class="q-title">iPhone 代理客户端指南：Shadowrocket 与 Stash 规则精简、内存红线与描述文件管理</h3>
+      <p class="q-summary">iOS 封闭的沙盒体系与严格的后台扩展内存上限，决定了 iPhone 上的代理调优重点与桌面端截然不同。本文围绕 Shadowrocket 与 Stash 两款常见商店应用，依其真实底部导航与配置页结构，详解官方商店核验、VPN 描述文件授权、订阅与覆写管理、规则精简防强杀、蜂窝与无线按需切换、DNS 排查及卸载善后。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/ipados/stash-shadowrocket-ipados-guide/">
+      <div class="q-meta">
+        <span class="q-code">CY-CLI-IPAD</span>
+        <span class="q-cat">系统综合指南</span>
+      </div>
+      <h3 class="q-title">iPadOS 大屏办公代理指南：Stash 与 Shadowrocket 适配台前调度、扩展坞有线网及分屏协作</h3>
+      <p class="q-summary">把 iPad 当作主力移动办公设备时，它面临的网络场景远比手机复杂：既要应对台前调度、分屏浏览与侧拉多窗口并发，又要频繁插拔外接显示器与 USB-C 扩展坞有线网卡。本手册针对 Stash 与 Shadowrocket 在 iPadOS 上的真实宽屏交互，讲解官方获取核验、配置导入与 iCloud 冲突防范、多窗口代理监控、局域网共享安全、DNS 排查及重置清理。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+    </a>
+             </div>
+    </section>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">五、专属常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Stash 既然兼容 Clash YAML 配置，是不是直接内置了开源 mihomo 内核？</summary>
+            <p class="faq-answer">并不是。Stash 使用的是团队面向苹果生态独立开发的闭源商业引擎，只是在配置文件规范上高度兼容 Clash 与 mihomo 常见的 proxies、proxy-groups、rules 与 rule-providers 语法。这种设计带来更好的功耗控制、状态磁贴和苹果原生体验，但面对极少数刚刚发布的冷门内核专属扩展参数时，仍可能存在解析差异，遇到报错应先查阅官方 Wiki 确认字段支持范围。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 Stash 里直接修改了远程订阅文件后，为什么下次自动更新就全没了？</summary>
+            <p class="faq-answer">远程订阅每次刷新都会用服务商服务器返回的最新 YAML 内容完整覆盖本地缓存文件，所以直接写进主订阅里的自定义规则一定会丢失。Stash 正确的长期维护方式是把个人分流、内网直连、DNS 调整和脚本统一写进独立的覆写文件（.stoverride），开启覆写后无论远程订阅更新多少次，软件都会在加载阶段自动把你的个性化改动无损叠加在订阅之上。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开启 Stash 的 iCloud 同步后，Mac 和 iPhone 之间配置冲突该如何排查？</summary>
+            <p class="faq-answer">当两台设备几乎同时编辑同一份覆写或长时间处于离线状态再联网时，iCloud 容器偶尔会产生旧版缓存滞留。建议只在一台主力设备上集中修改覆写与策略结构，修改完毕后等待数秒让上传完成，再打开另一台设备刷新配置文件列表。同时检查两端是否登录了相同的 iCloud 账户并且系统设置中已允许 Stash 访问云盘数据，避免把本地临时测试配置误当成同步模板。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Stash 首页的状态磁贴（Tiles）会不会显著增加手机耗电和内存负担？</summary>
+            <p class="faq-answer">一般只展示静态说明或低频脚本查询的轻量化磁贴开销很小，因为它们通常只在打开主面板或手动下拉刷新时才执行一次。但如果你添加了过多需要高频请求外部接口、解析大体积响应 JSON 或依赖常驻重写脚本的第三方磁贴，就可能拖慢界面打开速度并增加移动端负担。日常建议只保留两到三个真正高频查看的核心状态磁贴，其余调试类磁贴按需关闭即可。</p>
+          </details>
+          <details class="faq-item">
+            <summary>同一个 Clash 订阅在电脑端 Clash Verge Rev 能用，导入 Stash 却提示解析失败怎么办？</summary>
+            <p class="faq-answer">先确认订阅链接返回的确实是合法 YAML 文本而非网页登录提示或 Base64 节点列表，再重点检查文件内是否包含了 Stash 尚未兼容的特殊传输参数或缩进语法错误。最稳妥的排查步骤是关闭全部第三方覆写文件后单独导入裸订阅，逐段定位报错行号；若确认是机场下发了过度激进的实验性内核字段，可在后台切换回通用 Clash 格式订阅后再行导入。</p>
+          </details>
+          <details class="faq-item">
+            <summary>App Store 里的通用版 Stash 和独立 Stash Mac 桌面版有什么差别？</summary>
+            <p class="faq-answer">商店编号为 id1596063349 的通用版面向 iPhone、iPad、Apple TV、Apple Vision 以及搭载 Apple Silicon 芯片的 Mac 分发，授权与更新统一走 App Store 体系；而独立的 Stash Mac 原生桌面版额外覆盖了 Intel 处理器机型，并针对桌面工作流强化了进程级分流规则、菜单栏快捷键和局域网网关增强模式等能力。选购前宜先核对自身 Mac 芯片型号与是否需要进程规则，再对照 stash.wiki 的最新授权说明下单。</p>
+          </details>
+          <details class="faq-item">
+            <summary>iPhone 上后台挂着 Stash 偶尔自动断流闪退，通常怎么压缩内存占用？</summary>
+            <p class="faq-answer">苹果对移动端 Network Extension 进程设有严格的内存上限，配置越臃肿越容易被系统静默回收。优化时建议优先把动辄数万行的 classical 混合规则集替换为按 domain 和 ipcidr 分类索引的精简规则集合，条件允许时选用压缩比更高的 mrs 格式；同时精简并发查询的 DoH、DoT 或 DoQ 上游 DNS 数量，并停用长期不用的重写脚本与 MITM 抓包规则，通常就能明显改善后台驻留稳定性。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 .stoverride 覆写时，怎样避免新增规则和原订阅里的同类配置打架？</summary>
+            <p class="faq-answer">覆写文件与基础订阅合并时默认采用字典递归合并策略，因此多层覆写同时修改 dns 或 rule-providers 容易造成字段互相覆盖。最佳实践是按功能拆分小型覆写，例如单独建一份内网直连覆写和一份 DNS 调优覆写，而不是把所有修改塞进同一文件；当确实需要彻底丢弃订阅自带的某一段集合时，可以在对应键名后显式声明 #!replace 指令，改完后务必查看加载日志确认最终生效顺序。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-clients" aria-labelledby="related-clients-heading">
+      <div class="section-head">
+        <h2 id="related-clients-heading">六、相关客户端推荐</h2>
+        <a class="section-head-link" href="../../clients/">返回全部 17 款客户端 →</a>
+      </div>
+      <div class="client-grid client-grid--compact">
+        
+    <a class="client-card" href="../../clients/clash-verge-rev/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">CVR</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Clash Verge Rev</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 Windows、macOS 与 Linux 桌面的轻量化开源代理客户端，基于 Tauri 框架调度 mihomo 核心，提供订阅管理、配置覆写、系统代理与服务模式 TUN 接管能力。</p>
+      <p class="client-card-desc">基于 Tauri 与 mihomo 核心的开源桌面客户端，兼顾低内存占用、配置覆写脚本与三端统一操作体验，适合日常办公与开发。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/surge/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">SG</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Surge</span>
+            <span class="client-card-engine">Surge 商业网络调试引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">macOS</span><span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向开发者、网络工程师与重度极客的专业级网络调试与代理工具箱，集虚拟网卡接管、HTTPS 解密调试、模块化重写与跨公网设备直连（Ponte）于一体。</p>
+      <p class="client-card-desc">专业级苹果生态网络调试与代理工具箱，提供 Ponte 互联、MITM 抓包与模块机制，实行严格的跨平台分设备商业授权。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/shadowrocket/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">SR</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Shadowrocket</span>
+            <span class="client-card-engine">Shadowrocket 原生引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS（另支持 tvOS）</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 iPhone 与 iPad 用户的轻量级规则分流代理客户端，以广泛协议兼容、低内存占用与低学习门槛著称，适合作为苹果移动生态的日常主力或入门配置工具。</p>
+      <p class="client-card-desc">苹果移动生态轻量高性价比规则客户端，支持主流现代协议与订阅导入，需通过非国区账户获取并严防共享账户风险。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/mihomo-party/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">CP</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Mihomo Party（已更名 Clash Party）</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--rebranded">活跃维护（已更名 Clash Party）</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS（兼顾 Linux 包）</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>基于 Electron 构建的现代化 mihomo 桌面客户端（现已更名为 Clash Party），强调可视化配置控制、内置 Sub-Store 订阅管理与 WebDAV 多机同步体验。</p>
+      <p class="client-card-desc">原 Mihomo Party 已正式更名迁移为 Clash Party，底层调度开源核心，提供全可视化参数面板、本地订阅治理与多机云端同步。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>七、官方仓库与资料来源</h2>
+        <ul>
+          <li><a href="https://stash.wiki" target="_blank" rel="noopener noreferrer nofollow">Stash 官方文档 Wiki</a> — 查阅 YAML 配置兼容性说明、Override 覆写语法、磁贴开发规范及现代协议支持清单的一手权威来源。</li><li><a href="https://apps.apple.com/us/app/id1596063349" target="_blank" rel="noopener noreferrer nofollow">App Store 官方商品页（Stash）</a> — 核实支持的苹果设备系统要求、版本更新历史、家庭共享政策与所在地区的实时官方定价。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 核验整理。下载开源安装包请务必核对官方发布仓库与校验和，非国区 App Store 购买软件切勿在系统 iCloud 主账户登录陌生共享账号。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端教程中心">
+      <h2>返回客户端教程中心</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../clients/">返回客户端导航首页（17 款）</a>
+        <a class="btn btn-outline" href="../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../clients/ios/">iOS客户端</a><a class="btn btn-outline" href="../../clients/ipados/">iPadOS客户端</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Stash 页面目录">
+        <p class="page-toc-title">客户端目录</p>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

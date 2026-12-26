@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayNG 安卓使用与分应用代理指南｜Xray-core 开源客户端 - 机场测一测</title>
+  <meta name="description" content="全面介绍 v2rayNG 官方 Android 开源客户端，覆盖 arm64-v8a APK 校验、订阅分组导入、VpnService 分应用绕过、私人 DNS 冲突排查与国产 ROM 保活设置。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayng/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayNG 安卓使用与分应用代理指南｜Xray-core 开源客户端 - 机场测一测">
+  <meta property="og:description" content="全面介绍 v2rayNG 官方 Android 开源客户端，覆盖 arm64-v8a APK 校验、订阅分组导入、VpnService 分应用绕过、私人 DNS 冲突排查与国产 ROM 保活设置。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayng/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayNG 安卓使用与分应用代理指南｜Xray-core 开源客户端 - 机场测一测">
+  <meta name="twitter:description" content="全面介绍 v2rayNG 官方 Android 开源客户端，覆盖 arm64-v8a APK 校验、订阅分组导入、VpnService 分应用绕过、私人 DNS 冲突排查与国产 ROM 保活设置。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayng/#webpage","url":"https://jichangceyice.homes/clients/v2rayng/","name":"v2rayNG 安卓使用与分应用代理指南｜Xray-core 开源客户端 - 机场测一测","description":"全面介绍 v2rayNG 官方 Android 开源客户端，覆盖 arm64-v8a APK 校验、订阅分组导入、VpnService 分应用绕过、私人 DNS 冲突排查与国产 ROM 保活设置。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayNG","item":"https://jichangceyice.homes/clients/v2rayng/"}]},{"@type":"Article","headline":"v2rayNG：完整使用手册、配置指南与独立教程库","description":"全面介绍 v2rayNG 官方 Android 开源客户端，覆盖 arm64-v8a APK 校验、订阅分组导入、VpnService 分应用绕过、私人 DNS 冲突排查与国产 ROM 保活设置。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayng/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 GitHub 下载 v2rayNG 时，那么多 APK 文件应该选哪一个？","acceptedAnswer":{"@type":"Answer","text":"绝大多数近几年生产的智能手机与平板都采用 64 位 ARM 处理器，直接选择文件名包含 arm64-v8a 的官方 APK 即可，安装包更精简且运行效率正常。仅极少数非常老旧的 32 位安卓设备才需要选用 armeabi-v7a，而安卓模拟器通常对应 x86_64。若实在无法判断硬件架构，可退而求其次选择 universal 通用包，同时务必核对发布仓库为 2dust/v2rayNG 官方源。"}},{"@type":"Question","name":"为什么 v2rayNG 列表里节点延迟显示绿字，打开浏览器却还是连不上？","acceptedAnswer":{"@type":"Answer","text":"基础的 TCP Ping 测速只验证了本地到节点入口端口能否建立三次握手，无法保证后端出站、认证校验和 DNS 解析都正常。建议在右上角菜单改用测试全部配置真连接，通过真实 HTTP 请求检验端到端连通性。若真连接仍超时，再核查手机系统时间是否误差过大（会影响 TLS 与部分协议校验），以及是否误启用了无法解析的第三方私人 DNS。"}},{"@type":"Question","name":"使用 v2rayNG 时手机里的网银、微信或外卖软件加载变慢怎么设置？","acceptedAnswer":{"@type":"Answer","text":"最有效的办法是启用分应用代理并配合绕过大陆路由。在设置中打开分应用代理开关，将日常仅需国内网络的银行、政务、地图、快递和本地音视频应用勾选排除（黑名单模式），同时确认路由规则处于绕过局域网及大陆地址状态，并定期在资产文件管理界面更新内置的 geoip.dat 与 geosite.dat 规则文件，这样既提速又降低账号风控概率。"}},{"@type":"Question","name":"安卓手机锁屏一会儿 v2rayNG 就自动断开，该如何防止被后台杀掉？","acceptedAnswer":{"@type":"Answer","text":"这是国产定制 ROM 严格的省电与内存回收机制所致。可在手机系统设置中找到 v2rayNG 的应用详情，把电池优化设为无限制或允许完全后台运行，同时开启自启动权限并在多任务界面为其加上锁定标记。若系统提供始终开启的 VPN 选项，可按需开启，但务必谨慎勾选阻止未经 VPN 的连接，以免节点临时维护或故障时整机完全失联。"}},{"@type":"Question","name":"机场只给了 Clash 订阅链接，能不能直接贴进 v2rayNG 更新节点？","acceptedAnswer":{"@type":"Answer","text":"不能直接解析。v2rayNG 基于 Xray-core 工作，接受的是通用节点分享链接汇总的 Base64 订阅、单条标准 URI 或合规 JSON 配置，无法识别 Clash YAML 的 proxies 与规则结构。遇到这种情况，请先在机场用户中心查找通用订阅或 V2Ray、Xray 专属入口；如确无提供，可考虑直接改用原生支持 YAML 的 FlClash，而不是冒险把链接交给不明第三方转换服务。"}},{"@type":"Question","name":"覆盖安装新版 v2rayNG 时提示签名冲突无法更新怎么办？","acceptedAnswer":{"@type":"Answer","text":"签名冲突通常是因为新旧两个 APK 来自不同构建渠道，例如旧版是从 F-Droid 或第三方搬运站安装的，而新版下载自 GitHub 官方标准发行页。不同渠道的打包签名密钥并不相同，Android 会强制拒绝覆盖安装。建议先完整记录或导出原有订阅分组与自定义路由规则，卸载来历不明或渠道不一致的旧版后，再重新安装官方仓库的统一渠道包。"}},{"@type":"Question","name":"Android 系统设置里的私人 DNS 会不会和 v2rayNG 冲突？","acceptedAnswer":{"@type":"Answer","text":"有较大概率冲突。Android 9 及以上系统的私人 DNS（DoT）会在系统层面强行加密接管 DNS 查询，如果它指向了在当前网络不可达或响应缓慢的外部解析主机，就容易导致 v2rayNG 内部的分流 DNS 策略失效，出现部分网站打不开或域名解析严重拖慢的现象。日常使用 v2rayNG 时建议将系统私人 DNS 改为自动或关闭，由客户端统一协调解析。"}},{"@type":"Question","name":"为什么导入 VLESS Reality 节点后总是握手失败或立即断流？","acceptedAnswer":{"@type":"Answer","text":"排查应优先聚焦在协议参数与系统环境两个维度：一方面确认当前 v2rayNG 版本较新且未误删或遗漏流控（xtls-rprx-vision）、uTLS 指纹、SNI 伪装域名、公钥（pbk）或 ShortId（sid）等关键字段，常见原因是从网页手动复制时漏了尾部字符；另一方面核对手机系统时钟误差是否在正常范围内，因为明显的时间偏移会直接导致 TLS 握手校验不通过。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">v2rayNG</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="client-icon-badge client-icon-badge--teal" aria-hidden="true">vNG</span>
+        <span class="badge badge-primary">Xray-core</span>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayNG：完整使用手册、配置指南与独立教程库</h1>
+      <p class="page-lead">v2rayNG 是 Android 平台历史悠久且活跃维护的开源代理客户端，基于 Xray-core 构建，专注于轻量化节点订阅管理、VpnService 全局接管与精细分应用绕过。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayNG 页面目录（移动端）">
+        <summary>客户端目录（展开 / 收起）</summary>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </details>
+        
+    
+    <section class="geo-card geo-card-review" aria-label="客户端核心信息直答卡">
+        <div class="geo-card-title">客户端直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>软件是什么</dt><dd>由 2dust 持续维护的 Android 端开源代理客户端，直接围绕 Xray-core 构建，支持导入主流分享链接、订阅分组与基础自定义路由规则。</dd></div><div><dt>公开核验事实</dt><dd>官方源码与发行安装包托管于 GitHub 2dust/v2rayNG，采用 GPL-3.0 开源许可，按处理器架构拆分 arm64-v8a、armeabi-v7a 等 APK 包发布。</dd></div><div><dt>重点核查项</dt><dd>核查安装包来源是否为官方 Release 并匹配手机架构、订阅格式是否为通用 Base64/节点链接、分应用代理与系统电池优化白名单是否正确设置。</dd></div><div><dt>整理依据</dt><dd>依据 2dust/v2rayNG 官方 GitHub 仓库、公开版本变更说明与 Android VpnService 机制核实。</dd></div><div><dt>待确认边界</dt><dd>不同品牌 Android 定制系统对后台 VpnService 进程的冻结与回收策略差异明显，实际耗电与断流恢复速度需结合具体机型系统版本实测。</dd></div></dl>
+      </section>
+    <article class="prose-panel" id="client-overview">
+      <section class="prose-section">
+        <h2>一、软件品牌介绍、定位发展与获取方式</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>客户端名称</dt><dd>v2rayNG</dd></div>
+          <div><dt>维护状态</dt><dd><span class="ai-brand-status ai-brand-status--active">活跃维护</span></dd></div>
+          <div><dt>底层核心</dt><dd>Xray-core</dd></div>
+          <div><dt>授权与分发</dt><dd>GPL-3.0 开源</dd></div>
+          <div><dt>支持协议</dt><dd>VLESS、Reality、VMess、Trojan、Shadowsocks / SS2022、Hysteria2（依版本核心组件支持）、WireGuard、SOCKS5 / HTTP</dd></div>
+          <div><dt>官方入口</dt><dd><a href="https://github.com/2dust/v2rayNG" target="_blank" rel="noopener noreferrer nofollow">https://github.com/2dust/v2rayNG</a></dd></div>
+          <div class="ai-spec-full"><dt>支持的操作系统</dt><dd class="client-os-link-row"><a class="btn btn-outline btn-sm" href="../../clients/android/">Android客户端</a></dd></div>
+        </dl>
+        <h3>1. 品牌介绍</h3>
+        <p>在 Android 开源代理工具阵营里，v2rayNG 几乎是绕不开的常青树。它没有追求花哨的动效仪表盘或复杂的多人订阅转换页面，而是把核心精力放在一件事上：稳定、轻量地把 Xray-core 的协议能力带到手机端。对于只需要快速导入节点、挑选延迟较低线路并在后台安静运行的使用者来说，v2rayNG 的安装包体积、内存占用和启动速度依然非常有竞争力。</p><p>它同样是检验机场节点协议兼容性的常用标尺。由于项目紧跟上游 Xray-core 迭代，每当 VLESS Reality、Flow 流控参数、分片设置或新版 TLS 指纹规范更新时，v2rayNG 往往是较早完成参数解析支持的移动端工具之一。当某条节点在复杂规则客户端中报错时，技术排查中常会用 v2rayNG 导入单条链接进行交叉验证，从而快速判断究竟是规则文件冲突还是节点本身异常。</p><p>不过，原生轻量也意味着它的界面偏工程化。若希望像 Clash 生态那样使用高度自动化的图标策略组、远端覆写脚本与可视化流量排行榜，FlClash 或 Surfboard 可能更贴合审美；而若追求可靠、透明、分应用粒度清晰且少踩花哨规则坑的日常主力工具，v2rayNG 至今仍是值得优先核查的开源选项。</p>
+        <h3>2. 定位与发展情况</h3><p>v2rayNG 最早由开发者 2dust 发起维护，初衷是在 Android 设备上提供轻量、直接的 V2Ray 核心图形控制台，与桌面端项目 v2rayN 形成生态呼应。随着社区主流核心从早期 V2Ray 逐步演进至 Xray-core，v2rayNG 也同步完成了底层内核迁移，并借助 Kotlin 与原生 Android 界面持续跟进 VLESS、XTLS-Reality、XHTTP 以及 SS2022 等新特性。近年来，该项目还持续优化了订阅分组模型、路由资产文件（geoip.dat 与 geosite.dat）独立更新能力、真连接测试流程以及按 CPU 架构和渠道（如 fdroid 与标准发行包）拆分的规范化构建。在部分同类安卓客户端停更或归档（如 NekoBoxForAndroid 于 2026 年 11 月 21 日归档）的背景下，v2rayNG 依然凭借克制的架构与稳定更新保持着极高的社区信任度。</p>
+        <h3>3. 系统版本与设备要求</h3><p>v2rayNG 面向 Android 操作系统运行，实际兼容下限会随发行版本与底层 AndroidX、Go 运行时编译目标调整，日常建议部署在 Android 8.0 及以上版本的智能手机或平板上，以获得更完善的 VpnService、通知渠道与 TLS 加密套件支持。处理器架构方面，近几年主流移动设备均为 64 位 ARM（arm64-v8a），极少数老旧机型为 32 位 ARM（armeabi-v7a），模拟器与部分特定平台则使用 x86_64。硬件资源门槛非常低，常规手机的运行内存与数十兆可用存储空间即可顺畅常驻；如需在软件内更新完整的路由资产文件，则预留额外存储空间。另外请务必保持系统时间自动网络同步，避免因本地时钟偏差超过协议容忍窗口而导致 VMess 或 TLS 握手校验失败。</p>
+        <h3>4. 官方下载与获取方式</h3><p>获取正版 v2rayNG 的首要可信渠道是开发者 2dust 托管在 GitHub 的官方仓库（github.com/2dust/v2rayNG）Releases 页面，若设备使用 F-Droid 生态也可核对官方同步发布的渠道构建。下载安装包前需逐字核验仓库所有者为 2dust、项目名为 v2rayNG，警惕搜索引擎竞价页、网盘转发链接以及号称内置高速节点的第三方修改版。进入发行页资产列表后，常规 64 位安卓手机优先选择文件名含 arm64-v8a 的 APK；无法判断处理器架构时可选用 universal 通用包但体积略大。下载完毕后，如发行说明附带校验摘要，建议用本地哈希工具比对 SHA-256；安装阶段安卓系统可能触发未知来源安装许可或 Google Play 保护机制提醒，确认文件源自官方仓库后再授权安装，不要盲目通过降级安装或覆盖非官方签名包来跳过校验报错。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-capabilities">
+      <section class="prose-section">
+        <h2>二、核心功能解析、协议兼容与 DNS / TUN 机制</h2>
+        <div class="ai-feature-list">
+          
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">01</span>Xray-core 紧跟上游与低开销运行</h3>
+                <p>v2rayNG 直接封装 Xray-core，并随版本同步刷新内置的 geoip.dat 与 geosite.dat 路由数据文件。在日常锁屏待机与多任务切换时，应用主体界面极少常驻重度渲染线程，仅保留系统要求的 VpnService 通知服务，对中低配安卓手机及老机型尤为友好。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">02</span>灵活的分应用代理与局域网绕过</h3>
+                <p>借助 Android 原生 VpnService 接口，v2rayNG 允许以白名单（仅代理勾选应用）或黑名单（绕过勾选应用）方式控制流量走向。将银行、政务、外卖与国内音视频软件加入绕过名单，并开启绕过局域网地址，可以明显减少本地投屏、校园网登录及风控弹窗干扰。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">03</span>多订阅分组、真连接测试与扫码导入</h3>
+                <p>客户端支持维护多组相互独立的机场订阅链接，并按组更新或清理过期节点。测试方面不仅提供基础 TCP 握手延迟探测，还支持真实连接测试（通过目标测试地址校验实际可用性与返回状态），帮助用户剔除“能 Ping 通但实际断流”的失效节点；同时支持剪切板批量导入与二维码扫描。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">04</span>按处理器架构拆分的官方透明发行</h3>
+                <p>GitHub Releases 明确区分 arm64-v8a、armeabi-v7a、x86_64 与通用 universal APK，同时提供 fdroid 与 play 等构建区分。使用者按当前手机架构选用对应的 arm64-v8a 安装包，既能缩短安装体积，又能降低来历不明分发站二次篡改的风险。</p>
+              </div>
+        </div>
+        <h3>平台兼容与发行形态</h3>
+        <p>v2rayNG 专为 Android 系统打造，覆盖主流 ARM64 智能手机、平板以及部分兼容标准 VpnService 接口的 Android TV 盒子（遥控器焦点操作体验偏基础）。对于近几年上市的绝大部分手机，直接选择官方 arm64-v8a APK 即可正常安装；仅极其老旧的 32 位设备需要选用 armeabi-v7a。在国产定制 ROM（如小米澎湃 OS、华为兼容框架、OPPO ColorOS、vivo OriginOS 等）上运行时，需重点处理三项系统策略：第一是关闭该应用的电池智能限制或设为无限制，避免息屏后核心被杀；第二是在系统设置中留意“私人 DNS（Private DNS）”是否指向第三方不可达地址，必要时改为自动或关闭以防 DNS 解析冲突；第三是在“始终开启的 VPN”选项中按需启用，但注意不要误勾选阻止未经 VPN 的连接，以免在机场节点维护时彻底断网。</p>
+        <h3>VLESS 等协议兼容情况</h3><p>依托紧密跟随上游的 Xray-core 引擎，v2rayNG 对 VLESS、XTLS-Reality（含 uTLS 指纹模拟、SNI、PublicKey、ShortId 与 xtls-rprx-vision 流控）、VMess、Trojan、Shadowsocks（含 SS2022 现代加密方式）、WireGuard 以及基础 SOCKS5 和 HTTP 协议均有良好的解析与握手支持。在传输层上，主流的 TCP、WebSocket、gRPC、HTTPUpgrade 以及新版逐步跟进的 XHTTP 参数均可直接由分享链接或自定义 JSON 载入。关于 Hysteria2 等基于 QUIC 的协议，需注意 v2rayNG 的原生支持进度取决于具体发行版本与附带核心组件能力，导入前建议对照当前 Releases 说明核实。若同一份订阅混杂多种前沿实验性传输参数导致个别节点无法识别，通常意味着安装包版本偏旧或服务商使用了非标准 URI 字段。</p>
+        <h3>代理模式与分流规则</h3><p>v2rayNG 的流量控制由系统级接管、分应用筛选与核心内置路由规则三层共同决定。在最外层，VPN 模式利用 Android VpnService 捕获被选中的应用流量，也可按需切换仅代理模式供支持手动配置本地端口的工具调用。中间层是分应用代理（Per-App Proxy），支持黑名单模式（绕过勾选的银行、政务与国内音视频软件）与白名单模式（仅代理勾选的浏览器、AI 工具等指定 App）。最内层则是 Xray-core 的路由规则引擎，客户端默认提供绕过局域网及大陆地址、全局代理与自定义规则集等多种模式，匹配顺序自上而下依次生效，高优先级的内网直连网段或特定域名屏蔽规则应排在兜底条目之前。规则依赖本地 geoip.dat 与 geosite.dat 数据库，定期刷新资产文件有助于避免新上线的国内 CDN 或域名被误判为海外流量。</p>
+        <h3>DNS 设置与解析策略</h3><p>Android 移动端最容易被忽视的网络故障点往往出在 DNS 协同层。v2rayNG 内部提供远程 DNS、国内直连 DNS、本地 DNS 开关以及 DomainStrategy 域名解析策略等参数，在常规绕过大陆场景下，国内域名应走就近的国内 DNS 上游以获取正确 CDN 节点，海外域名则宜经由远程加密上游通过代理隧道解析，避免出现域名污染或出口地区与解析结果错位。与此同时，Android 9 及以上系统原生自带私人 DNS（DoT）功能；若手机系统层强制指定了某个境外或不可达的 DoT 主机，而 v2rayNG 启动时 DNS 请求被系统接管绕行，就极易引发“节点绿字却打不开任何网页”或间歇性超时。日常使用中建议将系统私人 DNS 设为自动或关闭，由客户端统一管理分流解析，如需在特殊网络开启本地 DNS 或 FakeDNS 选项，也应先确认未干扰校园网认证或企业内网域名。</p>
+        <h3>系统代理与 TUN 功能说明</h3><p>与桌面端区分“系统代理”和“WinTun/TUN 虚拟网卡”不同，Android 平台受沙盒权限约束，没有类似 Windows 那样对全机通用的全局 HTTP 代理快捷开关，因此 v2rayNG 的主力接管机制是基于系统 VpnService API 建立虚拟隧道接口（TUN）。开启 VPN 模式后，系统状态栏会出现钥匙或 VPN 图标，除分应用代理排除的软件外，所有 TCP 与 UDP 流量都会被透明送入本地 Xray-core 处理，这也意味着单台安卓手机同一时刻通常只能维持一个活跃的 VpnService 应用（无法与企业 VPN 并行）。此外，v2rayNG 仍在设置中保留本地 SOCKS/HTTP 监听端口与允许局域网连接选项，供开发者抓包、仅代理模式或在同一信任 Wi-Fi/热点下临时为其他设备提供代理入口，但在公共无线网络下务必保持关闭局域网共享。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-operations">
+      <section class="prose-section">
+        <h2>三、安装启动、订阅管理、备份安全与故障排查</h2>
+        <h3>安装与首次启动步骤</h3>
+        <ol class="ai-tutorial-steps">
+          
+              <li>
+                <h3>从官方仓库核验并下载对应架构 APK</h3>
+                <p>访问 GitHub 的 2dust/v2rayNG Releases 页面，确认当前主流手机对应的 arm64-v8a 安装包名称并下载安装，切勿通过陌生下载站或聊天群转发文件获取所谓加速版。</p>
+              </li>
+              <li>
+                <h3>添加订阅分组并拉取节点列表</h3>
+                <p>打开左上角菜单进入订阅分组设置，新建分组后填入机场提供的通用订阅地址并保存；回到主界面点击右上角更新订阅，确认节点协议能被正确解析为完整列表。</p>
+              </li>
+              <li>
+                <h3>设置分应用代理与绕过大陆路由预设</h3>
+                <p>在设置中启用分应用代理，根据习惯把国内支付、地图、银行类应用设为绕过；随后在路由设置确认启用绕过局域网及大陆地址，并确保 geoip/geosite 资产文件处于较新状态。</p>
+              </li>
+              <li>
+                <h3>执行真连接测速并挑选稳定出口节点</h3>
+                <p>点击右上角菜单执行测试全部配置真连接，按延迟数值排序并优先选取能返回有效响应的节点；遇到单节点异常时可快速对照其他地区节点排除个别线路故障。</p>
+              </li>
+              <li>
+                <h3>授权 VpnService 并配置防杀后台白名单</h3>
+                <p>选中节点后点击右下角启动按钮，允许系统创建 VPN 连接请求；同时在手机应用管理中将该软件设为允许自启动与不受电池优化限制，确保长时间锁屏或切换 Wi-Fi 与蜂窝数据时自动重连。</p>
+              </li>
+        </ol>
+        <h3>订阅导入要点</h3><p>v2rayNG 原生识别的是标准单节点分享链接（如 vless://、vmess://、trojan://、ss:// 等 URI）汇集的 Base64 通用订阅，以及符合规范的完整 Xray JSON 配置文件，不能直接解析面向 Clash/mihomo 的 YAML 订阅链接。在订阅分组管理界面录入地址时，建议为不同机场建立独立分组并设置易辨识备注，勾选是否启用更新与合理的前置代理拉取策略。遇到服务商返回空白列表或提示解析失败时，首先回到用户中心确认是否误复制了 Clash 专用地址，其次检查订阅链接的 User-Agent 限制或尝试通过当前可用节点更新订阅。出于鉴权安全考量，尽量避免把含个人 Token 的订阅地址提交给来源不明的公共在线转换网站，更稳妥的做法是让机场提供原生通用订阅或改用直接支持 YAML 的客户端。</p>
+        <h3>节点与配置管理</h3><p>当订阅拉取了数十上百个节点时，可借助 v2rayNG 的分组切换标签、顶部搜索关键词与删除重复节点功能维持清单清晰。筛选可用出口时，应养成优先运行测试全部配置真连接的习惯，而不是仅看只测试 TCP 三次握手的基础延迟数值——后者在目标服务认证失败或线路中断时仍可能显示正常毫秒数。若个别节点在导入后出现字段异常，可通过编辑视图核对地址、端口、SNI、指纹与流控等关键字段，或者直接对照另一条同地区节点排查。此外，客户端支持导出单条节点分享链接或生成二维码，方便在受控的本人第二台移动设备间快速传递测试节点，但传递完毕后应注意清理系统剪贴板与临时截图。</p>
+        <h3>版本更新与配置备份</h3><p>升级 v2rayNG 时，最稳妥的方式是从同一官方 GitHub 仓库下载同渠道（例如之前装的是标准 GitHub 版就继续选标准版，不要混用 F-Droid 签名版）且匹配架构的新 APK 直接覆盖安装，这样既能保留既有订阅分组、路由规则与偏好设置，又避免因签名不一致导致系统拒绝更新。跨大版本升级或换机迁移前，建议先在客户端设置或备份入口将配置与自定义路由导出至本地安全目录，并另行确认能够从机场官网重新获取最新订阅地址。至于路由依赖的 geoip.dat 与 geosite.dat 资产文件，无需每次都等待软件发版，可以在软件内资产文件管理界面按需拉取较新版本，并注意在下载完成后清理手机下载目录中遗留的旧版 APK 文件。</p>
+        <h3>安全与隐私注意事项</h3><p>代理客户端直接承载用户的节点密钥、订阅鉴权 Token 与流量路由控制权，因此软件来源与运行时边界必须严加把关。第一，只信任官方 GitHub Release 或正规 F-Droid 频道，远离任何应用商店里名称相似但无开源仓库对应的闭源山寨版；第二，在系统设置中留意应用授权范围，常规使用不需要通讯录、位置或相册等无关权限；第三，如需开启允许局域网连接以配合同一网络下的测试设备，用完后务必及时关闭，防止在咖啡厅、机场或校园网中被同网段陌生设备扫描借用；第四，遇到故障向他人或社区求助前，务必将导出日志、节点配置截图中的服务器真实地址、UUID、密码、PublicKey 及订阅链接 Token 彻底脱敏处理，避免凭据被盗刷。</p>
+        <h3>常见故障排查思路</h3><p>当 v2rayNG 出现连上但无网、延迟全超时或锁屏断流时，建议按以下层次逐步收敛范围：先在主界面执行测试全部配置真连接，区分是当前单一节点故障还是全部节点受阻；若全部真连接失败，优先检查手机系统时间是否偏差过大、Wi-Fi 与蜂窝数据是否正常直连以及订阅是否已过期或流量耗尽；若真连接返回绿字但浏览器与 App 仍加载超时，重点核查 Android 系统私人 DNS 是否指向不可达主机、分应用代理是否误配置了白名单以及路由模式是否被误切为非预期项；若亮屏稳定而锁屏后迅速掉线，多半是国产定制 ROM 的后台省电冻结策略介入，需重新放行电池无限制与自启动；实在难以定位时，可打开软件内日志查看具体报错关键词（如握手被拒、域名解析超时或核心崩溃）后再做针对性调整。</p>
+        <div class="ai-env-note"><strong>已知局限与迁移边界：</strong>尽管 v2rayNG 以稳定实用著称，但它仍有几项客观边界值得提前了解。第一是订阅格式兼容性限制：它原生解析的是通用节点链接（如 VLESS/VMess/Trojan/SS 等 Base64 订阅）和 JSON 配置，无法直接读取 Clash/Mihomo 的 YAML 规则集订阅，遇到只提供 Clash 链接的服务商时需确认是否另附通用订阅地址，不建议盲目依赖来历不明的在线订阅转换站以免泄露 Token。第二是策略编排偏简洁：它不具备 Surge 或 Clash 那样高度可视化的多级故障转移策略组（如按应用自动测速切换特定地区落地），精细分流体验相对克制。第三是界面与提示对纯新手略有门槛，例如路由模式名称、真连接测试 URL 与资产文件更新均需手动理解。第四是安卓生态常见的假冒应用风险：应用商店与搜索引擎常出现名称高度相似的非官方山寨包，安装前务必核对开发者来源为 2dust 官方仓库。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="client-tutorials" aria-labelledby="client-tut-heading">
+      <div class="section-head">
+        <h2 id="client-tut-heading">四、独立教程文章目录（共 5 篇）</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核验日期：2026-12-26</span>
+      </div>
+      <p class="section-sub">点击下方任意篇目进入独立教程文章页阅读完整步骤、实操示例、配置说明、目录定位与上一篇/下一篇连续学习。</p>
+      <div class="client-tut-highlights">
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">热门教程（优先阅读）</div>
+                  <ul>
+                    <li><a href="../../clients/v2rayng/apk-verify-install-and-setup/">v2rayNG 官方 APK 校验、架构选择与首次启动初始化全流程</a></li><li><a href="../../clients/v2rayng/subscription-and-vless-reality/">v2rayNG 订阅分组导入、VLESS Reality 参数核验与真连接测速实战</a></li>
+                  </ul>
+                </div>
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">最新教程（近期更新）</div>
+                  <ul>
+                    <li><a href="../../clients/v2rayng/disconnect-fixes-and-backup/">v2rayNG 断流故障分层排查、配置备份升级与旧客户端迁移指南</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/v2rayng/private-dns-and-keepalive/">Android 私人 DNS 冲突排查与国产 ROM 后台保活调优指南</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/v2rayng/per-app-proxy-and-routing/">v2rayNG 分应用代理、绕过大陆路由规则与资产文件更新实操</a><span class="mono client-tut-date">2026-12-26</span></li>
+                  </ul>
+                </div>
+        </div>
+      <div class="questions-grid">
+        
+    <a class="question-card" href="../../clients/v2rayng/apk-verify-install-and-setup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-VNG1</span>
+        <span class="q-cat">第 1 篇 · 下载安装</span>
+      </div>
+      <h3 class="q-title">v2rayNG 官方 APK 校验、架构选择与首次启动初始化全流程</h3>
+      <p class="q-summary">面向 Android 新手与安全敏感用户，系统梳理 v2rayNG 官方仓库核验方法、CPU 架构与构建渠道区分、本地 SHA-256 校验步骤、侧载安全警告处理以及首次启动后的 VpnService 授权与基础参数核对流程，帮你避开山寨应用和签名冲突。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/v2rayng/subscription-and-vless-reality/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-VNG2</span>
+        <span class="q-cat">第 2 篇 · 订阅协议</span>
+      </div>
+      <h3 class="q-title">v2rayNG 订阅分组导入、VLESS Reality 参数核验与真连接测速实战</h3>
+      <p class="q-summary">梳理 v2rayNG 在机场订阅管理与现代协议导入时的完整流程，涵盖 Base64 通用订阅识别、多订阅分组维护、VLESS Reality 核心参数（flow、fp、sni、pbk、sid）核对、SS2022/Hysteria2 版本边界，以及基础 TCP 测速与真实 HTTP 连接测试的区别。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/v2rayng/per-app-proxy-and-routing/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-VNG3</span>
+        <span class="q-cat">第 3 篇 · 分应用路由</span>
+      </div>
+      <h3 class="q-title">v2rayNG 分应用代理、绕过大陆路由规则与资产文件更新实操</h3>
+      <p class="q-summary">聚焦 Android 日常分流痛点，系统拆解 v2rayNG 中 VpnService 分应用代理（黑名单绕过与白名单仅代理）的选择思路、内置路由模式与自定义规则书写顺序、geoip.dat 与 geosite.dat 资产文件更新方法，以及局域网投屏和银行 App 风控冲突解决。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/v2rayng/private-dns-and-keepalive/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-VNG4</span>
+        <span class="q-cat">第 4 篇 · DNS与保活</span>
+      </div>
+      <h3 class="q-title">Android 私人 DNS 冲突排查与国产 ROM 后台保活调优指南</h3>
+      <p class="q-summary">针对移动日常最磨人的两大暗坑——域名解析错位导致的假连接与息屏后 VpnService 被系统冻结回收，详述 Android 私人 DNS（DoT）协同治理、v2rayNG 内部 DNS 策略调校、国产定制 ROM 无限制电池与自启动设置，以及始终开启的 VPN 使用边界。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/v2rayng/disconnect-fixes-and-backup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-VNG5</span>
+        <span class="q-cat">第 5 篇 · 排障备份</span>
+      </div>
+      <h3 class="q-title">v2rayNG 断流故障分层排查、配置备份升级与旧客户端迁移指南</h3>
+      <p class="q-summary">面向日常维护与疑难排障，整理 v2rayNG 在无网、假绿字、Wi-Fi 与 5G 切换断流以及日志定位时的分层排查流程，说明如何规范备份订阅与自定义路由以应对跨版本升级或换机，并给出从 2026 年 11 月 21 日归档停更的 NekoBoxForAndroid 迁入 v2rayNG 的完整方案。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+      </div>
+      <h3 class="ai-sub-group-title" style="margin-top:1.25rem;">所属系统综合 12 步实操长文（1 篇）</h3>
+             <div class="questions-grid">
+               
+    <a class="question-card" href="../../clients/android/v2rayng-cmfa-android-guide/">
+      <div class="q-meta">
+        <span class="q-code">CY-CLI-AND</span>
+        <span class="q-cat">系统综合指南</span>
+      </div>
+      <h3 class="q-title">Android 客户端实用手册：v2rayNG 与 Clash Meta for Android 分应用代理及私人 DNS 排查</h3>
+      <p class="q-summary">Android 端代理体验深受硬件架构、定制 ROM 省电策略及系统私人 DNS 机制影响。本手册聚焦两款主流开源应用——v2rayNG 与 Clash Meta for Android（CMFA），结合它们真实的顶部菜单与卡片界面，讲解 APK 安全来源核验、订阅导入与更新、节点切换、分应用代理豁免、Wi-Fi 与 5G 切网排障以及彻底卸载清理。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+    </a>
+             </div>
+    </section>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">五、专属常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>在 GitHub 下载 v2rayNG 时，那么多 APK 文件应该选哪一个？</summary>
+            <p class="faq-answer">绝大多数近几年生产的智能手机与平板都采用 64 位 ARM 处理器，直接选择文件名包含 arm64-v8a 的官方 APK 即可，安装包更精简且运行效率正常。仅极少数非常老旧的 32 位安卓设备才需要选用 armeabi-v7a，而安卓模拟器通常对应 x86_64。若实在无法判断硬件架构，可退而求其次选择 universal 通用包，同时务必核对发布仓库为 2dust/v2rayNG 官方源。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么 v2rayNG 列表里节点延迟显示绿字，打开浏览器却还是连不上？</summary>
+            <p class="faq-answer">基础的 TCP Ping 测速只验证了本地到节点入口端口能否建立三次握手，无法保证后端出站、认证校验和 DNS 解析都正常。建议在右上角菜单改用测试全部配置真连接，通过真实 HTTP 请求检验端到端连通性。若真连接仍超时，再核查手机系统时间是否误差过大（会影响 TLS 与部分协议校验），以及是否误启用了无法解析的第三方私人 DNS。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 v2rayNG 时手机里的网银、微信或外卖软件加载变慢怎么设置？</summary>
+            <p class="faq-answer">最有效的办法是启用分应用代理并配合绕过大陆路由。在设置中打开分应用代理开关，将日常仅需国内网络的银行、政务、地图、快递和本地音视频应用勾选排除（黑名单模式），同时确认路由规则处于绕过局域网及大陆地址状态，并定期在资产文件管理界面更新内置的 geoip.dat 与 geosite.dat 规则文件，这样既提速又降低账号风控概率。</p>
+          </details>
+          <details class="faq-item">
+            <summary>安卓手机锁屏一会儿 v2rayNG 就自动断开，该如何防止被后台杀掉？</summary>
+            <p class="faq-answer">这是国产定制 ROM 严格的省电与内存回收机制所致。可在手机系统设置中找到 v2rayNG 的应用详情，把电池优化设为无限制或允许完全后台运行，同时开启自启动权限并在多任务界面为其加上锁定标记。若系统提供始终开启的 VPN 选项，可按需开启，但务必谨慎勾选阻止未经 VPN 的连接，以免节点临时维护或故障时整机完全失联。</p>
+          </details>
+          <details class="faq-item">
+            <summary>机场只给了 Clash 订阅链接，能不能直接贴进 v2rayNG 更新节点？</summary>
+            <p class="faq-answer">不能直接解析。v2rayNG 基于 Xray-core 工作，接受的是通用节点分享链接汇总的 Base64 订阅、单条标准 URI 或合规 JSON 配置，无法识别 Clash YAML 的 proxies 与规则结构。遇到这种情况，请先在机场用户中心查找通用订阅或 V2Ray、Xray 专属入口；如确无提供，可考虑直接改用原生支持 YAML 的 FlClash，而不是冒险把链接交给不明第三方转换服务。</p>
+          </details>
+          <details class="faq-item">
+            <summary>覆盖安装新版 v2rayNG 时提示签名冲突无法更新怎么办？</summary>
+            <p class="faq-answer">签名冲突通常是因为新旧两个 APK 来自不同构建渠道，例如旧版是从 F-Droid 或第三方搬运站安装的，而新版下载自 GitHub 官方标准发行页。不同渠道的打包签名密钥并不相同，Android 会强制拒绝覆盖安装。建议先完整记录或导出原有订阅分组与自定义路由规则，卸载来历不明或渠道不一致的旧版后，再重新安装官方仓库的统一渠道包。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Android 系统设置里的私人 DNS 会不会和 v2rayNG 冲突？</summary>
+            <p class="faq-answer">有较大概率冲突。Android 9 及以上系统的私人 DNS（DoT）会在系统层面强行加密接管 DNS 查询，如果它指向了在当前网络不可达或响应缓慢的外部解析主机，就容易导致 v2rayNG 内部的分流 DNS 策略失效，出现部分网站打不开或域名解析严重拖慢的现象。日常使用 v2rayNG 时建议将系统私人 DNS 改为自动或关闭，由客户端统一协调解析。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么导入 VLESS Reality 节点后总是握手失败或立即断流？</summary>
+            <p class="faq-answer">排查应优先聚焦在协议参数与系统环境两个维度：一方面确认当前 v2rayNG 版本较新且未误删或遗漏流控（xtls-rprx-vision）、uTLS 指纹、SNI 伪装域名、公钥（pbk）或 ShortId（sid）等关键字段，常见原因是从网页手动复制时漏了尾部字符；另一方面核对手机系统时钟误差是否在正常范围内，因为明显的时间偏移会直接导致 TLS 握手校验不通过。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-clients" aria-labelledby="related-clients-heading">
+      <div class="section-head">
+        <h2 id="related-clients-heading">六、相关客户端推荐</h2>
+        <a class="section-head-link" href="../../clients/">返回全部 17 款客户端 →</a>
+      </div>
+      <div class="client-grid client-grid--compact">
+        
+    <a class="client-card" href="../../clients/flclash/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--teal" aria-hidden="true">FC</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">FlClash</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span><span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>基于 Flutter 与 Material You 设计语言开发的跨平台 mihomo 客户端，在 Windows、macOS、Linux 与 Android 四端提供高度一致的仪表盘界面与 WebDAV 同步体验。</p>
+      <p class="client-card-desc">基于跨平台界面框架打造的四端统一代理客户端，兼顾随壁纸动态换色卡片设计、手机分应用绕过以及多设备加密同步体验。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/hiddify/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">HD</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Hiddify</span>
+            <span class="client-card-engine">hiddify-core / sing-box</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span><span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>基于 hiddify-core（扩展自 sing-box）与 Flutter 界面打造的六端统一代理客户端，主打极简一键连接、多格式订阅兼容及面向复杂网络环境的抗干扰调优参数。</p>
+      <p class="client-card-desc">基于 sing-box 扩展核心打造的六端统一开源客户端，主打极简一键连接、多格式订阅直导以及面向复杂弱网环境的抗干扰调优。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/sing-box/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">SB</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">sing-box</span>
+            <span class="client-card-engine">sing-box 原生通用核心</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span><span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向全平台与路由环境的通用开源代理核心，同时配套官方图形客户端矩阵（SFM、SFI、SFA）及 CLI 守护进程，以强类型 JSON 与二进制规则集实现低开销跨端调度。</p>
+      <p class="client-card-desc">全平台原生通用代理核心及官方 GUI 矩阵，覆盖六端与命令行透明网关部署，以低内存二进制规则集著称但配置门槛偏高。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/surfboard/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">SF</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Surfboard</span>
+            <span class="client-card-engine">Surfboard 原生引擎（兼容 Surge 配置语法）</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>Surfboard 是一款面向 Android 设备的规则代理客户端，采用兼容 Surge 语法的文本配置体系，内置清晰仪表盘、USB 热点共享分流支持与多种加密 DNS 预设。</p>
+      <p class="client-card-desc">兼容 Surge 规则语法的 Android 原生引擎代理客户端，兼具简洁仪表盘、USB 热点共享分流引导、加密 DNS 预设与广谱现代协议支持。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>七、官方仓库与资料来源</h2>
+        <ul>
+          <li><a href="https://github.com/2dust/v2rayNG" target="_blank" rel="noopener noreferrer nofollow">2dust/v2rayNG GitHub 仓库与发行页</a> — 官方开源代码、GPL-3.0 许可与区分 CPU 架构的签名 APK 下载来源。</li><li><a href="https://github.com/2dust/v2rayNG/wiki" target="_blank" rel="noopener noreferrer nofollow">2dust/v2rayNG Wiki 使用文档</a> — 收录订阅导入、分应用规则、自定义路由与资产更新等常见配置指引。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 核验整理。下载开源安装包请务必核对官方发布仓库与校验和，非国区 App Store 购买软件切勿在系统 iCloud 主账户登录陌生共享账号。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端教程中心">
+      <h2>返回客户端教程中心</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../clients/">返回客户端导航首页（17 款）</a>
+        <a class="btn btn-outline" href="../../clients/android/">Android客户端</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayNG 页面目录">
+        <p class="page-toc-title">客户端目录</p>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

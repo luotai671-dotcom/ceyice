@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surfboard 安卓安装与 Surge 风格配置导入指南｜机场测一测</title>
+  <meta name="description" content="详述 Surfboard 安卓客户端官方下载核验、Android 7.0+ 环境要求、闭源条款边界及 Surge 风格 MANAGED-CONFIG 托管配置导入步骤，附脱敏文本示例与报错排查。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/surfboard/install-and-surge-profile-import/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Surfboard 安卓安装与 Surge 风格配置导入指南｜机场测一测">
+  <meta property="og:description" content="详述 Surfboard 安卓客户端官方下载核验、Android 7.0+ 环境要求、闭源条款边界及 Surge 风格 MANAGED-CONFIG 托管配置导入步骤，附脱敏文本示例与报错排查。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/surfboard/install-and-surge-profile-import/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Surfboard 安卓安装与 Surge 风格配置导入指南｜机场测一测">
+  <meta name="twitter:description" content="详述 Surfboard 安卓客户端官方下载核验、Android 7.0+ 环境要求、闭源条款边界及 Surge 风格 MANAGED-CONFIG 托管配置导入步骤，附脱敏文本示例与报错排查。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/surfboard/install-and-surge-profile-import/#webpage","url":"https://jichangceyice.homes/clients/surfboard/install-and-surge-profile-import/","name":"Surfboard 安卓安装与 Surge 风格配置导入指南｜机场测一测","description":"详述 Surfboard 安卓客户端官方下载核验、Android 7.0+ 环境要求、闭源条款边界及 Surge 风格 MANAGED-CONFIG 托管配置导入步骤，附脱敏文本示例与报错排查。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Surfboard","item":"https://jichangceyice.homes/clients/surfboard/"},{"@type":"ListItem","position":4,"name":"CY-CT-SFB1","item":"https://jichangceyice.homes/clients/surfboard/install-and-surge-profile-import/"}]},{"@type":"Article","headline":"Surfboard 安卓安装核验与 Surge 风格托管配置导入教程","description":"详述 Surfboard 安卓客户端官方下载核验、Android 7.0+ 环境要求、闭源条款边界及 Surge 风格 MANAGED-CONFIG 托管配置导入步骤，附脱敏文本示例与报错排查。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/surfboard/install-and-surge-profile-import/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"可以从第三方软件站下载 Surfboard 的所谓汉化版或历史旧版吗？","acceptedAnswer":{"@type":"Answer","text":"不建议这样做。Surfboard 属于闭源软件，用户无法通过自行编译源码来审计安装包是否被植入后门或窃密脚本。第三方网站与网盘流传的魔改版不仅签名与官方不一致、无法平滑覆盖升级，还可能暗中替换默认分流规则或盗取托管配置中的鉴权令牌，始终应以 getsurfboard.com 与官方 GitHub Releases 为准。"}},{"@type":"Question","name":"为什么我在 Surge 上正常运行的脚本重写搬到 Surfboard 后没有生效？","acceptedAnswer":{"@type":"Answer","text":"虽然 Surfboard 高度兼容 Surge 的核心分节配置语法，但两者并不是同一份源码，在苹果平台专属模块、完整 JavaScript 重写与高权限 HTTPS 解密调试方面存在能力边界差异。迁移配置文件时应先剥离平台专属扩展并查阅官方手册核对字段支持清单，确保基础规则分流与节点调度正常稳定运行。"}},{"@type":"Question","name":"托管配置提示 interval 数值异常或更新过频应该怎么处理？","acceptedAnswer":{"@type":"Answer","text":"按照官方配置规范，MANAGED-CONFIG 头部的 interval 参数按秒计算，且最小允许值为 900 秒（即 15 分钟）。如果误把分钟数字填入或服务商模板写得过低，既容易触发告警，也会在移动网络下造成无谓的流量消耗与耗电。你可以向服务商反馈调整，或将其维持在 43200 秒（12 小时）至 86400 秒之间。"}},{"@type":"Question","name":"手机上已经安装了另一款代理工具，能不能同时开启 Surfboard？","acceptedAnswer":{"@type":"Answer","text":"不可以同时运行。Android 系统的安全机制限定同一时刻只能激活一个基于 VpnService 接口建立的虚拟隧道。如果强行启动 Surfboard，系统会自动断开此前正在工作的代理或部分企业 VPN。切换测试前建议先手动关闭旧软件开关并退出后台，以免旧路由或系统 DNS 状态滞留干扰验证结果。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/surfboard/">Surfboard</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SFB1</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Surfboard</span>
+        <span class="mono">CY-CT-SFB1</span>
+        <span>系列第 1 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Surfboard 安卓安装核验与 Surge 风格托管配置导入教程</h1>
+      <p class="page-lead">面向首次接触 Surfboard 的 Android 用户，系统拆解安装渠道核验、系统兼容前提、托管配置头部指令规则（含 interval 秒级下限）以及从苹果 Surge 配置迁移至安卓备用机时的字段删改实操，帮助你安全完成首次规则分流部署。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Surfboard 安卓安装核验与 Surge 风格托管配置导入教程 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备与许可边界确认</a></li><li><a href="#environment">适用环境与官方安装渠道核验</a></li><li><a href="#steps">从零安装到导入托管配置的详细操作步骤</a></li><li><a href="#example">实际操作示例：双持用户迁移精简 Surge 托管配置</a></li><li><a href="#config-notes">核心配置说明：MANAGED-CONFIG 与区块分工</a></li><li><a href="#troubleshooting">常见故障解决：格式报错、解析异常与空节点排查</a></li><li><a href="#security">安全注意事项与订阅隐私保护</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>Surfboard 官方部署与首次订阅导入操作指南，涵盖安装包来源核验、文本分节语法认知与托管配置自动更新配置方法。</dd></div><div><dt>适用前提</dt><dd>Surfboard 仅面向 Android 7.0 及以上系统分发，采用免费闭源个人许可，官方入口为 getsurfboard.com 与 GitHub 的 getsurfboard/surfboard 发行页，原生支持 Surge 风格分节配置。</dd></div><div><dt>核查重点</dt><dd>确认 APK 来自官方渠道且签名连贯、检查订阅格式是否为 Surge/Surfboard 纯文本而非 Clash YAML、核对 MANAGED-CONFIG 的 interval 是否以秒为单位且不低于 900。</dd></div><div><dt>整理依据</dt><dd>依据 getsurfboard.com 产品说明、manual.getsurfboard.com 官方手册及 Android VpnService 运行机制编写。</dd></div><div><dt>限制边界</dt><dd>各家机场后台对 Surge 与 Surfboard 模板字段的同步频率不同，若服务商下发了实验性传输字段仍需以实机解析日志为准。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备与许可边界确认</h2>
+          <p>在动手安装任何网络工具之前，明确软件定位与授权属性是避免后续踩坑的第一步。Surfboard 并非自带线路的代理服务商，它只是一套运行在本地安卓设备上的规则引擎前端，真正决定网络延迟、地区解锁和流量计费的仍是用户自行接入的节点订阅。因此，部署前需要确保手头已经备好有效的服务商后台账号，并且清楚对方是否提供兼容 Surge 或 Surfboard 格式的托管配置链接。</p><p>从合规与安全审计角度看，Surfboard 与常见的开源工具 v2rayNG、FlClash 有明显区别：它属于免费但闭源的专有应用。官方条款授予个人用户在合规安卓设备上使用的权利，并明确禁止逆向工程或提取源码。如果你所在的工作环境把源代码完全可审计列为硬性要求，或者你更习惯通用链接与 YAML 生态，建议提前对比本站的开源客户端档案再做取舍。</p><p>准备阶段还要顺手核对三项基础条件：确认设备系统时间处于自动同步状态，因为 TLS 与现代加密传输对时间偏差极度敏感；准备一份只读的记事本应用用于临时检查纯文本订阅头部是否合法；确认手机里未同时开启其他基于虚拟网卡接口的安全软件或企业移动办公隧道，避免稍后授权时互相抢占通道。</p><ul><li>确认机场后台提供 Surfboard 或 Surge 风格纯文本托管配置地址，而非仅提供 Clash YAML。</li><li>核对手机系统时间为网络自动校准，时区误差过大会直接引发握手失败。</li><li>提前记录旧客户端正在使用的关键自定义直连域名，便于稍后平稳衔接。</li><li>了解 Surfboard 为免费闭源个人许可软件，确认自己接受该安全审计边界。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与官方安装渠道核验</h2>
+          <p>Surfboard 官方明确要求设备运行 Android 7.0（Nougat）或更高版本，既涵盖主流手机和平板，也包含部分发行说明里标注的 Android TV 形态适配包。它不提供 Windows、macOS、Linux 或 iOS 客户端；如果用户同时使用苹果手机或电脑，通常需要把 Surfboard 作为安卓侧搭档，与苹果生态的 Surge 或 Stash 共享相似的纯文本规则心智。</p><p>下载渠道的纯净度直接关系到订阅链接与本机流量安全。建议始终从官方网站 getsurfboard.com 出发，沿官方指引前往 GitHub 的 getsurfboard/surfboard 发布页获取对应 APK 安装包。搜索引擎结果前排常夹杂第三方下载站或所谓汉化修改版，这类打包文件不仅可能捆绑广告，还存在擅自篡改默认规则、回传配置链接的风险。</p><p>在下载界面里，需要区分移动端主包（文件名常带有 mobile 版本号标记）与电视端安装包。若设备已安装过官方旧版，直接下载同源发行页的新版本覆盖安装即可保留现有配置文件；切勿混装来历不明的不同签名安装包，否则系统会强制要求卸载旧版，导致本地草稿与分应用列表一并清空。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>核验维度</th><th>官方规范要求</th><th>常见误区与核查要点</th></tr></thead><tbody><tr><td>操作系统</td><td>Android 7.0 及以上</td><td>更早的安卓老机型无法正常调用新版后台网络服务与界面组件</td></tr><tr><td>获取来源</td><td>getsurfboard.com 或官方 GitHub Releases</td><td>警惕网盘转发、第三方聚合市场及号称解锁特权的魔改安装包</td></tr><tr><td>软件许可</td><td>免费闭源（禁止逆向工程）</td><td>无法从源码自行编译验证，需依赖官方发行源与系统权限沙盒</td></tr><tr><td>包类型区分</td><td>Mobile 手机平板包 / TV 电视端包</td><td>日常手机切勿误装 TV 版，否则触控交互与菜单布局会出现不适</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>从零安装到导入托管配置的详细操作步骤</h2>
+          <p>下载完匹配的安装包后，按顺序完成安装授权与配置拉取。安卓系统默认拦截来自浏览器或文件管理器的未知应用安装请求，只需针对当前可信文件管理器临时放行安装权限，完成安装后随手收回该权限即可，没必要长期向所有应用敞开侧载通道。</p><p>初次启动 Surfboard 后，主界面结构相对直观：底部导航通常划分出仪表盘、配置页、策略或工具等核心入口。进入配置管理页面并选择添加远端配置前，先检查你复制的订阅地址是否以 https 开头，且确认没有前后多余空格或中文引号。如果机场后台同时提供了二维码，直接扫码导入可以降低移动端长链接粘贴出错的概率。</p><p>拉取成功后不要急着盲目开启连接，先点开刚导入的配置文件做一次快速体检：重点查看是否完整解析出 General、Proxy、Proxy Group 与 Rule 四个主区块，是否有任何红色警告提示语法未知或参数缺失。确认无误后返回仪表盘，勾选目标配置并点击启动按钮，在系统弹出的网络连接请求框中允许创建隧道。</p><ul><li>步骤一：通过官方渠道下载最新版 Mobile APK，安装完成后关闭浏览器的未知来源安装授权。</li><li>步骤二：登录机场用户中心，找到标注 Surfboard 或兼容 Surge 的订阅入口并复制完整链接。</li><li>步骤三：打开 Surfboard 配置页面，选择新增远端 URL 配置并粘贴地址，耐心等待首次拉取与解析结束。</li><li>步骤四：在配置详情中核验是否出现节点列表与代理分组，确认没有解析报错提示后再设为当前激活配置。</li><li>步骤五：切回首页点击连接开关并同意系统 VPN 授权，随后执行一次策略组测速以确认节点可用性。</li><li>步骤六：打开国内常用网站与海外测试站点，回到请求日志面板验证分流命中是否符合预期。</li></ul>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：双持用户迁移精简 Surge 托管配置</h2>
+          <p>假设一名读者日常主力机是 iPhone，长期使用 Surge 维护一套涵盖工作站点与常见海外工具的规则，近期新增一台 Android 备用机安装 Surfboard。如果直接把 iPhone 上的整份配置文件原样搬过来，里面往往混杂着苹果专属模块引用、JavaScript 脚本重写、MITM 证书声明以及桌面版调试开关，在安卓侧直接导入大概率会出现部分指令被忽略甚至解析终止。</p><p>更稳妥的做法是保留通用核心骨架，剥离平台专属扩展。首先把原文件中负责定时刷新的首行指令改为合法的托管配置格式，注意更新间隔以秒计算；其次在 General 区块中保留 DNS、局域网绕过与测速链接；接着把节点声明放进 Proxy，分组放进 Proxy Group，常规分流留在 Rule。下面是一份已经完全脱敏的最小可运行教学示例，用来帮助你对照核查机场下发文件的结构是否正确。</p><p>导入这份精简文本并启动后，我们可以先在手机上访问一个国内门户站，在仪表盘日志里应该看到该请求命中 GEOIP 直连策略；再访问海外示例域名，日志应清晰显示流量转入主选择组所指向的节点。确认两端基础体验打通后，再逐步把需要长期维护的规则片段补回即可。</p><pre class="code-block"><code>#!MANAGED-CONFIG https://example.com/sub/surfboard.conf interval=43200 strict=false
+
+[General]
+loglevel = notify
+ipv6 = false
+dns-server = system, 223.5.5.5
+encrypted-dns-server = https://9.9.9.9/dns-query
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, localhost, *.local
+proxy-test-url = http://www.gstatic.com/generate_204
+test-timeout = 5
+
+[Proxy]
+Demo-HK = ss, 203.0.113.10, 8388, encrypt-method=aes-128-gcm, password=REPLACE_ME
+Demo-SG = trojan, sg.example.net, 443, password=REPLACE_ME, sni=sg.example.net
+Demo-JP = vmess, jp.example.net, 443, username=00000000-0000-0000-0000-000000000000, tls=true, ws=true
+
+[Proxy Group]
+ProxySelect = select, AutoBest, Demo-HK, Demo-SG, Demo-JP, DIRECT
+AutoBest = url-test, Demo-HK, Demo-SG, Demo-JP, url=http://www.gstatic.com/generate_204, interval=300, tolerance=50
+
+[Rule]
+DOMAIN-SUFFIX, example.org, ProxySelect
+IP-CIDR, 192.168.0.0/16, DIRECT
+GEOIP, CN, DIRECT
+FINAL, ProxySelect</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>核心配置说明：MANAGED-CONFIG 与区块分工</h2>
+          <p>理解首行托管配置指令，是避免日后更新冲突的关键。Surfboard 沿用 Surge 的文本头部规范，以叹号开头的托管声明用于告诉客户端定期向哪个远端地址重新拉取文件。官方文档明确规定 interval 的计量单位为秒，且最低允许值通常为 900 秒；新手常犯的错误是照搬某些教程误把 60 当作分钟数填进去，结果触发异常告警或无意义地高频刷新订阅。</p><p>另一个容易被忽略的参数是 strict。当机场在文件头写入 strict=true 时，客户端会严格依据远端配置控制运行状态，尽量防止用户对托管文件做持久化手改，因为任何直接编辑都会在下一次周期更新时被全盘覆盖。如果你习惯针对公司内网添加几条本地专用规则，建议先复制一份独立副本进行调试，或者选用允许配合个人规则维护的模板结构。</p><p>配置文件内部采用方括号划分职责清晰的区块。General 管控日志等级、IPv6 开关、基础及加密 DNS 解析、局域网绕过名单和测速探针；Proxy 集中放置各个节点服务器参数，涵盖 VMess、Trojan、SS2022、VLESS 与 Reality、Hysteria2 等协议写法；Proxy Group 决定节点如何组合切换；Rule 则按从上到下的顺序逐条匹配流量去向。阅读机场模板时抓住这四个区块，就能快速分辨报错究竟出在参数格式还是分流逻辑。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>指令或区块</th><th>作用说明</th><th>初次部署注意事项</th></tr></thead><tbody><tr><td>interval</td><td>托管配置后台自动更新周期</td><td>单位为秒而非分钟，官方最低值 900，日常建议设为 43200 或 86400</td></tr><tr><td>strict</td><td>严格托管模式开关</td><td>设为 true 时本地改动会被远端刷新覆盖，不宜直接手改主文件</td></tr><tr><td>proxy-test-url</td><td>延迟探测访问的目标地址</td><td>选用轻量的 204 无内容响应接口可减少测速流量并提升准确度</td></tr><tr><td>skip-proxy</td><td>绕过代理层的地址与网段列表</td><td>务必保留回环地址与常见局域网段，避免影响路由器后台与投屏</td></tr><tr><td>[Rule] 顺序</td><td>自上而下依次判定流量走向</td><td>精确域名应置于宽泛后缀之前，GEOIP 与 FINAL 通常放在底部兜底</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：格式报错、解析异常与空节点排查</h2>
+          <p>初次导入时最常见的拦路虎，是把格式完全不同的订阅地址塞进了 Surfboard。部分主打新手体验的服务商默认复制按钮导出的是 Clash YAML 文件，或者是一长串经过 Base64 编码的通用节点列表，Surfboard 原生引擎无法识别这类结构，往往直接提示配置无效或读取不到节点。遇到这种提示时，首先用浏览器或安全文本环境确认订阅响应的真实内容开头，检查是否带有标准方括号区块。</p><p>第二种高频故障是网络拉取失败或返回空白文件。如果当前安卓设备本身处于未代理直连状态，而部分服务商的订阅域名在境内访问受阻或出现 DNS 污染，就会表现为一直转圈超时。此时可以核对手机是否能正常登录机场官网，确认订阅令牌是否因重置或套餐到期而失效，或者在可信网络环境下导出纯文本 .conf 文件后再通过本地导入方式载入。</p><p>如果配置导入顺利、节点列表完整且延迟测试显示数值，但打开浏览器依然提示无法连接，优先检查三个地方：一是手机系统时间与实际标准时间是否相差超过一分钟；二是新版本机场下发的特定协议字段（比如 Reality 公钥或新传输选项）是否存在拼写差异；三是当前激活的配置是否错把默认规则写成了 REJECT 或将代理组手动停留在了 DIRECT 上。</p><ul><li>提示格式错误或解析失败：先检查是否误用了 Clash YAML 或 Base64 通用订阅，再核查有无多余网页 HTML 登录提示。</li><li>导入后代理组里为空白：核对 [Proxy] 下的节点命名是否与 [Proxy Group] 引用的名称逐字一致（区分大小写与空格）。</li><li>测速显示正常但网页打不开：检查系统时间自动校准是否开启，并用日志视图核实请求实际落入的策略名。</li><li>含 iOS 扩展字段的旧文件报错：对照 manual.getsurfboard.com 删除不支持的苹果平台专属脚本或重写入口。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项与订阅隐私保护</h2>
+          <p>订阅 URL 本质上是携带个人鉴权令牌的钥匙，任何拿到完整链接的人都可以消耗你的套餐流量并获取节点列表。因此，当服务商后台暂未提供原生 Surfboard 订阅时，切勿随手把私密链接粘贴到搜索引擎找来的免费在线订阅转换网页中，因为第三方站点完全可能记录并转存这些请求地址。更安全的路径是直接联系服务商确认是否支持官方导出，或者退一步在安卓上改用原生支持该格式的开源客户端。</p><p>安装环节还要坚持两个最小化原则：不从社交群组或陌生网盘下载声称自带免费节点或去除了某些限制的修改版 Surfboard，也不长期保留浏览器和即时通讯软件的安装未知应用权限。对于闭源软件而言，官方渠道签名是验证包未被中途篡改的核心防线。</p><p>此外，首次截图求助论坛或技术群组排查语法报错时，务必先用马赛克或文本替换遮盖托管 URL 里的 token、服务器真实 IP、连接密码与 UUID 字段。脱敏后再公开求助，既能高效定位字段问题，也能避免账户凭据外泄。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>完成官方渠道核验、系统兼容确认以及 Surge 风格托管配置导入之后，Surfboard 已经具备稳定运行的基础条件。回看整个部署脉络，核心要点只有三项：只从可信官方发行源获取 APK、确保订阅文件符合分节纯文本规范并正确理解 MANAGED-CONFIG 的秒级更新机制，以及在启用前用仪表盘日志做一次国内直连与海外代理的双向核验。</p><p>如果你已经顺利跑通基础连接，下一步可以继续深入规划策略分组与高效分流规则，或者根据个人移动办公需求配置加密 DNS 与分应用绕过名单，让这台安卓终端在省电、安全与分流精准度之间达到更顺手的平衡。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>可以从第三方软件站下载 Surfboard 的所谓汉化版或历史旧版吗？</summary>
+              <p class="faq-answer">不建议这样做。Surfboard 属于闭源软件，用户无法通过自行编译源码来审计安装包是否被植入后门或窃密脚本。第三方网站与网盘流传的魔改版不仅签名与官方不一致、无法平滑覆盖升级，还可能暗中替换默认分流规则或盗取托管配置中的鉴权令牌，始终应以 getsurfboard.com 与官方 GitHub Releases 为准。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我在 Surge 上正常运行的脚本重写搬到 Surfboard 后没有生效？</summary>
+              <p class="faq-answer">虽然 Surfboard 高度兼容 Surge 的核心分节配置语法，但两者并不是同一份源码，在苹果平台专属模块、完整 JavaScript 重写与高权限 HTTPS 解密调试方面存在能力边界差异。迁移配置文件时应先剥离平台专属扩展并查阅官方手册核对字段支持清单，确保基础规则分流与节点调度正常稳定运行。</p>
+            </details>
+            <details class="faq-item">
+              <summary>托管配置提示 interval 数值异常或更新过频应该怎么处理？</summary>
+              <p class="faq-answer">按照官方配置规范，MANAGED-CONFIG 头部的 interval 参数按秒计算，且最小允许值为 900 秒（即 15 分钟）。如果误把分钟数字填入或服务商模板写得过低，既容易触发告警，也会在移动网络下造成无谓的流量消耗与耗电。你可以向服务商反馈调整，或将其维持在 43200 秒（12 小时）至 86400 秒之间。</p>
+            </details>
+            <details class="faq-item">
+              <summary>手机上已经安装了另一款代理工具，能不能同时开启 Surfboard？</summary>
+              <p class="faq-answer">不可以同时运行。Android 系统的安全机制限定同一时刻只能激活一个基于 VpnService 接口建立的虚拟隧道。如果强行启动 Surfboard，系统会自动断开此前正在工作的代理或部分企业 VPN。切换测试前建议先手动关闭旧软件开关并退出后台，以免旧路由或系统 DNS 状态滞留干扰验证结果。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <div class="prev-next-card is-empty"><span class="prev-next-label">← 上一篇</span><span class="prev-next-title">已是本系列第 1 篇</span></div>
+          <a class="prev-next-card is-next" href="../../../clients/surfboard/policy-groups-and-split-rules/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Surfboard 策略组编排与 Rule-Set / Domain-Set 分流实战</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/surfboard/">Surfboard 客户端档案</a><a class="related-chip" href="../../../clients/surfboard/policy-groups-and-split-rules/">策略组与分流规则进阶</a><a class="related-chip" href="../../../clients/surfboard/profile-backup-and-error-fixes/">配置文件备份与报错排查</a><a class="related-chip" href="../../../clients/surge/">Surge 客户端档案</a><a class="related-chip" href="../../../clients/android/">Android 客户端总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/surfboard/">← 返回 Surfboard 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/android/">Android客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Surfboard 安卓安装核验与 Surge 风格托管配置导入教程 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备与许可边界确认</a></li><li><a href="#environment">适用环境与官方安装渠道核验</a></li><li><a href="#steps">从零安装到导入托管配置的详细操作步骤</a></li><li><a href="#example">实际操作示例：双持用户迁移精简 Surge 托管配置</a></li><li><a href="#config-notes">核心配置说明：MANAGED-CONFIG 与区块分工</a></li><li><a href="#troubleshooting">常见故障解决：格式报错、解析异常与空节点排查</a></li><li><a href="#security">安全注意事项与订阅隐私保护</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

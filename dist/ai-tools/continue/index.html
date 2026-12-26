@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continue 指南：开源代码助手、Ollama 本地部署与 config.yaml 角色配置｜机场测一测</title>
+  <meta name="description" content="机场测一测解析 Continue（continue.dev）开源 IDE 插件的 config.yaml 配置语法、chat/autocomplete/embed 模型分工、Ollama 离线实践与排障要点。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/continue/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Continue 指南：开源代码助手、Ollama 本地部署与 config.yaml 角色配置｜机场测一测">
+  <meta property="og:description" content="机场测一测解析 Continue（continue.dev）开源 IDE 插件的 config.yaml 配置语法、chat/autocomplete/embed 模型分工、Ollama 离线实践与排障要点。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/continue/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Continue 指南：开源代码助手、Ollama 本地部署与 config.yaml 角色配置｜机场测一测">
+  <meta name="twitter:description" content="机场测一测解析 Continue（continue.dev）开源 IDE 插件的 config.yaml 配置语法、chat/autocomplete/embed 模型分工、Ollama 离线实践与排障要点。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/continue/#webpage","url":"https://jichangceyice.homes/ai-tools/continue/","name":"Continue 指南：开源代码助手、Ollama 本地部署与 config.yaml 角色配置｜机场测一测","description":"机场测一测解析 Continue（continue.dev）开源 IDE 插件的 config.yaml 配置语法、chat/autocomplete/embed 模型分工、Ollama 离线实践与排障要点。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程","item":"https://jichangceyice.homes/ai-tools/ai-coding/"},{"@type":"ListItem","position":4,"name":"Continue","item":"https://jichangceyice.homes/ai-tools/continue/"}]},{"@type":"Article","headline":"Continue：功能解析、使用教程与常见问题","description":"机场测一测解析 Continue（continue.dev）开源 IDE 插件的 config.yaml 配置语法、chat/autocomplete/embed 模型分工、Ollama 离线实践与排障要点。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/continue/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"网上很多 Continue 教程还在教改 config.json，现在应该用哪种配置格式？","acceptedAnswer":{"@type":"Answer","text":"现在官方主流标准已经统一迁移为位于用户目录的 config.yaml（macOS 与 Linux 在 ~/.continue/config.yaml，Windows 在 %USERPROFILE%\\.continue\\config.yaml），文件顶部通常声明 schema: v1。直接照抄早期博客里的旧版 JSON 片段很容易出现字段不识别或角色映射失效。最省心的做法是在插件侧栏点击齿轮图标直接打开当前版本生成的 YAML 模板修改。"}},{"@type":"Question","name":"为什么在 Continue 里最好把补全模型、对话模型和嵌入模型分开配置？","acceptedAnswer":{"@type":"Answer","text":"不同任务对模型的诉求完全相反：敲代码时的 autocomplete 要求极低延迟和顺畅跟手，通常适合体积小巧、专门针对代码续写微调过的轻量模型；chat 和 edit 则要求较强的逻辑推理与指令理解能力，需要更大规格的主力模型；而代码库语义索引依赖专门的 embed 向量模型。硬用同一颗大模型兼顾所有角色，只会造成打字补全卡到难以忍受。"}},{"@type":"Question","name":"用普通轻薄笔记本跑 Ollama 加 Continue 本地离线编程体验怎么样？","acceptedAnswer":{"@type":"Answer","text":"这完全取决于内存容量与期望管理。在只有 8GB 到 16GB 内存、没有高性能独立显卡的轻薄本上，运行 1.5B 左右的小参数量化补全模型通常还能勉强胜任基础语法和样板续写，但若强行拉起大参数对话模型做跨文件重构，不仅回复速度缓慢，还可能拖垮整个电脑的内存与风扇。如果业务合规允许，日常混搭“本地轻量补全 + 按需云端对话”体验会均衡得多。"}},{"@type":"Question","name":"修改完 config.yaml 后需要每次重启 VS Code 或 JetBrains 才能生效吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。新版 Continue 对 config.yaml 提供了保存即热重载机制，你在编辑器里修正模型标签、切换 apiBase 或调整 roles 数组并按下保存后，侧栏的模型下拉菜单和补全后端就会很快自动刷新。若保存后新模型仍未出现，先仔细排查 YAML 的缩进对齐、冒号后空格以及模型名称是否与 ollama list 输出的标签一字不差。"}},{"@type":"Question","name":"开了科学上网代理后，为什么 Continue 连不上本机的 Ollama 服务？","acceptedAnswer":{"@type":"Answer","text":"因为 IDE 或系统环境变量可能把发往 localhost、127.0.0.1 或局域网私有 IP 的流量也一并转交给了代理软件，而远端代理节点当然访问不到你电脑本机的 11434 端口。排查时只需在代理客户端的绕过规则和系统环境变量 NO_PROXY 中显式加入 localhost、127.0.0.1 与内网网段，同时确认 VS Code 的代理忽略配置生效，本地推理马上就能恢复直连。"}},{"@type":"Question","name":"公司内网自建了 vLLM 或其他兼容 OpenAI 协议的网关，Continue 能接入吗？","acceptedAnswer":{"@type":"Answer","text":"完全可以，这正是 Continue 在企业内网研发场景里非常受欢迎的原因之一。你只需在 config.yaml 的 models 列表中填写正确的兼容 provider、内网 apiBase 地址、部署的模型名称以及内部鉴权密钥（推荐用环境变量引用），就能让 VS Code 和 JetBrains 成员统一复用同一套私有大模型服务，全程无需任何一行源码离开企业边界。"}},{"@type":"Question","name":"Continue 和同样开源的 Cline 相比，日常该怎么选或能否搭配使用？","acceptedAnswer":{"@type":"Answer","text":"两者的强项刚好形成互补：Continue 的长处在于极高的可定制性、顺滑的多模型角色分工（尤其是轻量本地补全）以及同时覆盖 VS Code 与 JetBrains 生态；Cline 则把重心放在受控的自主 Agent 执行闭环、影子 Git 检查点回滚和无头浏览器自检上。在 VS Code 里，不少开发者会用 Continue 跑免费本地 Tab 补全，同时保留 Cline 专门处理按需开启的重型多文件任务。"}},{"@type":"Question","name":"如何确认团队里的涉密代码仓库在使用 Continue 时绝对不会外传？","acceptedAnswer":{"@type":"Answer","text":"最可靠的办法是从网络与配置两层双保险核实：先检查当前 config.yaml 中所有激活角色的 apiBase 是否全部指向本机回环地址或已获授权的公司内网网关，彻底移除未授权的公网商业 API 条目；同时借助本地防火墙或代理软件的连接监控面板，在打开仓库并触发索引、补全与问答时实际抓查是否存在任何发往外部域名的请求，确保口头承诺落到真实流量上。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/ai-coding/">AI编程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Continue</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI编程</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Continue：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">面向本地与自定义模型的开源模块化 AI 编程助手</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Continue 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>Continue 是一款开源、可高度组装的 AI 编程助手，允许开发者将不同云端或本地推理模型分别绑定到补全、编辑、对话与代码库向量嵌入等角色。</dd></div><div><dt>公开核验事实</dt><dd>官网为 continue.dev，开源仓库为 github.com/continuedev/continue；采用 ~/.continue/config.yaml 作为主流配置标准并支持保存即热重载。</dd></div><div><dt>重点核查项</dt><dd>区分聊天模型与轻量补全模型的硬件显存匹配、核查旧教程里 config.json 到 config.yaml 的格式变迁，以及确保本地 Ollama 端口绕过代理设置。</dd></div><div><dt>整理依据</dt><dd>基于 Continue 官方文档、GitHub 开源仓库及本地 Ollama 集成实践资料核验。</dd></div><div><dt>待确认与边界</dt><dd>不同版本插件对 JetBrains 新特性与部分前沿工具调用的支持节奏存在差异，实际部署时请核对官方发行说明与所选本地模型许可证。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Continue</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/ai-coding/">AI编程</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://www.continue.dev" target="_blank" rel="noopener noreferrer nofollow">https://www.continue.dev</a></dd></div>
+          <div><dt>支持平台</dt><dd>VS Code 扩展（Windows / macOS / Linux）、JetBrains IDEs 插件、CLI 工具入口</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>面向本地与自定义模型的开源模块化 AI 编程助手</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>全开源扩展架构，代码可审计且无强制商业云端账号锁定；标准化 ~/.continue/config.yaml 支持热重载配置；按角色解耦模型（chat、edit、apply、autocomplete、embed）；原生顺畅对接 Ollama、LM Studio、vLLM 等本地与内网推理服务；支持 VS Code 与 JetBrains 系列编辑器插件生态；可灵活自定义上下文提供器、规则块与文档索引</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>受限于源码出境合规要求的企业内网研发团队、拥有独立显卡希望跑离线本地模型的开发者，以及喜欢精细混搭多家模型 API 的技术玩家。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>完全断网的涉密内网代码补全与问答、按成本混搭轻量本地补全与强力云端对话模型、跨 VS Code 与 JetBrains 复用同一套助手规范。</dd></div>
+        </dl>
+        <p>在众多强调“把一切托管给我们云端”的商业编程产品面前，Continue（continue.dev）回答的是一个截然不同却极受硬核团队关心的问题：如果公司明令禁止核心业务源码离开内网，或者开发者想让自己的显卡跑轻量模型做实时补全、遇到硬骨头再按需切到云端大模型深度分析，有没有一套清爽开源的统一底座？</p><p>Continue 的答案是用一份结构清晰的 config.yaml 把 AI 编程拆解成可自由插拔的积木。你可以为 chat 和 edit 角色指定推理能力更强的模型，为毫秒级响应的 autocomplete 角色指定体积小巧的专用代码补全模型，再为 embed 语义检索角色挂上专用的嵌入模型，每一环都完全掌握在你手里。</p><p>这套路线的魅力在于绝对自由和隐私安心，但代价也非常现实：它的上限高度取决于你愿意投入多少调优时间与本地算力。给一台没有独显的轻薄本硬塞臃肿参数的大模型，体验只会卡到让人想立刻卸载插件；相反，选对角色分工后，这套组合可以成为极低成本且极其可靠的长期主力。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>config.yaml 角色解耦与热重载</h3>
+                      <p>新版 Continue 将配置统一收口在用户目录下的 ~/.continue/config.yaml（Windows 位于 %USERPROFILE%\.continue\config.yaml）。开发者只需通过 roles 字段清晰标注每个模型承担 chat、edit、apply、autocomplete 还是 embed 任务，保存文件后插件会立即热重载生效，无需反复重启整个编辑器。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>本地 Ollama 与内网服务无缝集成</h3>
+                      <p>无论是个人电脑上的 Ollama、LM Studio，还是研发团队机房里统一部署的 vLLM、llama.cpp 兼容 OpenAI 协议的网关，只要填写正确的 apiBase 与模型名称就能直接接入。配合断网模式运行，完全不必担心私有业务算法或客户数据结构外泄至第三方云端。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>轻量补全与强力对话混搭策略</h3>
+                      <p>补全追求低延迟和跟手节奏，而复杂重构追求长上下文推理，用同一颗模型兼顾两者往往顾此失彼。Continue 允许开发者在日常打字时走本地免费低延迟小模型做 autocomplete，仅在需要跨模块分析或改写核心算法时切到强力云端模型处理 chat 与 edit，兼顾速度、隐私与成本。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>跨 VS Code 与 JetBrains 的开放定制</h3>
+                      <p>除 VS Code 之外，Continue 也提供 JetBrains 插件以及命令行相关工具入口，并允许围绕 rules、docs 与自定义上下文源沉淀团队私有资产。对于存在多种编辑器并存且自建模型平台的研发部门来说，维护一份标准配置即可跨工具共享。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>建议先用最精简的三模型分工跑通闭环：一颗专注速度的小参数代码模型负责 autocomplete，一颗能力均衡的主力模型负责 chat/edit/apply，再加一颗轻量向量模型负责 embed。后续遇到回答不准时，优先检查 @ 显式引用的文件上下文是否干净，再考虑升级模型规格。</p>
+        <h3>实际应用场景</h3><p>非常适用于金融、制造、政企等严禁代码出境的私有化内网开发环境；拥有高显存台式机或 Apple Silicon 统一内存设备、渴望零月费离线写代码的个人开发者；以及想在多家模型 API 中随时切换比对、杜绝供应商锁定的技术团队。</p>
+        <h3>功能限制与边界</h3><p>首先，本地小参数模型在跨文件长距离推理与复杂框架语法上与顶尖商业云端模型仍存在明显客观差距，不要用 1.5B 补全模型去苛求架构级回答；其次，与 Cursor 深度魔改编辑器的原生体验及 Cline 的成熟检查点审批相比，Continue 的配置门槛更高且在 JetBrains 端的新功能同步节奏相对较慢；最后，老旧社区教程大量仍停留在已过时的 config.json 格式，照抄容易报错。</p>
+        <h3>与同类工具的区别</h3><p>与 Cursor、Windsurf 相比，Continue 不绑定闭源编辑器且支持彻底断网本地运行，但开箱即用的复杂重构丝滑度不及前者；与 GitHub Copilot 相比，Continue 免除了平台生态约束与强制按席位托管；与同样开源的 Cline 相比，Continue 更擅长补全、对话与多模型角色分工编排，而 Cline 的强项在于重型自主 Agent 执行流与检查点回滚。</p>
+        <h3>适合哪些用户</h3><p>适合重视数据主权与内网隐私、愿意动手编辑 YAML 并理解本地推理硬件限制的开发者，以及已经部署统一内网 LLM 网关、需要跨 VS Code 和 JetBrains 接入插件的企业平台团队。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>以本地 Ollama 配合 Continue 为例，只要提前按角色下好对应模型并写清 config.yaml，十分钟内即可搭建一套零云端依赖的本地编码环境。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>部署本地推理后端并拉取分工模型</h3>
+                      <p>在开发机安装并启动 Ollama 服务，根据显存大小分别拉取三类模型：用于快速行内补全的轻量代码模型（如 qwen2.5-coder 的小参数版本）、用于问答与编辑的主力对话模型，以及用于代码库语义检索的嵌入模型（如 nomic-embed-text）。切记勿用大参数对话模型兼任实时补全，否则打字等待会非常痛苦。</p>
+                    </li>
+                    <li>
+                      <h3>安装 Continue 插件并打开 config.yaml</h3>
+                      <p>在 VS Code 或 JetBrains 插件市场安装官方 Continue 扩展，点击侧边栏齿轮图标即可直接定位并编辑用户目录下的 config.yaml。注意核对顶部 schema: v1 声明，避免沿用旧版博客中的 config.json 字段结构造成校验失败。</p>
+                    </li>
+                    <li>
+                      <h3>按 roles 字段完成模型绑定</h3>
+                      <p>在 models 列表中分别为三颗模型填写 name、provider: ollama、准确的 model 标签、apiBase（默认 http://localhost:11434）以及对应的 roles 数组（如 [autocomplete]、[chat, edit, apply]、[embed]）。若后续想混搭云端 API，只需追加一条记录并使用环境变量引用密钥即可。</p>
+                    </li>
+                    <li>
+                      <h3>保存热重载并测试补全与问答延迟</h3>
+                      <p>保存 config.yaml 后观察面板是否刷新出现模型选项。先在代码编辑区停顿输入几行注释测试 autocomplete 触发速度，再打开侧栏用 @ 引用当前文件验证 chat 与 edit 响应；若补全卡顿，优先调小上下文窗口或换用更轻量化的量化版本。</p>
+                    </li>
+                    <li>
+                      <h3>检查隐私隔离与内网代理绕过</h3>
+                      <p>在项目根目录维护忽略文件排除构建目录与无关日志，减少本地嵌入索引的算力开销。若需要向公司内网队友共享模板，仅分发不含明文密钥的 config.yaml 骨架并借助统一文档注明各自显卡推荐的模型档位。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>使用本地 Ollama 或公司内网 vLLM 时，最常见的“连不上”故障竟然是开了系统代理：IDE 会把请求发往 http://localhost:11434 或内网 IP 的流量错送进代理核心，进而被海外出口拒绝或超时。务必在代理软件和系统环境变量 NO_PROXY 中显式加入 localhost、127.0.0.1 及内网网段，同时确认编辑器自身的 Proxy 排除列表生效。只有当你在 config.yaml 中混用海外云端模型 API 时，才让对应外部域名走稳定代理节点。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          同分类关联 6 篇
+        </span>
+      </div>
+      
+      <h3 class="ai-sub-group-title">同分类关联深度教程（AI编程）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/ai-coding/ide-vs-plugin-selection-guide/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">原生 AI IDE 还是生态插件：Cursor、Windsurf、GitHub Copilot、Cline 与 Continue 选型对照</h3>
+            <p class="q-summary">选 AI 编程工具时最容易陷入“看演示哪个炫就换哪个”的误区，忽略了切换主编辑器的肌肉记忆成本、团队审计合规要求以及本机硬件和代理环境的适配差异。本文把原生 AI IDE 与主流生态插件拉到同一张评估表里，帮个人开发者与技术团队做出不折腾的决定。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/ai-coding/cline-and-continue-custom-models/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Cline 与 Continue 自定义模型实战：BYOK、本地推理、命令审批与 Token 预算控制</h3>
+            <p class="q-summary">不想把代码绑定进闭源包月编辑器，开源插件 Cline 与 Continue 是最常被拿来搭配的两把钥匙。但真正自己接 API（BYOK）或跑本地模型后，大家很快就会撞上三大现实难题：命令乱跑风险、上下文膨胀吞钱、以及本地小模型“听不懂复杂工程”。本文给出一套可直接落地的配置纪律与预算控制方案。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Windsurf Cascade 与 Replit 云端全栈原型实战：从演示草稿到生产上线前核查</h3>
+            <p class="q-summary">从零拼出一个能点、能演示的原型，如今可能只需半个下午；但把一份“跑通在演示环境里”的原型直接丢给真实用户，往往会在密钥泄漏、数据库误覆盖和鉴权缺漏上摔跟头。本文拆解 Windsurf Cascade 与 Replit 云端沙箱两种快速交付路径，并给出一份上线前的硬核排查清单。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/codex/cloud-task-review-and-patch-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CDX1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Codex 云端异步任务与补丁审查流：环境预置、完整案例与回归验收</h3>
+            <p class="q-summary">云端异步编程代理改变了工程师与工具协同的节奏：你不再紧盯光标等待逐字输出，而是在隔离容器里委派多件边界清晰的任务，待其跑完测试并生成候选补丁后集中验收。要让这套机制真正稳妥落地，关键在于环境可复现、案例派单无歧义、补丁审阅不放水，并且看清订阅档位与运行限制。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CDX2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Codex CLI 本地部署与终端穿透实操：安装沙箱、代理鉴权与 IDE 联动</h3>
+            <p class="q-summary">把具备执行能力的 AI 编程代理请进本地终端，意味着它不仅能改写源码，还能调用编译器、排查日志与跑通脚本。想让这个利器既听话又连得稳，必须把安装与沙箱边界锁紧、让终端代理与鉴权顺利穿透、理顺它与主力编辑器的分工，并掌握流式中断时的定位动作。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/codex/sandbox-tasks-and-verification/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CDX3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Codex 沙箱任务拆分与自动验证闭环：权限边界控制与大补丁审阅清单</h3>
+            <p class="q-summary">让编码代理在隔离沙箱里替你干重活，最大的陷阱不是“它写不出来”，而是“它一口气改了几十个文件却没人敢合入”。本文聚焦如何把复杂需求切分成互不冲突的沙箱子任务、划清网络与文件权限边界、打造防造假的自动验证闭环，并附上一份针对大规模补丁的人工审阅核对清单。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：在受限内网工作站搭建“离线补全 + 按需云端”混搭研发环境</h2>
+        <p><strong>任务背景：</strong>一名研发工程师的笔记本配备 16GB 统一内存，日常需要在公司涉密项目和个人开源项目之间切换：处理涉密模块时严禁代码外传，写个人开源工具时又希望偶尔调用强力云端模型排查难题。</p>
+        <h3>执行步骤</h3>
+               <ol><li>在本地启动 Ollama 并仅常驻拉取轻量代码补全模型与 nomic-embed-text 嵌入模型，确保后台内存占用可控且无风扇狂转。</li><li>在 ~/.continue/config.yaml 中将 autocomplete 和 embed 角色永久绑定至本地 Ollama，保障平时敲代码补全和代码库索引零外网流量。</li><li>在 models 列表中额外增加一颗云端对话模型节点（仅限 chat/edit 角色）并通过本地环境变量注入 API Key，严禁直接把明文密钥提交进任何同步配置。</li><li>切换至涉密仓库时手动将对话下拉框停留在本地模型并关闭云端网络策略；写个人开源模块时按需切回云端模型处理复杂重构。</li></ol>
+        <p><strong>结果验收：</strong>借助代理客户端连接监控面板确认涉密工作期间零外部 API 请求产生，同时核实断网状态下本地补全与基础语法问答仍可顺畅响应。</p>
+        <p><strong>规避的常见误区：</strong>用物理角色分工替代“一刀切全上云”或“强行本地硬抗复杂架构”，既守住了敏感代码不出网的红线，也保住了日常编码流畅度与合理硬件占用。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>网上很多 Continue 教程还在教改 config.json，现在应该用哪种配置格式？</summary>
+            <p class="faq-answer">现在官方主流标准已经统一迁移为位于用户目录的 config.yaml（macOS 与 Linux 在 ~/.continue/config.yaml，Windows 在 %USERPROFILE%\.continue\config.yaml），文件顶部通常声明 schema: v1。直接照抄早期博客里的旧版 JSON 片段很容易出现字段不识别或角色映射失效。最省心的做法是在插件侧栏点击齿轮图标直接打开当前版本生成的 YAML 模板修改。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么在 Continue 里最好把补全模型、对话模型和嵌入模型分开配置？</summary>
+            <p class="faq-answer">不同任务对模型的诉求完全相反：敲代码时的 autocomplete 要求极低延迟和顺畅跟手，通常适合体积小巧、专门针对代码续写微调过的轻量模型；chat 和 edit 则要求较强的逻辑推理与指令理解能力，需要更大规格的主力模型；而代码库语义索引依赖专门的 embed 向量模型。硬用同一颗大模型兼顾所有角色，只会造成打字补全卡到难以忍受。</p>
+          </details>
+          <details class="faq-item">
+            <summary>用普通轻薄笔记本跑 Ollama 加 Continue 本地离线编程体验怎么样？</summary>
+            <p class="faq-answer">这完全取决于内存容量与期望管理。在只有 8GB 到 16GB 内存、没有高性能独立显卡的轻薄本上，运行 1.5B 左右的小参数量化补全模型通常还能勉强胜任基础语法和样板续写，但若强行拉起大参数对话模型做跨文件重构，不仅回复速度缓慢，还可能拖垮整个电脑的内存与风扇。如果业务合规允许，日常混搭“本地轻量补全 + 按需云端对话”体验会均衡得多。</p>
+          </details>
+          <details class="faq-item">
+            <summary>修改完 config.yaml 后需要每次重启 VS Code 或 JetBrains 才能生效吗？</summary>
+            <p class="faq-answer">不需要。新版 Continue 对 config.yaml 提供了保存即热重载机制，你在编辑器里修正模型标签、切换 apiBase 或调整 roles 数组并按下保存后，侧栏的模型下拉菜单和补全后端就会很快自动刷新。若保存后新模型仍未出现，先仔细排查 YAML 的缩进对齐、冒号后空格以及模型名称是否与 ollama list 输出的标签一字不差。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开了科学上网代理后，为什么 Continue 连不上本机的 Ollama 服务？</summary>
+            <p class="faq-answer">因为 IDE 或系统环境变量可能把发往 localhost、127.0.0.1 或局域网私有 IP 的流量也一并转交给了代理软件，而远端代理节点当然访问不到你电脑本机的 11434 端口。排查时只需在代理客户端的绕过规则和系统环境变量 NO_PROXY 中显式加入 localhost、127.0.0.1 与内网网段，同时确认 VS Code 的代理忽略配置生效，本地推理马上就能恢复直连。</p>
+          </details>
+          <details class="faq-item">
+            <summary>公司内网自建了 vLLM 或其他兼容 OpenAI 协议的网关，Continue 能接入吗？</summary>
+            <p class="faq-answer">完全可以，这正是 Continue 在企业内网研发场景里非常受欢迎的原因之一。你只需在 config.yaml 的 models 列表中填写正确的兼容 provider、内网 apiBase 地址、部署的模型名称以及内部鉴权密钥（推荐用环境变量引用），就能让 VS Code 和 JetBrains 成员统一复用同一套私有大模型服务，全程无需任何一行源码离开企业边界。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Continue 和同样开源的 Cline 相比，日常该怎么选或能否搭配使用？</summary>
+            <p class="faq-answer">两者的强项刚好形成互补：Continue 的长处在于极高的可定制性、顺滑的多模型角色分工（尤其是轻量本地补全）以及同时覆盖 VS Code 与 JetBrains 生态；Cline 则把重心放在受控的自主 Agent 执行闭环、影子 Git 检查点回滚和无头浏览器自检上。在 VS Code 里，不少开发者会用 Continue 跑免费本地 Tab 补全，同时保留 Cline 专门处理按需开启的重型多文件任务。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如何确认团队里的涉密代码仓库在使用 Continue 时绝对不会外传？</summary>
+            <p class="faq-answer">最可靠的办法是从网络与配置两层双保险核实：先检查当前 config.yaml 中所有激活角色的 apiBase 是否全部指向本机回环地址或已获授权的公司内网网关，彻底移除未授权的公网商业 API 条目；同时借助本地防火墙或代理软件的连接监控面板，在打开仓库并触发索引、补全与问答时实际抓查是否存在任何发往外部域名的请求，确保口头承诺落到真实流量上。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/ai-coding/">浏览 AI编程 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/cline/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Cline</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">运行在 VS Code 等编辑器内的开源自主编程智能体扩展，以 BYOK 自备 API 透明计费、人工审批闭环、影子 Git 检查点与 MCP 扩展著称。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/vscode/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Visual Studio Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">微软推出的可扩展跨平台代码编辑器，既是 GitHub Copilot Agent 模式与 MCP 生态的主场，也是托管 Cline、Continue 等第三方 AI 扩展最成熟的通用底座。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/jetbrains-ai/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">JetBrains AI</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">扎根于 IntelliJ、PyCharm 等全家桶 IDE 的原生 AI 服务，将大模型对话与 Junie 编码代理直接嫁接在编译器级语义索引（PSI）与静态检查之上。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/aider/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Aider</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">完全开源的终端 AI 结对编程工具，直接运行在本地 Git 仓库中，依靠 Tree-sitter 仓库地图、Architect 双模型分工与原子提交/一键撤销实现高可控修改。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://www.continue.dev" target="_blank" rel="noopener noreferrer nofollow">Continue 官方网站与文档</a> — 查看 config.yaml 配置参考、角色说明与本地模型对接指南</li><li><a href="https://github.com/continuedev/continue" target="_blank" rel="noopener noreferrer nofollow">GitHub continuedev/continue 开源仓库</a> — 获取源码、版本发行说明与社区问题排查记录</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/ai-coding/">返回「AI编程」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Continue 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

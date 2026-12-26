@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayN连接失败、超时和DNS问题解决：报错日志解读与防泄漏指南｜机场测一测</title>
+  <meta name="description" content="构建针对v2rayN连接失败、真连接-1、网页超时与DNS异常的系统排障流程，覆盖信息面板日志关键词、本地与远程DNS策略、FakeDNS内网冲突、IPv6及时间同步核查。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayn/connection-timeout-and-dns/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayN连接失败、超时和DNS问题解决：报错日志解读与防泄漏指南｜机场测一测">
+  <meta property="og:description" content="构建针对v2rayN连接失败、真连接-1、网页超时与DNS异常的系统排障流程，覆盖信息面板日志关键词、本地与远程DNS策略、FakeDNS内网冲突、IPv6及时间同步核查。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayn/connection-timeout-and-dns/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayN连接失败、超时和DNS问题解决：报错日志解读与防泄漏指南｜机场测一测">
+  <meta name="twitter:description" content="构建针对v2rayN连接失败、真连接-1、网页超时与DNS异常的系统排障流程，覆盖信息面板日志关键词、本地与远程DNS策略、FakeDNS内网冲突、IPv6及时间同步核查。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayn/connection-timeout-and-dns/#webpage","url":"https://jichangceyice.homes/clients/v2rayn/connection-timeout-and-dns/","name":"v2rayN连接失败、超时和DNS问题解决：报错日志解读与防泄漏指南｜机场测一测","description":"构建针对v2rayN连接失败、真连接-1、网页超时与DNS异常的系统排障流程，覆盖信息面板日志关键词、本地与远程DNS策略、FakeDNS内网冲突、IPv6及时间同步核查。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayN","item":"https://jichangceyice.homes/clients/v2rayn/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2N7","item":"https://jichangceyice.homes/clients/v2rayn/connection-timeout-and-dns/"}]},{"@type":"Article","headline":"v2rayN连接失败、超时和DNS问题解决：分层定位、FakeDNS与时钟偏差诊断","description":"构建针对v2rayN连接失败、真连接-1、网页超时与DNS异常的系统排障流程，覆盖信息面板日志关键词、本地与远程DNS策略、FakeDNS内网冲突、IPv6及时间同步核查。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayn/connection-timeout-and-dns/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"v2rayN里把DNS全改成海外知名公共IP（如8.8.8.8或1.1.1.1）不行吗？","acceptedAnswer":{"@type":"Answer","text":"不建议全部统一改成海外明文IP。原因有二：一是直连环境下向海外明文IP发起UDP 53查询很容易遭遇超时、丢包或结果被污染；二是即便经由代理成功解析，国内大型视频和购物网站也可能把你的解析来源识别成境外，从而返回跨洋CDN地址，导致国内网页加载明显变慢。稳妥方案始终是国内外解析分流。"}},{"@type":"Question","name":"为什么我明明关了FakeDNS还是偶尔出现内网网址解析失败？","acceptedAnswer":{"@type":"Answer","text":"这通常与路由规则顺序或本地网卡DNS抢占有关。开启TUN模式时，部分企业内网域名并不在常见公网DNS里记录，若没有在v2rayN路由顶部把内网网段与内网后缀设为direct，且未将内网解析请求指回公司内网DNS服务器，核心就无法获知该域名对应的真实内网IP。核对TUN DNS排除列表和内网直连规则即可。"}},{"@type":"Question","name":"Chrome浏览器自带的安全DNS（DoH）需要关闭吗？","acceptedAnswer":{"@type":"Answer","text":"不一定必须关闭，但遇到“v2rayN分流规则突然失灵”或“打开某些站点明显卡顿”时，它确实是首要排查项之一。浏览器自带DoH绕过了系统常规DNS查询，有时会抢在核心规则匹配前把海外站点解析出异常IP或与代理策略打架。排查时先临时关闭对比即可得出准确结论。"}},{"@type":"Question","name":"系统时间只差了几分钟，真的会导致v2rayN节点连接失败吗？","acceptedAnswer":{"@type":"Answer","text":"是的，尤其对于VMess节点（默认依赖时间窗口防重放验证）以及依赖TLS证书有效期和握手时间戳校验的节点来说，超过数十秒乃至一两分钟的偏差就足以让远端服务器直接丢弃或拒绝连接。Windows 10和11默认自动同步有时会在双系统切换（如Windows与Linux共存）后出错，出现全组超时时先看一眼右下角时钟是性价比最高的检查。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2rayn/">v2rayN</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2N7</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayN</span>
+        <span class="mono">CY-CT-V2N7</span>
+        <span>系列第 7 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayN连接失败、超时和DNS问题解决：分层定位、FakeDNS与时钟偏差诊断</h1>
+      <p class="page-lead">当v2rayN显示已启动却死活打不开网页时，盲目切换节点往往事倍功半。本文提供一套由近及远的分层排查框架，拆解核心日志常见报错、国内与海外DNS分工、FakeDNS引发的内网失联、DoH干扰、IPv6回落超时及系统时钟校验问题。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayN连接失败、超时和DNS问题解决：分层定位、FakeDNS与时钟偏差诊断 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#dns-prep">使用前准备：收集信息面板日志与明确故障症状</a></li><li><a href="#dns-layers">适用环境：五类高频连接与DNS故障对照矩阵</a></li><li><a href="#dns-steps">详细操作步骤：由近及远的七步断流与DNS诊断法</a></li><li><a href="#dns-example">实际操作示例：PowerShell快速测试DNS解析与TCP连通</a></li><li><a href="#dns-config-explain">配置说明：国内/海外DNS分离与FakeDNS适用边界</a></li><li><a href="#dns-quick-fix">常见故障解决：五种顽固超时报错对应处置</a></li><li><a href="#dns-security">安全注意事项：防范DNS泄漏与贴日志泄密</a></li><li><a href="#dns-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>针对v2rayN节点连接失败、响应超时、DNS污染与解析冲突的系统化故障排除教程。</dd></div><div><dt>适用前提</dt><dd>v2rayN支持独立的国内/海外DNS上游、静态Hosts与DNS策略配置，信息面板实时输出核心连接与错误日志供定界诊断。</dd></div><div><dt>核查重点</dt><dd>区分本地网络断流、时间偏移、协议握手失败、DNS解析超时与目标网站风控五类根因。</dd></div><div><dt>整理依据</dt><dd>依据v2rayN DNS配置面板结构、Windows网络栈诊断命令及五层断流排障方法整理。</dd></div><div><dt>限制边界</dt><dd>不同运营商宽带对UDP 53、DoH及IPv6出口的丢包策略存在差异，具体上游DNS延迟需在本地网络实测。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="dns-prep">
+          <h2>使用前准备：收集信息面板日志与明确故障症状</h2>
+          <p>排障最忌讳“只凭感觉说打不开”，因为“一个网页都打不开”、“只有海外慢但国内快”、“延迟绿字但网页超时”和“部分内网域名无法解析”背后的原因截然不同。在改动任何DNS参数或重装软件之前，先打开v2rayN主窗口下方的“信息”面板，把临时日志级别调整为warning或info，然后尝试访问一次出错目标，截留最近十几行真实报错文本。</p><p>同时备好两项对比基线：一是在彻底清除系统代理时，验证宽带直连访问国内站点是否正常；二是尝试切换手机热点复测一次，如果热点秒通而家庭宽带超时，基本可以排除节点和v2rayN自身配置错误，直接聚焦于宽带路由器DNS、防火墙或运营商链路抖动。</p><ul><li>记录出故障时的具体表现：是连接拒绝、SSL握手错误、DNS解析失败，还是HTTP 403/502？</li><li>对比“真连接测试结果”与“浏览器访问结果”，确定故障发生在核心出口还是浏览器侧。</li><li>检查当前是否同时开着其他VPN、公司内网客户端或安全软件的网页安全扫描功能。</li><li>保留修改前的原始DNS设置截图或文本记录，避免连续改乱多个选项。</li></ul>
+        </section>
+        <section class="prose-section" id="dns-layers">
+          <h2>适用环境：五类高频连接与DNS故障对照矩阵</h2>
+          <p>无论你是用家庭宽带、校园网还是企业Wi-Fi，v2rayN遇到断流或超时都可以快速映射到下方五个层面，先定层再修参数，效率能提升数倍。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>典型故障现象</th><th>高频根因所在层</th><th>首要排查动作</th></tr></thead><tbody><tr><td>国内海外全都打不开，提示拒绝连接</td><td>本地代理监听 / 残留端口</td><td>核对核心是否运行、端口占用及系统代理开关</td></tr><tr><td>真连接全组 -1，日志报 timeout / EOF</td><td>上游节点 / 时钟 / 协议参数</td><td>检查Windows时间同步、防火墙与节点是否失效</td></tr><tr><td>延迟绿字正常，浏览器提示无法解析域名</td><td>DNS配置 / 上游DoH被阻断</td><td>检查v2rayN DNS面板上游可达性及FakeDNS设置</td></tr><tr><td>纯IP站点秒开，输入域名就转圈超时</td><td>本地或远程DNS链路超时</td><td>用nslookup测试本地解析并排查IPv6/UDP 53丢包</td></tr><tr><td>多数海外正常，唯独特定AI/流媒体报错</td><td>节点出口风控或分流误判</td><td>核查日志命中标签是否为proxy并更换其他地区节点</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="dns-steps">
+          <h2>详细操作步骤：由近及远的七步断流与DNS诊断法</h2>
+          <p>遇到反复超时或DNS怪象时，建议按以下顺序逐一排除，每做完一步就复测一次目标页面，切忌一次改动五项设置。</p><ol><li>第一步核验本地时钟与基础联网：打开Windows时间设置点击立即同步，确认误差控制在几秒内；同时先关闭系统代理确认直连国内网页正常，排除宽带或光猫本身断网。</li><li>第二步核对活动节点与真连接：切回v2rayN选定活动服务器，不要只看Tcping数值，右键执行真连接延迟探测；若所有节点全军覆没，优先更新一次订阅并切换到手机热点做对比。</li><li>第三步检查核心与代理状态：确认主窗口右下角或信息面板无启动报错，系统代理模式正确指向当前本地端口（若用TUN模式则检查虚拟网卡已成功生成且无多张VPN网卡争抢默认路由）。</li><li>第四步解读日志关键词：在信息面板里搜索 timeout、refused、dns、handshake 或 invalid 等字样。例如出现 i/o timeout 指向远端IP不可达或端口被丢弃；出现 remote dns error 指向远程解析上游异常。</li><li>第五步审视DNS设置面板：打开“设置-DNS设置”，确认国内DNS填的是可靠直连国内公共DNS（如常规稳定IPv4地址，避免填入在直连下超时的海外地址），远程DNS优先选用经由代理通道转发的可靠DoH或加密上游，并检查自定义DNS JSON是否存在语法错误。</li><li>第六步检查FakeDNS与浏览器安全DNS：若启用了FakeDNS或TUN，尝试临时关闭FakeDNS测试内网域名和部分顽固应用；同时打开浏览器隐私设置，临时对比关闭或切换浏览器自带“安全DNS（DoH）”看是否抢走了域名解析。</li><li>第七步核查IPv6干扰：不少家庭宽带或校园网分配了不稳定或仅内网可达的IPv6地址，导致软件优先尝试IPv6解析和连接却卡在超时回落上。排查时可观察日志是否出现IPv6超时记录，按需在DNS策略或路由器侧测试关闭无效IPv6偏好。</li></ol>
+        </section>
+        <section class="prose-section" id="dns-example">
+          <h2>实际操作示例：PowerShell快速测试DNS解析与TCP连通</h2>
+          <p>只盯着网页转圈很难判断卡在DNS解析还是TCP握手阶段。利用Windows自带的几条诊断命令，可以在十秒钟内把域名解析耗时、本地端口握手与通过代理的真实HTTP响应彻底拆开验证。</p><pre class="code-block"><code># 1. 检查系统代理当前是否指向了本地端口
+curl.exe -v --proxy http://127.0.0.1:10808 --max-time 10 https://www.example.com
+
+# 2. 测试指定国内 DNS 解析是否正常（排除宽带 DNS 异常）
+Resolve-DnsName -Name www.baidu.com -Server 223.5.5.5 -Type A
+
+# 3. 验证节点服务器域名本身在本地是否解析出合理 IP（替换成真实节点域名）
+Resolve-DnsName -Name example-node.invalid -Type A
+
+# 4. 测试本地到节点端口的 TCP 握手是否通畅（替换成真实地址与端口）
+Test-NetConnection -ComputerName example-node.invalid -Port 443
+
+# 5. 检查本机是否存在多张活跃 VPN / TUN 虚拟网卡争抢路由
+Get-NetAdapter | Where-Object { $_.Status -eq &#39;Up&#39; } | Select-Object Name, InterfaceDescription</code></pre>
+        </section>
+        <section class="prose-section" id="dns-config-explain">
+          <h2>配置说明：国内/海外DNS分离与FakeDNS适用边界</h2>
+          <p>良好的DNS配置应该达成两个目标：国内域名拿到离你最近的境内CDN IP以保证加载迅捷，海外目标域名则通过代理侧或加密通道解析以避免污染和IP泄漏。</p><ul><li>国内直连DNS：建议填入响应迅速且直连可达的国内IP地址，切忌填成海外DNS，否则国内视频和电商可能被调度到境外慢节点。</li><li>海外远程DNS：在代理通道正常的前提下，优先使用HTTPS（DoH）或交给代理节点远端代为解析（配合socks5h或核心远端DNS路由策略），尽量避免明文UDP 53在公网直连查询海外被干扰域名。</li><li>静态Hosts映射：若机场提供的节点域名在本地运营商偶发解析出错，可在确认真实入口IP的前提下谨慎在Hosts栏写映射测试，但须留意一旦机场更换入口IP就要及时删除过期条目。</li><li>FakeDNS注意事项：FakeDNS能加快TUN模式响应并防止域名泄漏，但在涉及公司内网、本地开发容器或部分强校验真实IP的桌面应用时容易引发异常，普通系统代理日常场景通常无需强行打开。</li></ul>
+        </section>
+        <section class="prose-section" id="dns-quick-fix">
+          <h2>常见故障解决：五种顽固超时报错对应处置</h2>
+          <p>以下汇总了在实际使用v2rayN时最具迷惑性的五类现象及其快速修正手法：</p><ul><li>只有打开特定网站报 SSL_ERROR_PROTOCOL 或证书错误：排查是否被校园网/企业网认证页面劫持，或系统代理端口被抓包工具接管；也需检查浏览器日期时间是否正确。</li><li>电脑休眠唤醒后v2rayN彻底断流，重启软件就好：多因网卡从休眠恢复时旧TCP连接与DNS缓存失效，或运营商重新分配了IP；在软件内重载核心或重新切换一次节点通常比反复重启电脑更快。</li><li>开启TUN后国内App报错但浏览器正常：检查TUN模式下是否把国内DNS请求误塞进了海外上游，或者安全软件拦截了WinTun虚拟网卡流量。</li><li>出现“connection reset by peer”且仅特定节点触发：大概率是节点线路抖动、服务端重启或传输层特征被干扰；对比同分组其他节点或更换不同传输协议验证。</li><li>用socks5代理时海外打不开但http代理正常：部分老应用在本地DNS直接解析了海外被污染IP后再发往SOCKS5，应改用支持远端域名解析的 socks5h 或依赖核心路由与HTTP混合端口。</li></ul>
+        </section>
+        <section class="prose-section" id="dns-security">
+          <h2>安全注意事项：防范DNS泄漏与贴日志泄密</h2>
+          <p>向他人请教连接超时问题时，很多人习惯直接把info或debug级别的几百行日志原封不动粘贴到公开论坛或聊天群。请务必先做脱敏处理——日志中往往明文记录了你的机场节点真实IP、域名、访问过的目标站点甚至UUID和局部路径信息。</p><p>同时留意不要随意复制来源不明的复杂自定义DNS JSON模板。恶意的上游DNS地址不仅能完整记录你的全部上网域名历史，还可以把金融与登录请求重定向至钓鱼服务器。</p>
+        </section>
+        <section class="prose-section" id="dns-summary">
+          <h2>总结</h2>
+          <p>排查v2rayN连接超时与DNS问题的精髓在于“拆段验真”：先把本地宽带、系统时钟、本地代理端口、协议握手、DNS解析与目标站点风控彻底切开，利用真实日志和几条自带诊断命令精准定界，绝不盲目乱改参数。当整套系统调校至理想状态后，如何做好长期备份与跨版本平滑迁移，正是下一篇也是本系列压轴教程的主题。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>v2rayN里把DNS全改成海外知名公共IP（如8.8.8.8或1.1.1.1）不行吗？</summary>
+              <p class="faq-answer">不建议全部统一改成海外明文IP。原因有二：一是直连环境下向海外明文IP发起UDP 53查询很容易遭遇超时、丢包或结果被污染；二是即便经由代理成功解析，国内大型视频和购物网站也可能把你的解析来源识别成境外，从而返回跨洋CDN地址，导致国内网页加载明显变慢。稳妥方案始终是国内外解析分流。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我明明关了FakeDNS还是偶尔出现内网网址解析失败？</summary>
+              <p class="faq-answer">这通常与路由规则顺序或本地网卡DNS抢占有关。开启TUN模式时，部分企业内网域名并不在常见公网DNS里记录，若没有在v2rayN路由顶部把内网网段与内网后缀设为direct，且未将内网解析请求指回公司内网DNS服务器，核心就无法获知该域名对应的真实内网IP。核对TUN DNS排除列表和内网直连规则即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Chrome浏览器自带的安全DNS（DoH）需要关闭吗？</summary>
+              <p class="faq-answer">不一定必须关闭，但遇到“v2rayN分流规则突然失灵”或“打开某些站点明显卡顿”时，它确实是首要排查项之一。浏览器自带DoH绕过了系统常规DNS查询，有时会抢在核心规则匹配前把海外站点解析出异常IP或与代理策略打架。排查时先临时关闭对比即可得出准确结论。</p>
+            </details>
+            <details class="faq-item">
+              <summary>系统时间只差了几分钟，真的会导致v2rayN节点连接失败吗？</summary>
+              <p class="faq-answer">是的，尤其对于VMess节点（默认依赖时间窗口防重放验证）以及依赖TLS证书有效期和握手时间戳校验的节点来说，超过数十秒乃至一两分钟的偏差就足以让远端服务器直接丢弃或拒绝连接。Windows 10和11默认自动同步有时会在双系统切换（如Windows与Linux共存）后出错，出现全组超时时先看一眼右下角时钟是性价比最高的检查。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2rayn/core-updates-and-runtime-fixes/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayN核心更新及运行异常排查：Xray与sing-box升级、杀软误杀与端口冲突修复</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2rayn/backup-and-version-migration/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">v2rayN配置备份与版本迁移：guiNDB数据库保护、旧JSON过渡与换机恢复实操</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2rayn/">返回 v2rayN 详情页</a><a class="related-chip" href="../../../clients/v2rayn/core-updates-and-runtime-fixes/">上一篇：核心更新及运行异常排查</a><a class="related-chip" href="../../../clients/v2rayn/backup-and-version-migration/">下一篇：配置备份与版本迁移</a><a class="related-chip" href="../../../diagnostics/five-layer-disconnect-troubleshooting/">五层断流排障通用指南</a><a class="related-chip" href="../../../clients/v2rayn/vless-reality-config/">VLESS配置与握手排错</a><a class="related-chip" href="../../../clients/v2rayn/routing-rules-and-split/">路由规则与分流设置</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2rayn/">← 返回 v2rayN 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayN连接失败、超时和DNS问题解决：分层定位、FakeDNS与时钟偏差诊断 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#dns-prep">使用前准备：收集信息面板日志与明确故障症状</a></li><li><a href="#dns-layers">适用环境：五类高频连接与DNS故障对照矩阵</a></li><li><a href="#dns-steps">详细操作步骤：由近及远的七步断流与DNS诊断法</a></li><li><a href="#dns-example">实际操作示例：PowerShell快速测试DNS解析与TCP连通</a></li><li><a href="#dns-config-explain">配置说明：国内/海外DNS分离与FakeDNS适用边界</a></li><li><a href="#dns-quick-fix">常见故障解决：五种顽固超时报错对应处置</a></li><li><a href="#dns-security">安全注意事项：防范DNS泄漏与贴日志泄密</a></li><li><a href="#dns-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

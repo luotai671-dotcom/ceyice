@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlClash 下载核验与四端配置指南｜Flutter 跨平台 mihomo 客户端 - 机场测一测</title>
+  <meta name="description" content="全面解析 FlClash 跨平台客户端的 Material You 交互设计、Windows/macOS/Linux/Android 四端适配细节、分应用代理与 WebDAV 备份。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/flclash/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="FlClash 下载核验与四端配置指南｜Flutter 跨平台 mihomo 客户端 - 机场测一测">
+  <meta property="og:description" content="全面解析 FlClash 跨平台客户端的 Material You 交互设计、Windows/macOS/Linux/Android 四端适配细节、分应用代理与 WebDAV 备份。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/flclash/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FlClash 下载核验与四端配置指南｜Flutter 跨平台 mihomo 客户端 - 机场测一测">
+  <meta name="twitter:description" content="全面解析 FlClash 跨平台客户端的 Material You 交互设计、Windows/macOS/Linux/Android 四端适配细节、分应用代理与 WebDAV 备份。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/flclash/#webpage","url":"https://jichangceyice.homes/clients/flclash/","name":"FlClash 下载核验与四端配置指南｜Flutter 跨平台 mihomo 客户端 - 机场测一测","description":"全面解析 FlClash 跨平台客户端的 Material You 交互设计、Windows/macOS/Linux/Android 四端适配细节、分应用代理与 WebDAV 备份。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"FlClash","item":"https://jichangceyice.homes/clients/flclash/"}]},{"@type":"Article","headline":"FlClash：完整使用手册、配置指南与独立教程库","description":"全面解析 FlClash 跨平台客户端的 Material You 交互设计、Windows/macOS/Linux/Android 四端适配细节、分应用代理与 WebDAV 备份。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/flclash/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"FlClash 在 Android 手机上应该下载哪一个架构的 APK 文件？","acceptedAnswer":{"@type":"Answer","text":"绝大多数近年发布的主流安卓手机、平板与电视盒子均采用 64 位 ARM 架构，下载时优先选择文件名带 arm64-v8a 的安装包即可，体积更精简且运行效率最佳；只有极少数老旧 32 位设备需要选择 armeabi-v7a，而在电脑安卓模拟器中则需选用 x86_64 版本。若确实难以确认设备处理器架构，可先查看系统参数或选用官方发布的通用合并包，同时核对仓库来源与签名一致性。"}},{"@type":"Question","name":"国产 Android 手机使用 FlClash 锁屏一段时间后断流如何排查？","acceptedAnswer":{"@type":"Answer","text":"这通常并非机场节点或 FlClash 内核失效，而是手机厂商定制系统自带的省电与后台冻结策略在息屏后回收了 VpnService 进程。请进入系统应用管理页面，将 FlClash 的耗电策略修改为无限制或允许完全后台运行，开启自启动与关联启动权限，并在多任务视图中对卡片手动加锁。同时关闭系统管家内多余的一键加速清理功能，即可显著改善息屏后断流问题。"}},{"@type":"Question","name":"FlClash 的分应用访问控制模式该选白名单还是黑名单？","acceptedAnswer":{"@type":"Answer","text":"如果平时只让少数海外应用、浏览器或 AI 工具走代理，其余国内银行、外卖、地图与政务 App 全部本地直连，在「工具」→「访问控制」里选择白名单模式更省电也不易触发境内实名与风控拦截；反之，若希望大部分应用默认跟随分流规则，仅排除个别检测 VPN 环境的金融或校园内网软件，使用黑名单绕过即可，日常无需反复手动增减条目。"}},{"@type":"Question","name":"FlClash 支持苹果 iPhone 或 iPad 安装使用吗？","acceptedAnswer":{"@type":"Answer","text":"不支持。FlClash 官方发行目前仅覆盖 Windows、macOS、Linux 桌面三端以及 Android 手机、平板与电视端，并未上架 iOS 与 iPadOS 的 App Store。苹果移动设备用户若想沿用同一套机场订阅或 mihomo 与 sing-box 生态，可以按需求与预算搭配 Stash、Shadowrocket、sing-box（SFI）或 Hiddify 等原生支持苹果网络扩展框架的客户端。"}},{"@type":"Question","name":"用 WebDAV 同步 FlClash 配置时需要注意哪些隐私与安全事项？","acceptedAnswer":{"@type":"Answer","text":"备份压缩包中通常完整包含你的机场订阅链接、鉴权 Token 与自定义覆写脚本，因此务必选用支持 HTTPS 加密传输的可靠网盘或自建 WebDAV 服务，并单独生成第三方应用专用密码，切忌直接填入网盘主登录口令。在公用或办公受管设备上不要开启自动云端同步，若怀疑备份目录或凭据曾经外泄，应立刻在机场后台重置订阅地址并撤销旧应用密码。"}},{"@type":"Question","name":"机场订阅每次更新后，自己在 FlClash 里加的规则丢失了怎么办？","acceptedAnswer":{"@type":"Answer","text":"不要直接打开远程订阅对应的主 YAML 文件手工修改，因为每次点击更新或触发定时刷新都会用服务商返回的最新内容覆盖本地文件。正确做法是在「工具」→「进阶配置」→「脚本」里新建 JavaScript 覆写脚本，编写 `function main(config)` 函数并通过 `config.rules.unshift(...)` 把自定义规则插入顶部，再回到「配置」页将该脚本绑定至目标订阅卡片的「覆写」选项，之后无论订阅更新多少次规则都会自动叠加生效。"}},{"@type":"Question","name":"Linux 桌面使用 FlClash 出现界面黑屏或顶栏没有托盘图标怎么处理？","acceptedAnswer":{"@type":"Answer","text":"在部分使用 Wayland 会话的 Linux 发行版或老旧开源显卡驱动环境下，Flutter 图形后端偶尔会出现窗口黑屏、闪烁或帧渲染超时，可先在终端加上环境变量 `GDK_BACKEND=x11 flclash` 强制回退至 X11/XWayland 渲染后端验证；至于 GNOME 桌面环境默认屏蔽了传统的 StatusNotifierItem 托盘区域，需自行安装并启用 AppIndicator and KStatusNotifierItem Support 扩展，重新启动客户端后即可看到顶部状态图标。"}},{"@type":"Question","name":"开启 FlClash 后公司内网域名、路由器后台或局域网 NAS 打不开怎么办？","acceptedAnswer":{"@type":"Answer","text":"该故障多半源于 DNS Fake-IP 虚拟地址抢占或系统代理排除项配置不当。首先检查「工具」→「进阶配置」→「DNS」中的 `fake-ip-filter` 名单，确保内网后缀（如 `.local`、`.lan`、`.internal` 及公司域名）已被加入跳过列表，必要时通过覆写脚本把特定域名绑定至内网 DNS；其次核对网络设置里的系统代理绕过名单，切记排除域名末尾不要误带斜杠字符，否则可能引起代理参数写入失败与本地回环异常。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">FlClash</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="client-icon-badge client-icon-badge--teal" aria-hidden="true">FC</span>
+        <span class="badge badge-primary">mihomo (Clash.Meta)</span>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>FlClash：完整使用手册、配置指南与独立教程库</h1>
+      <p class="page-lead">基于 Flutter 与 Material You 设计语言开发的跨平台 mihomo 客户端，在 Windows、macOS、Linux 与 Android 四端提供高度一致的仪表盘界面与 WebDAV 同步体验。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="FlClash 页面目录（移动端）">
+        <summary>客户端目录（展开 / 收起）</summary>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </details>
+        
+    
+    <section class="geo-card geo-card-review" aria-label="客户端核心信息直答卡">
+        <div class="geo-card-title">客户端直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>软件是什么</dt><dd>采用 Flutter 框架构建、内置 mihomo (Clash.Meta) 核心的开源多端代理客户端。</dd></div><div><dt>公开核验事实</dt><dd>以 GPL-3.0 协议开源；项目仓库标识为 chen08209/FlClash；官方发行覆盖 Windows、macOS、Linux 桌面端及 Android 移动端。</dd></div><div><dt>重点核查项</dt><dd>核验 GitHub 官方发布源与 Android APK 处理器架构（如 arm64-v8a），注意检查 WebDAV 同步凭据安全性与桌面端显卡渲染兼容性。</dd></div><div><dt>整理依据</dt><dd>依据开源仓库说明文档、Flutter 多端构建特点与 Android/桌面系统代理权限机制整理。</dd></div><div><dt>待确认边界</dt><dd>不同 Android 品牌 ROM 对后台常驻与 VpnService 的保活策略差异较大，实际稳定性需结合机型电源管理设置评估。</dd></div></dl>
+      </section>
+    <article class="prose-panel" id="client-overview">
+      <section class="prose-section">
+        <h2>一、软件品牌介绍、定位发展与获取方式</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>客户端名称</dt><dd>FlClash</dd></div>
+          <div><dt>维护状态</dt><dd><span class="ai-brand-status ai-brand-status--active">活跃维护</span></dd></div>
+          <div><dt>底层核心</dt><dd>mihomo (Clash.Meta)</dd></div>
+          <div><dt>授权与分发</dt><dd>GPL-3.0 开源</dd></div>
+          <div><dt>支持协议</dt><dd>VLESS、Reality、VMess、Trojan、Shadowsocks、Hysteria2、TUIC</dd></div>
+          <div><dt>官方入口</dt><dd><a href="https://github.com/chen08209/FlClash" target="_blank" rel="noopener noreferrer nofollow">https://github.com/chen08209/FlClash</a></dd></div>
+          <div class="ai-spec-full"><dt>支持的操作系统</dt><dd class="client-os-link-row"><a class="btn btn-outline btn-sm" href="../../clients/windows/">Windows客户端</a><a class="btn btn-outline btn-sm" href="../../clients/macos/">macOS客户端</a><a class="btn btn-outline btn-sm" href="../../clients/linux/">Linux客户端</a><a class="btn btn-outline btn-sm" href="../../clients/android/">Android客户端</a></dd></div>
+        </dl>
+        <h3>1. 品牌介绍</h3>
+        <p>在 Clash for Android 停止更新后，很多既用手机又用电脑的用户一直在寻找一套无需在不同设备上重新适应两套逻辑的替代品。FlClash 正是瞄准这一需求诞生：它借助 Flutter 跨平台 UI 框架，把仪表盘、配置库、代理组与流量监控做成一套风格高度统一的 Material You 卡片界面。</p><p>无论是在桌面宽屏显示器还是手机竖屏上，FlClash 都会根据窗口尺寸自动切换侧边导航与底部标签栏，动态取色主题与清晰留白让日常开关代理、查看当前出站 IP、切换分流模式显得干净利落。同时，它底层统一运行 mihomo 核心，意味着同一份机场 YAML 订阅在电脑和手机上可以保持完全一致的规则判断。</p><p>对于追求多端协同的用户来说，它还省去了手动反复传输配置的麻烦。利用内置的 WebDAV 同步功能，在一台设备上微调好的覆写选项、订阅源与基础偏好能够便捷备份到个人云盘，再于其余设备一键拉取恢复，大幅降低多台设备切换的心智负担。</p>
+        <h3>2. 定位与发展情况</h3><p>FlClash 最初由开发者 chen08209 在 GitHub 发起，诞生于 Clash for Windows 与 Clash for Android 陆续停更后的生态切换期。它没有沿用桌面端常见的 Electron 或 Android 原生双代码库路线，而是选择 Flutter 单一代码库统一承载 Windows、macOS、Linux 与 Android 四端界面，同时完整复用 mihomo（Clash.Meta）作为底层转发核心，并保留面向 Android TV 的大屏遥控导航适配。随社区贡献规模扩大，项目仓库后续曾出现向组织仓库 concord-net/FlClash 重定向或迁移的公开维护形态；无论是旧收藏链接还是新组织路径，下载前都应核验仓库的 Star 历史、提交记录与 Releases 签名归属，不要轻信搜索引擎中冒用 FlClash 名号的第三方镜像下载站。</p>
+        <h3>3. 系统版本与设备要求</h3><p>桌面端面向主流 64 位现代操作系统：Windows 建议运行 Windows 10 或 Windows 11 的 amd64 或 arm64 环境，启用虚拟网卡模式时需具备管理员授权并确保系统未精简网络驱动服务；macOS 建议较新版本系统，Apple Silicon（M 系列芯片）与 Intel 芯片需分别选用对应安装包；Linux 端支持 Debian/Ubuntu 系、Fedora/RHEL 系及通用 AppImage，但在 GNOME 桌面下通常需要安装 AppIndicator 与 KStatusNotifierItem 扩展才能显示系统托盘图标，且旧版显卡驱动或部分 Wayland 会话可能需回退至 X11/XWayland 渲染后端。移动端覆盖主流 Android 手机、平板与 Android TV，现代设备几乎全部使用 arm64-v8a，极少数老旧 32 位机器对应 armeabi-v7a，模拟器环境选择 x86_64。</p>
+        <h3>4. 官方下载与获取方式</h3><p>获取 FlClash 唯一可靠的渠道是官方 GitHub 仓库的 Releases 发布归档页（github.com/chen08209/FlClash/releases，如自动跳转至官方组织仓库需再次核对提交者与 GPL-3.0 开源许可）。下载时务必看清文件名中的平台与架构后缀：Windows 提供标准安装程序与便携压缩包；macOS 区分 arm64 与 x64 的 dmg 镜像；Linux 常见 deb、rpm 与 AppImage 三类发行包；Android 则按 arm64-v8a、armeabi-v7a 与 x86_64 细分。安装前可对照发行页附带的校验值验证文件未被篡改，Android 覆盖更新时系统会校验签名一致性，若提示签名冲突则必须立即停止并排查包来源，切勿强行卸载原版后盲目安装来历不明的改包。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-capabilities">
+      <section class="prose-section">
+        <h2>二、核心功能解析、协议兼容与 DNS / TUN 机制</h2>
+        <div class="ai-feature-list">
+          
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">01</span>Material You 响应式四端一致交互</h3>
+                <p>支持随系统壁纸动态适配主色调与深浅模式，桌面宽屏自动展开左侧栏，Android 手机和平板自动收敛为触控友好的卡片与底栏结构，操作路径跨平台高度一致。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">02</span>直观仪表盘与快捷状态控制</h3>
+                <p>首页将实时速率曲线、内存占用、当前代理模式（规则、全局、直连）、出站节点切换以及网络检测卡片集中在同一视图内，无需深入多层菜单即可确认代理是否正常生效。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">03</span>Android 分应用代理与通知栏磁贴</h3>
+                <p>移动端完整支持基于 VpnService 的白名单与黑名单分应用绕过，允许银行、政务或国内即时通讯 App 直接走本地流量，并配合系统下拉快捷设置磁贴实现免打开应用秒启停。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">04</span>WebDAV 跨设备备份与轻量配置覆写</h3>
+                <p>支持将订阅元数据、个人设置与覆写配置同步至自建或第三方 WebDAV 服务；提供基础图形化的覆写开关，方便快速调整日志级别、DNS 行为与端口监听。</p>
+              </div>
+        </div>
+        <h3>平台兼容与发行形态</h3>
+        <p>在 Android 端，FlClash 发行包通常按处理器架构细分，现代主流手机优先选取 arm64-v8a 版本，极少数老旧三十二位设备选择 armeabi-v7a，电脑模拟器则对应 x86_64；安装后需允许 VPN 连接请求，并在各品牌国产 ROM 系统中手动关闭电池优化、允许自启动与后台多任务锁定，以免息屏后系统回收代理进程。在 Windows 与 macOS 端，支持系统代理与虚拟网卡接管，macOS 同样需要区分 Apple Silicon 与 Intel 架构安装，并在首次启用增强模式时授予系统权限，卸载或升级前应先关闭系统代理开关防止断网残留。在 Linux 端，尽管界面统一流畅，但在部分老旧虚拟机、远程桌面或开源显卡驱动环境下，Flutter 的图形渲染偶尔可能出现字体发虚、窗口闪烁或帧率抖动，若遇到界面异常可留意仓库中对应的渲染兼容说明。此外，FlClash 不包含 iOS 与 iPadOS 发行版本，苹果移动端用户需搭配其他原生客户端。</p>
+        <h3>VLESS 等协议兼容情况</h3><p>得益于内嵌持续更新的 mihomo（Clash.Meta）内核，FlClash 在协议兼容面与主流开源桌面端保持同一梯队，原生支持 VLESS、Reality、VMess、Trojan、Shadowsocks（含新式加密变体）、Hysteria2 以及 TUIC 等常用现代传输协议。需要特别留意的是，协议能否成功握手除了客户端内核版本外，还高度依赖机场下发 YAML 中对应字段的完整性（例如 Reality 所需的公钥、short-id 与客户端指纹，或 Hysteria2 的拥塞控制参数）。若出现部分旧节点正常而新增 VLESS/Reality 或 Hysteria2 节点全部超时，第一步应先核对 FlClash 是否已更新至较新官方版本，再检查本机系统时间误差以及防火墙是否拦截 UDP 端口。</p>
+        <h3>代理模式与分流规则</h3><p>FlClash 仪表盘顶部提供直观的出站模式切换：规则（Rule）模式按照订阅内嵌的域名、关键词、IP CIDR 与 Geo 规则决定直连或代理，是绝大多数日常与办公场景的首选；全局（Global）模式会将命中规则集以外或符合条件的所有流量强行送入指定出站组，仅适合临时排查分流误判或短时全量测试；直连（Direct）模式则相当于保留核心运行但不走代理节点。自定义分流时建议把高频直连的内网网段、公司域名和路由器后台通过覆写脚本用 <code>unshift</code> 插入 <code>config.rules</code> 列表头部，因为 mihomo 按自上而下的顺序首条命中即停止，前置规则能确保不会被订阅底部兜底条款误伤。</p>
+        <h3>DNS 设置与解析策略</h3><p>FlClash 支持通过「工具」→「进阶配置」→「DNS」调整全局解析策略，同时兼容在覆写脚本中直接编排 <code>config.dns</code> 对象。主流组合为启用 Fake-IP 增强模式配合国内外加密上游（如 DoH），这样不仅能减少海外域名被抢答污染的风险，也能加速本地应用启动匹配速度；而在需要兼容企业内网、校园网认证页、本地开发域名或部分对虚拟 IP 敏感的硬件设备时，务必把对应后缀写入 <code>fake-ip-filter</code> 跳过名单，或切换至更贴近传统行为的 Redir-Host 模式验证。此外，启用「系统排除项」或自定义绕过域名时切勿在条目末尾误加斜杠符号，以免引发系统代理参数写入或解析异常。</p>
+        <h3>系统代理与 TUN 功能说明</h3><p>在 Windows、macOS 与 Linux 桌面端，FlClash 区分系统代理与虚拟网卡（TUN）两种接管方式。系统代理仅改写操作系统 HTTP/SOCKS 代理指向，对浏览器和遵守系统变量的桌面软件生效，权限门槛低且容易排查；TUN 模式则在网络层创建虚拟网卡拦截系统级 TCP 与 UDP 流量，能够完整覆盖命令行终端、容器工具与不读取系统代理的应用，但在启用前需要具备相应系统提权授权，并留意与公司 VPN、WSL2 或虚拟机桥接网段是否冲突。在 Android 端，代理依赖系统 VpnService 通道运行，建议结合「工具」→「访问控制」里的白名单或黑名单模式精细划分代理 App 范围，并利用下拉通知栏快捷磁贴实现一键启停。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-operations">
+      <section class="prose-section">
+        <h2>三、安装启动、订阅管理、备份安全与故障排查</h2>
+        <h3>安装与首次启动步骤</h3>
+        <ol class="ai-tutorial-steps">
+          
+              <li>
+                <h3>从官方仓库挑选对应平台与架构包</h3>
+                <p>访问 github.com/chen08209/FlClash 的发布页（若遇到 GitHub 组织重定向亦应确认仓库归属无误），Android 手机选 arm64-v8a 安装包，桌面端按系统芯片架构下载。</p>
+              </li>
+              <li>
+                <h3>导入机场订阅并执行初次刷新</h3>
+                <p>打开客户端进入配置页面，选择从 URL 添加订阅，填入服务商提供的 Clash/mihomo 专用链接，等待解析完成并确认未出现语法错误提示。</p>
+              </li>
+              <li>
+                <h3>设定分流模式与节点测速偏好</h3>
+                <p>在仪表盘保持规则模式，切换到代理页执行延迟检测，挑选中意的策略组节点；若机场订阅内置自动选择组，也可直接沿用以降低手动切换频率。</p>
+              </li>
+              <li>
+                <h3>Android 端补全分应用与后台保活设置</h3>
+                <p>手机端建议在代理设置里按需勾选绕过应用，随后到系统设置将该应用电池策略改为无限制并开启多任务锁定，降低后台切回时断流的概率。</p>
+              </li>
+              <li>
+                <h3>按需启用 WebDAV 与安全核查</h3>
+                <p>如需同步多台设备，填写个人可控的 WebDAV 地址及专用应用密码，避免将含有机场订阅 Token 的备份文件存放在公开共享空间中。</p>
+              </li>
+        </ol>
+        <h3>订阅导入要点</h3><p>FlClash 底层直接运行 mihomo 核心，因此导入订阅时优先使用机场控制台提供的 Clash 或 mihomo 专用 YAML 订阅链接，而非纯 Base64 单节点清单。在「配置」页面选择通过 URL 添加，粘贴链接后等待客户端完成拉取与语法解析；若机场启用了按 User-Agent 返回格式，保持默认兼容标识即可正常获得带策略组与规则集的完整配置文件。对于需要微调的订阅，切忌直接手改每次定时刷新都会被重写的主配置文件，而应当在「工具」→「进阶配置」→「脚本」中添加包含 <code>function main(config)</code> 的 JavaScript 覆写脚本，再于对应订阅卡片的「覆写」入口绑定启用，这样日后刷新节点列表时个人规则仍会持续生效。</p>
+        <h3>节点与配置管理</h3><p>导入并启用订阅后，进入「代理」页面即可查看按机场策略组划分的节点卡片，支持展开延迟探测按钮对全组或单节点发起真连接测速并按响应耗时观察可用性。FlClash 允许在策略组内手动锁定低延迟且稳定的常用地区节点，也支持直接沿用机场配置的自动选择（url-test）与故障转移（fallback）分组降低手工切换频率；若某些订阅夹带大量过期提示、官网公告或剩余流量说明伪节点，可通过覆写脚本对 <code>config.proxies</code> 做关键词过滤并同步清理 <code>config[&#39;proxy-groups&#39;]</code> 中的失效引用，避免策略组报错。日常观测还可在仪表盘实时速率与内存卡片旁核对当前出站状态，以及在连接记录中检查单条请求命中的最终策略。</p>
+        <h3>版本更新与配置备份</h3><p>FlClash 的跨设备配置迁移主要依托「工具」→「备份与恢复」模块，支持本地 <code>.zip</code> 压缩归档与 WebDAV 云端同步两种方式。绑定坚果云、Nextcloud 或自建 WebDAV 服务后，可随时把全部订阅源、覆写脚本与偏好设置打包上传，再于其他桌面或安卓终端拉取恢复。执行恢复时客户端区分「兼容模式」（合并现有记录并更新同名项）与「覆盖模式」（完整替换当前配置），以及「仅恢复配置文件」与「恢复所有数据」两种粒度，跨平台（例如把 Windows 备份恢复到 Android）时优先选择仅恢复配置文件并搭配兼容模式，以防桌面端的监听端口或渲染参数意外覆盖移动端最优默认设置。</p>
+        <h3>安全与隐私注意事项</h3><p>虽然 FlClash 自身遵循 GPL-3.0 开源协议且不包含广告与节点内置，但使用过程中的隐私风险仍集中在三个环节：安装包来源、订阅 Token 保管以及 WebDAV 同步凭据。切勿从第三方聚合下载站、群聊网盘或所谓汉化修改版获取程序，以免订阅链接被后台偷传；配置 WebDAV 时必须采用 HTTPS 地址并启用服务商提供的独立应用专用密码（切忌填入网盘主登录口令），同步目录应保持私有不可公开分享；若在公用或公司托管设备上临时使用，切勿勾选自动云端同步或留存长期有效订阅，使用完毕后务必先关闭系统代理/TUN 再彻底清除配置文件与缓存数据。</p>
+        <h3>常见故障排查思路</h3><p>排查 FlClash 故障建议按“客户端状态 → 核心与日志 → 路由与 DNS → 操作系统权限”四层推进。若打开软件出现 Linux Wayland 黑屏或子窗口卡死，尝试以 <code>GDK_BACKEND=x11</code> 环境变量回退 X11/XWayland 启动；若 GNOME 顶栏缺失托盘图标，补齐 AppIndicator 扩展即可；若 Windows/macOS 退出软件后全部网页失联，优先检查系统代理设置是否残留失效本地端口；若 Android 锁屏后频繁断流，重点放开厂商系统的电池优化无限制策略、自启动权限与多任务锁定，并检查是否误把系统“阻止未经 VPN 的连接”常开导致节点抖动时整机断网；遇到个别站点加载异常或内网无法访问，结合实时连接日志核对命中规则、<code>fake-ip-filter</code> 名单及访问控制黑白名单即可迅速定位。</p>
+        <div class="ai-env-note"><strong>已知局限与迁移边界：</strong>与专门深耕桌面端脚本编排的 Clash Verge Rev 或 Clash Party 相比，FlClash 为保持四端交互简洁，在复杂 JavaScript 预处理脚本、深度 Sub-Store 集成与高级抓包调试面板方面显得较为克制。若你的日常工作重度依赖按订阅绑定多段复杂覆写或自定义日志过滤，桌面专用前端会更趁手。在 Android 生态中，非官方应用商店渠道分发 APK 要求用户自己盯紧仓库更新与签名校验，切忌覆盖安装来源不明的第三方修改版，以免植入广告或窃取订阅地址。同时，苹果 iOS 与 iPadOS 用户无法直接使用 FlClash，跨苹果移动生态时必须另外采购或部署支持 mihomo 或 sing-box 规则的客户端。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="client-tutorials" aria-labelledby="client-tut-heading">
+      <div class="section-head">
+        <h2 id="client-tut-heading">四、独立教程文章目录（共 5 篇）</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核验日期：2026-12-26</span>
+      </div>
+      <p class="section-sub">点击下方任意篇目进入独立教程文章页阅读完整步骤、实操示例、配置说明、目录定位与上一篇/下一篇连续学习。</p>
+      <div class="client-tut-highlights">
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">热门教程（优先阅读）</div>
+                  <ul>
+                    <li><a href="../../clients/flclash/cross-platform-install-setup/">FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程</a></li><li><a href="../../clients/flclash/subscription-and-override-rules/">FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化</a></li>
+                  </ul>
+                </div>
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">最新教程（近期更新）</div>
+                  <ul>
+                    <li><a href="../../clients/flclash/dns-and-connection-fixes/">FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/flclash/webdav-sync-and-backup/">FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/flclash/tun-and-android-per-app/">FlClash 桌面 TUN 虚拟网卡与 Android 分应用访问控制：流量接管、快捷磁贴与息屏保活</a><span class="mono client-tut-date">2026-12-26</span></li>
+                  </ul>
+                </div>
+        </div>
+      <div class="questions-grid">
+        
+    <a class="question-card" href="../../clients/flclash/cross-platform-install-setup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-FLC1</span>
+        <span class="q-cat">第 1 篇 · 四端安装</span>
+      </div>
+      <h3 class="q-title">FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程</h3>
+      <p class="q-summary">基于 Flutter 与 mihomo 核心的 FlClash 横跨 Windows、macOS、Linux 与 Android 四端，但下载选错架构、误用第三方改包或忽略桌面环境依赖，常常让初次安装卡在第一步。本文按官方发布核验、系统前提、逐端安装步骤、三设备实例与常见启动排错完整展开，并附安全检查清单。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/flclash/subscription-and-override-rules/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-FLC2</span>
+        <span class="q-cat">第 2 篇 · 覆写脚本</span>
+      </div>
+      <h3 class="q-title">FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化</h3>
+      <p class="q-summary">很多用户在 FlClash 里直接修改下载下来的订阅文件，结果一刷新订阅改动就被清空。本文拆解 FlClash 的配置叠加机制，重点演示如何编写标准的 main(config) JavaScript 覆写脚本，实现自动剔除过期提示节点、前置公司内网与常用直连规则、安全调整策略组，并给出完整的双订阅实操案例。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/flclash/tun-and-android-per-app/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-FLC3</span>
+        <span class="q-cat">第 3 篇 · TUN与分应用</span>
+      </div>
+      <h3 class="q-title">FlClash 桌面 TUN 虚拟网卡与 Android 分应用访问控制：流量接管、快捷磁贴与息屏保活</h3>
+      <p class="q-summary">只开系统代理时，命令行、游戏与部分桌面工具依然直连；而在安卓手机上不设分应用规则，网银和政务软件又容易触发风险提示或拖慢加载。本文系统拆解 FlClash 在桌面与移动端的流量接管层级，附跨境电商运营手机调优案例、对比表格、常见异常排查与安全边界提醒。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/flclash/webdav-sync-and-backup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-FLC4</span>
+        <span class="q-cat">第 4 篇 · 同步备份</span>
+      </div>
+      <h3 class="q-title">FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战</h3>
+      <p class="q-summary">在三四台设备上同时维护机场订阅、自定义脚本与分流偏好很容易漏同步或误覆盖。本文完整拆解 FlClash 的「备份与恢复」功能，覆盖本地 zip 快照与 WebDAV 配置流程、兼容/覆盖与粒度选择矩阵、跨平台同步实操案例，以及凭据泄露与误恢复防护底线。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/flclash/dns-and-connection-fixes/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-FLC5</span>
+        <span class="q-cat">第 5 篇 · DNS排障</span>
+      </div>
+      <h3 class="q-title">FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复</h3>
+      <p class="q-summary">节点延迟显示绿色，网页却转圈超时；开启代理后，路由器后台与公司 GitLab 瞬间失联；软件退出后，浏览器干脆全部打不开。本文沿着“界面状态 → DNS 解析 → 协议握手 → 系统残留”四层逻辑，把 FlClash 最常见的 DNS 冲突与连接疑难逐一拆穿，并附完整的远程办公排障实录。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+      </div>
+      
+    </section>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">五、专属常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>FlClash 在 Android 手机上应该下载哪一个架构的 APK 文件？</summary>
+            <p class="faq-answer">绝大多数近年发布的主流安卓手机、平板与电视盒子均采用 64 位 ARM 架构，下载时优先选择文件名带 arm64-v8a 的安装包即可，体积更精简且运行效率最佳；只有极少数老旧 32 位设备需要选择 armeabi-v7a，而在电脑安卓模拟器中则需选用 x86_64 版本。若确实难以确认设备处理器架构，可先查看系统参数或选用官方发布的通用合并包，同时核对仓库来源与签名一致性。</p>
+          </details>
+          <details class="faq-item">
+            <summary>国产 Android 手机使用 FlClash 锁屏一段时间后断流如何排查？</summary>
+            <p class="faq-answer">这通常并非机场节点或 FlClash 内核失效，而是手机厂商定制系统自带的省电与后台冻结策略在息屏后回收了 VpnService 进程。请进入系统应用管理页面，将 FlClash 的耗电策略修改为无限制或允许完全后台运行，开启自启动与关联启动权限，并在多任务视图中对卡片手动加锁。同时关闭系统管家内多余的一键加速清理功能，即可显著改善息屏后断流问题。</p>
+          </details>
+          <details class="faq-item">
+            <summary>FlClash 的分应用访问控制模式该选白名单还是黑名单？</summary>
+            <p class="faq-answer">如果平时只让少数海外应用、浏览器或 AI 工具走代理，其余国内银行、外卖、地图与政务 App 全部本地直连，在「工具」→「访问控制」里选择白名单模式更省电也不易触发境内实名与风控拦截；反之，若希望大部分应用默认跟随分流规则，仅排除个别检测 VPN 环境的金融或校园内网软件，使用黑名单绕过即可，日常无需反复手动增减条目。</p>
+          </details>
+          <details class="faq-item">
+            <summary>FlClash 支持苹果 iPhone 或 iPad 安装使用吗？</summary>
+            <p class="faq-answer">不支持。FlClash 官方发行目前仅覆盖 Windows、macOS、Linux 桌面三端以及 Android 手机、平板与电视端，并未上架 iOS 与 iPadOS 的 App Store。苹果移动设备用户若想沿用同一套机场订阅或 mihomo 与 sing-box 生态，可以按需求与预算搭配 Stash、Shadowrocket、sing-box（SFI）或 Hiddify 等原生支持苹果网络扩展框架的客户端。</p>
+          </details>
+          <details class="faq-item">
+            <summary>用 WebDAV 同步 FlClash 配置时需要注意哪些隐私与安全事项？</summary>
+            <p class="faq-answer">备份压缩包中通常完整包含你的机场订阅链接、鉴权 Token 与自定义覆写脚本，因此务必选用支持 HTTPS 加密传输的可靠网盘或自建 WebDAV 服务，并单独生成第三方应用专用密码，切忌直接填入网盘主登录口令。在公用或办公受管设备上不要开启自动云端同步，若怀疑备份目录或凭据曾经外泄，应立刻在机场后台重置订阅地址并撤销旧应用密码。</p>
+          </details>
+          <details class="faq-item">
+            <summary>机场订阅每次更新后，自己在 FlClash 里加的规则丢失了怎么办？</summary>
+            <p class="faq-answer">不要直接打开远程订阅对应的主 YAML 文件手工修改，因为每次点击更新或触发定时刷新都会用服务商返回的最新内容覆盖本地文件。正确做法是在「工具」→「进阶配置」→「脚本」里新建 JavaScript 覆写脚本，编写 <code>function main(config)</code> 函数并通过 <code>config.rules.unshift(...)</code> 把自定义规则插入顶部，再回到「配置」页将该脚本绑定至目标订阅卡片的「覆写」选项，之后无论订阅更新多少次规则都会自动叠加生效。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Linux 桌面使用 FlClash 出现界面黑屏或顶栏没有托盘图标怎么处理？</summary>
+            <p class="faq-answer">在部分使用 Wayland 会话的 Linux 发行版或老旧开源显卡驱动环境下，Flutter 图形后端偶尔会出现窗口黑屏、闪烁或帧渲染超时，可先在终端加上环境变量 <code>GDK_BACKEND=x11 flclash</code> 强制回退至 X11/XWayland 渲染后端验证；至于 GNOME 桌面环境默认屏蔽了传统的 StatusNotifierItem 托盘区域，需自行安装并启用 AppIndicator and KStatusNotifierItem Support 扩展，重新启动客户端后即可看到顶部状态图标。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开启 FlClash 后公司内网域名、路由器后台或局域网 NAS 打不开怎么办？</summary>
+            <p class="faq-answer">该故障多半源于 DNS Fake-IP 虚拟地址抢占或系统代理排除项配置不当。首先检查「工具」→「进阶配置」→「DNS」中的 <code>fake-ip-filter</code> 名单，确保内网后缀（如 <code>.local</code>、<code>.lan</code>、<code>.internal</code> 及公司域名）已被加入跳过列表，必要时通过覆写脚本把特定域名绑定至内网 DNS；其次核对网络设置里的系统代理绕过名单，切记排除域名末尾不要误带斜杠字符，否则可能引起代理参数写入失败与本地回环异常。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-clients" aria-labelledby="related-clients-heading">
+      <div class="section-head">
+        <h2 id="related-clients-heading">六、相关客户端推荐</h2>
+        <a class="section-head-link" href="../../clients/">返回全部 17 款客户端 →</a>
+      </div>
+      <div class="client-grid client-grid--compact">
+        
+    <a class="client-card" href="../../clients/clash-verge-rev/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">CVR</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Clash Verge Rev</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 Windows、macOS 与 Linux 桌面的轻量化开源代理客户端，基于 Tauri 框架调度 mihomo 核心，提供订阅管理、配置覆写、系统代理与服务模式 TUN 接管能力。</p>
+      <p class="client-card-desc">基于 Tauri 与 mihomo 核心的开源桌面客户端，兼顾低内存占用、配置覆写脚本与三端统一操作体验，适合日常办公与开发。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/mihomo-party/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">CP</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Mihomo Party（已更名 Clash Party）</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--rebranded">活跃维护（已更名 Clash Party）</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS（兼顾 Linux 包）</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>基于 Electron 构建的现代化 mihomo 桌面客户端（现已更名为 Clash Party），强调可视化配置控制、内置 Sub-Store 订阅管理与 WebDAV 多机同步体验。</p>
+      <p class="client-card-desc">原 Mihomo Party 已正式更名迁移为 Clash Party，底层调度开源核心，提供全可视化参数面板、本地订阅治理与多机云端同步。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/hiddify/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">HD</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Hiddify</span>
+            <span class="client-card-engine">hiddify-core / sing-box</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span><span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>基于 hiddify-core（扩展自 sing-box）与 Flutter 界面打造的六端统一代理客户端，主打极简一键连接、多格式订阅兼容及面向复杂网络环境的抗干扰调优参数。</p>
+      <p class="client-card-desc">基于 sing-box 扩展核心打造的六端统一开源客户端，主打极简一键连接、多格式订阅直导以及面向复杂弱网环境的抗干扰调优。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/surfboard/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">SF</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Surfboard</span>
+            <span class="client-card-engine">Surfboard 原生引擎（兼容 Surge 配置语法）</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>Surfboard 是一款面向 Android 设备的规则代理客户端，采用兼容 Surge 语法的文本配置体系，内置清晰仪表盘、USB 热点共享分流支持与多种加密 DNS 预设。</p>
+      <p class="client-card-desc">兼容 Surge 规则语法的 Android 原生引擎代理客户端，兼具简洁仪表盘、USB 热点共享分流引导、加密 DNS 预设与广谱现代协议支持。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>七、官方仓库与资料来源</h2>
+        <ul>
+          <li><a href="https://github.com/chen08209/FlClash" target="_blank" rel="noopener noreferrer nofollow">FlClash 官方 GitHub 仓库</a> — 开源项目主入口，提供 GPL-3.0 许可文本及 Windows、macOS、Linux、Android 四端发布说明。</li><li><a href="https://github.com/chen08209/FlClash/releases" target="_blank" rel="noopener noreferrer nofollow">FlClash Releases 发行归档</a> — 按平台与处理器架构列出官方安装文件与更新日志，用于下载前交叉核验。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 核验整理。下载开源安装包请务必核对官方发布仓库与校验和，非国区 App Store 购买软件切勿在系统 iCloud 主账户登录陌生共享账号。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端教程中心">
+      <h2>返回客户端教程中心</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../clients/">返回客户端导航首页（17 款）</a>
+        <a class="btn btn-outline" href="../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../clients/linux/">Linux客户端</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="FlClash 页面目录">
+        <p class="page-toc-title">客户端目录</p>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

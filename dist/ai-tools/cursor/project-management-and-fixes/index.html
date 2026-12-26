@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursor 团队协作、HTTP/2 Connection stalled 排查与私服代理｜机场测一测</title>
+  <meta name="description" content="面向中大型工程团队的 Cursor 协作与网络排障手册，覆盖规则版本同步、代码评审责任划分、HTTP/2 Connection stalled 逐层诊断及内网私服绕过配置。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/cursor/project-management-and-fixes/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Cursor 团队协作、HTTP/2 Connection stalled 排查与私服代理｜机场测一测">
+  <meta property="og:description" content="面向中大型工程团队的 Cursor 协作与网络排障手册，覆盖规则版本同步、代码评审责任划分、HTTP/2 Connection stalled 逐层诊断及内网私服绕过配置。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/cursor/project-management-and-fixes/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cursor 团队协作、HTTP/2 Connection stalled 排查与私服代理｜机场测一测">
+  <meta name="twitter:description" content="面向中大型工程团队的 Cursor 协作与网络排障手册，覆盖规则版本同步、代码评审责任划分、HTTP/2 Connection stalled 逐层诊断及内网私服绕过配置。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/cursor/project-management-and-fixes/#webpage","url":"https://jichangceyice.homes/ai-tools/cursor/project-management-and-fixes/","name":"Cursor 团队协作、HTTP/2 Connection stalled 排查与私服代理｜机场测一测","description":"面向中大型工程团队的 Cursor 协作与网络排障手册，覆盖规则版本同步、代码评审责任划分、HTTP/2 Connection stalled 逐层诊断及内网私服绕过配置。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"Cursor","item":"https://jichangceyice.homes/ai-tools/cursor/"},{"@type":"ListItem","position":4,"name":"CY-AI-CSR8","item":"https://jichangceyice.homes/ai-tools/cursor/project-management-and-fixes/"}]},{"@type":"Article","headline":"Cursor 中大型项目协作与疑难排障：多人规则同步、HTTP/2 卡死与私服绕过","description":"面向中大型工程团队的 Cursor 协作与网络排障手册，覆盖规则版本同步、代码评审责任划分、HTTP/2 Connection stalled 逐层诊断及内网私服绕过配置。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/cursor/project-management-and-fixes/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cursor 对话经常出现 HTTP/2 Connection stalled，关闭 HTTP/2 会有明显副作用吗？","acceptedAnswer":{"@type":"Answer","text":"对于绝大多数日常对话与代理编码任务，关闭 HTTP/2 回退到兼容模式不会改变代码生成质量，只会放弃部分多路复用连接优化，在高并发短请求下握手开销略微增加；但一旦原本是被中间代理或审计网关掐断长帧，回退后的实际体验稳定性反而会显著胜出。若日后更换了稳定链路，也可随时重新开启做对照验证。"}},{"@type":"Question","name":"在 NO_PROXY 里写了公司私服域名后，为什么个别内置终端命令还是绕去了代理？","acceptedAnswer":{"@type":"Answer","text":"常见原因有三处：一是不同命令行工具对域名后缀前缀（如带点或不带点）及 CIDR 网段的支持不一致；二是有的程序读取大写变量而有的读取小写变量，两边没保持同步；三是修改环境变量后没有关闭重启旧终端标签或客户端进程，导致子进程依旧继承了旧配置。建议大小写双份对齐并重启整个编辑器再验证。"}},{"@type":"Question","name":"团队多人协作时，可以把 .cursor/rules 和 .cursorignore 提交进 Git 共享吗？","acceptedAnswer":{"@type":"Answer","text":"非常推荐这样做。将精炼的规则文件、忽略清单及推荐扩展清单一同纳入版本控制，能让新老成员拉下分支即刻享有统一的安全围栏和项目约定，同时方便通过代码评审管控修改。需要注意里面不要写入任何个人本机绝对路径、私人代理端口或敏感令牌。"}},{"@type":"Question","name":"公司办公网有 HTTPS 解密网关导致编辑器连不上，能不能直接关掉 SSL 证书验证凑合用？","acceptedAnswer":{"@type":"Answer","text":"绝对不能长期关闭。放弃证书校验等同于关闭传输防窃听与防篡改防线，源码片段和账号凭证都会暴露在中间人劫持风险下。正规处理路径是联系安全或 IT 团队获取合规企业根证书并导入系统信任库，或仅通过标准环境变量向受信任的运行时注入该证书文件，确保加密验证链完整无缺。"}},{"@type":"Question","name":"开启了全局代理软件的 TUN 模式后，还有必要在 Cursor 设置里再填一次代理地址吗？","acceptedAnswer":{"@type":"Answer","text":"通常没有必要，反而容易引发双重转发冲突或旧端口残留故障。如果虚拟网卡已经接管系统流量且配好了私服直连豁免，建议将编辑器内的手动代理项留空并保持默认跟随系统路由；只有当你不使用全局虚拟网卡、只打算让编辑器单独走某一个固定本地端口时，才在设置里单独填写对应代理地址。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/cursor/">Cursor</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-CSR8</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-CSR8</span>
+            <span class="badge">项目与排障</span>
+            <span>核验日期：2026-12-26</span>
+          </div>
+          <h1>Cursor 中大型项目协作与疑难排障：多人规则同步、HTTP/2 卡死与私服绕过</h1>
+          <p class="page-lead">个人写 Demo 顺畅的编辑器，一进十几个人的企业办公网就容易撞上规则各玩各的、流式对话半路卡死以及终端拉不到内网私有包的三连击。本文梳理中大型仓库的多人规则同步与评审规范，拆解 HTTP/2 Connection stalled 的定位与回退方案，并给出代理环境变量与内网私服绕过配置表及真实排障案例。资料核验至 2026-12-26。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#team-workspace-governance">中大型仓库协作：工作区切分、规则所有权与评审纪律</a></li><li><a href="#multi-member-rule-sync">多人规则同步与新成员入职五分钟核对单</a></li><li><a href="#http2-connection-stalled">HTTP/2 Connection stalled 现象成因与逐层排查路线</a></li><li class="toc-sub"><a href="#reduce-stall-triggers">工作流层面的减压配合动作</a></li><li><a href="#proxy-and-private-registry">代理通道对齐与内网私服绕过配置矩阵</a></li><li class="toc-sub"><a href="#corporate-tls-certs">企业自签根证书的合规注入红线</a></li><li><a href="#dual-fault-case">真实排障实录：同时修复对话卡死与内网 npm 私包拉取超时</a></li><li><a href="#team-privacy-and-closing">团队合规边界与长效排障结语</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向多成员研发团队与复杂企业网络环境的 Cursor 项目协作治理及连通性故障排查手册。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026-12-26，Cursor 支持在设置中切换 HTTP/2 兼容模式及代理参数，并可通过仓库内配置文件共享规则与忽略清单；团队控制台权限与安全策略请对照官方团队版说明。</dd></div><div><dt>重点核查项</dt><dd>核查团队规则文件是否纳入 CODEOWNERS 评审、HTTP/2 兼容选项对流式卡顿的影响、NO_PROXY 是否覆盖全部私服后缀及是否保持严格 TLS 校验。</dd></div><div><dt>判断依据</dt><dd>基于多仓团队协作治理惯例、HTTP/2 长连接中间代理兼容性机理与企业内网私服代理排障实录编写，不含虚构的延迟或带宽数值。</dd></div><div><dt>待核实/未知项</dt><dd>不同企业审计网关厂商的策略固件、宽带运营商晚高峰长连接回收阈值以及官方客户端域名列表变更均需在现场以诊断日志实时确认。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="team-workspace-governance">
+          <h2>中大型仓库协作：工作区切分、规则所有权与评审纪律</h2>
+          <p>当一个研发团队从两三人扩张到十几人甚至跨时区协作时，Cursor 带来的麻烦往往不再是“模型够不够聪明”，而是“每个人本地的规则和忽略配置各写各的”。有的同事偷偷删掉了严格测试要求，有的新成员拉下庞大单仓全盘建索引把机器拖得卡顿，还有人在拉取请求（PR）里混进大量未审阅的顺手格式改动。</p><p>治理中大型工程建议从三个结构动作入手：第一，按业务域拆开日常工作区——若全仓包含十余个微服务，日常迭代优先打开当前负责的子目录或精简的多根工作区配置（<code>.code-workspace</code>），避免全员无差别扫描所有历史包；第二，明确规则资产所有权——把 <code>.cursor/rules/</code>、<code>.cursorignore</code> 与 <code>.vscode/extensions.json</code> 写进仓库 <code>CODEOWNERS</code> 文件，任何人改动团队级 AI 规则都必须像改核心配置一样走代码评审；第三，立下 AI 辅助提交责任制——提交 PR 的作者对每一行变更及测试结果负全责，必要时在评审描述里简要注明哪些大块重构借助了代理协助，方便评审人聚焦检查隐蔽边界与权限分支。</p>
+          <ul><li>定期清理成员离职或切换项目后不再适用的旧目录规则，防止僵尸规则误导新模块开发。</li><li>将统一的代码格式化、静态检查与密钥扫描跑在远端 CI 门禁上，用自动化兜底个人本地配置差异。</li><li>严禁将个人私人测试脚本、未脱敏抓包文件或临时规则草稿混入共享主干分支。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="multi-member-rule-sync">
+          <h2>多人规则同步与新成员入职五分钟核对单</h2>
+          <p>跨多个独立仓库维持一致工程标准的团队，可以专门维护一份极简的规则模板库，集中存放语言底线、日志格式规范与安全红线模板。但切忌盲目把模板原封不动复制进所有老仓库——新拉下来的规则必须对照该仓库实际的构建命令与目录名做微调并跑一次验证，否则模型拿着不存在的测试命令只会不断报错。</p><p>把 Cursor 的入职配置压缩成一份可打勾的五分钟核对清单放进项目 README：拉下仓库后先确认忽略清单生效、再核查客户端隐私保护模式是否按公司合规要求开启、检查本地是否未重复安装抢占热键的旧补全插件、核对所需内网代理与绕过清单、最后跑通一次最小构建与测试基线。这套轻量化仪式感能直接消掉八成“在我电脑上好好的，怎么到你那就不行”的无效沟通。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="http2-connection-stalled">
+          <h2>HTTP/2 Connection stalled 现象成因与逐层排查路线</h2>
+          <p>在跨境开发或企业透明审计网关环境下，最让人抓狂的报错莫过于对话回复刚吐出几行代码就彻底定格，紧接着弹出 <code>Connection stalled</code> 或流式超时提示。这类故障的症结通常不在账号失效，而在于默认启用的 HTTP/2 多路复用长连接被沿途中间设备“不体面地”干预了——某些代理节点或安全网关对长时间静默的推理等待帧回收过急，或者对加密流量分片缓冲实现存在缺陷，导致客户端苦等永远不会再抵达的后续数据包。</p><p>遇到反复卡死时，不要靠反复重发同一条长指令硬扛，按以下四步依次缩小变量，通常几分钟就能锁定真正卡点：</p>
+          <ul><li>先打开命令面板运行编辑器自带的网络诊断工具，确认失败具体落在域名解析、TLS 握手、普通短请求还是双向流式阶段。</li><li>进入设置面板搜索 HTTP/2，切换勾选关闭 HTTP/2（回退到兼容度更高的 HTTP/1.1 传输策略），保存后彻底退出并重启桌面客户端。</li><li>复测相同长度的对话或代理请求：若卡死现象立刻消失，即可确认问题源于代理链路或审计网关对 HTTP/2 长帧兼容不佳。</li><li>若回退后依旧断流，则应转去检查代理节点在晚高峰是否存在严重丢包、空闲 NAT 超时过短，或切换至更平稳的直连/中转线路对比验证。</li></ul>
+          
+          
+          <div class="prose-sub" id="reduce-stall-triggers">
+            <h3>工作流层面的减压配合动作</h3>
+            <p>除了协议回退与优化链路外，当晚高峰跨境链路抖动偏大时，尽量把动辄要求代理一口气输出上千行跨十文件的大指令拆小成单步请求。单次静默推理时间越短、往返包越紧凑，被沿途防火墙或超时策略中途掐断的概率就越低，即便偶发重试也不用重头损失整段进度。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="proxy-and-private-registry">
+          <h2>代理通道对齐与内网私服绕过配置矩阵</h2>
+          <p>企业开发者面临的第二大高频困局，是“顾头不顾尾”：打开代理或虚拟网卡后 Cursor 倒是能流畅对话了，可转身在内置终端里拉取公司内网私有 npm 包、PyPI 镜像、私有 GitLab 仓库或访问本地调试接口时，却满屏报连接超时或证书异常。根源在于代理规则管得太宽，把原本局域网内毫秒级可达的私有服务也硬拽去绕了远路。</p><p>规范的解法是给外部模型流量与内部研发设施划出清晰分界：一方面检查图形客户端与终端外壳的环境变量口径是否一致，另一方面把全部内网网段、本地回环和私服域名准确写进 <code>NO_PROXY</code> 与代理工具的直连豁免规则里。还要特别留意字母大小写兼容性——部分命令行工具只认大写 <code>NO_PROXY</code>，而个别运行时库偏爱小写 <code>no_proxy</code>，统一按相同值配齐最省心。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">流量目标类型</th><th scope="col">期望走向</th><th scope="col">需写入直连豁免的典型模式</th><th scope="col">常见配置漏项</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>本地调试服务与回环地址</td><td>严格直连</td><td><code>localhost,127.0.0.1,::1</code></td><td>漏写 IPv6 回环导致本地接口解析绕行</td></tr><tr><td>内网办公网段与测试机</td><td>严格直连</td><td><code>10.0.0.0/8,172.16.0.0/12,192.168.0.0/16</code></td><td>部分工具不识别 CIDR 需配合域名后缀</td></tr><tr><td>公司私有 Git 与镜像源</td><td>严格直连</td><td><code>.corp.example,.internal,git.company.local</code></td><td>只写了主站域名却漏掉鉴权或制品子域</td></tr><tr><td>容器本地桥接与集群接口</td><td>严格直连</td><td><code>host.docker.internal,.svc.cluster.local</code></td><td>在容器内误把宿主机端口送往外部代理</td></tr><tr><td>Cursor 登录鉴权与模型接口</td><td>走稳定合规代理出口</td><td>不写入豁免名单，保持与浏览器出口一致</td><td>浏览器与桌面端走了不同区域导致回调失败</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+          <div class="prose-sub" id="corporate-tls-certs">
+            <h3>企业自签根证书的合规注入红线</h3>
+            <p>部分公司内网使用 HTTPS 审计网关或内网私有 CA 签发私服证书，若编辑器或终端提示证书不受信任，绝对不能图省事把全局严格 TLS 校验关掉。应当向公司安全部门获取正式根证书文件，导入操作系统受信任根证书库；针对部分 Node 或命令行工具未能自动读取系统库的情形，可通过 <code>NODE_EXTRA_CA_CERTS</code> 等标准环境变量按需指定证书路径，既恢复正常连接又不给中间人攻击留门。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="dual-fault-case">
+          <h2>真实排障实录：同时修复对话卡死与内网 npm 私包拉取超时</h2>
+          <p>某位在混合办公网工作的工程师反馈了两个并发故障：第一，Cursor 发起多文件代理任务后十余秒必定卡死报 <code>Connection stalled</code>；第二，内置终端运行 <code>npm ci</code> 时卡在访问公司私有源 <code>registry.corp.example</code> 直至超时。此前他尝试同时开启虚拟网卡接管、又在编辑器设置里手填了一个本地代理端口，结果状况反而越调越乱。</p><p>按照隔离变量顺序逐项清理后真相很快水落石出：第一步，先清空编辑器内重复手填的旧端口，避免和底层虚拟网卡产生双重转发冲突；第二步，在终端运行诊断检查，发现 <code>HTTPS_PROXY</code> 指向了外部代理而 <code>NO_PROXY</code> 里只写了 <code>localhost</code>，完全没包含 <code>.corp.example</code>，导致内网私包流量被送出了办公网边界；在系统环境变量与代理工具直连规则顶部补齐 <code>127.0.0.1,localhost,10.0.0.0/8,.corp.example</code> 并新开终端重跑 <code>npm ci</code>，内网私有包瞬间恢复秒级下载。第三步，重新在 Cursor 里运行自带网络诊断，确认短请求正常但长流式阶段卡顿；随后在设置里勾选关闭 HTTP/2 并彻底重启软件，再次发起同样的跨文件重构对话，流式输出顺畅跑完且未再中断。整个排查没动一次重装，也没关掉任何安全证书校验开关。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="team-privacy-and-closing">
+          <h2>团队合规边界与长效排障结语</h2>
+          <p>落地团队级协作时，安全与合规始终排在效率之前：开启隐私保护模式并由管理员在团队控制台核验强制策略，是接入私有业务仓库的底线要求；而涉及到金融监管、军工或明确禁止数据出境的专项仓，则应彻底从个人 AI 编辑器工作区排除。有关团队席位管理、审计日志范围与现行定价政策，请以 Cursor 官方发布的最新条款为准。</p><p>归根结底，把 Cursor 管好在个人电脑和管好在十几人的企业网络里完全是两个维度的功课。把规则与忽略清单收进 <code>CODEOWNERS</code> 让团队步调一致，用 HTTP/2 兼容回退化解流式长连接暗礁，再用干净无重叠的代理与私服直连白名单守住内外边界——当你把这些看不见的基础设施理顺之后，整个团队才能在稳定可控的环境里持续享受智能协作带来的真实收益。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Cursor 对话经常出现 HTTP/2 Connection stalled，关闭 HTTP/2 会有明显副作用吗？</summary>
+            <p class="faq-answer">对于绝大多数日常对话与代理编码任务，关闭 HTTP/2 回退到兼容模式不会改变代码生成质量，只会放弃部分多路复用连接优化，在高并发短请求下握手开销略微增加；但一旦原本是被中间代理或审计网关掐断长帧，回退后的实际体验稳定性反而会显著胜出。若日后更换了稳定链路，也可随时重新开启做对照验证。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 NO_PROXY 里写了公司私服域名后，为什么个别内置终端命令还是绕去了代理？</summary>
+            <p class="faq-answer">常见原因有三处：一是不同命令行工具对域名后缀前缀（如带点或不带点）及 CIDR 网段的支持不一致；二是有的程序读取大写变量而有的读取小写变量，两边没保持同步；三是修改环境变量后没有关闭重启旧终端标签或客户端进程，导致子进程依旧继承了旧配置。建议大小写双份对齐并重启整个编辑器再验证。</p>
+          </details>
+          <details class="faq-item">
+            <summary>团队多人协作时，可以把 .cursor/rules 和 .cursorignore 提交进 Git 共享吗？</summary>
+            <p class="faq-answer">非常推荐这样做。将精炼的规则文件、忽略清单及推荐扩展清单一同纳入版本控制，能让新老成员拉下分支即刻享有统一的安全围栏和项目约定，同时方便通过代码评审管控修改。需要注意里面不要写入任何个人本机绝对路径、私人代理端口或敏感令牌。</p>
+          </details>
+          <details class="faq-item">
+            <summary>公司办公网有 HTTPS 解密网关导致编辑器连不上，能不能直接关掉 SSL 证书验证凑合用？</summary>
+            <p class="faq-answer">绝对不能长期关闭。放弃证书校验等同于关闭传输防窃听与防篡改防线，源码片段和账号凭证都会暴露在中间人劫持风险下。正规处理路径是联系安全或 IT 团队获取合规企业根证书并导入系统信任库，或仅通过标准环境变量向受信任的运行时注入该证书文件，确保加密验证链完整无缺。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开启了全局代理软件的 TUN 模式后，还有必要在 Cursor 设置里再填一次代理地址吗？</summary>
+            <p class="faq-answer">通常没有必要，反而容易引发双重转发冲突或旧端口残留故障。如果虚拟网卡已经接管系统流量且配好了私服直连豁免，建议将编辑器内的手动代理项留空并保持默认跟随系统路由；只有当你不使用全局虚拟网卡、只打算让编辑器单独走某一个固定本地端口时，才在设置里单独填写对应代理地址。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/cursor/">返回 Cursor 工具专题</a></li><li><a href="../../../ai-tools/cursor/ide-proxy-http2-and-privacy-settings/">Cursor 客户端网络调优与隐私核查</a></li><li><a href="../../../ai-tools/cursor/agent-autonomous-workflow/">Cursor Agent 自主工作流与安全审批</a></li><li><a href="../../../ai-tools/coding/docker-wsl2-mcp-network-routing/">Docker、WSL2 与 MCP 网络路由实战</a></li><li><a href="../../../diagnostics/five-layer-disconnect-troubleshooting/">五层断连故障排查流程</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#team-workspace-governance">中大型仓库协作：工作区切分、规则所有权与评审纪律</a></li><li><a href="#multi-member-rule-sync">多人规则同步与新成员入职五分钟核对单</a></li><li><a href="#http2-connection-stalled">HTTP/2 Connection stalled 现象成因与逐层排查路线</a></li><li class="toc-sub"><a href="#reduce-stall-triggers">工作流层面的减压配合动作</a></li><li><a href="#proxy-and-private-registry">代理通道对齐与内网私服绕过配置矩阵</a></li><li class="toc-sub"><a href="#corporate-tls-certs">企业自签根证书的合规注入红线</a></li><li><a href="#dual-fault-case">真实排障实录：同时修复对话卡死与内网 npm 私包拉取超时</a></li><li><a href="#team-privacy-and-closing">团队合规边界与长效排障结语</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

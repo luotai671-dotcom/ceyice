@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cline 与 Continue 配置自定义 API 及本地模型实战指南｜机场测一测</title>
+  <meta name="description" content="详解开源 AI 编程插件 Cline 与 Continue 如何接入自定义兼容 API 或本地 Ollama 模型，并落实命令审批安全策略、上下文裁剪与 Token 预算管控。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/ai-coding/cline-and-continue-custom-models/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Cline 与 Continue 配置自定义 API 及本地模型实战指南｜机场测一测">
+  <meta property="og:description" content="详解开源 AI 编程插件 Cline 与 Continue 如何接入自定义兼容 API 或本地 Ollama 模型，并落实命令审批安全策略、上下文裁剪与 Token 预算管控。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/ai-coding/cline-and-continue-custom-models/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cline 与 Continue 配置自定义 API 及本地模型实战指南｜机场测一测">
+  <meta name="twitter:description" content="详解开源 AI 编程插件 Cline 与 Continue 如何接入自定义兼容 API 或本地 Ollama 模型，并落实命令审批安全策略、上下文裁剪与 Token 预算管控。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/ai-coding/cline-and-continue-custom-models/#webpage","url":"https://jichangceyice.homes/ai-tools/ai-coding/cline-and-continue-custom-models/","name":"Cline 与 Continue 配置自定义 API 及本地模型实战指南｜机场测一测","description":"详解开源 AI 编程插件 Cline 与 Continue 如何接入自定义兼容 API 或本地 Ollama 模型，并落实命令审批安全策略、上下文裁剪与 Token 预算管控。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程","item":"https://jichangceyice.homes/ai-tools/ai-coding/"},{"@type":"ListItem","position":4,"name":"CY-AI-AC2","item":"https://jichangceyice.homes/ai-tools/ai-coding/cline-and-continue-custom-models/"}]},{"@type":"Article","headline":"Cline 与 Continue 自定义模型实战：BYOK、本地推理、命令审批与 Token 预算控制","description":"详解开源 AI 编程插件 Cline 与 Continue 如何接入自定义兼容 API 或本地 Ollama 模型，并落实命令审批安全策略、上下文裁剪与 Token 预算管控。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/ai-coding/cline-and-continue-custom-models/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cline 和 Continue 必须二选一吗，能不能同时装在 VS Code 里？","acceptedAnswer":{"@type":"Answer","text":"完全可以同时安装，但要做好功能隔离：一般用 Continue 负责行内 Tab 补全和轻量代码解释，只在需要多步骤改文件或跑测试时手动切到 Cline。同时确保不要再装第三个自动补全插件，并避免两个工具在同一时间修改同一批尚未提交的文件。"}},{"@type":"Question","name":"接入第三方兼容 API 网关时，如何确认自己不会泄露项目敏感信息？","acceptedAnswer":{"@type":"Answer","text":"首先弄清该网关的数据留存与日志记录条款，涉及公司机密或用户隐私的仓库切勿接入来历不明的免费/低价中转接口；其次在项目里严格维护忽略名单屏蔽私钥与 `.env`；若属于高保密要求，优先采用企业签有合同的直连官方接口或纯本地部署模型。"}},{"@type":"Question","name":"为什么我明明只问了一句小问题，API 后台却显示消耗了上万个输入 Token？","acceptedAnswer":{"@type":"Answer","text":"常见原因有三个：一是插件自动附带了冗长的系统工具定义和当前打开文件的全文；二是你在一条已经聊了十几轮的旧会话里继续追问，系统把历史记录全部重发了一遍；三是之前某次终端测试输出的大段报错日志还留在上下文里没清掉。遇到小问题养成新开对话框的习惯能立刻省钱。"}},{"@type":"Question","name":"本地跑 Ollama 模型时，为什么开了代理软件反而连不上本地接口？","acceptedAnswer":{"@type":"Answer","text":"部分代理客户端在全局或系统代理模式下，或者终端未正确配置 `NO_PROXY` 时，会把原本发往 `127.0.0.1` 或 `localhost` 的回环请求错误转发出去。在代理分流规则和系统环境变量里明确把回环地址及内网网段设为直连绕过即可解决。"}},{"@type":"Question","name":"使用 Cline 的自动执行功能前，最值得做的一件安全准备是什么？","acceptedAnswer":{"@type":"Answer","text":"第一是在执行前建好干净的 Git 分支检查点，确保随时可无损回滚；第二是把删除、强制重置、安装未知依赖、写远端或涉及密钥的命令全部移出自动批准列表，保持人工把关。永远不要在未经隔离的生产机器上放开全自动终端执行。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/ai-coding/">AI编程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-AC2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-AC2</span>
+            <span class="badge">开源与BYOK</span>
+            <span>核验日期：2026-12-26</span>
+          </div>
+          <h1>Cline 与 Continue 自定义模型实战：BYOK、本地推理、命令审批与 Token 预算控制</h1>
+          <p class="page-lead">不想把代码绑定进闭源包月编辑器，开源插件 Cline 与 Continue 是最常被拿来搭配的两把钥匙。但真正自己接 API（BYOK）或跑本地模型后，大家很快就会撞上三大现实难题：命令乱跑风险、上下文膨胀吞钱、以及本地小模型“听不懂复杂工程”。本文给出一套可直接落地的配置纪律与预算控制方案。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#cline-vs-continue-positioning">先分清两个搭档的脾气：一个偏自主代理，一个偏全场景助手</a></li><li><a href="#custom-api-and-local-setup">接入自定义兼容 API 与本地模型的正确姿势</a></li><li><a href="#command-approval-policy">命令审批策略：宁可多点一次回车，别放开全自动裸奔</a></li><li><a href="#context-trimming-and-token-budget">上下文裁剪与 Token 预算控制：堵住“隐形漏水口”</a></li><li class="toc-sub"><a href="#worked-case-budgeted-feature">实操算账案例：给已有 CLI 工具加一个导出选项</a></li><li><a href="#troubleshooting-and-limitations">自定义配置常见坑点与诚实边界</a></li><li><a href="#closing-remark">把自由握在手里，同时给自由装上护栏</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向开发者的开源 AI 编程插件 Cline 与 Continue 实操教程，覆盖自定义 API/本地模型接入、安全审批与 Token 成本控制。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026 年 12 月 26 日公开资料，Cline 是面向 VS Code 的开源自主编程代理扩展，强调读写文件、终端执行与分步审批；Continue 是支持 VS Code 与 JetBrains 的开源编程助手，提供代码补全、对话、上下文引用及灵活的配置文件机制；两者均支持接入兼容 API 接口及本地推理服务（如 Ollama 或 LM Studio）。</dd></div><div><dt>重点核查项</dt><dd>核查 API 密钥是否安全保存在编辑器密钥存储而非仓库代码中、终端自动审批白名单是否排除了危险写操作、忽略文件与上下文裁剪是否生效、以及单次任务费用上限是否明确。</dd></div><div><dt>判断依据</dt><dd>基于中小型代码库接入自有网关与本地测试模型的工作流实践整理，未编造未核实的接口价格或本地推理帧率。</dd></div><div><dt>待核实/未知项</dt><dd>Cline 与 Continue 更新迭代较快，配置文件路径（例如 YAML 规范替代旧 JSON 字段）、界面按钮名称与支持的模型参数以对应官方仓库最新文档为准。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="cline-vs-continue-positioning">
+          <h2>先分清两个搭档的脾气：一个偏自主代理，一个偏全场景助手</h2>
+          <p>虽然 Cline 和 Continue 经常被放在一起谈，但它们的工作重心并不相同。Cline 更像一个坐在终端旁边的“分步执行实习生”：你交给它一个目标，它会自己列文件、读源码、起草修改 Diff、请求运行测试命令，看到报错再自己调整思路继续修。它的强项是处理多步骤的小型功能开发与重构，短板在于如果不加约束，反复读写长文件和重跑命令会把 Token 额度烧得飞快。</p><p>Continue 的定位更偏向全能型日常助手，兼顾行内 Tab 补全、侧栏问答、选中代码编辑与轻量上下文检索，而且同时照顾 VS Code 和 JetBrains 两大阵营。很多人甚至会把两者装在同一个编辑器里分工：日常写代码用 Continue 配轻量快模型做行内补全与单函数提问；遇到需要连动三四个文件、跑验证脚本的任务，再唤出 Cline 配强推理模型按步骤执行。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="custom-api-and-local-setup">
+          <h2>接入自定义兼容 API 与本地模型的正确姿势</h2>
+          <p>接入外部自定义 API（BYOK，自带密钥）时，核心要素通常只有三项：接口基础地址（Base URL）、API 密钥（API Key）以及准确的模型标识符（Model ID）。务必在插件的设置面板或本机受保护的秘密存储中填入密钥，绝不要为了图省事把真实 Key 明文写进提交给 Git 的项目配置文件里——哪怕是私人仓库，也容易在将来协作或开源时发生泄漏。若团队统一自建了模型网关，推荐让开发者通过本地环境变量占位符或独立本机配置引用，同时在网关侧按人分配限额和过期时间。</p><p>接入本地模型（例如本机运行 Ollama、vLLM 或 LM Studio 暴露的兼容端点）时，首要现实是量力而行。本地推理的最大优势是源码完全不出本机、零按量账单、断网也能查简单逻辑；但它受制于本机显存和上下文长度，参数较小的本地模型往往擅长写单函数补全、补充注释和常规正则，却不适合丢给它十几个文件让它做全局架构重构。把不同难度的任务拆给“本地快模型”和“云端强模型”，才是性价比最高且稳妥的路线。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">模型接入层级</th><th scope="col">最适配的编程动作</th><th scope="col">明显短板与边界</th><th scope="col">推荐搭配插件用法</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>本地小参数补全模型</td><td>行内代码续写、样板代码、简单单元测试草稿</td><td>跨文件依赖理解弱，长上下文容易丢条件</td><td>Continue 行内补全（Tab）</td></tr><tr><td>本地中等代码模型</td><td>离线环境查语法、局部函数解释、注释与重构建议</td><td>吞吐依赖显卡/统一内存，复杂工具调用格式易出错</td><td>Continue 侧栏对话、脱敏代码审阅</td></tr><tr><td>云端轻量高性价比 API</td><td>日志梳理、文档生成、常规单文件修改、报错初筛</td><td>面对深层并发 Bug 或隐蔽边界时易反复打转</td><td>常规问答与简单文件编辑任务</td></tr><tr><td>云端强推理 API</td><td>复杂跨文件重构、疑难缺陷排查、架构计划拆解</td><td>按量费用较高、延迟略长，需严控无关上下文</td><td>Cline Plan 规划模式与核心修改步骤</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="command-approval-policy">
+          <h2>命令审批策略：宁可多点一次回车，别放开全自动裸奔</h2>
+          <p>自主编程代理最让人既爱又怕的能力，是它能直接在你电脑的终端里敲命令。如果一上来就把“自动批准所有操作”勾上，一次误判的路径拼接或激进的依赖升级，就可能删错本地文件、冲掉未提交数据、甚至触发不该执行的远端部署脚本。</p><p>建立分级的审批白名单是保命底线。把纯只读且无副作用的命令（如查看目录、搜索文本、<code>git status</code>、<code>git diff</code>）视作低风险；对修改文件、运行测试套件保持默认可见审查；而涉及删除文件、强制覆盖 Git 历史、安装全局依赖、修改系统环境、向外部发请求或部署上线的命令，一律锁定为“必须人工点击确认”。同时善用插件内置的忽略文件（如 <code>.clineignore</code> 或项目级忽略配置），把 <code>.env</code>、私钥与云凭证文件彻底挡在读取范围之外，防止代理在读目录时顺手把密码打印进云端请求里。</p>
+          <ul><li>严禁在生产服务器根目录或包含真实线上凭证的环境变量环境下开启自动审批。</li><li>把危险操作（<code>rm</code>、<code>git reset --hard</code>、全局包安装、网络推送与部署命令）强制留给人工核准。</li><li>配置 <code>.clineignore</code> 或等效忽略清单，屏蔽 <code>.env*</code>、<code>*.pem</code>、<code>*.key</code> 及本地数据库文件。</li><li>养成在独立 Git 测试分支里放行代理任务的习惯，哪怕改偏了也能靠版本控制秒级复原。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="context-trimming-and-token-budget">
+          <h2>上下文裁剪与 Token 预算控制：堵住“隐形漏水口”</h2>
+          <p>很多新手刚换上 BYOK 插件，最震惊的一幕往往不是代码写得多好，而是跑了两个小需求后账户额度就掉了一大截。原因并不神秘：代理模式每走一步，都会把系统提示词、历史对话记录、刚才读取过的整份源码以及终端吐出的几千行报错日志打包再发一次。一个 2000 行的锁文件（如 <code>package-lock.json</code>）或一段没截断的编译输出，在十轮对话里能被重复计费十次。</p><p>把账单压下来的核心抓手有四个：第一，主动指定文件，绝不让代理漫无目的地全仓 <code>grep</code> 或通读超大文件，必要时只引用相关函数或行数片段；第二，勤开新任务（Reset Task），一旦某个子需求通过测试并提交了 Git，立刻结束旧会话开干净的新对话，别把上一轮已经完结的历史包袱拖进下一轮；第三，遇到终端报错日志动辄上千行时，先只截取最关键的报错栈首尾几十行贴进去，而不是把整页构建信息全喂给模型；第四，善用“先规划、后执行”的切换，先用只读计划阶段把改动范围锁死在两三个文件，再放行写操作，大幅降低返工重试造成的双倍计费。</p>
+          
+          
+          
+          <div class="prose-sub" id="worked-case-budgeted-feature">
+            <h3>实操算账案例：给已有 CLI 工具加一个导出选项</h3>
+            <p>假设你要给一个小型 Node.js 命令行工具新增 <code>--format json</code> 导出功能，涉及入口参数解析 <code>src/cli.js</code>、格式化函数 <code>src/formatter.js</code> 和测试 <code>tests/cli.test.js</code>。糟糕的做法是一句话扔进 Cline：“帮我加个 JSON 导出功能并保证所有东西都跑通”——代理很可能先扫描整个目录、读进 README 和锁文件、改完又跑全量构建输出大段日志，连续来回十几步消耗惊人。</p><p>控费后的标准操作如下：先在 Git 切出新分支；在忽略规则确认已屏蔽 <code>node_modules/</code>、<code>dist/</code> 与锁文件；打开 Cline 的规划（Plan）模式，显式只引用上述三个目标文件，要求先列出最小修改方案与边界条件；你花三十秒确认没问题后，切回执行模式放行改动，并且只允许它运行单一相关测试命令 <code>node --test tests/cli.test.js</code>（而非全仓打包）；全部绿灯后立刻审查 Diff、提交代码并关闭当前任务窗口。整套流程步数压缩一半以上，代码还更干净。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="troubleshooting-and-limitations">
+          <h2>自定义配置常见坑点与诚实边界</h2>
+          <p>开源 BYOK 路线自由度虽高，但也意味着“出了问题得自己顺藤摸瓜”。最常见的一类故障是“工具调用失败或循环输出 JSON 代码块”：多半因为接入的第三方模型不支持原生 Function/Tool Calling，或者中转网关篡改了请求体字段导致响应格式对不上。第二类是 Continue 补全一直转圈或报连接拒绝：先检查本地 Ollama 服务监听地址与端口号（如是否仅监听回环或跨域被拦）、编辑器是否把本机地址 <code>127.0.0.1</code> 错误送进了系统代理导致绕远超时。第三类是 API 限速（HTTP 429）与网络中断引发的半截修改，遇到时先检查工作区 Diff 确认文件没有残缺，再调低并发重试或更换更稳的节点出口。</p><p>也要坦诚接受它的边界：开源插件不像商业一体化 IDE 那样替你兜底所有体验细节，每次升级版本偶尔会遇到配置字段调整，自己接 API 也要承担密钥轮换与账单监控的责任。对于想省心开箱即用的人，包月商业工具依然省力；但对于重视可控、隐私边界与按需配比模型的开发者，Cline 与 Continue 的组合值得花一个下午仔细调教。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">常见报错或异常</th><th scope="col">高频根因定位</th><th scope="col">快速修复动作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>本地模型请求无响应或超时</td><td>本地推理地址误走系统代理，或服务未启动</td><td>在代理软件与环境变量中将 <code>localhost</code>/<code>127.0.0.1</code> 加入绕过名单</td></tr><tr><td>Cline 反复无法修改文件或格式报错</td><td>所接模型工具调用能力弱，或网关不兼容响应结构</td><td>改换官方明确兼容工具调用的模型端点或关闭实验性选项</td></tr><tr><td>单次任务 Token 消耗异常飙升</td><td>读入锁文件、大日志或长会话未及时清零重开</td><td>补全忽略规则，开启新会话并只附带关键报错片段</td></tr><tr><td>终端提示 <code>401</code> 或 <code>403</code></td><td>API Key 粘贴多出空格、过期或额度已达硬上限</td><td>重新在秘密存储中粘贴密钥并在服务商后台核对账单余额</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="closing-remark">
+          <h2>把自由握在手里，同时给自由装上护栏</h2>
+          <p>开源插件加 BYOK 的真正魅力，是让你彻底看清每一次代码建议背后发出了哪些文件、花了多少成本、动了哪条命令。把模型分层、审批白名单、忽略文件、短会话重开这四件事落实到日常习惯里，你既不必担心被单一闭源平台锁死，也不会在无声无息中为失控的上下文和误操作买单。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Cline 和 Continue 必须二选一吗，能不能同时装在 VS Code 里？</summary>
+            <p class="faq-answer">完全可以同时安装，但要做好功能隔离：一般用 Continue 负责行内 Tab 补全和轻量代码解释，只在需要多步骤改文件或跑测试时手动切到 Cline。同时确保不要再装第三个自动补全插件，并避免两个工具在同一时间修改同一批尚未提交的文件。</p>
+          </details>
+          <details class="faq-item">
+            <summary>接入第三方兼容 API 网关时，如何确认自己不会泄露项目敏感信息？</summary>
+            <p class="faq-answer">首先弄清该网关的数据留存与日志记录条款，涉及公司机密或用户隐私的仓库切勿接入来历不明的免费/低价中转接口；其次在项目里严格维护忽略名单屏蔽私钥与 <code>.env</code>；若属于高保密要求，优先采用企业签有合同的直连官方接口或纯本地部署模型。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么我明明只问了一句小问题，API 后台却显示消耗了上万个输入 Token？</summary>
+            <p class="faq-answer">常见原因有三个：一是插件自动附带了冗长的系统工具定义和当前打开文件的全文；二是你在一条已经聊了十几轮的旧会话里继续追问，系统把历史记录全部重发了一遍；三是之前某次终端测试输出的大段报错日志还留在上下文里没清掉。遇到小问题养成新开对话框的习惯能立刻省钱。</p>
+          </details>
+          <details class="faq-item">
+            <summary>本地跑 Ollama 模型时，为什么开了代理软件反而连不上本地接口？</summary>
+            <p class="faq-answer">部分代理客户端在全局或系统代理模式下，或者终端未正确配置 <code>NO_PROXY</code> 时，会把原本发往 <code>127.0.0.1</code> 或 <code>localhost</code> 的回环请求错误转发出去。在代理分流规则和系统环境变量里明确把回环地址及内网网段设为直连绕过即可解决。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 Cline 的自动执行功能前，最值得做的一件安全准备是什么？</summary>
+            <p class="faq-answer">第一是在执行前建好干净的 Git 分支检查点，确保随时可无损回滚；第二是把删除、强制重置、安装未知依赖、写远端或涉及密钥的命令全部移出自动批准列表，保持人工把关。永远不要在未经隔离的生产机器上放开全自动终端执行。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/cline/">Cline 工具专题与资料</a></li><li><a href="../../../ai-tools/continue/">Continue 工具专题与资料</a></li><li><a href="../../../ai-tools/ai-coding/">返回 AI 编程专题总览</a></li><li><a href="../../../ai-tools/cursor/">Cursor 工具专题</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#cline-vs-continue-positioning">先分清两个搭档的脾气：一个偏自主代理，一个偏全场景助手</a></li><li><a href="#custom-api-and-local-setup">接入自定义兼容 API 与本地模型的正确姿势</a></li><li><a href="#command-approval-policy">命令审批策略：宁可多点一次回车，别放开全自动裸奔</a></li><li><a href="#context-trimming-and-token-budget">上下文裁剪与 Token 预算控制：堵住“隐形漏水口”</a></li><li class="toc-sub"><a href="#worked-case-budgeted-feature">实操算账案例：给已有 CLI 工具加一个导出选项</a></li><li><a href="#troubleshooting-and-limitations">自定义配置常见坑点与诚实边界</a></li><li><a href="#closing-remark">把自由握在手里，同时给自由装上护栏</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

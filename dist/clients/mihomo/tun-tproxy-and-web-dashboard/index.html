@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入｜机场测一测</title>
+  <meta name="description" content="对比 Linux 下 Mihomo 的 TUN 与 TProxy 透明代理架构，拆解 sniffer 嗅探、nftables 防回环联动以及 metacubexd 控制台通过 SSH 隧道安全接入方法。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/mihomo/tun-tproxy-and-web-dashboard/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入｜机场测一测">
+  <meta property="og:description" content="对比 Linux 下 Mihomo 的 TUN 与 TProxy 透明代理架构，拆解 sniffer 嗅探、nftables 防回环联动以及 metacubexd 控制台通过 SSH 隧道安全接入方法。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/mihomo/tun-tproxy-and-web-dashboard/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入｜机场测一测">
+  <meta name="twitter:description" content="对比 Linux 下 Mihomo 的 TUN 与 TProxy 透明代理架构，拆解 sniffer 嗅探、nftables 防回环联动以及 metacubexd 控制台通过 SSH 隧道安全接入方法。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/mihomo/tun-tproxy-and-web-dashboard/#webpage","url":"https://jichangceyice.homes/clients/mihomo/tun-tproxy-and-web-dashboard/","name":"Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入｜机场测一测","description":"对比 Linux 下 Mihomo 的 TUN 与 TProxy 透明代理架构，拆解 sniffer 嗅探、nftables 防回环联动以及 metacubexd 控制台通过 SSH 隧道安全接入方法。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Mihomo","item":"https://jichangceyice.homes/clients/mihomo/"},{"@type":"ListItem","position":4,"name":"CY-CT-MHM4","item":"https://jichangceyice.homes/clients/mihomo/tun-tproxy-and-web-dashboard/"}]},{"@type":"Article","headline":"Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入","description":"对比 Linux 下 Mihomo 的 TUN 与 TProxy 透明代理架构，拆解 sniffer 嗅探、nftables 防回环联动以及 metacubexd 控制台通过 SSH 隧道安全接入方法。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/mihomo/tun-tproxy-and-web-dashboard/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 Linux 主机上可以同时把 tun.enable 设为 true 又开启 tproxy-port 吗？","acceptedAnswer":{"@type":"Answer","text":"技术上语法不报错，但在路由设计上强烈不建议毫无隔离地混开。两套透明接管机制同时介入包转发极易出现流量重复拦截、源地址改写混乱或难以排查的双重回环。正确做法是明确选定一条主力路径：单机或简单旁路由优先 TUN 自动路由，高度定制的专职网关则关闭 TUN 并由 nftables 精准将目标流量导入 TProxy 端口。"}},{"@type":"Question","name":"用 SSH 隧道打开本地 metacubexd 面板时，会不会把我的 secret 暴露到公网上？","acceptedAnswer":{"@type":"Answer","text":"不会。因为远端 external-controller 只监听在服务器内部的 127.0.0.1，公网压根访问不到这个端口；所有你在本地浏览器里发出的 API 请求与密钥验证都封装在加密的 SSH 会话内部传输，既免去了自己折腾公网 HTTPS 证书的麻烦，又大幅压缩了攻击暴露面。"}},{"@type":"Question","name":"为什么开启 TUN 并配合 Docker 运行后，容器内突然解析不了外部域名了？","acceptedAnswer":{"@type":"Answer","text":"容器通常通过 docker0 或自定义网桥把 DNS 请求转发给宿主或外部公共地址，当 TUN 的 auto-route 与 dns-hijack 全局介入后，可能破坏 Docker 内置 127.0.0.11 解析器或让容器回包路由错乱。建议在 exclude-interface 与 route-exclude-address 中明确排除相关容器网桥与网段，再按需在容器侧显式使用宿主机局域网代理端口。"}},{"@type":"Question","name":"sniffer 开启 override-destination 后对所有加密流量都有好处吗？","acceptedAnswer":{"@type":"Answer","text":"并不是。对于常规网页 HTTP 与 HTTPS 请求，根据嗅探域名覆盖目的地能帮助还原准确分流；但部分内部系统、设备认证服务或带有严格证书与 IP 绑定的私有协议，在强行改写目的地址后反而会握手失败。日常运维应结合 skip-domain 跳过推送及局域网域名，遇到冷门业务报错时先对照连接日志排查嗅探行为。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/mihomo/">Mihomo</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-MHM4</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Mihomo</span>
+        <span class="mono">CY-CT-MHM4</span>
+        <span>系列第 4 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入</h1>
+      <p class="page-lead">环境变量只能照顾到遵守规则的少数终端命令，真正想让 Docker、SSH、系统更新乃至全屋智能设备都无缝分流，就得请出 TUN 或 TProxy 透明代理。本文拆解两条路径的配置边界，并演示如何零公网暴露地挂载 metacubexd 网页控制台。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：内核模块与回退通道</a></li><li><a href="#env">适用环境：TUN 与 TProxy 两条路径怎么选</a></li><li><a href="#steps">详细操作步骤：启用透明模式与挂载外部面板</a></li><li><a href="#example">实际操作示例：TUN 加嗅探配置与 SSH 隧道访问</a></li><li><a href="#config-notes">配置说明：协议栈选型、TProxy 防环与旁路由要点</a></li><li><a href="#troubleshooting">常见故障解决：透明接管后的高频断流与面板白屏</a></li><li><a href="#security">安全注意事项：严防控制台裸奔与内网越界</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 Linux 主机与旁路由网关的 Mihomo 透明代理（TUN/TProxy）架构选型、防火墙协同要点及 RESTful Web 控制台安全接入教程。</dd></div><div><dt>适用前提</dt><dd>Mihomo TUN 支持 system、gvisor、mixed 三种协议栈与 auto-route、auto-redirect（Linux 专属）；tproxy-port 原生承接 TCP 与 UDP 透明转发；external-ui 可本地托管 metacubexd 或 yacd 静态面板。</dd></div><div><dt>核查重点</dt><dd>核查宿主机是否开启 net.ipv4.ip_forward、内核是否加载 tun/nft_tproxy 模块、Docker 网桥网段是否被误接管以及 external-controller 是否仅绑定内网或回环地址。</dd></div><div><dt>整理依据</dt><dd>依据 wiki.metacubex.one TUN 与 TProxy 章节、external-ui 配置说明及 Linux nftables 策略路由实践整理。</dd></div><div><dt>限制边界</dt><dd>不同发行版定制内核与虚拟化平台（如 LXC/OpenVZ）对 TUN 设备与 TProxy 模块的放行策略不一，需结合目标环境 lsmod 与 /dev/net/tun 状态核验。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：内核模块与回退通道</h2>
+          <p>只要代理开始接管内核路由表或防火墙包过滤链，配置失误的代价就不再只是“某个网页打不开”，而是整台机器可能无法解析域名甚至断掉局域网访问。因此，在远程 SSH 主机上试验 TUN 或 TProxy 之前，务必确保自己手里有物理控制台、VNC 网页终端或定时自动回滚手段。</p><p>先通过三条轻量检查命令摸清宿主机对透明转发的支持程度，尤其要注意你使用的 Linux 发行版（Debian 12+、Ubuntu 22.04+、Fedora）默认采用的是 nftables 还是传统 iptables，以免自己追加的规则链与系统已有工具相互打架。</p><ul><li>确认 TUN 设备可用：执行 ls -l /dev/net/tun，若为非特权容器需在宿主机层面显式映射该字符设备并赋予 NET_ADMIN。</li><li>检查透明代理模块与防火墙后端：运行 nft --version 确认 nftables 可用，或用 lsmod | grep -E &quot;tun|tproxy&quot; 查看内核模块是否就绪。</li><li>核对 IP 转发状态（仅旁路由需要）：执行 sysctl net.ipv4.ip_forward，为局域网其他设备充当网关时必须设置为 1 并写入 /etc/sysctl.d/ 持久化。</li><li>确认当前主服务账户权限：如沿用本系列第一篇的 mihomo 专用账号，确认 systemd 单元已包含 CAP_NET_ADMIN、CAP_NET_BIND_SERVICE 与 CAP_NET_RAW 三项能力。</li><li>确认本地管理通道安全：提前演练一次 ssh -L 本地端口转发命令，用于后续安全访问仅监听回环地址的网页控制台。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>适用环境：TUN 与 TProxy 两条路径怎么选</h2>
+          <p>无桌面 Linux 环境中实现“无感全量接管”主要有两套主流机制：基于虚拟网卡的 TUN 模式和基于防火墙标记的 TProxy 模式。很多人误以为两者可以随意混开，其实它们各有所长，同时启用反而容易引发路由抢占与数据包回环。</p><p>TUN 模式在操作系统里凭空创建一张名为 Meta 等名称的三层虚拟网卡，借助 auto-route 自动改写路由表将符合条件的流量引入内核，Linux 下还能叠加 auto-redirect 自动生成重定向规则，上手门槛相对低，非常适合单台开发工作站、构建机以及部分旁路由。TProxy 模式则完全工作在 Linux 内核 Netfilter 协议栈里，不经过额外虚拟网卡封装，既能同时拦截 TCP 与 UDP 并保留原始源/目的 IP，也方便精细指定只接管某台局域网终端或排除某个容器网桥，但要求运维者自行维护策略路由与 nftables 规则集。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>对比维度</th><th>TUN 虚拟网卡模式</th><th>TProxy 透明代理模式</th></tr></thead><tbody><tr><td>配置复杂度</td><td>低，依赖 auto-route / auto-redirect 自动编排</td><td>中高，需手动配合 ip rule/route 与 nftables</td></tr><tr><td>TCP / UDP 支持</td><td>完整支持 TCP 与 UDP，需关注堆栈选择</td><td>原生同时透明转发 TCP 与 UDP（含 QUIC/DNS）</td></tr><tr><td>协议栈选项</td><td>system（高性能）、gvisor（强隔离）、mixed（混合）</td><td>直接依托 Linux 原生内核协议栈转发</td></tr><tr><td>容器与内网排除</td><td>需留意 auto-detect-interface 与网段排除列表</td><td>可在 nftables 规则头部精确按网段或接口放行</td></tr><tr><td>典型推荐场景</td><td>单机全量接管、免手写防火墙脚本的轻量网关</td><td>追求极低转发损耗、复杂多网段分治的专职旁路由</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：启用透明模式与挂载外部面板</h2>
+          <p>为了控制变更风险，建议把透明转发和 Web 控制台拆开两步验收：先在不开透明代理的前提下把 external-ui 面板调通，确认你可以在浏览器里直观看到节点延迟、规则命中和实时连接；然后再开启 TUN 或 TProxy，一旦某个应用断流立刻就能在面板的连接列表里抓到现行。</p><ul><li>第一步：准备静态面板文件。从 MetaCubeX/metacubexd 的官方发布归档下载静态构建包（或借助 config.yaml 中的 external-ui-url 自动拉取）解压到 /etc/mihomo/ui 目录，确认目录属主归 mihomo 所有。</li><li>第二步：在 config.yaml 中配置 external-controller: 127.0.0.1:9090、强随机 secret 以及 external-ui: ui，重载后从自己电脑用 SSH 隧道映射 9090 端口并打开浏览器验收面板。</li><li>第三步：决定透明接管路径。若选 TUN，在配置里启用 tun、auto-route、auto-redirect 与 auto-detect-interface，同时配置 sniffer 域名嗅探以补全纯 IP 连接的真实域名信息；若选 TProxy，则保留 tun.enable: false，改设 tproxy-port: 7893 与 routing-mark: 666。</li><li>第四步：对于 TProxy 场景，提前准备仅针对内网与目标转发流量生效的策略路由与 nftables 规则，特别注意在链首豁免私有地址、广播地址以及带有 routing-mark 标记的 Mihomo 自身出站包，避免致命死循环。</li><li>第五步：检查 Docker 等虚拟网桥兼容性。若宿主机同时跑着容器，核对 docker0 与自定义网桥网段已被排除，验证容器内部访问外网与宿主机映射端口均不受扰动。</li><li>第六步：通过另一个终端发起测试访问，回到 metacubexd 面板的“连接”视图核对目标域名、嗅探结果、命中规则与实际出口节点。</li></ul>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：TUN 加嗅探配置与 SSH 隧道访问</h2>
+          <p>下面展示一套适合现代 Linux 主机的 TUN 叠加域名嗅探与外部控制台接入配置片段，同时给出旁路由启用 TProxy 时的关键 nftables 路由防环思路以及通过 SSH 安全打开 metacubexd 面板的终端命令。</p><pre class="code-block"><code># /etc/mihomo/config.yaml — 控制台 + 域名嗅探 + TUN 示例
+external-controller: 127.0.0.1:9090
+secret: &quot;REPLACE_WITH_OPENSSL_RAND_HEX_24&quot;
+external-ui: ui
+# 可选：首次加载由内核拉取 metacubexd 静态资源
+external-ui-url: &quot;https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip&quot;
+
+# 启用域名嗅探，便于接管纯 IP 请求时还原真实域名
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - &quot;Mijia Cloud&quot;
+    - &quot;+.push.apple.com&quot;
+
+# 路径 A：Linux TUN 自动路由与自动重定向模式
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-redirect: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  exclude-interface:
+    - docker0
+  route-exclude-address:
+    - 172.17.0.0/16
+
+# 路径 B（备选，勿与路径 A 同时开启）：TProxy 监听与防回环标记
+# tproxy-port: 7893
+# routing-mark: 666
+
+# --- 以下为管理电脑上执行的 SSH 隧道命令（零公网暴露） ---
+# 将远端仅监听回环的 9090 端口安全转发到本地 19090
+ssh -N -L 19090:127.0.0.1:9090 ops@your-linux-host
+
+# 随后在本地浏览器访问：
+# http://127.0.0.1:19090/ui/
+# 填入控制地址 http://127.0.0.1:19090 与 config.yaml 中的 secret 即可登录</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：协议栈选型、TProxy 防环与旁路由要点</h2>
+          <p>在 TUN 模式下，stack 字段决定了虚拟网卡内部如何重组 TCP/UDP 报文：system 栈直接借用宿主机 Linux 网络栈，吞吐高、CPU 占用低，但在部分防火墙策略异常严苛或容器套娃环境里偶尔会出现怪异丢包；gvisor 栈在用户态独立实现协议处理，隔离性与兼容性更稳；mixed 栈通常让 TCP 走 system、UDP 走 gvisor，是兼顾性能与稳态的折中默认选择。</p><p>而如果你决定改用 TProxy 作为旁路由网关，有三行策略路由逻辑是绝对核心：先给未绕过的非私网流量打上标记（例如 fwmark 1），再通过 ip rule add fwmark 1 table 100 与 ip route add local 0.0.0.0/0 dev lo table 100 将其送入本地 TProxy 端口（7893）；同时必须确保 Mihomo 自己发出的出站包带有 routing-mark（如 666）并在防火墙规则开头直接 return 放行。哪怕漏写这一条豁免规则，所有流量都会在内核和 Mihomo 之间无限套圈，几秒内拖死 CPU。</p><p>至于 sniffer 域名嗅探，它对透明代理尤其有价值：一些手机或终端会缓存真实 IP 直接连入而绕过你的 DNS，如果没有嗅探，Mihomo 只看到一堆陌生 IP 地址就只能退化为按 IP 网段粗糙分流；启用嗅探后内核会解析 TLS ClientHello 的 SNI 字段还原域名，重新精准命中域名规则。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>核心开关</th><th>推荐值或行为</th><th>核心收益</th><th>潜在副作用提醒</th></tr></thead><tbody><tr><td>tun.stack</td><td>mixed（异常时切 gvisor）</td><td>平衡吞吐与 UDP 兼容性</td><td>极少数老旧内核上 system 栈需核对防火墙规则</td></tr><tr><td>tun.auto-redirect</td><td>true（仅 Linux）</td><td>免手写基础拦截链即可生效</td><td>需与自建 nftables 规则核查是否存在优先级冲突</td></tr><tr><td>sniffer.skip-domain</td><td>跳过局域网与系统推送域名</td><td>防止破坏 Apple 推送或智能家居局域网认证</td><td>对部分强校验协议强行 override 可能触发握手异常</td></tr><tr><td>external-ui</td><td>ui（指向本地静态目录）</td><td>零渲染开销常驻，按需通过浏览器排查</td><td>切勿把该路径放到无写权限或受公网直连访问的目录</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：透明接管后的高频断流与面板白屏</h2>
+          <p>第一类高频问题：开启 TUN 后宿主机 SSH 瞬间失联或同网段局域网无法访问。常见原因是开启了 auto-route 却漏排除了管理内网网段或没有正确识别物理出口网卡（auto-detect-interface）。恢复后先在 route-exclude-address 中补齐管理子网，再观察 ip route show table all 确认默认路由和策略表条目是否符合预期。</p><p>第二类高频问题：打开 http://127.0.0.1:19090/ui/ 显示 404 或空白。先排查 /etc/mihomo/ui 目录里是否直接包含了 index.html（很多人解压压缩包后多套了一层子目录 metacubexd-gh-pages/，导致 Mihomo 找不到入口文件）；如果服务器处于离线环境无法通过 external-ui-url 拉取，请手工下载解压并修正属主为 mihomo:mihomo。</p><p>第三类高频问题：局域网其他终端把默认网关指向旁路由后，能打开网页但打不开视频会议或游戏语音。这说明 TCP 流量已顺利接管，但 UDP 通道没有打通。先核查代理节点是否已开启 udp: true、远端机场是否允许 UDP 转发，再检查防火墙转发链是否遗漏了对 UDP 数据包的 TProxy/TUN 拦截。</p>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：严防控制台裸奔与内网越界</h2>
+          <p>metacubexd 和 yacd 等网页控制台虽然只是前端静态页面，但背后的 external-controller 接口拥有极高权限：它能读取所有活跃连接域名、切换路由规则、强制断开会话甚至触发配置热重载与内核更新。一旦绑定到公网网卡且忘记配置强 secret，整台网关就等同于对全互联网敞开管理后台。</p><p>务必坚守三条底线：第一，external-controller 永远优先绑定 127.0.0.1 或仅内网可达的管理网段，远程运维一律走 SSH 端口转发或 WireGuard 加密隧道；第二，secret 必须使用随机生成的强令牌并定期轮换；第三，如果必须把网关暴露给同办公室的多台终端，应在防火墙层面显式限定允许连入代理端口与 DNS 端口的源 IP 段，防止陌生设备蹭用。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>合理运用 TUN（auto-route 加 auto-redirect）与 TProxy 透明代理，可以把无桌面 Linux 主机真正升级为免客户端维护的高效率网络出口；而通过本地静态托管加 SSH 隧道接入 metacubexd 控制台，又在零渲染开销的前提下找回了媲美桌面客户端的可观测排障体验。</p><p>至此你的服务已经能够平稳承接本机乃至局域网流量。最后一篇教程将聚焦长期运维阶段的核心课题：如何借助 API 与 journald 高效检索异常日志、如何安全地完成二进制与 Geo 库升级，以及怎样构建可脱敏、可回滚的配置备份流程。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>在 Linux 主机上可以同时把 tun.enable 设为 true 又开启 tproxy-port 吗？</summary>
+              <p class="faq-answer">技术上语法不报错，但在路由设计上强烈不建议毫无隔离地混开。两套透明接管机制同时介入包转发极易出现流量重复拦截、源地址改写混乱或难以排查的双重回环。正确做法是明确选定一条主力路径：单机或简单旁路由优先 TUN 自动路由，高度定制的专职网关则关闭 TUN 并由 nftables 精准将目标流量导入 TProxy 端口。</p>
+            </details>
+            <details class="faq-item">
+              <summary>用 SSH 隧道打开本地 metacubexd 面板时，会不会把我的 secret 暴露到公网上？</summary>
+              <p class="faq-answer">不会。因为远端 external-controller 只监听在服务器内部的 127.0.0.1，公网压根访问不到这个端口；所有你在本地浏览器里发出的 API 请求与密钥验证都封装在加密的 SSH 会话内部传输，既免去了自己折腾公网 HTTPS 证书的麻烦，又大幅压缩了攻击暴露面。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么开启 TUN 并配合 Docker 运行后，容器内突然解析不了外部域名了？</summary>
+              <p class="faq-answer">容器通常通过 docker0 或自定义网桥把 DNS 请求转发给宿主或外部公共地址，当 TUN 的 auto-route 与 dns-hijack 全局介入后，可能破坏 Docker 内置 127.0.0.11 解析器或让容器回包路由错乱。建议在 exclude-interface 与 route-exclude-address 中明确排除相关容器网桥与网段，再按需在容器侧显式使用宿主机局域网代理端口。</p>
+            </details>
+            <details class="faq-item">
+              <summary>sniffer 开启 override-destination 后对所有加密流量都有好处吗？</summary>
+              <p class="faq-answer">并不是。对于常规网页 HTTP 与 HTTPS 请求，根据嗅探域名覆盖目的地能帮助还原准确分流；但部分内部系统、设备认证服务或带有严格证书与 IP 绑定的私有协议，在强行改写目的地址后反而会握手失败。日常运维应结合 skip-domain 跳过推送及局域网域名，遇到冷门业务报错时先对照连接日志排查嗅探行为。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/mihomo/fakeip-dns-and-geosite-rules/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Mihomo Fake-IP DNS 防泄漏配置与 mrs 二进制规则集实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/mihomo/logs-updates-and-config-backup/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Mihomo 日志排障、REST API 控制升级与配置脱敏备份实践</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/mihomo/fakeip-dns-and-geosite-rules/">Fake-IP DNS 与 GeoSite 规则编排</a><a class="related-chip" href="../../../clients/mihomo/logs-updates-and-config-backup/">日志诊断、安全升级与配置备份</a><a class="related-chip" href="../../../clients/mihomo/linux-install-and-systemd-daemon/">Mihomo 安装与 systemd 守护</a><a class="related-chip" href="../../../clients/v2raya/">v2rayA 透明代理方案对比</a><a class="related-chip" href="../../../clients/linux/">Linux 客户端专题导览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/mihomo/">← 返回 Mihomo 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/linux/">Linux客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：内核模块与回退通道</a></li><li><a href="#env">适用环境：TUN 与 TProxy 两条路径怎么选</a></li><li><a href="#steps">详细操作步骤：启用透明模式与挂载外部面板</a></li><li><a href="#example">实际操作示例：TUN 加嗅探配置与 SSH 隧道访问</a></li><li><a href="#config-notes">配置说明：协议栈选型、TProxy 防环与旁路由要点</a></li><li><a href="#troubleshooting">常见故障解决：透明接管后的高频断流与面板白屏</a></li><li><a href="#security">安全注意事项：严防控制台裸奔与内网越界</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Veo 档案：Veo 3/3.1 原生音画、Flow 画布与 Vertex AI 接入解析｜机场测一测</title>
+  <meta name="description" content="拆解 Google DeepMind Veo 视频生成体系：单次生成同步音画、Ingredients 多图参考、首尾帧过渡与 SynthID 水印，对比 Gemini、Flow、AI Studio 与 Vertex AI 四大入口差异。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/veo/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Google Veo 档案：Veo 3/3.1 原生音画、Flow 画布与 Vertex AI 接入解析｜机场测一测">
+  <meta property="og:description" content="拆解 Google DeepMind Veo 视频生成体系：单次生成同步音画、Ingredients 多图参考、首尾帧过渡与 SynthID 水印，对比 Gemini、Flow、AI Studio 与 Vertex AI 四大入口差异。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/veo/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Google Veo 档案：Veo 3/3.1 原生音画、Flow 画布与 Vertex AI 接入解析｜机场测一测">
+  <meta name="twitter:description" content="拆解 Google DeepMind Veo 视频生成体系：单次生成同步音画、Ingredients 多图参考、首尾帧过渡与 SynthID 水印，对比 Gemini、Flow、AI Studio 与 Vertex AI 四大入口差异。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/veo/#webpage","url":"https://jichangceyice.homes/ai-tools/veo/","name":"Google Veo 档案：Veo 3/3.1 原生音画、Flow 画布与 Vertex AI 接入解析｜机场测一测","description":"拆解 Google DeepMind Veo 视频生成体系：单次生成同步音画、Ingredients 多图参考、首尾帧过渡与 SynthID 水印，对比 Gemini、Flow、AI Studio 与 Vertex AI 四大入口差异。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI视频工具","item":"https://jichangceyice.homes/ai-tools/video/"},{"@type":"ListItem","position":4,"name":"Veo","item":"https://jichangceyice.homes/ai-tools/veo/"}]},{"@type":"Article","headline":"Veo：功能解析、使用教程与常见问题","description":"拆解 Google DeepMind Veo 视频生成体系：单次生成同步音画、Ingredients 多图参考、首尾帧过渡与 SynthID 水印，对比 Gemini、Flow、AI Studio 与 Vertex AI 四大入口差异。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/veo/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么打开 deepmind.google/models/veo 页面看不到直接生成视频的按钮？","acceptedAnswer":{"@type":"Answer","text":"因为该页面是 Google DeepMind 的模型研究与能力介绍页，并不是创作台本身。实际调用 Veo 需要根据身份选择对应官方入口：个人创作者一般前往 Gemini 网页端应用或 Google Flow 电影画布，开发者在 Google AI Studio 与 Gemini API 调试，企业则通过 Google Cloud Vertex AI 接入。"}},{"@type":"Question","name":"Google Flow 和 Vertex AI 调用 Veo 有什么核心差别？","acceptedAnswer":{"@type":"Answer","text":"Google Flow 是专为导演与创意人员设计的交互式网页画布，方便用自然语言搭配参考图编排镜头并直出片段；Vertex AI 则面向云端工程与企业合规场景，提供 API 编程调用、预置吞吐保障、区域数据驻留控制以及权限审计体系，两者在账单计费与运维门槛上定位截然不同。"}},{"@type":"Question","name":"Veo 3 / 3.1 的原生音画同步功能具体能生成哪些声音？","acceptedAnswer":{"@type":"Answer","text":"它可以在同一次视频生成过程中输出与画面物理动作同步的多种声音层次，包括环境底噪（如风声、雨声、街道车流）、拟音动作音效（如金属碰撞、脚步踩雪、开关门声）、简短角色对白以及基础背景音乐氛围。只要在提示词里简洁交代声音来源与情绪，就能减少后期找音效的时间。"}},{"@type":"Question","name":"Ingredients 多参考图一致性功能适合放哪几类图片？","acceptedAnswer":{"@type":"Answer","text":"最适合放置风格和受光条件高度统一的核心视觉资产，例如主角正面定妆照、需要反复出镜的核心产品图以及主场景光影氛围图，数量通常控制在三张以内。切忌把写实摄影、二次元插画和强滤镜海报混放进去，否则模型会陷入风格撕裂，反而削弱跨镜头连续性。"}},{"@type":"Question","name":"Veo 输出视频里的 SynthID 水印会影响日常剪辑和画质吗？","acceptedAnswer":{"@type":"Answer","text":"SynthID 是直接嵌入像素层面的不可见数字溯源水印，正常观看和常规剪辑调色几乎察觉不到它对肉眼观感的影响，也不像显性角落 Logo 那样遮挡构图。对正规机构而言，保留这层机器可识别的水印反而有利于配合各广告与内容平台的 AI 生成物披露政策。"}},{"@type":"Question","name":"提示词明明很正常，为什么有时还是触发了安全审核被拒绝生成？","acceptedAnswer":{"@type":"Answer","text":"Veo 的输入安全护栏相对保守，涉及写实人物特写、特定公众形象联想、未成年相关词语、易引起误解的医疗动作或明显品牌商标时，都可能误触防御机制。排查时可先尝试删除易引发歧义的形容词、改为虚构风格化角色描述，或核对参考图片本身是否包含敏感标识或版权人物。"}},{"@type":"Question","name":"开发者使用 Gemini API 批量生成视频怎么控制预算和超时？","acceptedAnswer":{"@type":"Answer","text":"视频渲染属于典型异步长耗时任务，代码中绝不能用短暂同步超时强行断开连接，应遵循官方轮询机制并记录任务 ID 以便断点查询。前期调试结构时优先选用 fast 快速变体并写死单日调用硬上限与并发阈值，确认画面模板达标后再切换至更高质量档位批量跑量。"}},{"@type":"Question","name":"访问 Flow 或调用 Veo API 时出现地区不支持提示该如何排查？","acceptedAnswer":{"@type":"Answer","text":"首先核查你的 Google 账号注册归属地及当前所选 Vertex AI 部署区域是否在官方支持名单内；其次检查网络分流策略，确保登录鉴权、Flow 网页界面、API 端点及云存储素材下载域名统一走同一个受支持的固定区域节点，避免因多域名出口地区不一致引发权限拒绝。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/video/">AI视频工具</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Veo</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI视频工具</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运行</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Veo：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">打通个人创意画布、开发者 API 与企业云治理的原生音画视频生成模型家族</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Veo 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>Veo 是 Google DeepMind 开发的生成式视频模型家族（演进至 Veo 3 / 3.1），它并非单一独立网站，而是嵌入 Gemini、Google Flow 与 Google Cloud Vertex AI 生态提供服务。</dd></div><div><dt>公开核验事实</dt><dd>官方公开能力包括原生音画同步生成、多图参考一致性（Ingredients）、首尾帧过渡、视频延展、横竖屏多分辨率输出，以及全链路内置 SynthID 数字水印标识。</dd></div><div><dt>重点核查项</dt><dd>个人订阅入口（Gemini/Flow）与企业开发者入口（Vertex AI / Gemini API）在区域可用性、数据驻留策略、调用限流与账单计费口径上差异很大，选型前须对号入座。</dd></div><div><dt>整理依据</dt><dd>依据 deepmind.google、Gemini API 视频文档与 Vertex AI 官方公开资料整理，核验日期为 2026 年 12 月 26 日。</dd></div><div><dt>待确认与边界</dt><dd>部分地区对 Gemini/Flow 视频功能开放进度不一致，且预览版与快速版模型标识（如 fast 变体）会随迭代替换，请以控制台实时列表为准。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Veo</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/video/">AI视频工具</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运行</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://deepmind.google/models/veo/" target="_blank" rel="noopener noreferrer nofollow">https://deepmind.google/models/veo/</a></dd></div>
+          <div><dt>支持平台</dt><dd>Google Flow（Web 创作台）、Gemini 网页端与应用、Vertex AI（企业云端）、Gemini API / Google AI Studio</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>打通个人创意画布、开发者 API 与企业云治理的原生音画视频生成模型家族</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>单次直出同步音画（对白、环境氛围音、动作音效与背景音乐）；Ingredients to Video 多参考图一致性控制（最多支持多张资产参考）；首尾帧精确过渡生成与已有镜头顺滑延展（Scene Extension）；支持横屏 16:9 与竖屏 9:16 的多档高清分辨率输出；内置 SynthID 不可见数字水印与安全内容审核机制</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>已深度使用 Google Workspace/Cloud 的企业内容团队、追求原生对白音效的短视频导演、需要 API 批量集成的开发者以及影视分镜创作者。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>带环境音效与简短对白的叙事片段、品牌概念短片分镜串联、云端自动化营销视频渲染管线及多地区合规内容生产。</dd></div>
+        </dl>
+        <p>很多初次接触 Google Veo 的用户都会问同一个问题：“官网在哪里点注册，为什么点进去只有模型介绍？”这是因为 Veo 和 Runway、Pika 这类单品 SaaS 形态不同，它是 Google DeepMind 打造的核心底层模型家族，分别通过四扇不同的门面向不同人群：普通用户日常在 Gemini 里随手试玩，讲求镜头衔接的创作者进 Google Flow 电影画布编排，开发者走 AI Studio 与 Gemini API 集成，大企业则直接落在 Vertex AI 上享受区域合规与吞吐保障。</p><p>从 Veo 3 到 Veo 3.1，它最具有分水岭意义的变化在于把“画面”和“声音”统一进了同一次生成计算里。过去创作者得先出哑剧视频、再分别去配音软件做台词、去音效库找关门声和雨声；现在只要把环境氛围、动作声音甚至角色简短台词写进提示词，输出成品就已经自带严丝合缝的声画结构，配合 SynthID 溯源水印，也更契合大型机构的版权透明要求。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>原生单次音画同步生成</h3>
+                      <p>Veo 3 系列最直观的体验升级在于告别“静音抽卡”。当你描述一辆老爷车在雨夜鹅卵石路上驶过、轮胎溅起水花并伴随着远处的雷声与车内轻声交谈时，模型会同步计算声音发生的时间点与画面运动轨迹，直接输出含对白、拟音特效和环境底噪的成片。即便最终商用时你仍打算替换专业配音，这层原生参考音轨也能大幅加快剪辑对点节奏。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>Google Flow 叙事工作台与多镜连贯编排</h3>
+                      <p>为了不让模型只停留在孤立的短片段，Google 专门打造了与 Gemini、Imagen 协作的 Flow 创作画布。创作者可以用自然语言借助 Gemini 润色摄影机调度和光线描述，再把选定的角色或道具参考图作为“配料”（Ingredients）喂给 Veo 保持跨镜头一致，利用首尾帧指定起止状态或向后延展镜头，逐步拼出结构严谨的多镜故事。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>Gemini API 与 Vertex AI 的双层工程入口</h3>
+                      <p>对于想把视频生成写进软件产品或电商自动化管线的团队，Gemini API 与 Vertex AI 提供了标准化的程序接口（包含均衡质量的旗舰模型与侧重响应速度的 fast 变体）。尤其是 Vertex AI，支持企业级身份鉴权、预置吞吐、区域数据驻留以及严格的合规审计策略，这是多数独立创业视频站点暂时难以比拟的云基础设施优势。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>SynthID 数字水印与安全护栏</h3>
+                      <p>Google 在 Veo 输出视频中嵌入了难以肉眼察觉且能抵抗一定程度压缩裁剪的 SynthID 数字水印，并在输入端部署了多层内容安全过滤。对想伪造争议画面的人来说这是硬约束，但对正规广告公司、新闻机构与跨国企业而言，透明可溯源的内容凭证恰恰有助于规避品牌公关与地区法规审查风险。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>选对入口能省去一半折腾：想低成本测试想法就从 Gemini 入口试跑几条；要做连续短片分镜则必须切换到 Google Flow，先固定最多 3 张高一致性参考图（Ingredients），再把镜头按“景别 + 运镜 + 动作 + 声音元素”结构逐段生成；如果是批量出素材，则建议在 AI Studio 调试好参数和 <code>veo-3.1-fast</code> 提示词模板后转入 API 异步队列调用，并在代码中妥善处理长耗时任务轮询。</p>
+        <h3>实际应用场景</h3><p>跨国品牌营销团队常借助 Vertex AI 搭建区域化视频素材工厂，批量产出不同氛围和季节感的社媒预热短片；科技与科普频道作者则偏爱用 Veo 直接生成带真实环境拟音的历史重建空镜或自然现象演示，减少二次贴音效的工时；开发者还会将 Veo API 与聊天模型串联，做出“输入脚本大纲即可自动预览分镜样片”的内部创意工具。</p>
+        <h3>功能限制与边界</h3><p>最大使用门槛在于生态与区域策略绑定较深：不同国家的个人账号开通 Flow 或高阶配额时间各异，企业开通 Vertex AI 还需要绑定海外结算账户与完成云项目权限配置。另外，内置安全过滤非常严格，遇到某些写实人物、敏感历史题材或商标元素时偶发直接拒绝生成，且单次原生生成时长仍然有限，长叙事依然离不开外部剪辑衔接。</p>
+        <h3>与同类工具的区别</h3><p>相比 Runway 和 Pika 这类聚焦网页编辑体验的独立产品，Veo 背后背靠 Google Cloud 全套算力与合规体系，原生音画一体能力以及与 Gemini 文本理解的联动格外突出；不过在细粒度局部手绘控动（如 Motion Brush）或实拍视频改画风滑块（如 Luma Modify Video）方面，它依然不如专业剪辑型对手那么直观细碎。</p>
+        <h3>适合哪些用户</h3><p>最适合本来就在使用 Google Workspace 或 Google Cloud 的企业与技术团队、非常看重原生音画一体效果的内容导演，以及希望通过 API 长期稳定集成视频生成能力的应用开发者。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>本教程以“使用 Google Flow 配合 Gemini 与 Veo 3.1 制作一段双镜头原生音效短片”为线索，同时标注开发者转接 API 时的关键核查点。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>第一步：核验账号地区并进入对应官方入口</h3>
+                      <p>先在浏览器确认你的 Google 账号所在地区支持视频生成功能，并按角色选择入口：个人导演创作者前往 Google Flow；企业与开发团队则在 Google Cloud 控制台启用 Vertex AI 或通过 Google AI Studio 获取受限 API 凭证。</p>
+                    </li>
+                    <li>
+                      <h3>第二步：准备最多三张风格统一的参考资产</h3>
+                      <p>提前生成或拍摄好主角正侧面、核心道具和主场景参考图（即 Ingredients），保证三者的光线方向和色彩饱和度尽量贴合，避免混用写实摄影图与高饱和动漫图，减少合成时的割裂感。</p>
+                    </li>
+                    <li>
+                      <h3>第三步：编写包含声画双轨要素的分镜提示词</h3>
+                      <p>在 Flow 中先借助 Gemini 把简单创意扩写为可执行镜头脚本，提示词里同时写清景别机位、物理动作以及你想听到的声音细节（例如木桌敲击声、窗外细雨或极短的一句台词），并明确画幅比例为 16:9 或 9:16。</p>
+                    </li>
+                    <li>
+                      <h3>第四步：使用首尾帧与场景延展串接第二镜头</h3>
+                      <p>生成第一段 5 至 8 秒母片并截取满意尾帧作为第二镜头的起始关键帧，或直接触发场景延展功能继续推进动作，确保角色衣着与背景陈设自然过渡而不出现突兀跳切。</p>
+                    </li>
+                    <li>
+                      <h3>第五步：检查音轨质量与云端 API 限流日志</h3>
+                      <p>下载高清成片后用监听耳机排查环境音是否出现杂波、对白发音是否自然，保留官方 SynthID 溯源属性；若转用 API 自动化出片，务必加上异步轮询重试、任务超时告警和按项目维度的每日预算上限。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>Veo 的所有官方入口均属 Google 生态域名，代理配置中应确保账号登录鉴权、Flow 网页应用、AI Studio 以及底层对象存储下载域名走同一固定受支持区域节点，切勿出现“网页打开走日本、API 调用或存储拉取走另一大洲”的分流割裂。开发者在服务器或终端跑脚本时，别忘记检查环境变量里的代理配置与证书校验。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          同分类关联 3 篇
+        </span>
+      </div>
+      
+      <h3 class="ai-sub-group-title">同分类关联深度教程（AI视频工具）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/video/web-storyboard-and-shot-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-VID1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">AI 视频网页创作工作流：文生与图生实操、镜头控制及版权边界</h3>
+            <p class="q-summary">把一整段脚本直接塞进浏览器视频工具，结果往往是人物走形、镜头乱飞、额度迅速耗光。这篇实操笔记按平台选型、文生与图生完整操作流、分镜与运镜拆解、真实商业预热短片案例、版本限制及版权复核展开，帮你把零散的 AI 片段真正剪成可交付的多镜头短片。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/video/upload-bandwidth-and-desktop-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-VID2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">AI 视频客户端与大文件上行优化：导出规范、断点续传与剪辑协同</h3>
+            <p class="q-summary">跑通网页 AI 视频只是第一步，真正把桌面剪辑插件、云端降噪渲染与外景手机回传接进生产环境时，最容易绊倒人的是窄小的上行带宽与断流重传。这篇实战文档梳理导出编码规范、断点续传策略、流量倍率控制、真实活动花絮协同案例及保密母版脱敏底线，帮你把大文件传输变得可预期。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/video/character-consistency-extension-and-subtitles/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-VID3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">角色一致性、镜头延长与字幕对齐：AI 短片从散镜到成片的后期闭环</h3>
+            <p class="q-summary">生成一段画质不错的五秒短镜如今并不稀奇，真正的门槛在于怎么让十几个片段里的人物长得像同一个人、场景光线不跳戏、字幕严丝合缝卡在口白节拍上，并且把云端反复传片的流量消耗压在合理区间。本文梳理一套从散镜衔接、一致性锚定到后期导出校验的完整闭环。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：通过 Flow 与 Gemini API 为户外露营品牌产出带环境音的预热预告片</h2>
+        <p><strong>任务背景：</strong>一家面向北美市场的轻量露营装备团队想制作一支 16 秒社媒横版预热片，核心诉求是真实呈现帐篷拉链拉开、晨雾松林风声、煮水壶微鸣等沉浸式音效，且必须符合大型广告平台的 AI 内容溯源合规要求。</p>
+        <h3>执行步骤</h3>
+               <ol><li>在本地整理好两张实拍产品棚图（墨绿色单人帐篷与钛金属水壶）和一张晨雾森林氛围参考图作为 Ingredients 固定资产。</li><li>先在 Google Flow 中编写第一镜“帐篷内部视角拉链缓缓打开露出晨雾松林”，明确加入拉链金属滑轨声与清晨鸟鸣提示词，挑选声画最贴合的一条。</li><li>提取第一镜结尾的帐篷外林地光影作为首帧参考，接着生成第二镜“便携炉头上的钛金属水壶轻冒白汽”，指定水沸微鸣与微风吹过松针的环境音轨。</li><li>后续多尺寸适配版通过 Gemini API 调用快速变体生成竖屏备选素材，由工程脚本统一写入项目预算日志并拉取回内部素材库，交由剪辑师微调字幕与音量响度。</li></ol>
+        <p><strong>结果验收：</strong>成片拉链声与手部拉动动作毫秒级契合，林地雾气层次和金属反光极具电影感，同时自带 SynthID 水印可坦然通过客户法务与投放平台的生成内容声明审核。</p>
+        <p><strong>规避的常见误区：</strong>提前在 Flow 中通过少量样本敲定了正确的声画提示词模板，再切换到 API 快速版做变体批量生产，既避免了一上来直接跑高配全量 API 浪费预算，也防止了地区 IP 频繁切换触发账号安全风控。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>为什么打开 deepmind.google/models/veo 页面看不到直接生成视频的按钮？</summary>
+            <p class="faq-answer">因为该页面是 Google DeepMind 的模型研究与能力介绍页，并不是创作台本身。实际调用 Veo 需要根据身份选择对应官方入口：个人创作者一般前往 Gemini 网页端应用或 Google Flow 电影画布，开发者在 Google AI Studio 与 Gemini API 调试，企业则通过 Google Cloud Vertex AI 接入。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Google Flow 和 Vertex AI 调用 Veo 有什么核心差别？</summary>
+            <p class="faq-answer">Google Flow 是专为导演与创意人员设计的交互式网页画布，方便用自然语言搭配参考图编排镜头并直出片段；Vertex AI 则面向云端工程与企业合规场景，提供 API 编程调用、预置吞吐保障、区域数据驻留控制以及权限审计体系，两者在账单计费与运维门槛上定位截然不同。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Veo 3 / 3.1 的原生音画同步功能具体能生成哪些声音？</summary>
+            <p class="faq-answer">它可以在同一次视频生成过程中输出与画面物理动作同步的多种声音层次，包括环境底噪（如风声、雨声、街道车流）、拟音动作音效（如金属碰撞、脚步踩雪、开关门声）、简短角色对白以及基础背景音乐氛围。只要在提示词里简洁交代声音来源与情绪，就能减少后期找音效的时间。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Ingredients 多参考图一致性功能适合放哪几类图片？</summary>
+            <p class="faq-answer">最适合放置风格和受光条件高度统一的核心视觉资产，例如主角正面定妆照、需要反复出镜的核心产品图以及主场景光影氛围图，数量通常控制在三张以内。切忌把写实摄影、二次元插画和强滤镜海报混放进去，否则模型会陷入风格撕裂，反而削弱跨镜头连续性。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Veo 输出视频里的 SynthID 水印会影响日常剪辑和画质吗？</summary>
+            <p class="faq-answer">SynthID 是直接嵌入像素层面的不可见数字溯源水印，正常观看和常规剪辑调色几乎察觉不到它对肉眼观感的影响，也不像显性角落 Logo 那样遮挡构图。对正规机构而言，保留这层机器可识别的水印反而有利于配合各广告与内容平台的 AI 生成物披露政策。</p>
+          </details>
+          <details class="faq-item">
+            <summary>提示词明明很正常，为什么有时还是触发了安全审核被拒绝生成？</summary>
+            <p class="faq-answer">Veo 的输入安全护栏相对保守，涉及写实人物特写、特定公众形象联想、未成年相关词语、易引起误解的医疗动作或明显品牌商标时，都可能误触防御机制。排查时可先尝试删除易引发歧义的形容词、改为虚构风格化角色描述，或核对参考图片本身是否包含敏感标识或版权人物。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开发者使用 Gemini API 批量生成视频怎么控制预算和超时？</summary>
+            <p class="faq-answer">视频渲染属于典型异步长耗时任务，代码中绝不能用短暂同步超时强行断开连接，应遵循官方轮询机制并记录任务 ID 以便断点查询。前期调试结构时优先选用 fast 快速变体并写死单日调用硬上限与并发阈值，确认画面模板达标后再切换至更高质量档位批量跑量。</p>
+          </details>
+          <details class="faq-item">
+            <summary>访问 Flow 或调用 Veo API 时出现地区不支持提示该如何排查？</summary>
+            <p class="faq-answer">首先核查你的 Google 账号注册归属地及当前所选 Vertex AI 部署区域是否在官方支持名单内；其次检查网络分流策略，确保登录鉴权、Flow 网页界面、API 端点及云存储素材下载域名统一走同一个受支持的固定区域节点，避免因多域名出口地区不一致引发权限拒绝。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/video/">浏览 AI视频工具 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/gemini/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Gemini</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">通用AI对话</div>
+              <p class="ai-brand-card-desc">Google 打造的原生多模态通用 AI 平台，深度串联搜索、YouTube、Gmail、Docs 与 Drive 等自有生态。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/runway/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Runway</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运行</span>
+              </div>
+              <div class="ai-brand-card-cat">AI视频工具</div>
+              <p class="ai-brand-card-desc">面向专业视觉制作与创意团队的 AI 视频平台，以 Gen-4 跨镜头一致性、Motion Brush 局部定向控制和 Act-Two 角色表演驱动形成完整可控管线。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/luma/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Luma</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运行</span>
+              </div>
+              <div class="ai-brand-card-cat">AI视频工具</div>
+              <p class="ai-brand-card-desc">主打导演级物理光影与实拍改造的 AI 视频平台，通过 Ray 3 系列、Modify Video 精准视频重绘与多关键帧控制打通专业影视后期管线。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/kling-ai/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Kling AI（可灵）</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运行</span>
+              </div>
+              <div class="ai-brand-card-cat">AI视频工具</div>
+              <p class="ai-brand-card-desc">快手推出的高物理写实度视频生成平台，擅长复杂人体运动、多元素主体锁定与多语种对口型，兼顾国际版生态与中文创作者习惯。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://deepmind.google/models/veo/" target="_blank" rel="noopener noreferrer nofollow">Google DeepMind Veo 官方介绍</a> — 了解 Veo 模型家族的技术特性、物理规律理解与 SynthID 水印机制</li><li><a href="https://ai.google.dev/gemini-api/docs/video" target="_blank" rel="noopener noreferrer nofollow">Gemini API 视频生成文档</a> — 核查开发接口调用规范、支持参数（分辨率/画幅/参考图）与最新模型变体列表</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/video/">返回「AI视频工具」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Veo 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

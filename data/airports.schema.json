@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "机场测一测 23家品牌数据库数据结构规范",
+  "description": "强制将品牌档案(profile)与深度测评(review)拆分为两套独立内容对象，禁止任何固定排位或虚假席位宣传字段。",
+  "type": "object",
+  "required": ["schemaVersion", "phase", "updatedAt", "brands", "evaluationDimensions", "priceTiers"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "phase": { "type": "string" },
+    "updatedAt": { "type": "string" },
+    "brands": {
+      "type": "array",
+      "maxItems": 23,
+      "items": {
+        "type": "object",
+        "required": ["id", "slug", "name", "goId", "commercialDisclosure", "profile", "review"],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "goId": { "type": "string", "description": "站内 /go/<goId> 路由键，严禁直接存放 AFF 完整推广链接" },
+          "commercialDisclosure": {
+            "type": "object",
+            "required": ["isPartner", "note"],
+            "properties": {
+              "isPartner": { "type": "boolean" },
+              "note": { "type": "string" }
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "cycle", "priceCny", "quotaGb"],
+              "properties": {
+                "name": { "type": "string" },
+                "cycle": { "type": "string" },
+                "priceCny": { "type": "number" },
+                "quotaGb": { "type": "number" },
+                "multiplierNote": { "type": "string" },
+                "deviceLimit": { "type": "string" }
+              }
+            }
+          },
+          "promoInfo": {
+            "type": "object",
+            "properties": {
+              "couponLabel": { "type": "string" },
+              "conditions": { "type": "string" },
+              "lastCheckedAt": { "type": "string" }
+            }
+          },
+          "profile": {
+            "type": "object",
+            "description": "品牌档案（独立页面 /brands/<slug>/）：客观事实、线路架构、协议支持与服务条款记录",
+            "required": ["summary", "architecture", "protocols", "regions", "billingNotes", "serviceFeatures", "unverifiedItems"],
+            "properties": {
+              "summary": { "type": "string" },
+              "architecture": { "type": "string" },
+              "protocols": { "type": "array", "items": { "type": "string" } },
+              "regions": { "type": "array", "items": { "type": "string" } },
+              "billingNotes": { "type": "string" },
+              "serviceFeatures": { "type": "array", "items": { "type": "string" } },
+              "unverifiedItems": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "review": {
+            "type": "object",
+            "description": "独立深度测评（独立页面 /reviews/<slug>/）：场景拆解、优缺点核验、方法论维度观察",
+            "required": ["headline", "verdict", "bestFor", "avoidIf", "prosVerified", "consVerified", "methodologyNotes", "testStatus"],
+            "properties": {
+              "headline": { "type": "string" },
+              "verdict": { "type": "string" },
+              "bestFor": { "type": "array", "items": { "type": "string" } },
+              "avoidIf": { "type": "array", "items": { "type": "string" } },
+              "prosVerified": { "type": "array", "items": { "type": "string" } },
+              "consVerified": { "type": "array", "items": { "type": "string" } },
+              "methodologyNotes": { "type": "string" },
+              "testStatus": { "type": "string", "enum": ["pending-field-test", "partial-verified", "verified"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

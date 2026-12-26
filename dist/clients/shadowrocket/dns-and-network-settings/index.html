@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shadowrocket DNS与网络设置教程｜DoH配置、IPv6开关与按需连接调优｜机场测一测</title>
+  <meta name="description" content="深入讲解 Shadowrocket 的 dns-server、DoH/DoT 加密解析、always-real-ip、IPv6 开关与隧道排除网段参数含义，消除 DNS 污染与切网断流。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/shadowrocket/dns-and-network-settings/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Shadowrocket DNS与网络设置教程｜DoH配置、IPv6开关与按需连接调优｜机场测一测">
+  <meta property="og:description" content="深入讲解 Shadowrocket 的 dns-server、DoH/DoT 加密解析、always-real-ip、IPv6 开关与隧道排除网段参数含义，消除 DNS 污染与切网断流。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/shadowrocket/dns-and-network-settings/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Shadowrocket DNS与网络设置教程｜DoH配置、IPv6开关与按需连接调优｜机场测一测">
+  <meta name="twitter:description" content="深入讲解 Shadowrocket 的 dns-server、DoH/DoT 加密解析、always-real-ip、IPv6 开关与隧道排除网段参数含义，消除 DNS 污染与切网断流。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/shadowrocket/dns-and-network-settings/#webpage","url":"https://jichangceyice.homes/clients/shadowrocket/dns-and-network-settings/","name":"Shadowrocket DNS与网络设置教程｜DoH配置、IPv6开关与按需连接调优｜机场测一测","description":"深入讲解 Shadowrocket 的 dns-server、DoH/DoT 加密解析、always-real-ip、IPv6 开关与隧道排除网段参数含义，消除 DNS 污染与切网断流。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Shadowrocket","item":"https://jichangceyice.homes/clients/shadowrocket/"},{"@type":"ListItem","position":4,"name":"CY-CT-SR4","item":"https://jichangceyice.homes/clients/shadowrocket/dns-and-network-settings/"}]},{"@type":"Article","headline":"Shadowrocket DNS 及网络设置：加密解析、防泄漏与隧道参数调优","description":"深入讲解 Shadowrocket 的 dns-server、DoH/DoT 加密解析、always-real-ip、IPv6 开关与隧道排除网段参数含义，消除 DNS 污染与切网断流。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/shadowrocket/dns-and-network-settings/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 Shadowrocket 里填了 DoH 加密 DNS，还需要担心 DNS 泄漏吗？","acceptedAnswer":{"@type":"Answer","text":"加密 DNS 只能防止本地与上游 DNS 之间的查询内容被明文窃听或篡改，并不能自动替代分流策略。如果海外域名因为规则缺陷误走直连或被提前送去国内 DNS 解析，测速工具依然会检测到非代理区域的解析记录。正确防泄漏还需要配合规则中的 no-resolve 标志，让代理流量直接交由节点远端解析。"}},{"@type":"Question","name":"为什么把 dns-server 全改成海外公共 DNS 后国内淘宝微信反而变慢了？","acceptedAnswer":{"@type":"Answer","text":"因为海外公共 DNS 看不到你真实的国内运营商出口信息，往往无法为你返回离你最近的省市 CDN 节点地址，而是给出绕远甚至跨网的服务器 IP，从而大幅拖慢图片加载和短视频起播。日常配置仍应确保直连域名使用国内可信或系统 DNS 解析。"}},{"@type":"Question","name":"iOS 已经开了系统级的描述文件加密 DNS，再开小火箭会有冲突吗？","acceptedAnswer":{"@type":"Answer","text":"两层同时叠加上游加密解析往往会增加排障难度，某些情况下甚至会导致公司内网域名解析失败或特定网站超时。建议在使用 Shadowrocket 接管网络时，尽量把 DNS 策略统一交给客户端配置文件管理，避免系统层描述文件与隧道规则各走各的。"}},{"@type":"Question","name":"关闭 IPv6 选项会影响我的手机正常接收 5G 信号或接打电话吗？","acceptedAnswer":{"@type":"Answer","text":"完全不会。配置文件里的 ipv6 开关仅控制 Shadowrocket 虚拟网卡隧道内部如何处理 IPv6 流量，不会更改你的手机基带设置、蜂窝通话或 VoLTE 功能。若你所使用的代理节点仅支持 IPv4 出口，关闭隧道 IPv6 反而常常能让网页握手更加利落稳定。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/shadowrocket/">Shadowrocket</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SR4</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Shadowrocket</span>
+        <span class="mono">CY-CT-SR4</span>
+        <span>系列第 4 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Shadowrocket DNS 及网络设置：加密解析、防泄漏与隧道参数调优</h1>
+      <p class="page-lead">很多看起来像节点慢或网页打不开的问题，真凶其实是 DNS 解析污染、上游响应迟钝或局域网路由冲突。本篇全面拆解 Shadowrocket 的 DNS 与隧道网络设置，给出适合移动端日常稳态运行的参数思路。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Shadowrocket DNS 及网络设置：加密解析、防泄漏与隧道参数调优 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：理清域名解析与代理隧道的分工</a></li><li><a href="#environment">适用环境与核心网络参数速览</a></li><li><a href="#steps">详细操作步骤：稳妥配置 DNS 与隧道参数</a></li><li class="toc-sub"><a href="#step-dns-server">第一步：精简主 DNS 与回退 DNS 上游</a></li><li class="toc-sub"><a href="#step-bypass">第二步：补齐本地回环、路由器与办公内网跳过清单</a></li><li class="toc-sub"><a href="#step-ipv6">第三步：审慎评估 IPv6 与 UDP 转发开关</a></li><li class="toc-sub"><a href="#step-ondemand">第四步：配置按需连接与代理共享边界</a></li><li><a href="#example">实际操作示例：兼顾防污染与低延迟的 General 段落写法</a></li><li><a href="#config-notes">配置说明：Fake-IP 虚拟解析与 hijack-dns 注意事项</a></li><li><a href="#troubleshooting">常见故障解决：DNS 泄漏、内网断连与 IPv6 卡顿</a></li><li><a href="#security">安全注意事项：审慎选择加密 DNS 与关闭公共共享端口</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>专门解析 Shadowrocket 中域名解析策略、加密 DNS 配置、IPv6 处理及虚拟网卡隧道排除参数的技术指南。</dd></div><div><dt>适用前提</dt><dd>Shadowrocket 支持在 [General] 配置段和设置页自定义 dns-server、fallback-dns-server、DoH、DoT 等上游协议，并提供 always-real-ip、skip-proxy、tun-excluded-routes、hijack-dns 与按需连接等控制选项。</dd></div><div><dt>核查重点</dt><dd>优先保证国内直连域名获得就近解析、海外域名尽量由代理远端解析避免污染、检查公司内网与本地设备网段是否在跳过列表中，以及避免堆砌过多缓慢上游 DNS。</dd></div><div><dt>整理依据</dt><dd>依据 Shadowrocket 配置文件 General 段落常用指令、iOS 网络扩展 DNS 转发行为及加密 DNS 规范整理。</dd></div><div><dt>限制边界</dt><dd>不同省市运营商宽带及校园网对 DoH、DoT、UDP 53 端口及 IPv6 双栈的过滤策略不同，最终参数需结合实际网络环境微调。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：理清域名解析与代理隧道的分工</h2>
+          <p>在手机上打开一个网页之前，系统必须先把网址域名翻译成数字 IP 地址，这个翻译过程就是 DNS 解析。很多用户在排查 Shadowrocket 时只盯着节点延迟看，忽略了一个关键事实：如果本地直连域名被错发给远在海外的 DNS 去解析，国内视频和电商就会被分配到遥远的跨洋 CDN 入口，打开自然慢如蜗牛；反过来，如果本该走代理的海外域名先遭到本地明文 DNS 污染，返回了一个虚假地址，即使节点质量极好也可能握手失败。</p><p>动手调整前，先记住两个基本准则：国内直连请求需要就近准确解析，以拿到本地运营商友好的 CDN 节点；海外代理请求应当避免暴露给不可信明文 DNS，让客户端直接把域名交给代理服务器在远端完成解析。</p><ul><li>当前使用的 Shadowrocket 配置文件支持编辑（如为远程只读模板，先克隆为本地副本再试验修改）。</li><li>明确当前常见网络场景：是否连接企业内网、校园网认证页面或家里部署了 NAS 与智能家居网关。</li><li>如准备测试 DoH 或 DoT 等加密解析地址，提前确认本地运营商网络未阻断相应加密端口。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与核心网络参数速览</h2>
+          <p>Shadowrocket 在设置页里的 DNS 与隧道选项，以及配置文件 [General] 段落中的英文指令，本质上控制着同一套网络行为。先用一张表建立清晰对应关系，后面查看配置文件时就不会眼花缭乱。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>配置指令或开关</th><th>实际控制对象</th><th>移动端日常推荐思路</th></tr></thead><tbody><tr><td>dns-server</td><td>主 DNS 上游解析服务器列表</td><td>填入少量响应快的国内可信公共 DNS 或加密 DoH，配合 system 作为兜底。</td></tr><tr><td>fallback-dns-server</td><td>主 DNS 响应异常时的回退解析</td><td>可放置可靠的 DoH/DoT 上游，注意不要填满五六个导致超时拖慢。</td></tr><tr><td>dns-direct-system</td><td>直连域名是否优先交给系统 DNS</td><td>在校园网、公司内网及需要运营商精准 CDN 调度时建议设为 true。</td></tr><tr><td>ipv6</td><td>是否让虚拟网卡隧道启用 IPv6 流量处理</td><td>纯 IPv4 机场节点或遇到奇怪超时可先设为 false 测试兼容性。</td></tr><tr><td>always-real-ip</td><td>强制返回真实 IP 而非虚拟 Fake-IP 的域名列表</td><td>填入局域网主机、游戏联机或对虚拟 IP 敏感的特定设备域名。</td></tr><tr><td>skip-proxy / tun-excluded-routes</td><td>不经代理或绕过虚拟网卡的本地与私有网段</td><td>保留 127.0.0.1、192.168.0.0/16、10.0.0.0/8 等防止失联。</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：稳妥配置 DNS 与隧道参数</h2>
+          <p>不要一上来就把所有高级开关全拨开。按以下四个步骤渐进配置，每改一项都能明确验证收益与影响。</p>
+          <div class="prose-sub" id="step-dns-server">
+            <h3>第一步：精简主 DNS 与回退 DNS 上游</h3>
+            <p>进入底部配置页，点击当前启用配置右侧的信息图标，选择“通用”（或在纯文本编辑中找到 [General] 段落）。在 dns-server 一栏，保持两到三个稳定可靠的地址即可，例如配合系统默认解析（system）与就近国内公共加密 DNS（DoH）。切忌为了所谓的“多一份保险”同时填写七八个跨国上游地址，在移动网络抖动时，无效查询等待只会成倍放大页面白屏时间。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-bypass">
+            <h3>第二步：补齐本地回环、路由器与办公内网跳过清单</h3>
+            <p>检查 skip-proxy 与 tun-excluded-routes 是否完整涵盖常用私有 IPv4 网段（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）、链路本地地址（169.254.0.0/16）以及 *.local 本地域名。这样处理之后，你在家里使用隔空投送（AirDrop）、访问路由器管理页、连接局域网打印机或投影至智能电视时，流量都会绕开代理隧道直通内网，不会因为开启小火箭而互相失联。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-ipv6">
+            <h3>第三步：审慎评估 IPv6 与 UDP 转发开关</h3>
+            <p>国内手机蜂窝网络与家用宽带已普遍分配 IPv6 地址，但并非每一家代理服务商的所有节点都完整支持 IPv6 出站。如果你开启隧道后偶尔遇到部分海外网站打不开、网页转圈几秒才跳出内容或测速异常，可以到配置“通用”或设置页把 ipv6 临时调整为关闭（false）并重连观察。至于 UDP 转发，日常保持开启以兼容语音通话、Hysteria 2 与 TUIC 等基于 UDP 的现代协议及 QUIC 连接。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-ondemand">
+            <h3>第四步：配置按需连接与代理共享边界</h3>
+            <p>进入底部“设置”标签页里的“隧道”栏目，可以找到按需连接设置。常见需求有两种：外出通勤希望切网后自动维持隧道不断开，可配置在蜂窝数据与未知 Wi-Fi 下自动连接；家里若已有稳定旁路由，可把家庭 Wi-Fi 名称加入断开例外列表，回到家连上无线自动休眠。如果偶有给笔记本临时借网的需求，可在设置的“代理”页面查看局域网共享开关及本地监听端口号，用毕务必及时关闭。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：兼顾防污染与低延迟的 General 段落写法</h2>
+          <p>下面这份 [General] 示例适合大多数在 iPhone 与 iPad 上日常使用分流配置的读者：它保留了系统直连解析以兼容公司内网域名，使用精简可信的上游 DoH 地址降低明文劫持风险，同时明确排除了局域网与保留网段，并通过 always-real-ip 保护了需要真实地址响应的本地连接。</p><pre class="code-block"><code>[General]
+bypass-system = true
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4
+
+# 精简上游 DNS，避免堆砌大量跨洋缓慢地址
+dns-server = system, https://223.5.5.5/dns-query, https://doh.pub/dns-query
+fallback-dns-server = system
+dns-direct-system = true
+dns-fallback-system = false
+
+# 针对部分直连检测或局域网设备禁用虚拟 IP 映射
+always-real-ip = *.local, *.lan, time.apple.com
+
+# 若机场节点对 IPv6 兼容性不佳，可改为 false 并重连验证
+ipv6 = false
+prefer-ipv6 = false
+icmp-auto-reply = true
+private-ip-answer = true</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：Fake-IP 虚拟解析与 hijack-dns 注意事项</h2>
+          <p>不少现代客户端和规则模板会利用虚拟 IP 映射（类似 Fake-IP 机制）加速分流：应用请求某个域名时，本地隧道立刻先塞回一个 198.18.x.x 范围的内部虚拟地址，省掉一次真实本地 DNS 往返等待，随后直接把原始域名带给代理规则判断或远端节点解析。这套机制对网页浏览非常友好，但在某些老旧局域网设备、系统级时间同步服务或严格校验证书/源 IP 的内网软件上偶尔会出现异常，此时只需把相应域名补进 always-real-ip 即可退回真实 IP 解析。</p><p>另一个进阶字段是 hijack-dns，它用来接管部分应用绕过系统 DNS、硬编码直连特定公共解析器端口的查询请求（常见如向 8.8.8.8:53 发包）。如果在公共 Wi-Fi 或某些特殊应用上发现无论怎么改 DNS 上游仍出现解析异常，可以考虑针对 53 端口做可控劫持接管；但在配置企业专线 VPN 或校园网特殊认证时，应先测试是否影响登录跳转。</p><ul><li>不要在 dns-server 里误填不可达的内网地址，否则离开家庭 Wi-Fi 切到蜂窝流量后会全网失联。</li><li>修改 MTU 或高级隧道选项之前先保持默认，盲目调小或调大容易引起分片丢包与 TLS 握手卡死。</li><li>涉及 Host 段落自定义映射时，确认目标 IP 变更后及时清理，避免长期指向废弃旧地址。</li><li>开启“代理共享”期间应确保手机连接的是私人 Wi-Fi 或个人可控热点，并留意耗电上升。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：DNS 泄漏、内网断连与 IPv6 卡顿</h2>
+          <p>完成 DNS 或隧道参数调整后，若发现部分场景反而不如从前顺畅，可以按以下对照表迅速收缩问题范围。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>异常症状</th><th>常见配置诱因</th><th>快捷修正办法</th></tr></thead><tbody><tr><td>连上公共 Wi-Fi 弹不出登录认证页</td><td>DNS 被强制接管或认证域名走入代理隧道</td><td>临时关闭连接完成认证页登录，或把常见认证检测域名与私有网段加入跳过列表。</td></tr><tr><td>国内网站被分配到海外慢速节点</td><td>dns-direct-system 关闭且仅配置了海外 DNS</td><td>开启系统直连解析或将国内可信加密 DNS 置入 dns-server 主位置。</td></tr><tr><td>家里的 NAS、打印机或路由器打不开</td><td>tun-excluded-routes 缺失对应私有局域网网段</td><td>检查并补齐 192.168.0.0/16 与 10.0.0.0/8，必要时把 *.local 填入 always-real-ip。</td></tr><tr><td>从 Wi-Fi 走出门切 5G 后长时间无网</td><td>旧长连接未超时释放或 DoH 在新网络握手受阻</td><td>手动开关一次隧道重拨；确认 dns-server 中保留了 system 应对网络切换。</td></tr><tr><td>海外测速页提示存在本地 DNS 泄漏</td><td>IP-CIDR/GEOIP 漏加 no-resolve 提前触发了本地查询</td><td>结合规则教程补齐 no-resolve 标志，确认海外域名直接交由代理远端解析。</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：审慎选择加密 DNS 与关闭公共共享端口</h2>
+          <p>使用 DoH 或 DoT 的核心价值是防止当前 Wi-Fi 路由器或沿途节点偷窥并篡改你的明文域名查询。但加密的前提是你所填写的 DoH 服务器本身值得信任。切忌在网上随便搜一串不知运营主体的所谓高速隐私 DNS 地址就填入主配置，因为一旦对方记录查询日志或返回恶意引导地址，你的访问习惯与登录入口都会暴露在风险之中。</p><p>另外，很多人习惯在酒店或咖啡馆把 Shadowrocket 的“允许局域网共享”一直开着忘关，这相当于向同网段的所有陌生设备敞开了一个本地代理入口，既可能被蹭光流量，也存在被局域网扫描探测的风险。完成临时共享任务后，记得顺手回到设置关闭共享开关。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>一套省心稳健的 Shadowrocket 网络环境，并不在于填满晦涩的进阶参数，而在于守住清晰的解析分工：国内域名交还就近可靠解析，海外未命中域名配合 no-resolve 交由代理远端处理，局域网与私有网段老实写入跳过名单，遇到双栈兼容疑难时再理性调整 IPv6。把 DNS 和隧道地基打牢后，下一步就可以进一步学习配置文件的整体结构与多版本维护方法。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>在 Shadowrocket 里填了 DoH 加密 DNS，还需要担心 DNS 泄漏吗？</summary>
+              <p class="faq-answer">加密 DNS 只能防止本地与上游 DNS 之间的查询内容被明文窃听或篡改，并不能自动替代分流策略。如果海外域名因为规则缺陷误走直连或被提前送去国内 DNS 解析，测速工具依然会检测到非代理区域的解析记录。正确防泄漏还需要配合规则中的 no-resolve 标志，让代理流量直接交由节点远端解析。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么把 dns-server 全改成海外公共 DNS 后国内淘宝微信反而变慢了？</summary>
+              <p class="faq-answer">因为海外公共 DNS 看不到你真实的国内运营商出口信息，往往无法为你返回离你最近的省市 CDN 节点地址，而是给出绕远甚至跨网的服务器 IP，从而大幅拖慢图片加载和短视频起播。日常配置仍应确保直连域名使用国内可信或系统 DNS 解析。</p>
+            </details>
+            <details class="faq-item">
+              <summary>iOS 已经开了系统级的描述文件加密 DNS，再开小火箭会有冲突吗？</summary>
+              <p class="faq-answer">两层同时叠加上游加密解析往往会增加排障难度，某些情况下甚至会导致公司内网域名解析失败或特定网站超时。建议在使用 Shadowrocket 接管网络时，尽量把 DNS 策略统一交给客户端配置文件管理，避免系统层描述文件与隧道规则各走各的。</p>
+            </details>
+            <details class="faq-item">
+              <summary>关闭 IPv6 选项会影响我的手机正常接收 5G 信号或接打电话吗？</summary>
+              <p class="faq-answer">完全不会。配置文件里的 ipv6 开关仅控制 Shadowrocket 虚拟网卡隧道内部如何处理 IPv6 流量，不会更改你的手机基带设置、蜂窝通话或 VoLTE 功能。若你所使用的代理节点仅支持 IPv4 出口，关闭隧道 IPv6 反而常常能让网页握手更加利落稳定。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/shadowrocket/rules-and-split-routing/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Shadowrocket 规则配置与分流：四种全局路由模式与精准匹配实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/shadowrocket/config-file-management/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Shadowrocket 配置文件管理：本地与远程文件、模块叠加与纯文本编辑</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/shadowrocket/rules-and-split-routing/">上一篇：规则配置与分流</a><a class="related-chip" href="../../../clients/shadowrocket/config-file-management/">下一篇：配置文件管理</a><a class="related-chip" href="../../../clients/shadowrocket/connection-failure-fixes/">故障排查：连接失败与解决</a><a class="related-chip" href="../../../clients/shadowrocket/">返回 Shadowrocket 详情页</a><a class="related-chip" href="../../../clients/surge/">对比备选：Surge</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/shadowrocket/">← 返回 Shadowrocket 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a><a class="btn btn-outline" href="../../../clients/ipados/">iPadOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Shadowrocket DNS 及网络设置：加密解析、防泄漏与隧道参数调优 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：理清域名解析与代理隧道的分工</a></li><li><a href="#environment">适用环境与核心网络参数速览</a></li><li><a href="#steps">详细操作步骤：稳妥配置 DNS 与隧道参数</a></li><li class="toc-sub"><a href="#step-dns-server">第一步：精简主 DNS 与回退 DNS 上游</a></li><li class="toc-sub"><a href="#step-bypass">第二步：补齐本地回环、路由器与办公内网跳过清单</a></li><li class="toc-sub"><a href="#step-ipv6">第三步：审慎评估 IPv6 与 UDP 转发开关</a></li><li class="toc-sub"><a href="#step-ondemand">第四步：配置按需连接与代理共享边界</a></li><li><a href="#example">实际操作示例：兼顾防污染与低延迟的 General 段落写法</a></li><li><a href="#config-notes">配置说明：Fake-IP 虚拟解析与 hijack-dns 注意事项</a></li><li><a href="#troubleshooting">常见故障解决：DNS 泄漏、内网断连与 IPv6 卡顿</a></li><li><a href="#security">安全注意事项：审慎选择加密 DNS 与关闭公共共享端口</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

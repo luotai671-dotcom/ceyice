@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayN配置备份与版本迁移：SQLite备份、跨大版本升级与脱敏指南｜机场测一测</title>
+  <meta name="description" content="详述v2rayN便携目录备份清单、guiNConfig.json向SQLite数据库guiNDB.db的架构演变、跨大版本平滑升级步骤、换机恢复验证及敏感配置加密存放规范。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayn/backup-and-version-migration/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayN配置备份与版本迁移：SQLite备份、跨大版本升级与脱敏指南｜机场测一测">
+  <meta property="og:description" content="详述v2rayN便携目录备份清单、guiNConfig.json向SQLite数据库guiNDB.db的架构演变、跨大版本平滑升级步骤、换机恢复验证及敏感配置加密存放规范。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayn/backup-and-version-migration/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayN配置备份与版本迁移：SQLite备份、跨大版本升级与脱敏指南｜机场测一测">
+  <meta name="twitter:description" content="详述v2rayN便携目录备份清单、guiNConfig.json向SQLite数据库guiNDB.db的架构演变、跨大版本平滑升级步骤、换机恢复验证及敏感配置加密存放规范。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayn/backup-and-version-migration/#webpage","url":"https://jichangceyice.homes/clients/v2rayn/backup-and-version-migration/","name":"v2rayN配置备份与版本迁移：SQLite备份、跨大版本升级与脱敏指南｜机场测一测","description":"详述v2rayN便携目录备份清单、guiNConfig.json向SQLite数据库guiNDB.db的架构演变、跨大版本平滑升级步骤、换机恢复验证及敏感配置加密存放规范。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayN","item":"https://jichangceyice.homes/clients/v2rayn/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2N8","item":"https://jichangceyice.homes/clients/v2rayn/backup-and-version-migration/"}]},{"@type":"Article","headline":"v2rayN配置备份与版本迁移：guiNDB数据库保护、旧JSON过渡与换机恢复实操","description":"详述v2rayN便携目录备份清单、guiNConfig.json向SQLite数据库guiNDB.db的架构演变、跨大版本平滑升级步骤、换机恢复验证及敏感配置加密存放规范。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayn/backup-and-version-migration/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果我只把guiNDB.db拷走了，漏掉了guiNConfig.json，换机后节点还在吗？","acceptedAnswer":{"@type":"Answer","text":"在采用SQLite架构的新版本v2rayN中，绝大多数服务器节点、订阅分组、路由规则集和DNS记录确实存放在guiNDB.db里，因此节点数据大概率还在。但本地监听端口、系统代理偏好、界面语言、测速网址、核心类型指派等全局设置通常保存在guiNConfig.json中，漏拷会导致软件按默认参数重新生成该文件，所以始终建议直接备份整个guiConfigs目录。"}},{"@type":"Question","name":"我可以把v2rayN的guiConfigs直接放在OneDrive或百度网盘同步盘里实现多台电脑同步吗？","acceptedAnswer":{"@type":"Answer","text":"非常不推荐这样做。原因有两点：一是SQLite数据库在读写时会生成锁定与临时日志文件，云盘客户端高频扫描同步极易引发“database is locked”甚至数据库文件损坏分叉；二是包含订阅Token与节点凭据的文件若在未加密状态下实时上传第三方云盘，会显著放大隐私泄露面。多机同步更稳妥的方式是各自独立拉取加密备份或按需在各自机器维护订阅。"}},{"@type":"Question","name":"从非常老的v2rayN升级到新版时，最省心且不易出错的迁移方式是什么？","acceptedAnswer":{"@type":"Answer","text":"如果你的节点绝大部分都来自机场订阅（而非上百条手写参数），最干净且无历史包袱的方式是直接在全新目录安装最新Official版v2rayN，然后从机场用户中心复制最新通用订阅URL重新导入并更新，再花几分钟补回你常用的几条自定义内网直连规则。这种方式彻底避开了老版本配置格式残留和废弃字段冲突。"}},{"@type":"Question","name":"以后如果我想从v2rayN彻底切换到Clash Verge Rev或手机v2rayNG，数据怎么带走？","acceptedAnswer":{"@type":"Answer","text":"切到同系的Android端v2rayNG时，很多单条分享链接和通用订阅可以直接复用，甚至可通过导出二维码或剪贴板导入少数节点；切到Clash Verge Rev等mihomo内核软件时，不要试图转换v2rayN数据库，而是直接回到机场用户中心获取原生的Clash/mihomo YAML订阅地址，再把平时积累的内网直连域名整理进覆写规则即可。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2rayn/">v2rayN</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2N8</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayN</span>
+        <span class="mono">CY-CT-V2N8</span>
+        <span>系列第 8 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayN配置备份与版本迁移：guiNDB数据库保护、旧JSON过渡与换机恢复实操</h1>
+      <p class="page-lead">掌握可靠的备份与迁移策略，能让你在重装系统、更换新电脑或跨代升级v2rayN时彻底告别节点丢失与规则重写。本文梳理核心数据文件清单、SQLite锁定注意点、新旧版本数据结构差异、加密归档操作示例及迁移后逐项核验清单。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayN配置备份与版本迁移：guiNDB数据库保护、旧JSON过渡与换机恢复实操 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#bak-prep">使用前准备：认清真正需要备份的数据资产</a></li><li><a href="#bak-diff">适用环境：不同版本数据结构差异与迁移路径</a></li><li><a href="#bak-steps">详细操作步骤：冷备份、加密归档与新机平滑恢复</a></li><li><a href="#bak-example">实际操作示例：PowerShell安全冷备份与回滚脚本参考</a></li><li><a href="#bak-config">配置说明：跨客户端切换时哪些能搬、哪些要重配</a></li><li><a href="#bak-fix">常见故障解决：迁移后节点消失、报错与数据库损坏</a></li><li><a href="#bak-security">安全注意事项：把guiNDB当作高敏密码库对待</a></li><li><a href="#bak-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导Windows用户安全备份、恢复与跨版本迁移v2rayN配置数据的完整操作手册。</dd></div><div><dt>适用前提</dt><dd>v2rayN所有主要用户数据集中存于程序目录guiConfigs下；早期版本节点存于guiNConfig.json，后续大版本迁移至SQLite数据库guiNDB.db。</dd></div><div><dt>核查重点</dt><dd>备份前彻底退出进程防SQLite文件锁定、区分主程序二进制与用户数据目录、加密存放含敏感Token的归档包。</dd></div><div><dt>整理依据</dt><dd>依据v2rayN便携目录规范、SQLite并发锁特征及从JSON到guiNDB.db的数据迁移规律整理。</dd></div><div><dt>限制边界</dt><dd>极老历史版本直跳最新大版本时自动迁移兼容度可能存在差异，推荐保留旧版目录并核对官方Wiki过渡说明。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="bak-prep">
+          <h2>使用前准备：认清真正需要备份的数据资产</h2>
+          <p>不少人重装电脑前习惯把整个几百兆的v2rayN文件夹原封不动拷进U盘，其实这既浪费空间，也可能把旧版本不再需要的过期核心、庞大日志文件和临时缓存一并搬到新环境。真正决定你个人工作习惯的核心资产体积往往只有几百KB到几MB，全部集中在 guiConfigs 文件夹中。</p><p>另外必须明确一个极易踩坑的前提：执行备份前务必先从系统托盘彻底退出v2rayN。因为现代版本使用SQLite数据库（guiNDB.db）保存节点、订阅和路由条目，运行过程中数据库可能仍持有临时写入日志（如 -wal 或 -shm 伴随文件），如果在软件运行时强行拷走主文件，容易在新机器上打开时提示数据库损坏或丢失最新改动。</p><ul><li>完全关闭v2rayN主程序及后台残留核心进程，确认任务栏托盘图标已消失。</li><li>定位真实需要保存的核心子项：guiConfigs 整个目录（含 guiNConfig.json 与 guiNDB.db 等）。</li><li>如果你曾手工编辑并外挂过独立的自定义JSON配置或外部规则文件，也一并记录路径并纳入打包。</li><li>备好密码管理器或可信本地加密压缩工具，绝对不要明文把备份包丢进公共网盘或群文件。</li></ul>
+        </section>
+        <section class="prose-section" id="bak-diff">
+          <h2>适用环境：不同版本数据结构差异与迁移路径</h2>
+          <p>跨大版本迁移之所以容易让人发懵，核心原因在于v2rayN在演进过程中完成了一次底层持久化改造：早期v5/v6初期版本把软件偏好、订阅和服务器节点列表全部塞在 guiNConfig.json 单个大文件里；随着节点数量膨胀，后续版本将服务器节点、订阅分组、路由规则集和DNS记录迁入了结构化更强的 SQLite 数据库 guiNDB.db，而 guiNConfig.json 仅保留轻量的前端参数与核心设置。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>迁移场景</th><th>原数据主要文件</th><th>推荐迁移策略</th></tr></thead><tbody><tr><td>同大版本换机或重装系统</td><td>guiConfigs\（guiNConfig.json + guiNDB.db）</td><td>新机部署同系新版后，退出状态直接拷贝还原guiConfigs</td></tr><tr><td>旧版纯JSON过渡至SQLite新版</td><td>guiNConfig.json（含大量旧节点数组）</td><td>保留完整旧目录，先查官方Wiki过渡说明，必要时重拉订阅</td></tr><tr><td>跨目录平滑升级主程序</td><td>新目录解压新包 + 旧目录guiConfigs</td><td>切勿原地盲覆，先双目录隔离验证成功再归档旧目录</td></tr><tr><td>迁移至Clash Verge Rev / sing-box</td><td>机场订阅URL与自定直连域名笔记</td><td>仅迁移订阅与规则逻辑，勿直接搬运v2rayN数据库文件</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="bak-steps">
+          <h2>详细操作步骤：冷备份、加密归档与新机平滑恢复</h2>
+          <p>无论是每月例行存档还是更换新笔记本，遵循“先退进程、再冷备、加密存、新目录验真”四步原则，能保证即使遇到突发故障也能零损失回退。</p><ol><li>准备退场：在旧版v2rayN里先将系统代理设为“清除系统代理”，如有需要记录当前主用分组与自定义路由名称，随后右键托盘执行彻底退出。</li><li>执行完整目录快照：复制旧程序根目录下的 guiConfigs 整个文件夹（连同里面的 guiNDB.db、guiNConfig.json 以及可能存在的规则子目录）到临时打包目录；千万不要打包 guiLogs 日志目录或 binConfigs 临时缓存。</li><li>制作加密备份：使用支持AES-256加密的归档工具（如7-Zip）给备份包设置强口令并启用文件名加密，文件名标注日期与版本号（例如 v2rayn-cfg-20261226.7z），存入离线U盘或私有加密空间。</li><li>在新机器部署新版外壳：按第一篇安装教程从官方GitHub仓库获取匹配架构的新版v2rayN并校验SHA-256，解压至全新的独立英文路径，先确认未触发杀软拦截。</li><li>导入历史数据：在确保新版v2rayN处于未启动状态时，将备份里的 guiConfigs 文件夹完整放入新版根目录（若新版目录已初次运行生成了空数据库，先将空的改名备存再放入旧目录）。</li><li>首次启动与逐项验真：启动新版v2rayN，重点核查五项结果——订阅分组是否齐全、节点数量是否吻合、自定义路由规则优先级是否正确、本地监听端口是否符合习惯、真连接测速与国内直连分流是否正常。</li></ol>
+        </section>
+        <section class="prose-section" id="bak-example">
+          <h2>实际操作示例：PowerShell安全冷备份与回滚脚本参考</h2>
+          <p>下面这段简洁的PowerShell脚本演示了如何在备份前自动检查进程是否仍在运行、只精准拷贝核心配置目录并附加时间戳，避免误拷临时垃圾或因数据库被锁定生成残缺快照。</p><pre class="code-block"><code># 1. 设定源目录与备份存放目录（请按本机实际路径修改）
+$src = &quot;D:\Apps\v2rayN\guiConfigs&quot;
+$stamp = Get-Date -Format &quot;yyyyMMdd-HHmm&quot;
+$dst = &quot;D:\Backups\v2rayN-$stamp\guiConfigs&quot;
+
+# 2. 安全前提检查：确认 v2rayN 进程已完全退出，避免 SQLite 文件锁冲突
+if (Get-Process -Name &quot;v2rayN&quot; -ErrorAction SilentlyContinue) {
+  Write-Error &quot;检测到 v2rayN 仍在运行，请先彻底退出后再执行备份。&quot;
+  exit 1
+}
+
+# 3. 精准复制 guiConfigs 目录并校验输出文件清单
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Copy-Item -Path &quot;$src\*&quot; -Destination $dst -Recurse -Force
+Get-ChildItem -Path $dst -Recurse | Select-Object Name, Length, LastWriteTime
+
+# 4. 提示：生成目录后请立即用 7-Zip 设置 AES-256 密码打包再做异机存储</code></pre>
+        </section>
+        <section class="prose-section" id="bak-config">
+          <h2>配置说明：跨客户端切换时哪些能搬、哪些要重配</h2>
+          <p>不少用户在电脑上同时考察v2rayN与其他客户端（例如想在另一台电脑改用Clash Verge Rev，或与手机端v2rayNG保持协同）。此时切忌试图寻找什么“万能数据库转换器”去硬转guiNDB.db，而是分清“通用数据”与“软件私有状态”。</p><ul><li>可以直接跨软件复用的信息：服务商后台的订阅链接（注意Clash系需取YAML链接，v2rayN/v2rayNG取通用Base64链接）、单条标准分享URI、自定义直连内网网段与域名列表。</li><li>不宜强行搬运的数据：各软件各自的端口偏好、WinTun服务注册状态、旧版本编译的规则二进制文件以及SQLite内部索引表。</li><li>跨平台延伸说明：虽然v2rayN官方仓库近年基于Avalonia发布了面向macOS与Linux的跨平台版本，但Windows下的目录分隔符、系统代理机制与WinTun参数并不直接适用于Unix环境，跨系统迁移时更推荐重新导入订阅并重建平台专属设置。</li></ul>
+        </section>
+        <section class="prose-section" id="bak-fix">
+          <h2>常见故障解决：迁移后节点消失、报错与数据库损坏</h2>
+          <p>如果新版本启动后界面空空如也或者直接弹出数据库异常提示，不要惊慌，只要你手里保留了原封未动的旧备份，就能迅速查清问题并无损恢复。</p><ul><li>迁移后启动发现节点列表完全空白：首先核对目录层级是不是套娃了（例如变成了 guiConfigs\guiConfigs\guiNDB.db）；其次确认旧数据是否属于纯 guiNConfig.json 早期年代，新版未自动读取时可先在同代旧版打开核对，再导出链接或重新从机场刷新订阅。</li><li>提示 database is locked 或只读错误：检查新目录是不是放进了受限系统路径、OneDrive实时同步目录，或者后台还挂着上一个没退干净的v2rayN进程；移至普通可读写目录并结束残留进程即可。</li><li>迁移后原自定义路由规则失效或报错：大版本更新可能调整了某些路由标签名称或核心默认值，切回“绕过大陆”临时验证网络正常后，再对照当前版本编辑器逐条核实自定义条目语法。</li><li>换机后旧机场订阅能看到但更新失败：检查新电脑系统时间是否已同步、防火软件是否放行了新目录里的主程序与核心，以及是否把旧机上原本设置的“通过代理更新”带到了尚无可用代理的新机环境。</li></ul>
+        </section>
+        <section class="prose-section" id="bak-security">
+          <h2>安全注意事项：把guiNDB当作高敏密码库对待</h2>
+          <p>很多用户防范意识只停留在“别把订阅链接贴给陌生人”，却随意把 guiNDB.db 或 guiNConfig.json 丢进明文同步网盘、微信文件传输助手或者技术求助帖附件里。事实上，这两个文件里用可逆结构明文存放着你全部机场的订阅Token、所有自建节点的UUID、Reality公钥与服务器地址。</p><p>任何备份都必须满足三条安全底线：一是离机存储必须强加密；二是在换掉旧电脑或重装出售前，务必彻底删除磁盘上的旧v2rayN目录及临时备份并清空回收站；三是如果备份文件不慎发生过外泄或同步到不信任云盘，第一时间去机场后台重置全部订阅链接并轮换自建节点密钥。</p>
+        </section>
+        <section class="prose-section" id="bak-summary">
+          <h2>总结</h2>
+          <p>一套成熟的v2rayN日常运维闭环，应该始于“官方核验与干净部署”，终于“可回滚的加密备份与跨代平滑迁移”。牢记备份前彻底退出防SQLite锁损、只打包核心 guiConfigs 资产、升级采用双目录隔离验证、离机存储严格加密并保护好节点凭据。至此，v2rayN从安装到维护的八篇独立深度教程已全部完结，随时可返回详情页或对照其他客户端档案拓展选型视野。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果我只把guiNDB.db拷走了，漏掉了guiNConfig.json，换机后节点还在吗？</summary>
+              <p class="faq-answer">在采用SQLite架构的新版本v2rayN中，绝大多数服务器节点、订阅分组、路由规则集和DNS记录确实存放在guiNDB.db里，因此节点数据大概率还在。但本地监听端口、系统代理偏好、界面语言、测速网址、核心类型指派等全局设置通常保存在guiNConfig.json中，漏拷会导致软件按默认参数重新生成该文件，所以始终建议直接备份整个guiConfigs目录。</p>
+            </details>
+            <details class="faq-item">
+              <summary>我可以把v2rayN的guiConfigs直接放在OneDrive或百度网盘同步盘里实现多台电脑同步吗？</summary>
+              <p class="faq-answer">非常不推荐这样做。原因有两点：一是SQLite数据库在读写时会生成锁定与临时日志文件，云盘客户端高频扫描同步极易引发“database is locked”甚至数据库文件损坏分叉；二是包含订阅Token与节点凭据的文件若在未加密状态下实时上传第三方云盘，会显著放大隐私泄露面。多机同步更稳妥的方式是各自独立拉取加密备份或按需在各自机器维护订阅。</p>
+            </details>
+            <details class="faq-item">
+              <summary>从非常老的v2rayN升级到新版时，最省心且不易出错的迁移方式是什么？</summary>
+              <p class="faq-answer">如果你的节点绝大部分都来自机场订阅（而非上百条手写参数），最干净且无历史包袱的方式是直接在全新目录安装最新Official版v2rayN，然后从机场用户中心复制最新通用订阅URL重新导入并更新，再花几分钟补回你常用的几条自定义内网直连规则。这种方式彻底避开了老版本配置格式残留和废弃字段冲突。</p>
+            </details>
+            <details class="faq-item">
+              <summary>以后如果我想从v2rayN彻底切换到Clash Verge Rev或手机v2rayNG，数据怎么带走？</summary>
+              <p class="faq-answer">切到同系的Android端v2rayNG时，很多单条分享链接和通用订阅可以直接复用，甚至可通过导出二维码或剪贴板导入少数节点；切到Clash Verge Rev等mihomo内核软件时，不要试图转换v2rayN数据库，而是直接回到机场用户中心获取原生的Clash/mihomo YAML订阅地址，再把平时积累的内网直连域名整理进覆写规则即可。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2rayn/connection-timeout-and-dns/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayN连接失败、超时和DNS问题解决：分层定位、FakeDNS与时钟偏差诊断</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2rayn/">返回 v2rayN 详情页</a><a class="related-chip" href="../../../clients/v2rayn/connection-timeout-and-dns/">上一篇：连接失败、超时和DNS排错</a><a class="related-chip" href="../../../clients/v2rayn/install-and-runtime-env/">回看第 1 篇：下载安装与运行环境配置</a><a class="related-chip" href="../../../clients/v2rayn/core-updates-and-runtime-fixes/">核心更新与运行异常排查</a><a class="related-chip" href="../../../clients/clash-verge-rev/">Clash Verge Rev 迁移了解</a><a class="related-chip" href="../../../clients/v2rayng/">Android 端同系工具 v2rayNG</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2rayn/">← 返回 v2rayN 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayN配置备份与版本迁移：guiNDB数据库保护、旧JSON过渡与换机恢复实操 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#bak-prep">使用前准备：认清真正需要备份的数据资产</a></li><li><a href="#bak-diff">适用环境：不同版本数据结构差异与迁移路径</a></li><li><a href="#bak-steps">详细操作步骤：冷备份、加密归档与新机平滑恢复</a></li><li><a href="#bak-example">实际操作示例：PowerShell安全冷备份与回滚脚本参考</a></li><li><a href="#bak-config">配置说明：跨客户端切换时哪些能搬、哪些要重配</a></li><li><a href="#bak-fix">常见故障解决：迁移后节点消失、报错与数据库损坏</a></li><li><a href="#bak-security">安全注意事项：把guiNDB当作高敏密码库对待</a></li><li><a href="#bak-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

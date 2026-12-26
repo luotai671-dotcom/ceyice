@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihomo Party（Clash Party）配置备份与更新教程｜机场测一测</title>
+  <meta name="description" content="全面掌握 Clash Party（原 Mihomo Party）内置 WebDAV 多机同步备份、本地归档清单、主程序与 mihomo/Geo 数据库独立升级步骤，以及防假冒更新核验准则。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/mihomo-party/backup-and-clash-party-updates/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Mihomo Party（Clash Party）配置备份与更新教程｜机场测一测">
+  <meta property="og:description" content="全面掌握 Clash Party（原 Mihomo Party）内置 WebDAV 多机同步备份、本地归档清单、主程序与 mihomo/Geo 数据库独立升级步骤，以及防假冒更新核验准则。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/mihomo-party/backup-and-clash-party-updates/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mihomo Party（Clash Party）配置备份与更新教程｜机场测一测">
+  <meta name="twitter:description" content="全面掌握 Clash Party（原 Mihomo Party）内置 WebDAV 多机同步备份、本地归档清单、主程序与 mihomo/Geo 数据库独立升级步骤，以及防假冒更新核验准则。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/mihomo-party/backup-and-clash-party-updates/#webpage","url":"https://jichangceyice.homes/clients/mihomo-party/backup-and-clash-party-updates/","name":"Mihomo Party（Clash Party）配置备份与更新教程｜机场测一测","description":"全面掌握 Clash Party（原 Mihomo Party）内置 WebDAV 多机同步备份、本地归档清单、主程序与 mihomo/Geo 数据库独立升级步骤，以及防假冒更新核验准则。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Mihomo Party（已更名 Clash Party）","item":"https://jichangceyice.homes/clients/mihomo-party/"},{"@type":"ListItem","position":4,"name":"CY-CT-MP8","item":"https://jichangceyice.homes/clients/mihomo-party/backup-and-clash-party-updates/"}]},{"@type":"Article","headline":"Mihomo Party（Clash Party）配置备份、WebDAV 同步与安全更新指南","description":"全面掌握 Clash Party（原 Mihomo Party）内置 WebDAV 多机同步备份、本地归档清单、主程序与 mihomo/Geo 数据库独立升级步骤，以及防假冒更新核验准则。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/mihomo-party/backup-and-clash-party-updates/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"用 WebDAV 同步备份后，我在家里笔记本改了配置会自动实时推送到公司电脑吗？","acceptedAnswer":{"@type":"Answer","text":"通常不建议把它当成类似文档协同软件的毫秒级实时双向同步，因为两台设备同时在线自动上传很容易互相覆盖产生版本冲突。更稳妥的工程习惯是把它用作按节点触发的快照备份：确定在主力机修改验证稳定后手动执行一次上传，需要同步的另一台电脑在启动或变更前执行一次恢复拉取，逻辑清晰且绝不会丢数据。"}},{"@type":"Question","name":"旧版 Mihomo Party 导出的备份文件能直接恢复到最新版 Clash Party 里吗？","acceptedAnswer":{"@type":"Answer","text":"大部分常规订阅信息、YAML 覆写和基础偏好的数据结构可以延续，但跨越 v2.0 更名大版本以及不同内核阶段后，个别 UI 选项或辅助服务字段可能已经重构。最稳妥的迁移方式是保留旧备份作为参考，在新版 Clash Party 上先手动验证订阅拉取，再逐段贴回自定义覆写脚本与 DNS 设置，避免一次性覆盖引起启动报错。"}},{"@type":"Question","name":"如何判断某个第三方下载站提供的所谓 Clash Party 更新包是不是被篡改过的？","acceptedAnswer":{"@type":"Answer","text":"最硬核的判断方法只有两条：第一，看下载链接域名是否直接来自 `github.com/mihomo-party-org/clash-party/releases` 官方页面；第二，比对官方发布说明里附带的 SHA256 哈希校验值是否与你本地下载的文件完全一致。凡是不提供官方源头跳转、要求额外安装不明“高速下载器”或弹出陌生广告的页面，一律直接关闭。"}},{"@type":"Question","name":"如果有一天我不再使用 Clash Party，卸载前应该注意哪些收尾清理？","acceptedAnswer":{"@type":"Answer","text":"先在软件内关闭系统代理与 TUN 虚拟网卡，再彻底退出托盘后台进程；确认浏览国内外网站均已正常直连后，通过系统控制面板或应用程序目录执行卸载；随后根据隐私需要清理残留用户配置目录与旧备份，若不再使用相应机场或云端同步，别忘了顺手在对应平台重置订阅链接并撤销旧的 WebDAV 应用专用密码。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/mihomo-party/">Mihomo Party（已更名 Clash Party）</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-MP8</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Mihomo Party（已更名 Clash Party）</span>
+        <span class="mono">CY-CT-MP8</span>
+        <span>系列第 8 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Mihomo Party（Clash Party）配置备份、WebDAV 同步与安全更新指南</h1>
+      <p class="page-lead">为你建立长期省心的 Clash Party 桌面维护体系：从配置 HTTPS WebDAV 跨设备云端备份、区分软件本体与内核及 Geo 数据的独立升级节奏，到辨别旧名 Mihomo Party 假冒升级源并保留稳定版应急回滚方案的完整实操手册。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Mihomo Party（Clash Party）配置备份、WebDAV 同步与安全更新指南 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：梳理哪些资产值得备份</a></li><li><a href="#environment">适用环境：四种常见升级与备份对象分工</a></li><li><a href="#steps">详细操作步骤：配置 WebDAV 备份与规范升级软件</a></li><li><a href="#example">实际操作示例：办公室台式机与家里笔记本的双机同步</a></li><li><a href="#config-notes">长期维护配置说明：内核升级节奏与回滚底线</a></li><li><a href="#troubleshooting">备份与更新过程中常见故障解决</a></li><li><a href="#security">备份归档与版本升级的安全注意事项</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <div class="ai-status-callout ai-status-callout--rebranded" role="note">
+          <div class="ai-status-callout-title">维护状态提醒：活跃维护（已更名 Clash Party）（核验日期：2026-12-26）</div>
+          <p>Mihomo Party 已于 GitHub 更名迁移为 Clash Party（mihomo-party-org/clash-party），目前仍保持活跃维护。本站保留 /clients/mihomo-party/ 规范路径并如实说明品牌更名与下载核验入口。</p>
+        </div><section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导用户为 Clash Party（原 Mihomo Party）构建可回溯的 WebDAV 与本地备份机制，并规范执行主程序及内核安全更新。</dd></div><div><dt>适用前提</dt><dd>Clash Party 内置 WebDAV 一键备份与恢复功能，并支持在设置中分别维护主程序（mihomo-party-org/clash-party）、mihomo 内核及 Geo 数据库更新。</dd></div><div><dt>核查重点</dt><dd>核验升级源指向 clash-party 官方迁移仓库、WebDAV 务必使用 HTTPS 与应用专用密码、跨大版本更新前先导出本地备份。</dd></div><div><dt>整理依据</dt><dd>依据 clashparty.org 公开的 WebDAV 特性与开源桌面软件生命周期维护最佳实践整理。</dd></div><div><dt>限制边界</dt><dd>第三方免费 WebDAV 服务商可能存在单日请求次数限流或可用性波动，关键备份建议同时保留一份离线本地副本。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：梳理哪些资产值得备份</h2>
+          <p>辛辛苦苦花了一下午调通双机场 Sub-Store 合并、打磨好了公司内网 <code>+rules:</code> 覆写和 DNS 跳过名单，如果不做备份，一旦重装系统、换新电脑或者大版本升级冲突，所有心血都要从头来过。在搭建备份体系前，先认清 Clash Party 中真正宝贵的配置资产有哪些：<strong>订阅元数据（URL 与更新周期）、YAML 与 JavaScript 覆写脚本、Sub-Store 本地配置、应用核心偏好设置</strong>；至于动辄几十兆的临时日志文件、网络测速缓存以及随时能重新拉取的远程节点明细，其实完全没必要塞进备份包里。</p><p>同样重要的是心理预期：WebDAV 云端备份虽然极其方便，但它本质上承载了你的订阅 Token 凭据。因此在准备账号时，务必挑选支持完整 <strong>HTTPS</strong> 加密传输、允许签发<strong>独立应用专用密码</strong>的服务商（例如支持 WebDAV 的正规网盘或自建 Nextcloud），绝不要图省事去连来源不明的免费公共网盘或明文 HTTP 地址。</p><ul><li>在 WebDAV 服务商后台单独创建一个专供 Clash Party 使用的二级目录（例如 <code>/clash-party-backup</code>）。</li><li>单独生成一份随机强密码的<strong>应用专用密码</strong>，不要直接填入网盘主账号登录密码。</li><li>检查当前 Clash Party 各项功能是否处于健康稳态——永远在“工作正常”时做基准备份，别等报错了才想起来导出。</li><li>提前在浏览器收藏 <code>github.com/mihomo-party-org/clash-party/releases</code> 作为唯一官方升级核验书签。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境：四种常见升级与备份对象分工</h2>
+          <p>许多新手以为点一次“检查更新”就把软件里所有东西都升到最新了，其实在 Clash Party 中，主界面程序、mihomo 核心、Geo 规则数据以及本地配置各有各的更新节奏，分开维护反而最安全。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>维护对象</th><th>建议更新或备份频率</th><th>主要风险与影响</th><th>推荐策略</th></tr></thead><tbody><tr><td>WebDAV / 本地配置备份</td><td>每次修改覆写后手动一次，或按周定期备份</td><td>凭据泄密或两台电脑相互覆盖旧版本</td><td>HTTPS + 专用密码，保留一份离线副本</td></tr><tr><td>Clash Party 主程序</td><td>关注官方正式版（非 Pre-release）按月检查</td><td>大版本更名或目录变更可能触发覆盖异常</td><td>更新前先关 TUN 并备份，核验官方源</td></tr><tr><td>mihomo 核心二进制</td><td>日常稳定版够用；遇新协议报错再按需升级</td><td>预览版可能变更个别冷门配置字段</td><td>除非明确需要新特性，否则锁定稳定版</td></tr><tr><td>GeoIP / GeoSite / MRS 数据库</td><td>每周至每月更新一次即可</td><td>长期不更新会导致新上线国内域名误分流</td><td>确认更新源代理可达，更新后留意重载报错</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：配置 WebDAV 备份与规范升级软件</h2>
+          <p>按照“先备份、后升级、再回归验证”的标准运维三步曲，你可以把任何一次跨版本切换的风险压到最低。</p><ol><li>打开 Clash Party 的 WebDAV 备份设置面板，填入以 <code>https://</code> 开头的完整服务地址、独立备份路径、账户名以及刚刚生成的应用专用密码。</li><li>点击一次<strong>备份</strong>动作，随后登录网盘网页端或客户端，亲眼确认目标目录里确实生成了最新的归档压缩包文件（不要只看界面弹窗提示就以为万无一失）。</li><li>顺手导出一份本地离线备份文件或纯文本覆写清单，存放在自己电脑的加密文档目录中，作为云端服务抽风时的双保险。</li><li>执行软件或内核升级前，<strong>先关闭系统代理与 TUN 虚拟网卡</strong>，再点击检查更新；如使用自动更新遇到下载卡顿，直接打开收藏的 <code>mihomo-party-org/clash-party</code> Releases 页面手动下载正式版安装包。</li><li>对比新版更新日志（Release Notes），重点扫一眼是否存在破坏性变更（Breaking Change）、目录迁移说明或更名提示，确认无误后再执行安装覆盖。</li><li>升级完毕首次启动，核对版本号、内核版本、订阅列表与覆写条目是否完整，随后分别访问一个国内站点和一个海外站点完成回归确认。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：办公室台式机与家里笔记本的双机同步</h2>
+          <p>设想一位工程师平时在公司 Windows 台式机上维护 Clash Party 规则，晚上回家想在自己的 macOS 笔记本上保持一模一样的订阅和自定义分流。借助内置 WebDAV，这一过程既不用拿 U 盘拷来拷去，也不必把配置文件发进聊天软件文件传输助手里。</p><p>正确操作纪律是<strong>“单机主编辑、另一机只拉取”</strong>：周五下班前在公司电脑改完覆写并验证无误，点击 WebDAV 备份上传最新归档；回到家打开 Mac 笔记本上的 Clash Party，先确认两台机器的软件主版本不要相差太大，然后执行 WebDAV <strong>恢复</strong>。恢复完成后，重点只复核两项与硬件平台强相关的参数——macOS 的 TUN 授权状态，以及 <code>PROCESS-NAME</code> 规则是否需要区分 Windows 的 <code>.exe</code> 后缀与 macOS 进程名，其他域名分流、DNS 策略和订阅列表即可无缝衔接。</p><pre class="code-block"><code># 示例：跨平台备份检查清单（可保存为个人维护备忘）
+# 1. WebDAV 地址核验（必须 HTTPS，避免明文传输）
+WebDAV URL: https://dav.example-cloud.com/dav/clash-party-backup/
+Auth User : your-account@example.com
+Auth Pass : &lt;单独生成的应用专用密码，非主密码&gt;
+
+# 2. 跨 Windows/macOS 同步后必查差异项：
+- TUN 堆栈与系统权限（Windows UAC/WinTun vs macOS LaunchDaemon）
+- 进程规则差异（Windows *.exe vs macOS 进程名）
+- 公司内网 DNS 策略（家用网络下不可达 10.x 内网 DNS 时需切换或容错）
+- 局域网共享监听（外带笔记本在公共 Wi-Fi 务必保持关闭）
+
+# 3. 回滚准备：保留上一个稳定版安装包文件名与本地配置快照
+# 例如：clash-party-prev-stable-backup.zip（仅留本地受控目录）</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>长期维护配置说明：内核升级节奏与回滚底线</h2>
+          <p>代理软件并不遵循“追新越快越好”的法则，尤其是同时兼顾办公与开发的桌面主力机，稳定性永远排在猎奇新功能之前。</p><ul><li><strong>谨慎切换 Pre-release 预览版</strong>：主程序或内核的 Alpha/Preview 版本常用于验证新特性，偶尔伴随启动崩溃或规则解析兼容变化。没有明确排障需求时，坚持使用 GitHub 标注为 <code>Latest</code> 的正式发布版。</li><li><strong>学会保留上一版本安装包</strong>：如果你已经习惯某版非常稳定，每次手动大升级前别急着清空下载目录里的旧版安装器。一旦新版出现不可接受的兼容回归，断网重装回旧版只要三十秒。</li><li><strong>旧名 Mihomo Party 镜像辨伪</strong>：虽然项目早已迁至 <code>mihomo-party-org/clash-party</code>，但部分第三方更新源或历史脚本可能仍指向旧链接。如果某天软件弹窗引导你跳转到一个拼写怪异的陌生网站下载所谓“新版加速包”，立刻取消并回官方 GitHub 核验真伪。</li><li><strong>同步留意机场公告</strong>：有些连接突然中断并非 Clash Party 升级导致，而恰逢机场更新了新协议规范（例如需要更新的 mihomo 核心版本），此时按官方说明顺势升级稳定版核心即可迎刃而解。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>备份与更新过程中常见故障解决</h2>
+          <p>WebDAV 报错和跨版本覆盖失败是维护阶段最常碰到的两类麻烦，按下列对照表核查通常两分钟内就能理清。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>常见异常</th><th>背后原因</th><th>解决措施</th></tr></thead><tbody><tr><td>WebDAV 备份报 HTTP 401 或 403</td><td>误填了网盘登录主密码而非应用专用密码，或远端目录无写入权限</td><td>重新生成专用密码并核对大小写与目标目录是否已提前创建</td></tr><tr><td>WebDAV 报 HTTP 404 或超时</td><td>URL 末尾少了必要路径层级、填错了端口或被错误代理规则拦截</td><td>在浏览器核对服务商官方 WebDAV 根地址，确认直连或代理通道可达</td></tr><tr><td>跨机恢复后部分规则或软件打不开</td><td>两台电脑大版本跨度太大，或直接覆盖了平台专属进程/权限配置</td><td>升级两端至同一正式版，恢复后重点核对 TUN 开关与内网 DNS 策略</td></tr><tr><td>软件内点击自动更新一直失败或卡在 0%</td><td>本机网络拉取 GitHub Releases 受阻或系统代理配置冲突</td><td>关闭或换用稳定节点，直接通过官方 Releases 页面手动下载覆盖安装</td></tr><tr><td>覆盖升级后出现双图标或启动白屏</td><td>旧版 Mihomo Party 未完全卸载或后台仍残留锁定的辅助进程</td><td>完全退出全部相关进程，做好备份后卸载旧版并重新运行新版正式安装器</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>备份归档与版本升级的安全注意事项</h2>
+          <p>无论本地备份文件还是 WebDAV 云端压缩包，实质上都等同于<strong>你整套代理网络环境的钥匙串</strong>，绝对不要直接传到公开 GitHub 仓库、公共图床或多人共享网盘文件夹里。如果某天你更换了电脑准备转卖或交还公司，除了卸载 Clash Party 外，务必在目标设备上<strong>删除 WebDAV 授权与全部本地配置目录</strong>，必要时到机场后台重置订阅 Token 并作废旧的 WebDAV 应用专用密码。对于开源软件的每一次大更新，始终保持“认准 <code>mihomo-party-org/clash-party</code>、核验 HTTPS 与正式版标签、先备份后覆盖”的纪律，就能把绝大多数供应链和假冒软件风险挡在门外。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>至此，关于 Mihomo Party（现已正式更名 Clash Party）的八篇系列深度教程全部完结：从核验官方更名安装起步，一路覆盖了订阅导入与内置 Sub-Store、规则分流、策略组编排、TUN 权限、DNS 调优、日志排查，直到今天的 WebDAV 双机备份与安全更新闭环。记住这套长期维护习惯：<strong>稳字当头锁定正式版、HTTPS 专用密码管好云端备份、跨版本升级前先关代理留后路</strong>，你的桌面代理环境就能长期保持干净、可控且省心。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>用 WebDAV 同步备份后，我在家里笔记本改了配置会自动实时推送到公司电脑吗？</summary>
+              <p class="faq-answer">通常不建议把它当成类似文档协同软件的毫秒级实时双向同步，因为两台设备同时在线自动上传很容易互相覆盖产生版本冲突。更稳妥的工程习惯是把它用作按节点触发的快照备份：确定在主力机修改验证稳定后手动执行一次上传，需要同步的另一台电脑在启动或变更前执行一次恢复拉取，逻辑清晰且绝不会丢数据。</p>
+            </details>
+            <details class="faq-item">
+              <summary>旧版 Mihomo Party 导出的备份文件能直接恢复到最新版 Clash Party 里吗？</summary>
+              <p class="faq-answer">大部分常规订阅信息、YAML 覆写和基础偏好的数据结构可以延续，但跨越 v2.0 更名大版本以及不同内核阶段后，个别 UI 选项或辅助服务字段可能已经重构。最稳妥的迁移方式是保留旧备份作为参考，在新版 Clash Party 上先手动验证订阅拉取，再逐段贴回自定义覆写脚本与 DNS 设置，避免一次性覆盖引起启动报错。</p>
+            </details>
+            <details class="faq-item">
+              <summary>如何判断某个第三方下载站提供的所谓 Clash Party 更新包是不是被篡改过的？</summary>
+              <p class="faq-answer">最硬核的判断方法只有两条：第一，看下载链接域名是否直接来自 <code>github.com/mihomo-party-org/clash-party/releases</code> 官方页面；第二，比对官方发布说明里附带的 SHA256 哈希校验值是否与你本地下载的文件完全一致。凡是不提供官方源头跳转、要求额外安装不明“高速下载器”或弹出陌生广告的页面，一律直接关闭。</p>
+            </details>
+            <details class="faq-item">
+              <summary>如果有一天我不再使用 Clash Party，卸载前应该注意哪些收尾清理？</summary>
+              <p class="faq-answer">先在软件内关闭系统代理与 TUN 虚拟网卡，再彻底退出托盘后台进程；确认浏览国内外网站均已正常直连后，通过系统控制面板或应用程序目录执行卸载；随后根据隐私需要清理残留用户配置目录与旧备份，若不再使用相应机场或云端同步，别忘了顺手在对应平台重置订阅链接并撤销旧的 WebDAV 应用专用密码。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/mihomo-party/logs-and-troubleshooting/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Mihomo Party（Clash Party）实时日志分析与常见故障排查手册</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/mihomo-party/">返回 Mihomo Party（Clash Party）详情页</a><a class="related-chip" href="../../../clients/mihomo-party/logs-and-troubleshooting/">上一篇：日志分析与故障排查</a><a class="related-chip" href="../../../clients/mihomo-party/install-and-first-launch/">回到第 1 篇：安装及首次启动</a><a class="related-chip" href="../../../clients/mihomo-party/subscription-and-profile-mgmt/">订阅导入与 Sub-Store 配置管理</a><a class="related-chip" href="../../../clients/clash-verge-rev/">对比轻量方案 Clash Verge Rev</a><a class="related-chip" href="../../../clients/">返回客户端教程中心</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/mihomo-party/">← 返回 Mihomo Party（已更名 Clash Party） 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Mihomo Party（Clash Party）配置备份、WebDAV 同步与安全更新指南 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：梳理哪些资产值得备份</a></li><li><a href="#environment">适用环境：四种常见升级与备份对象分工</a></li><li><a href="#steps">详细操作步骤：配置 WebDAV 备份与规范升级软件</a></li><li><a href="#example">实际操作示例：办公室台式机与家里笔记本的双机同步</a></li><li><a href="#config-notes">长期维护配置说明：内核升级节奏与回滚底线</a></li><li><a href="#troubleshooting">备份与更新过程中常见故障解决</a></li><li><a href="#security">备份归档与版本升级的安全注意事项</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker、WSL2 与 MCP 网络路由排障｜机场测一测</title>
+  <meta name="description" content="拆解 AI 开发环境中宿主机、WSL2、Docker 与 MCP 的代理穿透步骤、端口冲突与内网绕过清单、隐私安全及独立排障流程。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/coding/docker-wsl2-mcp-network-routing/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Docker、WSL2 与 MCP 网络路由排障｜机场测一测">
+  <meta property="og:description" content="拆解 AI 开发环境中宿主机、WSL2、Docker 与 MCP 的代理穿透步骤、端口冲突与内网绕过清单、隐私安全及独立排障流程。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/coding/docker-wsl2-mcp-network-routing/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Docker、WSL2 与 MCP 网络路由排障｜机场测一测">
+  <meta name="twitter:description" content="拆解 AI 开发环境中宿主机、WSL2、Docker 与 MCP 的代理穿透步骤、端口冲突与内网绕过清单、隐私安全及独立排障流程。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/coding/docker-wsl2-mcp-network-routing/#webpage","url":"https://jichangceyice.homes/ai-tools/coding/docker-wsl2-mcp-network-routing/","name":"Docker、WSL2 与 MCP 网络路由排障｜机场测一测","description":"拆解 AI 开发环境中宿主机、WSL2、Docker 与 MCP 的代理穿透步骤、端口冲突与内网绕过清单、隐私安全及独立排障流程。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程工具与开发环境","item":"https://jichangceyice.homes/ai-tools/coding/"},{"@type":"ListItem","position":4,"name":"CY-AI-DEV2","item":"https://jichangceyice.homes/ai-tools/coding/docker-wsl2-mcp-network-routing/"}]},{"@type":"Article","headline":"Docker、WSL2 与 MCP 跨层网络路由：实操排查、端口冲突与安全边界","description":"拆解 AI 开发环境中宿主机、WSL2、Docker 与 MCP 的代理穿透步骤、端口冲突与内网绕过清单、隐私安全及独立排障流程。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/coding/docker-wsl2-mcp-network-routing/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么把宿主机的本地回环代理地址原封不动抄进 Docker 容器里，总是连接被拒绝？","acceptedAnswer":{"@type":"Answer","text":"在默认的桥接网络下，每个容器都有独立的网络命名空间，容器内部访问回环地址只会找它自己，并不会回到外面的宿主机。正确做法是在容器内改用平台提供的宿主机别名或对应虚拟网桥网关地址，同时确保宿主机代理仅面向受信任虚拟网卡放行该端口，并分别核查拉镜像、构镜像与跑容器三处配置入口是否都已准确生效。"}},{"@type":"Question","name":"某个本地 stdio 模式的 MCP 服务在终端手动运行完全正常，塞进编辑器却启动失败？","acceptedAnswer":{"@type":"Answer","text":"这类问题通常跟代理网络毫无关系，真正的元凶是环境变量和可执行文件搜索路径不一致。终端会话加载了你的个人配置与版本管理器目录，而从桌面图标启动的图形编辑器往往只继承极简的系统默认环境。把 MCP 配置里的命令改写为完整绝对路径，补齐必要的非敏感变量并查看编辑器专属 MCP 日志里的真实退出码，基本很快就能修好。"}},{"@type":"Question","name":"开启代理工具的 TUN 虚拟网卡后，公司 VPN 和 WSL2 同时掉线该怎么收拾？","acceptedAnswer":{"@type":"Answer","text":"核心原因是两套虚拟驱动抢夺了默认路由表和 DNS 解析入口。排查时先只开其中一套确认各自独立工作正常，再检查企业 VPN 是否粗暴下发了全量默认路由；随后在代理端把办公私网网段、内部域名后缀和本地虚拟网桥网段列入直连旁路清单。若企业安全客户端明确禁止并发其他虚拟网卡，则必须遵守合规要求改走隔离开发环境。"}},{"@type":"Question","name":"把笔记本带到公共 Wi-Fi 环境办公时，WSL2 和容器代理配置有什么安全禁忌？","acceptedAnswer":{"@type":"Answer","text":"最大的禁忌是为了图省事勾选允许所有局域网设备连接并直接关闭系统防火墙，这样会把你本机的代理端口和本地调试工具完全暴露给同一热点里的陌生人。应当通过防火墙规则严格把入站来源限制在受信任的本地虚拟网段内，或者使用无需全网卡暴露的镜像网络方案，并在离开公共场所前确认没有遗留临时的端口转发进程。"}},{"@type":"Question","name":"为什么不能把含有密码的代理地址直接写进 Dockerfile 的构建环境变量里？","acceptedAnswer":{"@type":"Answer","text":"因为构建过程产生的环境变量与指令记录会被持久化留在镜像元数据或中间层历史中，即便你后续在构建末尾尝试清空变量，别人仍可能通过镜像检查命令翻出明文凭证。正确做法是在构建阶段通过受控临时参数或挂载密钥方式传入，并在镜像发布前检查层信息确保没有任何代理账号、口令或内部令牌外泄。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/coding/">AI编程工具与开发环境</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-DEV2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-DEV2</span>
+            <span class="badge">客户端与网络</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>Docker、WSL2 与 MCP 跨层网络路由：实操排查、端口冲突与安全边界</h1>
+          <p class="page-lead">当一套 AI 开发栈同时横跨桌面宿主机、WSL2 子系统、Docker 开发容器和本地或远程 MCP 工具服务时，“这边通那边挂”几乎成了高频日常。真正的破局点不是到处盲填代理地址，而是先画清四层回环与网桥边界，再按步骤排查 Docker、WSL2 与 MCP，同步清查端口冲突、内网直连清单与凭证安全。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#mental-model">先画清四层回环边界：为什么同一台电脑里的 localhost 不相通</a></li><li><a href="#step-by-step-troubleshooting">Docker、WSL2 与 MCP 三类核心环境实操排查步骤</a></li><li class="toc-sub"><a href="#wsl2-steps">WSL2 代理穿透与 DNS 冲突排查步骤</a></li><li class="toc-sub"><a href="#docker-steps">Docker 拉镜像、构镜像与跑容器三段排障步骤</a></li><li class="toc-sub"><a href="#mcp-steps">MCP 工具挂载失败的分形态排查步骤</a></li><li><a href="#port-conflict-and-bypass-list">端口冲突与内网绕过清单：守住本地回环与办公网秩序</a></li><li><a href="#privacy-and-security">隐私安全与最小权限防线：别把代理和工具链变成泄露口</a></li><li><a href="#layered-debug-order">从底向上四步定界：乱麻故障十分钟理出头绪</a></li><li><a href="#summary-and-wrap">结语：把复杂网络拓扑收束成可复制的环境清单</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向进阶开发者的跨层网络实操手册，涵盖宿主机、WSL2、容器与 MCP 服务协同时的代理穿透、绕过清单与安全防线。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026-12-25，主流编程代理工具广泛借由 MCP 协议挂载外部数据源与本地脚本，并普遍运行于容器或子系统开发环境内。</dd></div><div><dt>重点核查项</dt><dd>重点检查各层回环地址语义、构建与运行期代理分离、DNS 分流打架、常用端口抢占、内网豁免漏配以及 MCP 最小权限原则。</dd></div><div><dt>判断依据</dt><dd>依据 Linux 网络命名空间、容器网桥转发机制及 MCP 双传输模式（标准输入输出与远程 HTTP）梳理，不含虚构速率或延迟数值。</dd></div><div><dt>待核实/未知项</dt><dd>代理软件跨命名空间 TUN 兼容细节及操作系统更新引发的虚拟网卡行为调整，仍需结合本机环境实测与当期官方公告核验。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="mental-model">
+          <h2>先画清四层回环边界：为什么同一台电脑里的 localhost 不相通</h2>
+          <p>绝大多数跨层代理异常都源自一个看似不起眼的误判：开发者以为在宿主机桌面启动的本地代理端口，到了 WSL2 终端、Docker 容器或者独立 MCP 进程里也能直接用本机回环地址连上。实际上，除非显式共享网络命名空间或开启镜像网络，这几层各自坐落在互相隔离的虚拟岛屿里。</p><p>动手改任何配置之前，先把所在层级的视角与障碍对照一遍。下面整理的拓扑口径核对日期为 2026-12-25；涉及相关开发工具的收费方案与接口调整请另行查阅各家官方最新说明。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">运行层级</th><th scope="col">默认网络视角</th><th scope="col">访问代理的常见卡点</th><th scope="col">优先梳理策略</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Windows/macOS 宿主机</td><td>掌控物理网卡与桌面代理核心</td><td>多款代理插件叠开或安全软件拦截</td><td>收口为单一主力出口并配好私网豁免</td></tr><tr><td>WSL2 Linux 子系统</td><td>独立虚拟网卡（传统 NAT 模式）</td><td>误连子系统内部回环导致拒绝连接</td><td>开启镜像网络或显式指向宿主机网关</td></tr><tr><td>Docker 构建与运行容器</td><td>独立桥接网络与容器命名空间</td><td>误将镜像拉取、构建与运行配置混为一谈</td><td>三处代理入口分开管理且不固化敏感口令</td></tr><tr><td>MCP 工具服务</td><td>本地标准流或远程 HTTP/SSE 端点</td><td>主模型畅通但某个外部或本地工具失联</td><td>分别核查子进程启动路径与远端分流规则</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="step-by-step-troubleshooting">
+          <h2>Docker、WSL2 与 MCP 三类核心环境实操排查步骤</h2>
+          <p>遇到跨层断网切忌同时改四五个参数。按下面三套分场景排查步骤逐一做最小验证，通常十分钟以内就能把卡点精准钉死在某一层。</p>
+          
+          
+          
+          <div class="prose-sub" id="wsl2-steps">
+            <h3>WSL2 代理穿透与 DNS 冲突排查步骤</h3>
+            <p>第一步确认宿主机桌面代理软件当前正常可用，记录本机 HTTP 监听端口并检查是否开启受控的桥接访问权限。第二步确认当前 Windows 系统版本是否支持在用户配置中开启 WSL2 镜像网络模式；若已启用，重启子系统后直接在终端测试代理回环连通性。第三步若仍处传统 NAT 模式，则在子系统内动态读取默认网关作为代理宿主机地址，并用防火墙入站规则仅放行虚拟网卡来源。第四步排查 DNS 分流打架：当宿主机启用 Fake-IP 分流机制时，对照查询一个公网域名和一个公司内部域名，若发现解析返回异常占位地址且无法转发，及时调整子系统自动 DNS 配置使其与宿主机策略保持对齐。</p>
+            
+          </div>
+          <div class="prose-sub" id="docker-steps">
+            <h3>Docker 拉镜像、构镜像与跑容器三段排障步骤</h3>
+            <p>很多开发者只给终端导出了代理变量，结果拉基础镜像通了，镜像内部装系统依赖却超时，或者跑起来调外部接口又拒绝连接。排查时务必分段核实：第一段看守护进程日志，确认拉取远端镜像层是否走对了代理入口或合规镜像加速；第二段在构建命令里按需临时传入代理构建参数，完成后立刻检查镜像历史，确保没有任何带口令地址残留在镜像层里；第三段排查运行期容器与 Dev Containers 扩展，若容器要连宿主机代理，改用平台支持的宿主机别名或准确网桥网关，并验证容器内是否信任所需的企业自签根证书。</p>
+            
+          </div>
+          <div class="prose-sub" id="mcp-steps">
+            <h3>MCP 工具挂载失败的分形态排查步骤</h3>
+            <p>看到某个 MCP 工具亮红灯时，先去客户端配置文件里看清楚它属于哪种传输形态。如果是本地标准输入输出（stdio）形态，它压根不走 HTTP 代理，九成失败源于图形界面启动的编辑器找不到用户终端里安装好的 Node、Python 或 uv 路径，或者少了必需环境变量；排查步骤是把启动命令换成绝对路径、补齐非敏感变量并打开专门的 MCP 输出面板核对退出码。如果是远程 HTTP 或流式端点形态，则重点排查代理是否漏接管该公网域名、公司内网自建 MCP 网关是否被误送进海外代理，以及空闲保活时间是否过短导致工具调用半路断链。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="port-conflict-and-bypass-list">
+          <h2>端口冲突与内网绕过清单：守住本地回环与办公网秩序</h2>
+          <p>开发环境里常驻的服务越来越多：本地代理监听口、容器映射口、数据库调试口、浏览器授权回调口以及多个本地 MCP 调试端。一旦发生端口抢占或直连例外漏配，症状往往伪装成奇怪的 502 错误、证书报错或无限等待。</p><p>建议在开工排障前顺手核对一份统一的端口与绕过清单，明确哪些地址必须留在本地直连、哪些域名应当交由代理转发，尤其要处理好公司内网 VPN 与跨境开发代理同时在线时的路由争抢。</p>
+          <ul><li>端口占用速查原则：同时运行多款桌面代理或容器调试工具时，提前错开 HTTP、SOCKS 与控制面板监听端口，避免开机自启互相顶掉。</li><li>企业 VPN 共存底线：若公司终端安全软件严禁并行加载其他虚拟网卡驱动，应立即停用冲突模式改走合规隔离环境，绝不私自篡改企业安全策略。</li><li>避免泛域名粗暴豁免：书写绕过清单时尽量使用精确的内网后缀与标准私网网段，防止无意中把需要代理的海外子域名一并漏成直连超时。</li></ul>
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">对象类别</th><th scope="col">常见冲突或误导症状</th><th scope="col">绕过与隔离配置建议</th><th scope="col">核验方式</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>本地代理监听端口</td><td>客户端启动报错或流量被其他工具劫持</td><td>固定专属非热门端口并记录在团队环境文档</td><td>查看本机端口占用列表确认进程归属</td></tr><tr><td>本机回环与授权回调</td><td>浏览器登录成功但工具端一直收不到令牌</td><td>确保 localhost 与回环网段置于直连最高优先级</td><td>抓看代理日志确认回调请求未进入远端</td></tr><tr><td>私有仓库与内部镜像</td><td>拉取内部依赖极慢或报 403 访问被拒</td><td>将公司内网域名后缀与私服 IP 全部写入直连例外</td><td>对比开启与关闭代理时的响应状态</td></tr><tr><td>容器桥接与内部 MCP</td><td>容器互相访问超时或内网文档网关报错</td><td>放行私网网段与容器服务名，避免误走外部隧道</td><td>在容器内发起最小请求核对目标地址</td></tr><tr><td>企业 VPN 虚拟网卡</td><td>双开后默认路由打架导致内外网同时断联</td><td>让 VPN 仅下发办公私网路由，严禁双开全局劫持</td><td>检查系统路由表与两边域名各自解析结果</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="privacy-and-security">
+          <h2>隐私安全与最小权限防线：别把代理和工具链变成泄露口</h2>
+          <p>跨层打通网络带来了丝滑的自动化体验，但也悄悄扩大了攻击面。为了图省事而关掉防火墙、把代理口暴露到公共无线网、或者给第三方工具塞进高权限数据库钥匙，都是开发机里极易酿成大祸的坏习惯。</p><p>在涉及容器镜像和 MCP 插件时，务必牢记两项基本原则：凭证零固化与工具最小权限。构建镜像阶段用完临时代理变量后，绝不让包含账密的地址写入最终产物层或公开仓库历史；接入任何社区或外部 MCP 服务前，先审查它的代码来源与请求权限，只用来查询文档或读取日志的工具一律只发只读受限令牌，彻底隔绝提示注入诱发的越权删除与数据外带风险。</p>
+          <ul><li>收紧代理监听范围：仅对受信任虚拟网卡或本机回环放行入站端口，带着笔记本去咖啡馆或公共会议室时严禁敞开全网卡监听。</li><li>定期清理临时暴露面：调试完某个容器映射端口或远程转发隧道后立即关闭，避免遗留无鉴权调试接口长时间挂在局域网里。</li><li>脱敏测试数据先行：让本地或云端代理配合 MCP 排查日志时，优先喂入脱敏样本，严禁把客户真实身份证件、支付凭证或生产密钥直接吐进对话流。</li><li>保持工具来源可信：容器开发插件与 MCP 依赖包只从可信官方源安装，并定期复查版本更新公告中的安全修复项。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="layered-debug-order">
+          <h2>从底向上四步定界：乱麻故障十分钟理出头绪</h2>
+          <p>下一次再遇到宿主机、子系统、容器和工具插件连环报错时，先稳住节奏别急着重装软件，按从底向上的四步顺序做最小排查即可迅速定位：</p><p>第一层先在宿主机用最小 HTTPS 请求确认桌面代理端口本身健康、出口稳定且证书链完整；第二层进入 WSL2 或 Docker 容器内部重复同样的最小连通测试，把网关与防火墙阻拦筛出来；第三层核对 DNS 解析结果与绕过清单，确认公网域名走代理、内网域名走直连没有错位；第四层才回到 AI 编辑器和 MCP 专属输出日志里，检查可执行文件绝对路径、环境变量缺失、令牌失效与长连接保活设置。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="summary-and-wrap">
+          <h2>结语：把复杂网络拓扑收束成可复制的环境清单</h2>
+          <p>Docker、WSL2 与 MCP 的跨层协同其实并不可怕，真正耗费精力的是每次换电脑或升级系统后靠零散记忆重新踩坑。只要把四层回环边界画在心里，把端口分配、内网绕过清单、容器三段代理规则和最小权限守则固化成一份简短的团队环境笔记，后续排障就会从玄学变成按表核查的常规动作。</p><p>当链路打通之后，记得顺手做一次隐私收口检查：核查防火墙来源限制、确认没有密钥残留进镜像层、确认只读 MCP 无法触及生产写入接口。稳妥、干净且边界清晰的网络底座，才是支撑 AI 编程持续提速的长久前提。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>为什么把宿主机的本地回环代理地址原封不动抄进 Docker 容器里，总是连接被拒绝？</summary>
+            <p class="faq-answer">在默认的桥接网络下，每个容器都有独立的网络命名空间，容器内部访问回环地址只会找它自己，并不会回到外面的宿主机。正确做法是在容器内改用平台提供的宿主机别名或对应虚拟网桥网关地址，同时确保宿主机代理仅面向受信任虚拟网卡放行该端口，并分别核查拉镜像、构镜像与跑容器三处配置入口是否都已准确生效。</p>
+          </details>
+          <details class="faq-item">
+            <summary>某个本地 stdio 模式的 MCP 服务在终端手动运行完全正常，塞进编辑器却启动失败？</summary>
+            <p class="faq-answer">这类问题通常跟代理网络毫无关系，真正的元凶是环境变量和可执行文件搜索路径不一致。终端会话加载了你的个人配置与版本管理器目录，而从桌面图标启动的图形编辑器往往只继承极简的系统默认环境。把 MCP 配置里的命令改写为完整绝对路径，补齐必要的非敏感变量并查看编辑器专属 MCP 日志里的真实退出码，基本很快就能修好。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开启代理工具的 TUN 虚拟网卡后，公司 VPN 和 WSL2 同时掉线该怎么收拾？</summary>
+            <p class="faq-answer">核心原因是两套虚拟驱动抢夺了默认路由表和 DNS 解析入口。排查时先只开其中一套确认各自独立工作正常，再检查企业 VPN 是否粗暴下发了全量默认路由；随后在代理端把办公私网网段、内部域名后缀和本地虚拟网桥网段列入直连旁路清单。若企业安全客户端明确禁止并发其他虚拟网卡，则必须遵守合规要求改走隔离开发环境。</p>
+          </details>
+          <details class="faq-item">
+            <summary>把笔记本带到公共 Wi-Fi 环境办公时，WSL2 和容器代理配置有什么安全禁忌？</summary>
+            <p class="faq-answer">最大的禁忌是为了图省事勾选允许所有局域网设备连接并直接关闭系统防火墙，这样会把你本机的代理端口和本地调试工具完全暴露给同一热点里的陌生人。应当通过防火墙规则严格把入站来源限制在受信任的本地虚拟网段内，或者使用无需全网卡暴露的镜像网络方案，并在离开公共场所前确认没有遗留临时的端口转发进程。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么不能把含有密码的代理地址直接写进 Dockerfile 的构建环境变量里？</summary>
+            <p class="faq-answer">因为构建过程产生的环境变量与指令记录会被持久化留在镜像元数据或中间层历史中，即便你后续在构建末尾尝试清空变量，别人仍可能通过镜像检查命令翻出明文凭证。正确做法是在构建阶段通过受控临时参数或挂载密钥方式传入，并在镜像发布前检查层信息确保没有任何代理账号、口令或内部令牌外泄。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/coding/layered-ai-coding-tool-selection/">分层 AI 编程工具选型与审查流程</a></li><li><a href="../../../ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/">Codex CLI 沙箱与终端代理穿透指南</a></li><li><a href="../../../ai-tools/cursor/ide-proxy-http2-and-privacy-settings/">Cursor 客户端代理、HTTP/2 与隐私设置</a></li><li><a href="../../../articles/developer-terminal-git-proxy-pitfalls/">开发者终端与 Git 代理常见陷阱</a></li><li><a href="../../../knowledge/dns-doh-fakeip-routing-guide/">DNS、DoH 与 Fake-IP 分流指南</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#mental-model">先画清四层回环边界：为什么同一台电脑里的 localhost 不相通</a></li><li><a href="#step-by-step-troubleshooting">Docker、WSL2 与 MCP 三类核心环境实操排查步骤</a></li><li class="toc-sub"><a href="#wsl2-steps">WSL2 代理穿透与 DNS 冲突排查步骤</a></li><li class="toc-sub"><a href="#docker-steps">Docker 拉镜像、构镜像与跑容器三段排障步骤</a></li><li class="toc-sub"><a href="#mcp-steps">MCP 工具挂载失败的分形态排查步骤</a></li><li><a href="#port-conflict-and-bypass-list">端口冲突与内网绕过清单：守住本地回环与办公网秩序</a></li><li><a href="#privacy-and-security">隐私安全与最小权限防线：别把代理和工具链变成泄露口</a></li><li><a href="#layered-debug-order">从底向上四步定界：乱麻故障十分钟理出头绪</a></li><li><a href="#summary-and-wrap">结语：把复杂网络拓扑收束成可复制的环境清单</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

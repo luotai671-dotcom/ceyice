@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>国际以太网专线（IEPL）底层边界与二层透传机制｜机场测一测</title>
+  <meta name="description" content="从 OSI 数据链路层出发，剖析国际以太网专线 IEPL 的二层帧透传、VLAN 标签隔离与运营商传输边界，说明其避开公网路由震荡的工程前提。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/tech/iepl/iepl-layer2-fundamentals/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="国际以太网专线（IEPL）底层边界与二层透传机制｜机场测一测">
+  <meta property="og:description" content="从 OSI 数据链路层出发，剖析国际以太网专线 IEPL 的二层帧透传、VLAN 标签隔离与运营商传输边界，说明其避开公网路由震荡的工程前提。">
+  <meta property="og:url" content="https://jichangceyice.homes/tech/iepl/iepl-layer2-fundamentals/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="国际以太网专线（IEPL）底层边界与二层透传机制｜机场测一测">
+  <meta name="twitter:description" content="从 OSI 数据链路层出发，剖析国际以太网专线 IEPL 的二层帧透传、VLAN 标签隔离与运营商传输边界，说明其避开公网路由震荡的工程前提。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/tech/iepl/iepl-layer2-fundamentals/#webpage","url":"https://jichangceyice.homes/tech/iepl/iepl-layer2-fundamentals/","name":"国际以太网专线（IEPL）底层边界与二层透传机制｜机场测一测","description":"从 OSI 数据链路层出发，剖析国际以太网专线 IEPL 的二层帧透传、VLAN 标签隔离与运营商传输边界，说明其避开公网路由震荡的工程前提。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"IEPL技术研究","item":"https://jichangceyice.homes/tech/iepl/"},{"@type":"ListItem","position":3,"name":"CY-IEPL-01","item":"https://jichangceyice.homes/tech/iepl/iepl-layer2-fundamentals/"}]},{"@type":"Article","headline":"国际以太网专线（IEPL）底层边界：二层帧透传如何隔绝公网路由干扰","description":"从 OSI 数据链路层出发，剖析国际以太网专线 IEPL 的二层帧透传、VLAN 标签隔离与运营商传输边界，说明其避开公网路由震荡的工程前提。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/tech/iepl/iepl-layer2-fundamentals/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IEPL 国际以太网专线是不是意味着我的数据在一条完全没人共用的光缆里跑？","acceptedAnswer":{"@type":"Answer","text":"并非如此。在现代电信工程里，几乎不会为了单一普通用户甚至单一中小型服务商单独铺设一条跨洋物理光纤。IEPL 指的是运营商在既有骨干光传输网之上，利用标签交换或时隙划分技术构建出的二层逻辑专用通道。它能隔离不同政企租户之间的业务流，避免你的数据包直接挤进开放互联网的公共路由队列，但这仍然属于共享物理基础设施下的逻辑隔离。至于消费级机场所售卖的节点，往往还是把上游整条逻辑通道再次切片分发给众多订阅用户，因此实际体验取决于运营商底层冗余与服务商自身的端口配额控制，具体共享情况以官方最新公告为准。"}},{"@type":"Question","name":"既然 IEPL 工作在二层，为什么客户端里还是需要配置域名、端口和代理协议？","acceptedAnswer":{"@type":"Answer","text":"这是因为二层以太网专线解决的仅仅是两端机房之间的数据帧搬运问题，好比在两座城市之间修好了一段封闭高速联络道，但它本身并不负责识别谁家的手机连接进来、也不负责把网页请求翻译成跨境转发规则。机场服务商必须在专线两端部署服务器与代理服务端软件，利用传输协议完成身份验证、流量计费、载荷加密以及不同目标站点的分流调度。你在客户端导入的订阅配置，正是用于告诉本地设备如何与这些代理服务端建立合法对话，二者分别处于网络体系的不同层级，互为配合但不能互相替代，缺少任何一层都无法顺畅联网。"}},{"@type":"Question","name":"为什么说二层透传有时会出现网页能打开但大文件传不动的奇怪现象？","acceptedAnswer":{"@type":"Answer","text":"这种现象在底层工程排查中常常与最大传输单元匹配不当有关。二层专线为了在骨干网里区分租户身份，会在原始以太网帧外侧再压入额外的服务标签头；若上层还叠套了代理加密隧道，整体报文长度就容易突破标准端口的承载上限。如果沿途某一环节没有正确启用巨型帧支持，也未能顺利协商分片或减小报文尺寸，那么体积很小的控制信令依然能轻松穿过，而满载数据的大数据包就会被中途悄悄丢弃。遇到类似症状时，除排查服务商线路健康度外，也可以留意本地路由器或虚拟网卡的传输单元设置是否过高，适当调低往往能立刻恢复大文件连续传输。"}},{"@type":"Question","name":"普通用户购买标有 IEPL 的机场服务，会因此自动获得更高的隐私匿名性吗？","acceptedAnswer":{"@type":"Answer","text":"二层隔离与个人隐私匿名属于两个完全不同的维度，切忌混为一谈。IEPL 的二层封装主要防备公网路径上的动态劫持与拥堵挤占，并让其他无关租户无法直接窥见同一干线上的邻近业务帧。但对于终结在机场入口服务器上的流量来说，运营商与服务商依然依照各自的运维策略与日志政策处理连接元数据；同时浏览器指纹、账号登录状态、Cookie 以及应用层授权信息并不会因为换了二层管道就自动消失。因此保护个人隐私依然需要依靠端到端加密传输、独立账号管理以及审慎选择透明度更高的服务方，避免把专线误认为绝对隐身工具。"}},{"@type":"Question","name":"当海底光缆发生物理故障时，IEPL 专线是否可以做到完全不受任何影响？","acceptedAnswer":{"@type":"Answer","text":"不能一概而论。海底光缆属于物理传输介质，无论是公网宽带流量还是二层专线流量，只要底层光路恰好经过受损海缆段，都会面临信号中断的现实约束。真正能减轻冲击的关键在于电路是否购入了异地冗余保护方案，例如同时签约不同海缆方向或叠加陆地跨境光缆作为热备路径。具备自动倒换机制的商业级电路可在受损后迅速将逻辑通道迁往备用路由，而缺乏保护的低成本单路方案仍可能出现明显失联或长时间抖动。相关灾备能力与服务等级说明在公开宣传中往往较少细列，因此消费者核查时应以官方最新公告为准，必要时自留备用线路。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../tech/iepl/">IEPL技术研究</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-IEPL-01</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-IEPL-01</span>
+            <span class="badge">IEPL研究</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>国际以太网专线（IEPL）底层边界：二层帧透传如何隔绝公网路由干扰</h1>
+          <p class="page-lead">国际以太网专线（IEPL）本质上是跨国运营商在数据链路层交付的点对点或点对多点逻辑通道，其核心价值在于把用户侧以太网帧直接封装进底层承载网，绕开开放互联网的三层边界路由动态切换与公共拥塞节点，从而提供更可预期的传输边界。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#layer2-definition">从协议分层界定 IEPL 的准确身份</a></li><li><a href="#frame-encapsulation">二层帧透传在骨干网内如何流转</a></li><li class="toc-sub"><a href="#vlan-qinq-isolation">双层标签机制如何划定客户边界</a></li><li class="toc-sub"><a href="#mtu-fragmentation-risk">封装开销与最大传输单元配合问题</a></li><li><a href="#physical-vs-logical">逻辑独占与物理独占的工程差异</a></li><li><a href="#boundary-of-protection">二层专线能屏蔽什么，又无法屏蔽什么</a></li><li class="toc-sub"><a href="#undersea-cable-events">海缆物理中断时的路由保护逻辑</a></li><li class="toc-sub"><a href="#protocol-stack-decoupling">专线承载层与代理应用层的解耦关系</a></li><li><a href="#consumption-market-context">面向个人用户的 IEPL 服务形态演变</a></li><li><a href="#reading-specs-rationally">理性阅读线路参数表的实务要点</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>一种基于国际运营商骨干承载网构建的二层以太网逻辑专用连接服务。</dd></div><div><dt>当前公开资料</dt><dd>在城域网与跨国海陆缆之间采用标签转发或时隙映射，面向终端保持以太网帧透明。</dd></div><div><dt>重点核查项</dt><dd>核查服务商说明中是否明确区分运营商物理电路与上层代理软件的逻辑封装关系。</dd></div><div><dt>判断依据</dt><dd>依据城域以太网论坛通用技术规范、数据链路层封装模型及公开电路架构资料整理。</dd></div><div><dt>待核实/未知项</dt><dd>具体某家消费级服务商采购的电路容量、保护倒换策略与共享比例以官方最新公告为准。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="layer2-definition">
+          <h2>从协议分层界定 IEPL 的准确身份</h2>
+          <p>讨论跨境网络时，不少人习惯把专线理解成一条单独挖设的海底光缆，这种直觉既不符合电信工程实际，也容易被夸大话术误导。按照开放系统互连模型划分，国际以太网专线工作在第二层数据链路层，它依赖底层光传输系统或分组传送网提供的隔离带宽，向外呈现为一个连续的以太网接口。</p><p>与普通宽带逐跳查阅全球路由表不同，二层电路在运营商开通阶段就已经锁定逻辑起点与终点。数据包进入接入交换机后无需接受公网边界网关协议动态改道，也不会因第三方自治系统策略调整而突然绕行陌生地区，这种确定性正是专线价值所在。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">对比维度</th><th scope="col">二层以太网专线</th><th scope="col">三层公网互联传输</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>工作协议层级</td><td>主要处于数据链路层进行帧透传</td><td>主要处于网络层进行路由寻址</td></tr><tr><td>路径决定方式</td><td>开通前由运营商预先编排逻辑路径</td><td>随边界路由表与策略实时动态计算</td></tr><tr><td>拥塞干扰范围</td><td>受限在签约承载池与端口配额之内</td><td>与全球公众流量共享国际出口队列</td></tr><tr><td>广播域特征</td><td>可按配置透明传递特定标签与控制帧</td><td>跨路由器转发时自动终结二层广播域</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="frame-encapsulation">
+          <h2>二层帧透传在骨干网内如何流转</h2>
+          <p>所谓透传，并不是物理上毫无加工地送出信号，而是在逻辑上保持客户原有以太网帧头、载荷以及校验结构不被随意拆改。当帧抵达运营商边缘节点后，系统会附加额外的服务标签或外层封装头，使其能够与其他政企客户的业务在同根干线光纤里安全复用且互不窥探。</p><p>这种设计兼顾了经济性与隔离度。客户可在专线两端规划私有网段与加密隧道，承载网只负责按承诺把帧搬运至对端；离开境外出口节点时，外层运营商标签被完整剥离，还原最初的以太网帧进入目标机房。</p>
+          
+          
+          
+          <div class="prose-sub" id="vlan-qinq-isolation">
+            <h3>双层标签机制如何划定客户边界</h3>
+            <p>在常见的以太网专线交付形态中，运营商往往借助堆叠标签技术区分不同租户的业务流。内层标签留给客户自行分配内部业务部门或节点分组，外层标签由运营商独占管理，用来指引该条逻辑电路穿过跨国核心网并最终抵达指定的对端交换口。</p>
+            
+          </div>
+          <div class="prose-sub" id="mtu-fragmentation-risk">
+            <h3>封装开销与最大传输单元配合问题</h3>
+            <p>外层标签与底层隧道封装不可避免地会占用额外的帧头部字节空间。如果两端设备依然沿用标准公网的传输单元设定，而骨干网又未预留足够的巨型帧缓冲余量，就会在传输大块载荷时诱发分片丢弃，表现为连接握手顺畅但网页长正文或大文件下载频频停滞。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="physical-vs-logical">
+          <h2>逻辑独占与物理独占的工程差异</h2>
+          <p>即便同样称为国际以太网专线，它在底层光传输层面的实现方案也不尽相同。较早期的交付形态依托同步数字体系或光传送网划分固定时隙，相当于在一条主管道里焊出互不挤占的独立隔间；而现代更灵活的形态则依托分组交换网配合服务质量队列，在统计复用的大管道里通过策略预留带宽下限。</p><p>理解这两类实现方式的意义在于保持清醒预期。面向个人订阅市场的代理服务商，通常通过上游批发商购入分组承载的二层逻辑通道，再进一步切成共享份额分配给众多终端用户。换言之，电路本身具备逻辑隔离属性，但并非每位终端用户各自独占一整根跨国光纤。</p>
+          <ul><li>物理光纤完全独占造价极高，仅见于大型金融机构或云厂商灾备干线。</li><li>时隙隔离电路抖动极小，但扩容周期长且闲置成本难以弹性收缩。</li><li>分组承载电路支持按需调配弹性池，实际体感取决于上游预留冗余余量。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="boundary-of-protection">
+          <h2>二层专线能屏蔽什么，又无法屏蔽什么</h2>
+          <p>把专线神化为万能护盾同样是常见误区。二层透传的核心效力范围，严格受限于专线两端接口之间的这一段受控区间。它能够有效规避国际公网出口排长队、跨洲际路由绕道以及中间节点策略性丢包等典型顽疾，为稳定传输打下坚实骨架。</p><p>然而数据帧离开境外机房进入开放互联网，或从用户家中穿过小区与省级骨干网奔向国内入口时，二层电路便鞭长莫及。本地路由老化、住宅宽带上行塞车与目标站点风控，仍会直接反映在终端体感里。</p>
+          
+          
+          
+          <div class="prose-sub" id="undersea-cable-events">
+            <h3>海缆物理中断时的路由保护逻辑</h3>
+            <p>自然灾害或渔船锚害造成海底光缆断裂时，二层专线同样要承受物理介质受损的客观冲击。高品质商用电路会预先配置陆缆或异地海缆作为备份保护路径，在故障发生后由底层传输设备执行倒换；而未购入双路由保护的低价通道，则仍会出现明显中断或长时切换。</p>
+            
+          </div>
+          <div class="prose-sub" id="protocol-stack-decoupling">
+            <h3>专线承载层与代理应用层的解耦关系</h3>
+            <p>值得注意的是，专线本身只是一条传输管道，并不自动提供账号鉴权、流量分流或应用层加密功能。机场服务商需要在管道之上运行现代代理协议栈，才能让普通手机和电脑识别节点、完成订阅下发并安全访问境外资源。两层架构职责分明，任何一层失误都会拉低整体口碑。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="consumption-market-context">
+          <h2>面向个人用户的 IEPL 服务形态演变</h2>
+          <p>在政企市场中，一条国际以太网专线的月度租赁开销通常按年签约且需要资质与备案，个人用户几乎不可能直接申请。因此消费级流通产品，本质上是上游资源商对合规带宽再封装后的零售切片。</p><p>截至 2026-12-25，各家服务商对其上游电路来源、是否含双路由保护与共享密度极少披露审计报告。公开宣传只宜作架构方向参考，资费、峰值策略及售后条款须以官方最新公告为准。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="reading-specs-rationally">
+          <h2>理性阅读线路参数表的实务要点</h2>
+          <p>读懂参数表可用三个问题自检：其一，它解决的是跨国中段波动还是升级家里宽带？其二，抵达入口前的一截走哪家网络？其三，落地出口是机房托管还是住宅拨号？</p><p>厘清这些边界后再对照协议列表、入口区域与流量倍率，便能跳出盲目追捧单一标签的误区，按自身节奏做出更稳健的选择。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>IEPL 国际以太网专线是不是意味着我的数据在一条完全没人共用的光缆里跑？</summary>
+            <p class="faq-answer">并非如此。在现代电信工程里，几乎不会为了单一普通用户甚至单一中小型服务商单独铺设一条跨洋物理光纤。IEPL 指的是运营商在既有骨干光传输网之上，利用标签交换或时隙划分技术构建出的二层逻辑专用通道。它能隔离不同政企租户之间的业务流，避免你的数据包直接挤进开放互联网的公共路由队列，但这仍然属于共享物理基础设施下的逻辑隔离。至于消费级机场所售卖的节点，往往还是把上游整条逻辑通道再次切片分发给众多订阅用户，因此实际体验取决于运营商底层冗余与服务商自身的端口配额控制，具体共享情况以官方最新公告为准。</p>
+          </details>
+          <details class="faq-item">
+            <summary>既然 IEPL 工作在二层，为什么客户端里还是需要配置域名、端口和代理协议？</summary>
+            <p class="faq-answer">这是因为二层以太网专线解决的仅仅是两端机房之间的数据帧搬运问题，好比在两座城市之间修好了一段封闭高速联络道，但它本身并不负责识别谁家的手机连接进来、也不负责把网页请求翻译成跨境转发规则。机场服务商必须在专线两端部署服务器与代理服务端软件，利用传输协议完成身份验证、流量计费、载荷加密以及不同目标站点的分流调度。你在客户端导入的订阅配置，正是用于告诉本地设备如何与这些代理服务端建立合法对话，二者分别处于网络体系的不同层级，互为配合但不能互相替代，缺少任何一层都无法顺畅联网。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么说二层透传有时会出现网页能打开但大文件传不动的奇怪现象？</summary>
+            <p class="faq-answer">这种现象在底层工程排查中常常与最大传输单元匹配不当有关。二层专线为了在骨干网里区分租户身份，会在原始以太网帧外侧再压入额外的服务标签头；若上层还叠套了代理加密隧道，整体报文长度就容易突破标准端口的承载上限。如果沿途某一环节没有正确启用巨型帧支持，也未能顺利协商分片或减小报文尺寸，那么体积很小的控制信令依然能轻松穿过，而满载数据的大数据包就会被中途悄悄丢弃。遇到类似症状时，除排查服务商线路健康度外，也可以留意本地路由器或虚拟网卡的传输单元设置是否过高，适当调低往往能立刻恢复大文件连续传输。</p>
+          </details>
+          <details class="faq-item">
+            <summary>普通用户购买标有 IEPL 的机场服务，会因此自动获得更高的隐私匿名性吗？</summary>
+            <p class="faq-answer">二层隔离与个人隐私匿名属于两个完全不同的维度，切忌混为一谈。IEPL 的二层封装主要防备公网路径上的动态劫持与拥堵挤占，并让其他无关租户无法直接窥见同一干线上的邻近业务帧。但对于终结在机场入口服务器上的流量来说，运营商与服务商依然依照各自的运维策略与日志政策处理连接元数据；同时浏览器指纹、账号登录状态、Cookie 以及应用层授权信息并不会因为换了二层管道就自动消失。因此保护个人隐私依然需要依靠端到端加密传输、独立账号管理以及审慎选择透明度更高的服务方，避免把专线误认为绝对隐身工具。</p>
+          </details>
+          <details class="faq-item">
+            <summary>当海底光缆发生物理故障时，IEPL 专线是否可以做到完全不受任何影响？</summary>
+            <p class="faq-answer">不能一概而论。海底光缆属于物理传输介质，无论是公网宽带流量还是二层专线流量，只要底层光路恰好经过受损海缆段，都会面临信号中断的现实约束。真正能减轻冲击的关键在于电路是否购入了异地冗余保护方案，例如同时签约不同海缆方向或叠加陆地跨境光缆作为热备路径。具备自动倒换机制的商业级电路可在受损后迅速将逻辑通道迁往备用路由，而缺乏保护的低成本单路方案仍可能出现明显失联或长时间抖动。相关灾备能力与服务等级说明在公开宣传中往往较少细列，因此消费者核查时应以官方最新公告为准，必要时自留备用线路。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../tech/iepl/">IEPL 技术专题总览</a></li><li><a href="../../../tech/iepl/iepl-three-segment-path/">拆解 IEPL 三段式链路</a></li><li><a href="../../../tech/iepl/iepl-vs-public-internet-transit/">IEPL 与公网传输波动差异</a></li><li><a href="../../../tech/iplc/">IPLC 专线技术总览</a></li><li><a href="../../../articles/why-dedicated-lines-feel-different/">为什么专线用起来体感不同</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#layer2-definition">从协议分层界定 IEPL 的准确身份</a></li><li><a href="#frame-encapsulation">二层帧透传在骨干网内如何流转</a></li><li class="toc-sub"><a href="#vlan-qinq-isolation">双层标签机制如何划定客户边界</a></li><li class="toc-sub"><a href="#mtu-fragmentation-risk">封装开销与最大传输单元配合问题</a></li><li><a href="#physical-vs-logical">逻辑独占与物理独占的工程差异</a></li><li><a href="#boundary-of-protection">二层专线能屏蔽什么，又无法屏蔽什么</a></li><li class="toc-sub"><a href="#undersea-cable-events">海缆物理中断时的路由保护逻辑</a></li><li class="toc-sub"><a href="#protocol-stack-decoupling">专线承载层与代理应用层的解耦关系</a></li><li><a href="#consumption-market-context">面向个人用户的 IEPL 服务形态演变</a></li><li><a href="#reading-specs-rationally">理性阅读线路参数表的实务要点</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

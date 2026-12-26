@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NekoRay 配置导出与本地目录备份｜安全迁移前清单｜机场测一测</title>
+  <meta name="description" content="详解如何定位 Windows 与 Linux 下存量 NekoRay 的 config 与 profiles 目录，区分机场订阅与手工节点，安全导出分享链接、自定义 JSON 并执行敏感信息脱敏。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/nekoray/legacy-config-and-node-export/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="NekoRay 配置导出与本地目录备份｜安全迁移前清单｜机场测一测">
+  <meta property="og:description" content="详解如何定位 Windows 与 Linux 下存量 NekoRay 的 config 与 profiles 目录，区分机场订阅与手工节点，安全导出分享链接、自定义 JSON 并执行敏感信息脱敏。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/nekoray/legacy-config-and-node-export/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="NekoRay 配置导出与本地目录备份｜安全迁移前清单｜机场测一测">
+  <meta name="twitter:description" content="详解如何定位 Windows 与 Linux 下存量 NekoRay 的 config 与 profiles 目录，区分机场订阅与手工节点，安全导出分享链接、自定义 JSON 并执行敏感信息脱敏。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/nekoray/legacy-config-and-node-export/#webpage","url":"https://jichangceyice.homes/clients/nekoray/legacy-config-and-node-export/","name":"NekoRay 配置导出与本地目录备份｜安全迁移前清单｜机场测一测","description":"详解如何定位 Windows 与 Linux 下存量 NekoRay 的 config 与 profiles 目录，区分机场订阅与手工节点，安全导出分享链接、自定义 JSON 并执行敏感信息脱敏。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"NekoRay","item":"https://jichangceyice.homes/clients/nekoray/"},{"@type":"ListItem","position":4,"name":"CY-CT-NKR2","item":"https://jichangceyice.homes/clients/nekoray/legacy-config-and-node-export/"}]},{"@type":"Article","headline":"NekoRay 旧版配置目录盘点与节点链接安全导出教程","description":"详解如何定位 Windows 与 Linux 下存量 NekoRay 的 config 与 profiles 目录，区分机场订阅与手工节点，安全导出分享链接、自定义 JSON 并执行敏感信息脱敏。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/nekoray/legacy-config-and-node-export/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果已经完全忘记机场订阅地址，能直接从旧的 NekoRay 目录里找回来吗？","acceptedAnswer":{"@type":"Answer","text":"通常可以在分组设置或冷备份的 config 配置文件中检索到历史保存的订阅 URL。不过即便找回旧链接，也强烈建议顺便登录机场官网核实账号状态并重新生成或复制最新格式地址，因为部分服务商在停更期间可能已经更换了订阅域名或协议模板。"}},{"@type":"Question","name":"把 NekoRay 的整个 config 文件夹直接丢给 v2rayN 或 Clash Verge Rev 能用吗？","acceptedAnswer":{"@type":"Answer","text":"不能直接使用。各款客户端的本地数据存储格式互不兼容：v2rayN 采用自身的 SQLite 数据库（guiNDB.db），而 Clash Verge Rev 采用 YAML 订阅与覆写配置。正确的迁移方式是提取标准分享链接、重新拉取对应格式订阅，或按记录的规则逻辑在新工具内重建。"}},{"@type":"Question","name":"备份完 config 目录后为什么不建议把压缩包放进普通云盘同步？","acceptedAnswer":{"@type":"Answer","text":"因为该目录内保存着节点服务器地址、UUID、密码、自定义路由及历史订阅 Token 等明文信息，一旦云盘账号遭窃或误点公开分享就会造成订阅被盗刷与流量枯竭。确需异机中转时，应先用强密码压缩加密，并在完成迁移后及时清理临时副本。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/nekoray/">NekoRay</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-NKR2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">NekoRay</span>
+        <span class="mono">CY-CT-NKR2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>NekoRay 旧版配置目录盘点与节点链接安全导出教程</h1>
+      <p class="page-lead">由于官方归档版本不再迭代且缺乏统一的现代全量云同步机制，迁移 NekoRay 前最关键的动作是把真正有价值的节点逻辑、路由备忘与订阅源完整剥离出来。本文带你安全定位本地目录、执行只读备份并妥善导出自建节点与自定义 JSON。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="NekoRay 旧版配置目录盘点与节点链接安全导出教程 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#export-prep">使用前准备：划分“可直接重拉”与“必须导出”的资产</a></li><li><a href="#export-env">适用环境与常见本地配置存储路径</a></li><li><a href="#export-steps">详细操作步骤：离线归档与逐项安全导出</a></li><li><a href="#export-example">实际操作示例：离线打包与敏感字段快速检索</a></li><li><a href="#export-config">配置说明：不同格式导出物的后续迁入适配度</a></li><li><a href="#export-troubleshoot">常见故障解决：导出与读取旧目录时的棘手状况</a></li><li><a href="#export-security">安全注意事项：严防导出环节造成订阅与密钥泄露</a></li><li><a href="#export-summary">总结：只带走数据逻辑，把过期内核留在过去</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <div class="ai-status-callout ai-status-callout--discontinued" role="note">
+          <div class="ai-status-callout-title">维护状态提醒：已停止维护归档（核验日期：2026-12-26）</div>
+          <p>NekoRay（MatsuriDayo 桌面端项目）已于 2025 年 3 月 17 日进入官方只读归档与停止维护状态，不再建议用于新装环境或作为主力推荐客户端。本文仅作历史档案、旧配置导出与安全迁移参考，新装请优先改用活跃维护的 Clash Verge Rev、v2rayN、FlClash 或 sing-box。</p>
+        </div><section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向存量 NekoRay 用户的本地配置目录盘点、节点链接安全导出与脱敏备份操作指南。</dd></div><div><dt>适用前提</dt><dd>NekoRay 在便携模式下常将状态保存于主程序同级 config 文件夹（含 profiles 子目录），在 Linux 桌面常见于 ~/.config/nekoray/ 或打包指定目录，并支持自定义 Xray/sing-box JSON 片段。</dd></div><div><dt>核查重点</dt><dd>备份前先彻底退出主程序避免文件锁定，区分可重新拉取的机场订阅与必须手工留存的自建或链式节点，严防含明文密钥文件外泄。</dd></div><div><dt>整理依据</dt><dd>依据 NekoRay 开源目录结构规范、JSON/分享链接通用格式及迁移数据最小化原则整理。</dd></div><div><dt>限制边界</dt><dd>不同发行包或第三方打包方式可能改动默认数据路径，实际操作前应以本机进程目录核查结果为准。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="export-prep">
+          <h2>使用前准备：划分“可直接重拉”与“必须导出”的资产</h2>
+          <p>准备迁出 NekoRay 时，很多人下意识想把整个软件目录原封不动打包拷到新电脑里继续用。这不仅会把早已停更的漏洞二进制带过去，也无助于在新客户端里启用现代规则体系。真正有价值的资产其实只有数据逻辑本身，而且必须分成两类区别处理。</p><p>第一类是商业机场提供的远程订阅链接：只要你还能正常登录机场官网，最干净的做法永远是去控制台重新复制最新 HTTPS 订阅 URL，而不是导出 NekoRay 里可能早已过期的旧缓存节点。第二类才是真正需要花时间保存的内容，包括没有留存服务端底稿的自建节点、手动微调过的自定义出站 JSON，以及自己整理的内网直连与链式转发笔记。</p><ul><li>先准备一个本机离线目录（例如临时新建的 migration-backup 文件夹），避免把备份直接放进公共云盘同步目录。</li><li>确保待操作设备已完成进程关闭，防止拷贝 config 文件夹时遇到文件句柄占用或写入残缺。</li><li>准备好可信文本编辑器（如系统自带记事本、VS Code 等），用于整理纯文本路由备忘与校验导出 JSON 语法。</li></ul>
+        </section>
+        <section class="prose-section" id="export-env">
+          <h2>适用环境与常见本地配置存储路径</h2>
+          <p>NekoRay 在不同平台和打包形态下，配置文件落盘位置略有差异，且没有强制所有版本提供统一的云端导出按钮。定位正确的数据目录后，即便主界面因 Qt 运行库异常而无法正常打开，你依然可以离线抢救出关键配置内容。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>系统与运行形态</th><th>常见配置目录路径</th><th>核心包含内容</th><th>迁移处理优先级</th></tr></thead><tbody><tr><td>Windows 便携解压版</td><td>主程序同级目录下的 config/ 及 profiles/</td><td>分组、节点参数、自定义路由与界面偏好</td><td>高（先退出进程再拷贝）</td></tr><tr><td>Linux 桌面常见包</td><td>~/.config/nekoray/（或具体包管理器指定路径）</td><td>配置文件与历史节点记录目录</td><td>高（排查隐藏目录权限）</td></tr><tr><td>Linux 便携目录运行</td><td>解压包同级目录下的 config/profiles/</td><td>本地节点及自定义核心 JSON 片段</td><td>中（仅提取文本逻辑）</td></tr><tr><td>纯订阅分组缓存</td><td>各分组内已拉取的节点快照</td><td>可能含过期的旧端口与旧密钥</td><td>低（建议回机场官网重取）</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="export-steps">
+          <h2>详细操作步骤：离线归档与逐项安全导出</h2>
+          <p>为了避免导出途中误触删除或覆盖原有可用数据，强烈建议遵循“先冷备整个目录、再逐项抄录逻辑、最后核对敏感字段”的三段式流程。</p><ul><li>第一步：正常断开连接并完全退出程序。先在 NekoRay 界面取消系统代理与 TUN 开关，再通过托盘菜单彻底退出；等待几秒确认后台再无核心子进程运行后，才可开始复制文件。</li><li>第二步：制作只读冷备份副本。将定位到的 config 目录（Windows）或 ~/.config/nekoray/（Linux）完整复制一份至离线备份目录并打成带日期标记的本地压缩包，仅作迁移对照应急使用，切勿直接在原目录里随意删改 JSON。</li><li>第三步：导出单条标准分享链接。若主界面仍可正常开启，打开目标自建节点或手工编辑过的条目，利用界面复制或导出标准分享链接功能（如 vless://、vmess://、trojan://、ss://），按用途分类粘贴到本地纯文本清单中并加上备注说明。</li><li>第四步：提取自定义 JSON 与链式配置。对于过去使用自定义 Xray 或 sing-box JSON 片段、前置代理链以及特殊路由规则的高级条目，请单独保存为带编号的 .json 文本文件，同时额外写一行中文说明标注“前置中转是谁、落地出口是谁、哪些内网域名必须直连”。</li><li>第五步：核查并清理敏感导出痕迹。确认清单内已完整覆盖必要节点与规则后，检查剪贴板历史记录和桌面临时截图，及时清空明文包含 UUID、密码或订阅令牌的剪贴板缓存。</li></ul>
+        </section>
+        <section class="prose-section" id="export-example">
+          <h2>实际操作示例：离线打包与敏感字段快速检索</h2>
+          <p>当你无法打开旧图形界面、只能通过终端抢救目录时，可以借助以下命令把配置目录冷备到临时路径，并快速列出 profiles 目录里有哪些文件包含自定义配置或远端地址线索（示例输出均已脱敏，不含真实密钥）。</p><pre class="code-block"><code># Linux 终端离线冷备份与文件清点示例
+cp -r ~/.config/nekoray ~/migration-backup/nekoray-readonly-bak
+ls -la ~/migration-backup/nekoray-readonly-bak/config/profiles/ 2&gt;/dev/null || ls -la ~/migration-backup/nekoray-readonly-bak/
+
+# Windows PowerShell 离线冷备份示例（请替换为本机实际解压目录）
+$src = &quot;D:\Tools\nekoray\config&quot;
+$dst = &quot;$env:USERPROFILE\Desktop\nekoray-config-bak&quot;
+Copy-Item -Path $src -Destination $dst -Recurse -Force
+Get-ChildItem -Path $dst -Recurse -File | Select-Object FullName, Length | Sort-Object Length -Descending | Select-Object -First 15</code></pre>
+        </section>
+        <section class="prose-section" id="export-config">
+          <h2>配置说明：不同格式导出物的后续迁入适配度</h2>
+          <p>从 NekoRay 整理出来的每一种数据格式，在现代活跃客户端中的复用难度并不相同。提前认清下表的对应关系，能帮你省去大量盲目寻找格式转换器的弯路。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>导出的数据形态</th><th>可否直接导入 v2rayN</th><th>可否直接导入 Clash Verge Rev</th><th>可否直接导入官方 sing-box</th></tr></thead><tbody><tr><td>机场最新 HTTPS 订阅 URL</td><td>选通用 Base64/V2Ray 订阅即可</td><td>选 Clash/mihomo YAML 订阅即可</td><td>选机场提供的 sing-box JSON 订阅</td></tr><tr><td>标准 URI 分享链接（如 vless://）</td><td>支持批量粘贴导入</td><td>需使用 YAML 配置或转换后写入</td><td>不直接识别裸分享串，需写入 JSON</td></tr><tr><td>旧版自定义 Xray JSON 片段</td><td>按自定义配置排查字段后参考</td><td>需手动改写为 YAML proxies 字段</td><td>不兼容，须按 sing-box 规范重编</td></tr><tr><td>旧版自定义 sing-box JSON 片段</td><td>核对版本后可参考迁移</td><td>需转为 mihomo 对应语法</td><td>须对照新版迁移文档修正废弃字段</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="export-troubleshoot">
+          <h2>常见故障解决：导出与读取旧目录时的棘手状况</h2>
+          <p>因为跨度长达数年，存量 NekoRay 用户在抢救配置时常碰到目录权限受阻、乱码或导出的旧 JSON 在新工具里直接报错等问题，以下处理思路能够快速化解多数阻碍。</p><ul><li>复制 config 文件夹时提示文件被占用：多半是系统托盘仍挂着主程序或核心子进程未能优雅退出，请打开任务管理器结束残留的 nekoray、nekobox、sing-box 或 xray 进程后再重试。</li><li>打开导出的 JSON 文件发现字段与最新教程完全不同：这是版本代差导致的历史正常现象，例如旧版入站与 DNS 结构在现代 sing-box 中已被调整。此时不要硬改旧文件，只需提取服务器地址、端口、认证密钥、SNI 与传输路径五个核心字段重新填写。</li><li>导出分享链接后粘贴进新客户端却识别失败：检查链接末尾是否混入了多余换行、全角空格或中文备注符号；部分旧版导出格式在 Reality 公钥或 ShortId 参数命名上存在细微差异，可逐项对照节点详情补齐。</li><li>Linux 下提示无权限读取目录：若此前曾以 sudo 权限运行过 TUN 模式，config 目录下的部分文件可能归属 root 账户，可用 ls -la 确认属主后在安全的本机环境执行只读复制或修正属主。</li></ul>
+        </section>
+        <section class="prose-section" id="export-security">
+          <h2>安全注意事项：严防导出环节造成订阅与密钥泄露</h2>
+          <p>配置备份包本质上是一份高度敏感的明文凭据集合。哪怕只是临时转移，也必须遵守最小暴露原则，切勿因为贪图省事就把隐私资产直接送入公共互联网。</p><ul><li>绝对不要为了把分享链接转成 YAML 而将导出的节点串或机场订阅 URL 粘贴到来源不明的公共在线转换网站。</li><li>不要把未加密的 nekobox/nekoray config 备份压缩包上传至公开网盘、Git 仓库或即时通讯文件传输助手长期留存。</li><li>向他人请教配置字段含义时，请先用占位符替换 server、uuid、password、public_key、short_id 以及所有真实订阅域名。</li><li>新客户端验证稳定运行满一至两周后，请彻底删除硬盘上的临时明文备份包与旧版程序目录，防止遗忘的密钥在日后成为隐患。</li></ul>
+        </section>
+        <section class="prose-section" id="export-summary">
+          <h2>总结：只带走数据逻辑，把过期内核留在过去</h2>
+          <p>从 NekoRay 安全导出配置的核心理念非常简单：备份是为了确保不丢自建参数、路由思路与链式依赖，而不是延续一套已经停止更新的旧软件。完成冷备与关键字段提取后，你就已经具备了随时卸载旧版程序的底气。</p><p>下一步如果你在测试导出的 VLESS 或 Reality 节点时发现部分连接在新旧核心之间表现迥异，不妨先阅读兼容性边界说明以定位参数差异；若准备直接切换主力平台，则可直接跳至活跃客户端迁移实战篇完成平滑落位。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果已经完全忘记机场订阅地址，能直接从旧的 NekoRay 目录里找回来吗？</summary>
+              <p class="faq-answer">通常可以在分组设置或冷备份的 config 配置文件中检索到历史保存的订阅 URL。不过即便找回旧链接，也强烈建议顺便登录机场官网核实账号状态并重新生成或复制最新格式地址，因为部分服务商在停更期间可能已经更换了订阅域名或协议模板。</p>
+            </details>
+            <details class="faq-item">
+              <summary>把 NekoRay 的整个 config 文件夹直接丢给 v2rayN 或 Clash Verge Rev 能用吗？</summary>
+              <p class="faq-answer">不能直接使用。各款客户端的本地数据存储格式互不兼容：v2rayN 采用自身的 SQLite 数据库（guiNDB.db），而 Clash Verge Rev 采用 YAML 订阅与覆写配置。正确的迁移方式是提取标准分享链接、重新拉取对应格式订阅，或按记录的规则逻辑在新工具内重建。</p>
+            </details>
+            <details class="faq-item">
+              <summary>备份完 config 目录后为什么不建议把压缩包放进普通云盘同步？</summary>
+              <p class="faq-answer">因为该目录内保存着节点服务器地址、UUID、密码、自定义路由及历史订阅 Token 等明文信息，一旦云盘账号遭窃或误点公开分享就会造成订阅被盗刷与流量枯竭。确需异机中转时，应先用强密码压缩加密，并在完成迁移后及时清理临时副本。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/nekoray/discontinued-status-and-risk-audit/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">NekoRay 停更归档核查与存量设备风险审计指南</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/nekoray/vless-reality-compat-limits/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">NekoRay 面对现代 VLESS 与 Reality 协议的兼容边界与报错解析</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/nekoray/discontinued-status-and-risk-audit/">NekoRay 停更归档与风险审计</a><a class="related-chip" href="../../../clients/nekoray/vless-reality-compat-limits/">VLESS 与 Reality 兼容边界解析</a><a class="related-chip" href="../../../clients/nekoray/migrate-to-clash-verge-or-v2rayn/">迁往 Clash Verge Rev 或 v2rayN</a><a class="related-chip" href="../../../clients/v2rayn/">v2rayN 官方使用与配置档案</a><a class="related-chip" href="../../../clients/sing-box/">sing-box 官方使用与配置档案</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/nekoray/">← 返回 NekoRay 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/linux/">Linux客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="NekoRay 旧版配置目录盘点与节点链接安全导出教程 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#export-prep">使用前准备：划分“可直接重拉”与“必须导出”的资产</a></li><li><a href="#export-env">适用环境与常见本地配置存储路径</a></li><li><a href="#export-steps">详细操作步骤：离线归档与逐项安全导出</a></li><li><a href="#export-example">实际操作示例：离线打包与敏感字段快速检索</a></li><li><a href="#export-config">配置说明：不同格式导出物的后续迁入适配度</a></li><li><a href="#export-troubleshoot">常见故障解决：导出与读取旧目录时的棘手状况</a></li><li><a href="#export-security">安全注意事项：严防导出环节造成订阅与密钥泄露</a></li><li><a href="#export-summary">总结：只带走数据逻辑，把过期内核留在过去</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

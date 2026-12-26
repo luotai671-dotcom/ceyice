@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zed 编辑器档案：Rust 原生性能、ACP 代理协议与多模型协作实操｜机场测一测</title>
+  <meta name="description" content="深入拆解 Zed 编辑器的 GPUI 高帧率渲染、原生多人结对协作、内置多模型 AI 助手与开放 ACP 协议接入方式，对比 VS Code 与终端代理并附跨平台配置指南。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/zed/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Zed 编辑器档案：Rust 原生性能、ACP 代理协议与多模型协作实操｜机场测一测">
+  <meta property="og:description" content="深入拆解 Zed 编辑器的 GPUI 高帧率渲染、原生多人结对协作、内置多模型 AI 助手与开放 ACP 协议接入方式，对比 VS Code 与终端代理并附跨平台配置指南。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/zed/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zed 编辑器档案：Rust 原生性能、ACP 代理协议与多模型协作实操｜机场测一测">
+  <meta name="twitter:description" content="深入拆解 Zed 编辑器的 GPUI 高帧率渲染、原生多人结对协作、内置多模型 AI 助手与开放 ACP 协议接入方式，对比 VS Code 与终端代理并附跨平台配置指南。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/zed/#webpage","url":"https://jichangceyice.homes/ai-tools/zed/","name":"Zed 编辑器档案：Rust 原生性能、ACP 代理协议与多模型协作实操｜机场测一测","description":"深入拆解 Zed 编辑器的 GPUI 高帧率渲染、原生多人结对协作、内置多模型 AI 助手与开放 ACP 协议接入方式，对比 VS Code 与终端代理并附跨平台配置指南。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程工具与开发环境","item":"https://jichangceyice.homes/ai-tools/coding/"},{"@type":"ListItem","position":4,"name":"Zed","item":"https://jichangceyice.homes/ai-tools/zed/"}]},{"@type":"Article","headline":"Zed：功能解析、使用教程与常见问题","description":"深入拆解 Zed 编辑器的 GPUI 高帧率渲染、原生多人结对协作、内置多模型 AI 助手与开放 ACP 协议接入方式，对比 VS Code 与终端代理并附跨平台配置指南。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/zed/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Zed 编辑器强调的 Rust 与 GPUI 原生渲染在实际编码中有哪些直观体验差别？","acceptedAnswer":{"@type":"Answer","text":"相比基于 Electron 浏览器内核套壳的编辑器，Zed 直接通过多线程 Rust 处理文本缓冲区和 Tree-sitter 语法树，并利用 GPU 加速管线绘制界面。日常打开大仓库文件、高速滚动长日志、频繁跳转符号以及边打字边流式渲染 AI 回复时，按键延迟和内存占用明显更低，笔记本风扇噪音和电池消耗也更容易控制。"}},{"@type":"Question","name":"Zed 主导的 Agent Client Protocol（ACP）和常见的 MCP 协议有什么不同？","acceptedAnswer":{"@type":"Answer","text":"两者解决的是完全不同层面的接线问题：MCP 规范大模型/智能体如何调用外部工具与数据源（如数据库、GitHub 接口、文档库）；而 ACP 规范代码编辑器如何与独立的编程智能体（如 Claude Agent、Codex CLI 或自研代理）通信，相当于智能体领域的 LSP。两者完全可以叠加使用，由 ACP 负责界面审批与 diff 展示，由智能体内部再去调用 MCP。"}},{"@type":"Question","name":"目前 Zed 是否已经原生支持 Windows、Linux 和 macOS 三个桌面平台？","acceptedAnswer":{"@type":"Answer","text":"是的。Zed 最初优先打磨 macOS 体验，随后逐步补齐了 Linux 并推出原生 Windows 支持，三大桌面平台都可以直接体验 GPUI 渲染与 ACP 智能体接入。不过由于历史演进先后不同，部分极冷门第三方扩展或特定系统的终端输入法细节仍可能存在微差，主力切换前建议先用主力项目试跑一周。"}},{"@type":"Question","name":"如何在 Zed 里挂载自定义本地 ACP 代理或第三方大模型 API Key？","acceptedAnswer":{"@type":"Answer","text":"所有进阶配置都集中在用户目录下的 settings.json 文件中（macOS/Linux 通常位于 ~/.config/zed/settings.json）。第三方模型 API Key 可在 Agent 面板设置页直接录入并支持热切换；自定义外部 ACP 智能体则写入 agent_servers 对象，指定 type 为 custom、填写可执行 command 及 args 参数（如 acp），保存后即可在新建线程菜单选用。"}},{"@type":"Question","name":"Zed 远程多人协作频道共享项目时代码和 AI 命令会在谁的机器上执行？","acceptedAnswer":{"@type":"Answer","text":"代码仓库文件、语言服务器进程以及受控终端通常驻留在共享项目的发起方（Host）本地，协作者加入私有频道后通过加密同步通道协作编辑缓冲区与查看定义。发起方在邀请成员前应确认工作区未打开包含明文密钥的环境配置文件，同时避免在未经同伴确认的情况下随意放行共享会话里的终端变更命令。"}},{"@type":"Question","name":"从 VS Code 迁移到 Zed 最容易遇到的生态短板有哪些？","acceptedAnswer":{"@type":"Answer","text":"最大的落差在于插件市场规模与图形化周边工具的丰富度。Zed 覆盖了 Rust、Go、Python、TypeScript 等主流语言的 LSP 协作，但像复杂数据库可视化管理、低代码设计器、特殊企业私有扩展或高度定制的远程容器调试向导，仍不如 VS Code 成熟。如果重度依赖这些特定插件，建议采取双编辑器互补而非强行一刀切。"}},{"@type":"Question","name":"把外部智能体接入 Zed 后，如何避免它绕过我直接修改磁盘文件或运行危险命令？","acceptedAnswer":{"@type":"Answer","text":"这正是 ACP 架构的核心防护理念。外部代理作为受约束的子进程运行，Zed 充当可信中间层（broker），拦截代理提出的修改计划、工具调用与文件系统操作，并在界面中弹出 diff 差异和权限审批提示。只要你不主动放宽全局自动批准规则，任何实质性改动都需要经过人工肉眼确认才会真正写入磁盘。"}},{"@type":"Question","name":"为什么从终端输入 zed 启动时 AI 和 ACP 都正常，双击桌面图标打开却连不上网？","acceptedAnswer":{"@type":"Answer","text":"原因在于大多数桌面系统的图形启动器不会加载个人 shell 配置文件（例如 .zshrc 或 .bashrc）里导出的 HTTP_PROXY、HTTPS_PROXY 和 NO_PROXY 变量，导致 Zed 以及它拉起的 ACP 子进程丢失代理上下文。排查时应在系统全局网络配置中对齐代理规则，或者通过封装桌面启动环境确保必要变量与直连白名单正确注入。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/coding/">AI编程工具与开发环境</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Zed</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI编程工具与开发环境</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Zed：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">面向追求极致响应速度与开放协议架构的现代编辑器：既摆脱 Electron 内存包袱，又通过 ACP 把外部编程智能体像语言服务器一样标准接入。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Zed 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>由前 Atom 核心团队成员采用 Rust 与 GPUI 引擎打造的开源高性能代码编辑器，主打低延迟编辑、原生多人协作与开放 ACP 代理标准。</dd></div><div><dt>公开核验事实</dt><dd>核对截至 2026-12-26：Zed 已覆盖 macOS、Linux 与 Windows 三大桌面平台；其发起的 Agent Client Protocol（ACP）已被多家编辑器与代理生态采纳为通用接线规范。</dd></div><div><dt>重点核查项</dt><dd>核对所用编程语言的 LSP 与扩展生态是否齐全，了解托管 AI 额度与自带 API Key 的差异，并在接入自定义 ACP 子进程前核实命令权限边界。</dd></div><div><dt>整理依据</dt><dd>依据 Zed 官方文档、agentclientprotocol.com 规范与开源仓库说明梳理，不含主观臆测的基准帧率对比数字。</dd></div><div><dt>待确认与边界</dt><dd>不同平台下特定冷门语言调试器扩展的成熟度仍在快速演进，Zed 托管 AI 订阅额度及定价政策须以官方最新账单页为准。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Zed</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/coding/">AI编程工具与开发环境</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://zed.dev" target="_blank" rel="noopener noreferrer nofollow">https://zed.dev</a></dd></div>
+          <div><dt>支持平台</dt><dd>macOS、Linux、Windows</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>面向追求极致响应速度与开放协议架构的现代编辑器：既摆脱 Electron 内存包袱，又通过 ACP 把外部编程智能体像语言服务器一样标准接入。</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>完全基于 Rust 与自研 GPUI GPU 渲染框架开发，冷启动、大文件滚动与多光标编辑延迟极低；发起并原生支持 Agent Client Protocol（ACP），通过 JSON-RPC 2.0 统一接入 Claude Agent、Codex CLI 及自定义本地智能体；编辑器担任受控中间层，代理发起的文件修改、执行计划与命令调用均须经过可视化 diff 与权限审批；原生内建低延迟多人实时协作频道、共享编辑器视角与语音通话，适合远程结对调试与代码评审；内置可自由切换供应商的 AI 面板与编辑预测，支持自带 API Key（OpenAI、Anthropic、Google、Ollama 等）</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>对编辑器输入延迟和内存占用极度敏感的 Rust/Go/系统工程师、喜爱精简键盘流与 Vim 键位的开发者，以及需要轻量接入外部 ACP 智能体和远程结对协作的小型团队。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>高性能系统代码编写、快速浏览超大型日志或单体仓库、与异地同事实时共享光标结对排查故障，以及在同一简洁界面中按需热切换多款第三方 CLI 编码代理。</dd></div>
+        </dl>
+        <p>当主流 AI 编程工具普遍寄生在 Electron 套壳框架里、动辄吃掉数 GB 内存并伴随轻微按键迟滞时，Zed 用一套完全由 Rust 和自研 GPU 加速 UI 框架（GPUI）重写的原生编辑器，重新唤醒了开发者对“跟手感”的期待。如今它不仅原生覆盖 macOS、Linux 和 Windows 三大桌面环境，还把原本就擅长的实时多人协作能力与多模型 AI 工作流自然拧在了一起。</p><p>Zed 在 AI 生态里最具远见的贡献并不是又做了一个封闭聊天框，而是牵头制定了开放的 Agent Client Protocol（ACP）。你可以把 ACP 理解为 AI 编程智能体领域的 LSP：过去每家编辑器都要为每一款代理单写一套脆弱的适配插件，现在借助基于 JSON-RPC 2.0 的 ACP，外部智能体只需作为受沙箱约束的子进程通过标准输入输出或远程通道接入，由 Zed 统一呈现任务计划、diff 审查与权限确认框。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>Rust + GPUI 带来的原生轻快体验</h3>
+                      <p>Electron 类编辑器在打开大型仓库、同时挂载终端和流式输出长篇 AI 回复时，渲染主线程容易发生肉眼可见的掉帧。Zed 从底层把文本缓冲区、语法高亮（Tree-sitter）和界面绘制全部交给多线程 Rust 与 GPU 管线处理，打字响应、模糊查找跳转与多文件同时展开几乎感受不到拖沓，笔记本风扇和电池续航压力也普遍更低。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>ACP 开放协议与编辑器受控代理模型</h3>
+                      <p>在 Zed 的 Agent 面板里，点击新建线程即可按需选用内置多模型助手或任意兼容 ACP 的外部智能体（如 Claude Agent、Codex CLI 或团队自研 Python/Node/Rust 代理）。关键安全设计在于权限倒置：外部代理默认不能绕过编辑器静默写磁盘或乱跑 shell，它提出的工具调用和文件补丁都要经过 Zed 这一层可信代理（broker）展示审批提示，确保每一步操作有迹可循。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>灵活的多模型热切换与自带密钥（BYOK）</h3>
+                      <p>Zed 没有强迫开发者绑定单一模型供应商。无论你偏向使用官方托管订阅来省去申请多个 API Key 的麻烦，还是希望在 ~/.config/zed/settings.json 中直接填入 Anthropic、OpenAI、Gemini 甚至本地 Ollama 端点，都可以在同一界面内按任务难度热切换推理模型与执行模式，既能用强模型拆解复杂架构，也能用轻量快模型处理日常小改动。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>原生内置的实时多人结对协作</h3>
+                      <p>不同于需要另行安装插件并忍受画面压缩的远程桌面，Zed 从诞生之初就把频道、光标跟随和项目共享做进了核心协议。异地两名开发者可以像面对同一块屏幕一样同时浏览文件、各自独立跳转查阅定义，并同步查看 AI 助手输出的改动计划，在紧急故障联调和新人结对引导中非常高效。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>上手 Zed 的核心配置集中在一个清晰的 JSON 设置文件（macOS/Linux 位于 ~/.config/zed/settings.json，Windows 位于对应用户配置目录）中。建议先用快捷键（macOS Cmd+?，Windows/Linux Ctrl+?）打开 Agent 面板熟悉基础对话与行内编辑，再按需在 agent_servers 字段注册常用 ACP 外部智能体 CLI。对于喜爱键盘流的开发者，直接开启原生 Vim 模式即可获得相当顺滑的键位体验。</p>
+        <h3>实际应用场景</h3><p>特别适合系统工程开发与双人远程 Code Review：例如两人在调试一个 Rust 异步网络服务的死锁问题时，先在 Zed 协作频道同步浏览 tokio 任务栈并定位可疑锁顺序，随后唤起挂载的 ACP 智能体起草最小复现测试用例与重构计划，两人在共享编辑缓冲区里实时复核补丁并运行 cargo test 验证。</p>
+        <h3>功能限制与边界</h3><p>客观来看，Zed 的扩展市场规模、可视化调试器适配深度以及前端低代码/数据库图形插件数量，距离经营多年的 VS Code 和 JetBrains 仍有明显差距。如果你的工作重度依赖某款冷门企业私有插件、复杂图形化 SQL/ORM 管理界面或老牌框架专属可视化向导，短期内全面替换主力 IDE 可能会遇到摩擦。同时，部分复杂 ACP 代理仍需要你在本机终端提前安装对应 CLI 工具并维护鉴权。</p>
+        <h3>与同类工具的区别</h3><p>相比基于 VS Code 分支改造的 Cursor 或 Windsurf，Zed 赢在纯粹的原生渲染性能、较低的内存开销、内建多人协作和更开放的 ACP 协议立场，但在海量现成编辑器插件复用与一键导入老工作流体验上稍逊一筹。相比纯终端工具 Aider 或 Claude Code，Zed 弥补了舒适的可视化 diff 审核、语法跳转和多文件并行查看界面。</p>
+        <h3>适合哪些用户</h3><p>适合重视流畅手感、偏好极简高专注度界面、日常以 Rust/Go/Python/TypeScript/C++ 等主流语言为主，且愿意借助 ACP 把喜欢的终端智能体统一收拢进一个原生编辑器里的开发者。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>下面以从零配置一套支持多模型与自定义 ACP 代理的 Zed 工作流为例，覆盖跨平台安装、配置结构、外部代理挂载与代理环境变量继承要点。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>安装原生版本并初始化基础偏好与 LSP</h3>
+                      <p>前往 zed.dev 下载对应 macOS、Linux 或 Windows 的官方安装包，首次启动后打开项目根目录，检查状态栏是否自动拉取了目标语言对应的 Language Server（如 rust-analyzer、pyright 或 vtsls）。如习惯 Vim 键位，直接在 settings.json 中开启 vim_mode，减少初期切换成本。</p>
+                    </li>
+                    <li>
+                      <h3>配置主力模型密钥或本地 Ollama 端点</h3>
+                      <p>在 Agent 面板设置页面录入所需模型供应商的 API Key（或选择登录官方托管账号），也可以把本地运行的 Ollama/兼容 OpenAI 接口的局域网模型服务加入提供商列表，并分别为快速问答与复杂多步推理指定默认模型。</p>
+                    </li>
+                    <li>
+                      <h3>注册外部 ACP 智能体（agent_servers）</h3>
+                      <p>若已在系统 PATH 中安装支持 ACP 的命令行智能体，打开 settings.json，在 agent_servers 对象中声明类型（custom）、可执行命令（command）及启动参数（args，如 [&quot;acp&quot;]）。保存后回到 Agent 面板点击新建线程的下拉菜单，即可直接选用并热切换该外部代理。</p>
+                    </li>
+                    <li>
+                      <h3>验证权限审批流与多文件 Plan 审查</h3>
+                      <p>向新建的 ACP 线程发起一个读取两处文件并补充函数的测试指令，重点核验 Zed 是否正常弹出计划清单与工具执行审批提示。初次接入任何自定义代理脚本时，保持人工逐项确认模式，切勿在未验证脚本行为前盲目放行全部文件系统或终端命令。</p>
+                    </li>
+                    <li>
+                      <h3>启用受控的多人协作频道与分享边界</h3>
+                      <p>需要与同事远程排查时，通过右上角协作入口创建私有频道并仅邀请信任的仓库成员。分享前确认工作区内没有打开含明文密钥的 .env 文件或私有生产配置，并在会话结束后及时退出共享。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>Zed 最容易让人困惑的网络问题是：从终端启动 zed . 时 ACP 子进程与模型请求一切正常，但从桌面图标双击打开后却频繁连接超时。原因在于桌面图形启动器通常不会加载 shell 配置文件（如 .zshrc、.bashrc）里导出的 HTTP_PROXY、HTTPS_PROXY 与 NO_PROXY。排查时优先在系统级网络设置或 Zed 专属环境里对齐代理变量，确保 localhost 与内网模型服务直连绕过；使用远程协作通道与海外 API 时，注意保持稳定且延迟波动小的节点出口。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          同分类关联 3 篇
+        </span>
+      </div>
+      
+      <h3 class="ai-sub-group-title">同分类关联深度教程（AI编程工具与开发环境）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/coding/ide-plugins-vs-terminal-agents-boundaries/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-COD3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">IDE 插件、原生 AI 编辑器、终端 Agent 与自动化编程：四类形态的能力边界与权限模型</h3>
+            <p class="q-summary">把插件补全、原生 AI 编辑器、终端 Agent 和云端自动化编程工具混为一谈，是研发团队最常遭遇的选型误区。本文从上下文视野、文件读写权限、网络代理继承机制与成本分层切入，辅以完整的混合重构案例和接入验收步骤，帮助你为不同研发环节找到边界清晰的工具分工。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/coding/layered-ai-coding-tool-selection/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-DEV1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">AI 编程工具分层选型框架：补全插件、编辑器、终端 Agent 分工与组合实操</h3>
+            <p class="q-summary">并不存在一把通吃单行续写、跨文件重构、终端排查与隔离后台任务的万能工具。与其跟着热点频繁搬家换编辑器，不如按交互半径把工作拆清四层，明确插件、AI 编辑器与终端 Agent 各自的擅长区间，用真实组合开发案例理顺交付流程，并管好重叠订阅成本与质量门禁。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/coding/docker-wsl2-mcp-network-routing/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-DEV2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Docker、WSL2 与 MCP 跨层网络路由：实操排查、端口冲突与安全边界</h3>
+            <p class="q-summary">当一套 AI 开发栈同时横跨桌面宿主机、WSL2 子系统、Docker 开发容器和本地或远程 MCP 工具服务时，“这边通那边挂”几乎成了高频日常。真正的破局点不是到处盲填代理地址，而是先画清四层回环与网桥边界，再按步骤排查 Docker、WSL2 与 MCP，同步清查端口冲突、内网直连清单与凭证安全。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：远程结对调试 Rust 工程并通过自定义 ACP 智能体生成边界测试</h2>
+        <p><strong>任务背景：</strong>一支三人基础架构小组分布在不同城市，需要紧急修复一个高并发解析模块中的边界 panic，同时希望避免全员运行重型 Electron IDE 造成远程共享屏幕卡顿、风扇狂转。</p>
+        <h3>执行步骤</h3>
+               <ol><li>两位工程师分别用 macOS 和 Linux 原生 Zed 进入同一私有协作频道，共享解析模块所在工作区并同步定位出错的切片索引逻辑。</li><li>在本地 settings.json 的 agent_servers 中接入团队预先编写的轻量 Python ACP 代理（绑定内部测试规范模板，仅暴露只读与提议补丁能力）。</li><li>在 Agent 面板发起任务，要求代理先输出包含边界输入分析的 Plan 列表，再针对空字节、畸形 UTF-8 与超长帧生成单元测试补丁。</li><li>两人在 Zed 审批框内共同核对 diff 改动后放行写入，在内置终端执行 cargo test --release 确认全部绿灯，随即退出协作会话并提交 PR。</li></ol>
+        <p><strong>结果验收：</strong>相比此前边开视频会议共享屏幕边等大型编辑器响应，协作延迟与本机内存占用显著改善；借助 ACP 受控审批流程，测试脚本未触及无关核心逻辑文件，一次性补齐三类边界回归测试。</p>
+        <p><strong>规避的常见误区：</strong>避免了图形界面启动未继承终端代理变量导致 ACP 子进程挂起卡死的情况，同时借助 Zed 的 broker 审批层防止了自定义测试代理未经审阅直接改写主分支配置文件。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Zed 编辑器强调的 Rust 与 GPUI 原生渲染在实际编码中有哪些直观体验差别？</summary>
+            <p class="faq-answer">相比基于 Electron 浏览器内核套壳的编辑器，Zed 直接通过多线程 Rust 处理文本缓冲区和 Tree-sitter 语法树，并利用 GPU 加速管线绘制界面。日常打开大仓库文件、高速滚动长日志、频繁跳转符号以及边打字边流式渲染 AI 回复时，按键延迟和内存占用明显更低，笔记本风扇噪音和电池消耗也更容易控制。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Zed 主导的 Agent Client Protocol（ACP）和常见的 MCP 协议有什么不同？</summary>
+            <p class="faq-answer">两者解决的是完全不同层面的接线问题：MCP 规范大模型/智能体如何调用外部工具与数据源（如数据库、GitHub 接口、文档库）；而 ACP 规范代码编辑器如何与独立的编程智能体（如 Claude Agent、Codex CLI 或自研代理）通信，相当于智能体领域的 LSP。两者完全可以叠加使用，由 ACP 负责界面审批与 diff 展示，由智能体内部再去调用 MCP。</p>
+          </details>
+          <details class="faq-item">
+            <summary>目前 Zed 是否已经原生支持 Windows、Linux 和 macOS 三个桌面平台？</summary>
+            <p class="faq-answer">是的。Zed 最初优先打磨 macOS 体验，随后逐步补齐了 Linux 并推出原生 Windows 支持，三大桌面平台都可以直接体验 GPUI 渲染与 ACP 智能体接入。不过由于历史演进先后不同，部分极冷门第三方扩展或特定系统的终端输入法细节仍可能存在微差，主力切换前建议先用主力项目试跑一周。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如何在 Zed 里挂载自定义本地 ACP 代理或第三方大模型 API Key？</summary>
+            <p class="faq-answer">所有进阶配置都集中在用户目录下的 settings.json 文件中（macOS/Linux 通常位于 ~/.config/zed/settings.json）。第三方模型 API Key 可在 Agent 面板设置页直接录入并支持热切换；自定义外部 ACP 智能体则写入 agent_servers 对象，指定 type 为 custom、填写可执行 command 及 args 参数（如 acp），保存后即可在新建线程菜单选用。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Zed 远程多人协作频道共享项目时代码和 AI 命令会在谁的机器上执行？</summary>
+            <p class="faq-answer">代码仓库文件、语言服务器进程以及受控终端通常驻留在共享项目的发起方（Host）本地，协作者加入私有频道后通过加密同步通道协作编辑缓冲区与查看定义。发起方在邀请成员前应确认工作区未打开包含明文密钥的环境配置文件，同时避免在未经同伴确认的情况下随意放行共享会话里的终端变更命令。</p>
+          </details>
+          <details class="faq-item">
+            <summary>从 VS Code 迁移到 Zed 最容易遇到的生态短板有哪些？</summary>
+            <p class="faq-answer">最大的落差在于插件市场规模与图形化周边工具的丰富度。Zed 覆盖了 Rust、Go、Python、TypeScript 等主流语言的 LSP 协作，但像复杂数据库可视化管理、低代码设计器、特殊企业私有扩展或高度定制的远程容器调试向导，仍不如 VS Code 成熟。如果重度依赖这些特定插件，建议采取双编辑器互补而非强行一刀切。</p>
+          </details>
+          <details class="faq-item">
+            <summary>把外部智能体接入 Zed 后，如何避免它绕过我直接修改磁盘文件或运行危险命令？</summary>
+            <p class="faq-answer">这正是 ACP 架构的核心防护理念。外部代理作为受约束的子进程运行，Zed 充当可信中间层（broker），拦截代理提出的修改计划、工具调用与文件系统操作，并在界面中弹出 diff 差异和权限审批提示。只要你不主动放宽全局自动批准规则，任何实质性改动都需要经过人工肉眼确认才会真正写入磁盘。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么从终端输入 zed 启动时 AI 和 ACP 都正常，双击桌面图标打开却连不上网？</summary>
+            <p class="faq-answer">原因在于大多数桌面系统的图形启动器不会加载个人 shell 配置文件（例如 .zshrc 或 .bashrc）里导出的 HTTP_PROXY、HTTPS_PROXY 和 NO_PROXY 变量，导致 Zed 以及它拉起的 ACP 子进程丢失代理上下文。排查时应在系统全局网络配置中对齐代理规则，或者通过封装桌面启动环境确保必要变量与直连白名单正确注入。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/coding/">浏览 AI编程工具与开发环境 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/vscode/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Visual Studio Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">微软推出的可扩展跨平台代码编辑器，既是 GitHub Copilot Agent 模式与 MCP 生态的主场，也是托管 Cline、Continue 等第三方 AI 扩展最成熟的通用底座。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/cursor/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Cursor</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">基于 VS Code 分支构建的 AI 原生代码编辑器，深度集成多行 Tab 预测、代码库索引、行内指令修改与自主 Agent 工作流。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/claude-code/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Claude Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">Anthropic 推出的原生终端编程智能体，直接在 Shell 中理解大型代码库、联动 Git 与测试，并依靠 CLAUDE.md、权限模式、确定性 Hooks 与 MCP 构筑可控工程护栏。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/aider/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Aider</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">完全开源的终端 AI 结对编程工具，直接运行在本地 Git 仓库中，依靠 Tree-sitter 仓库地图、Architect 双模型分工与原子提交/一键撤销实现高可控修改。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://zed.dev" target="_blank" rel="noopener noreferrer nofollow">Zed 官方网站</a> — macOS、Linux、Windows 客户端下载、特性说明与更新日志。</li><li><a href="https://agentclientprotocol.com" target="_blank" rel="noopener noreferrer nofollow">Agent Client Protocol（ACP）官方规范</a> — JSON-RPC 2.0 通信架构、会话生命周期与自定义代理接入标准。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/coding/">返回「AI编程工具与开发环境」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Zed 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

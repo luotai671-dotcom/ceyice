@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayNG 分应用代理与自定义路由规则教程｜机场测一测</title>
+  <meta name="description" content="详细对比 v2rayNG 分应用代理黑白名单策略，讲解绕过局域网及大陆地址预设、自定义域名与 IP 规则优先级排序、geoip 与 geosite 资产更新及热点共享风险。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayng/per-app-proxy-and-routing/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayNG 分应用代理与自定义路由规则教程｜机场测一测">
+  <meta property="og:description" content="详细对比 v2rayNG 分应用代理黑白名单策略，讲解绕过局域网及大陆地址预设、自定义域名与 IP 规则优先级排序、geoip 与 geosite 资产更新及热点共享风险。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayng/per-app-proxy-and-routing/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayNG 分应用代理与自定义路由规则教程｜机场测一测">
+  <meta name="twitter:description" content="详细对比 v2rayNG 分应用代理黑白名单策略，讲解绕过局域网及大陆地址预设、自定义域名与 IP 规则优先级排序、geoip 与 geosite 资产更新及热点共享风险。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayng/per-app-proxy-and-routing/#webpage","url":"https://jichangceyice.homes/clients/v2rayng/per-app-proxy-and-routing/","name":"v2rayNG 分应用代理与自定义路由规则教程｜机场测一测","description":"详细对比 v2rayNG 分应用代理黑白名单策略，讲解绕过局域网及大陆地址预设、自定义域名与 IP 规则优先级排序、geoip 与 geosite 资产更新及热点共享风险。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayNG","item":"https://jichangceyice.homes/clients/v2rayng/"},{"@type":"ListItem","position":4,"name":"CY-CT-VNG3","item":"https://jichangceyice.homes/clients/v2rayng/per-app-proxy-and-routing/"}]},{"@type":"Article","headline":"v2rayNG 分应用代理、绕过大陆路由规则与资产文件更新实操","description":"详细对比 v2rayNG 分应用代理黑白名单策略，讲解绕过局域网及大陆地址预设、自定义域名与 IP 规则优先级排序、geoip 与 geosite 资产更新及热点共享风险。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayng/per-app-proxy-and-routing/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"v2rayNG 里把微信或外卖软件加进分应用绕过名单后，会影响其他应用吗？","acceptedAnswer":{"@type":"Answer","text":"不会产生副作用。Android VpnService 的包名排除机制是严格按应用 UID 独立隔离的，被绕过的应用只直接走系统默认 Wi-Fi 或蜂窝网卡，完全不经过本地代理隧道，既能减少代理核心处理负担、降低轻微耗电，也避免干扰其他需要走代理的浏览器或海外工具。"}},{"@type":"Question","name":"更新 geoip.dat 和 geosite.dat 失败，是不是会导致 v2rayNG 完全连不上网？","acceptedAnswer":{"@type":"Answer","text":"只要旧版文件没有被损坏覆盖，单次拉取失败一般不影响现有连接；但如果下载中途中断留下了残缺文件，就可能触发核心启动报错或分流异常。遇到资产更新超时时，可以先连接一个稳定代理节点再重试更新，确认下载完成并校验文件体积正常后再断开重连。"}},{"@type":"Question","name":"为什么我在白名单模式只勾选了某个海外浏览器，却发现它打开网页提示异常？","acceptedAnswer":{"@type":"Answer","text":"除了浏览器主程序之外，部分应用在解析内容、调用系统内核渲染或完成账号安全验证时，可能会依赖 Android System WebView 或 Google Play 服务等共享组件。如果白名单漏掉了关键依赖，或者当前路由与 DNS 策略未适配，就可能出现局部加载失败。此时可改用黑名单绕过思路做对照测试。"}},{"@type":"Question","name":"绕过局域网及大陆地址模式下的国内流量，会消耗机场套餐流量吗？","acceptedAnswer":{"@type":"Answer","text":"正常情况下不会消耗。因为命中直连规则（direct）或已被分应用代理排除的请求，都会直接由手机本地宽带或移动数据发往目标服务器，不会绕行机场远端节点，因此既不计入机场账单流量，通常也不会被远端节点速度所拖累。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2rayng/">v2rayNG</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-VNG3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayNG</span>
+        <span class="mono">CY-CT-VNG3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayNG 分应用代理、绕过大陆路由规则与资产文件更新实操</h1>
+      <p class="page-lead">聚焦 Android 日常分流痛点，系统拆解 v2rayNG 中 VpnService 分应用代理（黑名单绕过与白名单仅代理）的选择思路、内置路由模式与自定义规则书写顺序、geoip.dat 与 geosite.dat 资产文件更新方法，以及局域网投屏和银行 App 风控冲突解决。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayNG 分应用代理、绕过大陆路由规则与资产文件更新实操 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备与双层分流概念理清</a></li><li><a href="#environment">适用环境与黑白名单模式取舍</a></li><li><a href="#steps">详细操作步骤：设置分应用代理与更新路由资产</a></li><li><a href="#example">实际操作示例：编写高优先级自定义直连与屏蔽规则</a></li><li><a href="#config">配置说明：常用局域网、域名策略与端口共享选项</a></li><li><a href="#troubleshooting">常见故障解决：绕过失效、投屏失败与银行弹窗</a></li><li><a href="#security">安全注意事项：分应用盲区与公共热点防泄漏</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 Android 用户的 v2rayNG 分应用代理与 Xray-core 路由分流配置实战指南。</dd></div><div><dt>适用前提</dt><dd>v2rayNG 借助 Android 原生 VpnService 提供分应用绕过/仅代理模式，并在核心层通过 geoip.dat 与 geosite.dat 驱动绕过局域网及大陆地址等预置与自定义路由。</dd></div><div><dt>核查重点</dt><dd>分清黑名单绕过与白名单仅代理的适用场景、核对路由规则从上到下的匹配优先级、确保绕过局域网开启以及定期刷新资产数据库。</dd></div><div><dt>整理依据</dt><dd>依据 Android VpnService 官方包名过滤机制、Xray-core 路由匹配逻辑与 v2rayNG 设置结构整理。</dd></div><div><dt>限制边界</dt><dd>不同银行、政务与校园网 App 检测代理状态的机制各有差异，部分应用除检查出口 IP 外还会探测系统 VPN 接口本身是否存在。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备与双层分流概念理清</h2>
+          <p>手机连上代理后，很多人最直观的不便就是本地生活软件开始变慢：外卖定位漂移、网银弹出异地登录提醒、智能家居或电视投屏突然搜不到设备，甚至公司或校园内网页面直接打不开。要彻底治好这些问题，不能指望所有流量一刀切走海外节点，而是要在 v2rayNG 里建立清晰的双层分流防线。</p><p>第一层是应用粒度的分应用代理（Per-App Proxy），由 Android 系统的 VpnService 接口在进程包名层面直接决定某款 App 的数据包要不要进隧道；第二层是目标地址粒度的路由规则，由 Xray-core 根据域名、IP 网段、geoip 与 geosite 标签决定已经进入隧道的请求走直连（direct）、代理（proxy）还是阻断（block）。两层配合起来，既能把国内重度应用彻底隔离在隧道之外降低耗电，也能防止浏览器里访问国内网站绕远路。</p><p>动手配置前，请先确认 v2rayNG 至少有一条已通过真连接测试的稳定节点，并预先列出自己手机里最敏感的几类应用——例如常用银行卡 App、电子政务客户端、视频投屏工具、校园网认证应用以及企业办公内网客户端。</p><ul><li>确认当前主界面节点可用，便于改完分流后立刻做国内/海外双端对照验证。</li><li>提前在心里决定策略方向：是需要排除少数国内应用（黑名单绕过），还是只让少数海外应用走代理（白名单）。</li><li>留意如果涉及本地 NAS、打印机或路由器后台，后续必须在路由中确保保留局域网直连。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与黑白名单模式取舍</h2>
+          <p>v2rayNG 的分应用代理支持两种逻辑完全相反的工作方式，很多人误点反了开关，导致选中的银行软件反而全走了海外节点。通过下表对比各自优缺点，你可以根据手机里的软件构成一次选准。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>模式名称</th><th>流量控制含义</th><th>适合人群与典型配置</th><th>需要注意的盲区</th></tr></thead><tbody><tr><td>绕过模式（黑名单）</td><td>未勾选的应用全部进 VPN 隧道再交由路由分流，仅勾选的应用彻底直连</td><td>日常既用国内软件又用大量海外软件与浏览器，只想把银行、微信、投屏和本地出行 App 踢出隧道</td><td>新安装的国内应用默认会先进入隧道（但仍受绕过大陆路由保护）</td></tr><tr><td>代理模式（白名单）</td><td>仅勾选的应用流量进入 VPN 隧道，其余全机所有 App 一律直连系统网络</td><td>平时只用 3 至 8 款特定海外工具、AI 应用或开发文档客户端，极度重视省电与国内 App 零干扰</td><td>若在浏览器内使用某款依赖辅助系统组件验证的海外服务，可能因漏勾底层组件而局部失败</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：设置分应用代理与更新路由资产</h2>
+          <p>下面的步骤演示一套兼顾日常省心与低风控概率的标准配置方案：采用黑名单绕过处理敏感 App，并在核心层启用绕过局域网及大陆地址配合最新路由资产库。</p><ul><li>开启分应用代理总开关：在 v2rayNG 主界面打开左上角菜单进入设置，找到并开启分应用代理选项，接着点进应用列表配置页面。</li><li>核对当前模式并勾选目标应用：确认界面是否启用了绕过模式开关（若界面显示为仅代理选中应用还是绕过选中应用，务必逐字看清标题文字，切忌只看复选框）。在应用列表中搜索并勾选常用银行、税务政务、外卖导航、国内视频、公司 VPN 替代前直连工具及局域网投屏软件。部分系统底层组件默认隐藏在右上角显示系统应用菜单里，普通用户一般不要随意勾选系统核心组件。</li><li>设置核心预定义路由模式：返回设置页面进入路由设置，将预定义规则选为绕过局域网及大陆地址。这一步非常关键，它能保证哪怕是在没被绕过的浏览器里打开国内网站，也会在核心层被精准分流到直连出口，既不消耗宝贵的机场流量也大幅提升国内网页秒开体感。</li><li>更新本地 geoip.dat 与 geosite.dat 资产文件：点击左上角菜单进入资产文件管理界面，检查内置路由数据包的更新日期。如果距离当前已过去数月，可在确保网络畅通的前提下点击更新按钮拉取新版文件；若直连 GitHub 资产源超时，可先连接一个可用代理节点再执行更新。</li><li>重启 VPN 连接令更改生效：分应用名单和路由资产的修改通常不会对当前正在运行中的 VPN 会话立即热重载。回到主界面先点击右下角停止按钮断开连接，等待一两秒后重新启动，此时新的包名过滤列表与路由数据库才会正式加载。</li></ul>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：编写高优先级自定义直连与屏蔽规则</h2>
+          <p>有时候预置的绕过大陆规则依然不够贴合个人需求——比如你的公司有一套私有域名（如内部测试系统域名），或者某个国内新上线的小众 CDN 尚未收录进旧版 geosite 文件，再或者你希望把某几个特定海外接口固定走代理。此时就可以在 v2rayNG 的路由设置中新建自定义规则。以下演示三条最典型的脱敏规则思路（按实际优先顺序排列）：</p><ul><li>在 v2rayNG 的路由规则列表界面，规则匹配遵循严格的自上而下顺序：哪一条先命中，就立刻按该条指定的 outboundTag（direct、proxy 或 block）执行，不再继续往下检查。</li><li>因此，如果把内网直连规则误放在了通用 proxy 兜底规则下面，内网请求还是会被错误送往海外节点。创建完自定义规则后务必拖动或检查它在列表中的靠前位置。</li><li>每条域名规则的前缀语法具有明确含义：domain: 匹配该域名及其全部子域名，full: 只匹配完全相同的精确主机名，keyword: 匹配包含指定子串的域名，而 geosite: 则直接引用本地资产库里预先整理好的分类标签。</li></ul><pre class="code-block"><code># 示例 1：私有办公域名与内网网段强制直连（置顶，outboundTag = direct）
+domain:  domain:corp-internal.invalid, suffix:example.internal
+ip:      10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+
+# 示例 2：指定境外开发站点强制走代理（outboundTag = proxy）
+domain:  geosite:github, domain:example-api.invalid
+
+# 示例 3：兜底或拦截示例（置于较低优先级，outboundTag = block）
+domain:  domain:telemetry-demo.invalid</code></pre>
+        </section>
+        <section class="prose-section" id="config">
+          <h2>配置说明：常用局域网、域名策略与端口共享选项</h2>
+          <p>除了分应用与自定义条目，路由和高级设置里还有几个看似不起眼却直接影响日常体验的关联参数，下表归纳了它们在移动端典型场景下的含义。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>参数项</th><th>可选方向与含义</th><th>移动端日常建议</th></tr></thead><tbody><tr><td>绕过局域网</td><td>放行 192.168.x.x、10.x.x.x、127.0.0.1 等私网与回环流量</td><td>务必开启，否则手机可能无法打开路由器管理页或向智能电视投屏</td></tr><tr><td>域名解析策略（DomainStrategy）</td><td>AsIs（仅按域名匹配）或 IPIfNonMatch（域名未命中时解析 IP 再二次匹配）</td><td>追求准确防漏通常选 IPIfNonMatch，但若出现国内域名误走代理先排查 DNS</td></tr><tr><td>允许来自局域网的连接</td><td>将本地 SOCKS/HTTP 端口监听放开给局域网其他终端接入</td><td>平时关闭；仅在家庭私密 Wi-Fi 临时让平板/电脑借用代理时短暂打开</td></tr><tr><td>自定义资产文件源</td><td>替换内置 geoip.dat/geosite.dat 的下载来源地址</td><td>仅使用自己审阅过的可信开源镜像源，切忌填入来历不明的第三方规则 URL</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：绕过失效、投屏失败与银行弹窗</h2>
+          <p>调整分应用或路由规则后如果出现预期之外的联网现象，可对照以下典型症状快速核查。</p><ul><li>勾选了绕过银行 App，但它仍提示检测到代理或环境异常：先确认改完名单后是否已经手动断开并重连过 VpnService；若重连后依然提示，要知道部分金融与政务 App 不仅检查出口 IP 是否为海外，还会主动查询 Android 系统当前是否存在活跃的 VPN 虚拟网卡接口。这类情况只能在使用该应用期间临时关闭 v2rayNG 连接。</li><li>打开浏览器访问国内新闻或视频站变慢、显示海外地区内容：进入路由设置核对预定义规则是否被误切为了全局代理，同时确认资产文件 geoip.dat 与 geosite.dat 不是早已过时的空文件或损坏文件（文件大小异常接近零字节时需重新拉取）。</li><li>修改了路由规则后整个手机突然断网：多半是在自定义规则里误填了语法非法的正则、无效域名标签，或者不小心把包含通配含义的拦截规则排在了最顶部。可以先暂时禁用刚添加的那一条规则，断开重连即可快速验证并定位问题条目。</li><li>家里局域网投屏搜不到客厅电视或 NAS：检查路由设置中是否确实包含绕过局域网地址，并确认分应用代理已把对应的投屏 App 纳入绕过名单；同时留意手机自身是否开启了双频合一或路由器启用了 AP 无线客户端隔离功能。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：分应用盲区与公共热点防泄漏</h2>
+          <p>使用白名单模式时要格外留意一项容易被忽略的隐私细节：虽然你选中的海外 App 确实走了加密隧道，但手机上其余未勾选的应用以及系统底层诊断组件都在直连本地网络。如果某款未勾选的应用本身需要隔离出口，它并不会受到代理保护。</p><p>此外，许多用户习惯在出门时开启手机热点，并在 v2rayNG 中顺手勾选允许局域网连接以供笔记本上网。需要提醒的是，该开关一旦忘记关闭，当你回到公司 Wi-Fi、咖啡厅或酒店公共网络时，任何扫描到你手机局域网 IP 和对应端口的陌生设备都可以借用你的机场节点访问外网，既消耗流量也带来潜在合规与隐私风险。</p><ul><li>使用完局域网共享或热点借用功能后，第一时间关闭允许来自局域网的连接开关。</li><li>尽量不要把身份不明的外部规则集或第三方修改版 geosite.dat 导入日常主力环境，以免恶意规则将正常金融或邮箱流量劫持至未知代理出口。</li><li>修改分应用名单后，若涉及高度敏感的账号切换，建议顺手清理对应 App 的后台进程再重新打开，防止沿用旧长连接。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>把 v2rayNG 的分流用舒服，核心在于发挥“分应用代理 + 核心路由规则”的双层优势：用黑名单绕过或白名单仅代理把敏感国内软件与投屏工具彻底隔离开，再用绕过局域网及大陆地址配合定期更新的 geoip.dat 与 geosite.dat 保障浏览器内外分治，同时谨记自定义规则按自上而下的优先级生效。</p><p>接下来，如果你在亮屏时一切正常，却经常遇到锁屏几分钟就断流、或者某些网页解析异常缓慢，不妨继续阅读下一篇关于 Android 私人 DNS 冲突与国产定制 ROM 后台保活的深度指南。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>v2rayNG 里把微信或外卖软件加进分应用绕过名单后，会影响其他应用吗？</summary>
+              <p class="faq-answer">不会产生副作用。Android VpnService 的包名排除机制是严格按应用 UID 独立隔离的，被绕过的应用只直接走系统默认 Wi-Fi 或蜂窝网卡，完全不经过本地代理隧道，既能减少代理核心处理负担、降低轻微耗电，也避免干扰其他需要走代理的浏览器或海外工具。</p>
+            </details>
+            <details class="faq-item">
+              <summary>更新 geoip.dat 和 geosite.dat 失败，是不是会导致 v2rayNG 完全连不上网？</summary>
+              <p class="faq-answer">只要旧版文件没有被损坏覆盖，单次拉取失败一般不影响现有连接；但如果下载中途中断留下了残缺文件，就可能触发核心启动报错或分流异常。遇到资产更新超时时，可以先连接一个稳定代理节点再重试更新，确认下载完成并校验文件体积正常后再断开重连。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我在白名单模式只勾选了某个海外浏览器，却发现它打开网页提示异常？</summary>
+              <p class="faq-answer">除了浏览器主程序之外，部分应用在解析内容、调用系统内核渲染或完成账号安全验证时，可能会依赖 Android System WebView 或 Google Play 服务等共享组件。如果白名单漏掉了关键依赖，或者当前路由与 DNS 策略未适配，就可能出现局部加载失败。此时可改用黑名单绕过思路做对照测试。</p>
+            </details>
+            <details class="faq-item">
+              <summary>绕过局域网及大陆地址模式下的国内流量，会消耗机场套餐流量吗？</summary>
+              <p class="faq-answer">正常情况下不会消耗。因为命中直连规则（direct）或已被分应用代理排除的请求，都会直接由手机本地宽带或移动数据发往目标服务器，不会绕行机场远端节点，因此既不计入机场账单流量，通常也不会被远端节点速度所拖累。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2rayng/subscription-and-vless-reality/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayNG 订阅分组导入、VLESS Reality 参数核验与真连接测速实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2rayng/private-dns-and-keepalive/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Android 私人 DNS 冲突排查与国产 ROM 后台保活调优指南</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2rayng/">v2rayNG 客户端档案总览</a><a class="related-chip" href="../../../clients/v2rayng/subscription-and-vless-reality/">上一篇：订阅分组导入与 VLESS Reality 校验</a><a class="related-chip" href="../../../clients/v2rayng/private-dns-and-keepalive/">下一篇：Android 私人 DNS 冲突与后台保活调优</a><a class="related-chip" href="../../../clients/android/">Android 客户端选型与专题指南</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2rayng/">← 返回 v2rayNG 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/android/">Android客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayNG 分应用代理、绕过大陆路由规则与资产文件更新实操 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备与双层分流概念理清</a></li><li><a href="#environment">适用环境与黑白名单模式取舍</a></li><li><a href="#steps">详细操作步骤：设置分应用代理与更新路由资产</a></li><li><a href="#example">实际操作示例：编写高优先级自定义直连与屏蔽规则</a></li><li><a href="#config">配置说明：常用局域网、域名策略与端口共享选项</a></li><li><a href="#troubleshooting">常见故障解决：绕过失效、投屏失败与银行弹窗</a></li><li><a href="#security">安全注意事项：分应用盲区与公共热点防泄漏</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

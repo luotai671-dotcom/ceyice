@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>环球梯架构审视：混合专线真实预期与七日测试日志路径｜机场测一测</title>
+  <meta name="description" content="围绕环球梯“内网专线+IEPL”混合标注与8元起步门槛，拆解国内入口交接风险、合理性能预期及可直接套用的七日日志簿验证路径，所有动态指标均标注待实测。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/reviews/huanqiuti/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="环球梯架构审视：混合专线真实预期与七日测试日志路径｜机场测一测">
+  <meta property="og:description" content="围绕环球梯“内网专线+IEPL”混合标注与8元起步门槛，拆解国内入口交接风险、合理性能预期及可直接套用的七日日志簿验证路径，所有动态指标均标注待实测。">
+  <meta property="og:url" content="https://jichangceyice.homes/reviews/huanqiuti/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="环球梯架构审视：混合专线真实预期与七日测试日志路径｜机场测一测">
+  <meta name="twitter:description" content="围绕环球梯“内网专线+IEPL”混合标注与8元起步门槛，拆解国内入口交接风险、合理性能预期及可直接套用的七日日志簿验证路径，所有动态指标均标注待实测。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/reviews/huanqiuti/#webpage","url":"https://jichangceyice.homes/reviews/huanqiuti/","name":"环球梯架构审视：混合专线真实预期与七日测试日志路径｜机场测一测","description":"围绕环球梯“内网专线+IEPL”混合标注与8元起步门槛，拆解国内入口交接风险、合理性能预期及可直接套用的七日日志簿验证路径，所有动态指标均标注待实测。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"机场深度测评","item":"https://jichangceyice.homes/reviews/"},{"@type":"ListItem","position":3,"name":"环球梯独立测评","item":"https://jichangceyice.homes/reviews/huanqiuti/"}]},{"@type":"Article","headline":"环球梯架构审视：混合标注内网专线与IEPL的真实预期与七日测试路径","description":"围绕环球梯“内网专线+IEPL”混合标注与8元起步门槛，拆解国内入口交接风险、合理性能预期及可直接套用的七日日志簿验证路径，所有动态指标均标注待实测。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/reviews/huanqiuti/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果我只有晚上才有空测试，七日日志簿还需要白天记录吗？","acceptedAnswer":{"@type":"Answer","text":"如果条件允许，至少在周末或午休时段补充两到三次平峰样本会更有参照价值。只有把空闲时段和晚高峰数据放在同一张表里对照，才能分清波动是源自本地网络原本就差，还是专门由晚间跨境入口拥塞触发。若确实只能在夜间观测，也应固定大致时段并连续记录多天以降低偶然偏差。"}},{"@type":"Question","name":"测试环球梯时发现个别节点连不上，是否就可以直接判定整体线路不可用？","acceptedAnswer":{"@type":"Answer","text":"不能一概而论。单个节点失联可能是该落地正在临时维护、域名解析尚未刷新或恰好被你所在的运营商局部拦截。比较客观的做法是同时抽查同组多个地区的节点，并尝试切换手机热点交叉验证。只有当大面积节点在多网络环境下持续失联且无公告说明时，才足以指向服务整体稳定性问题。"}},{"@type":"Question","name":"为什么不能直接看单次测速截图来判断“内网专线+IEPL”是真是假？","acceptedAnswer":{"@type":"Answer","text":"单次测速极易受到突发空闲带宽、多线程并发叠加以及测速点就近缓存的影响，既无法暴露高峰期排队拥堵，也看不出真实路由是否经过二层跨境通道。想要辨别混合架构的含金量，需要结合多日高峰期的连续性、跨运营商路由波动规律、长连接保持能力以及计费透明度进行综合核验。"}},{"@type":"Question","name":"试用结束后若觉得不合适，离开前应做好哪些清理工作？","acceptedAnswer":{"@type":"Answer","text":"首先在本地所有客户端中移除该服务的订阅链接与残余配置，并检查系统代理或虚拟网卡是否已恢复默认状态；其次确认账号后台没有勾选自动续费或绑定免密代扣协议；最后若该服务曾共享使用与其他重要网站相同的密码，应立即更改密码以防凭据复用风险。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../reviews/">机场深度测评</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">环球梯独立测评</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header review-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">B 类 · 独立深度测评</span>
+            <span class="badge badge-warn">待多时段独立实测</span>
+            <span>核查日期：2026-12-25</span>
+          </div>
+          <h1>环球梯架构审视：混合标注内网专线与IEPL的真实预期与七日测试路径</h1>
+          <p class="page-lead">面对环球梯8元/月起步且同时标注“内网专线+IEPL”的公开信息，理性评审不应先入为主地贴上高性能或廉价标签，而应把它视作待验证的两段式传输假设。本文从工程观测角度剖析入口互联与跨境交接处可能出现的波动源，并设计一套连续七日的自测记录路径，供用户在投入低成本试单后逐日证伪。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="测评目录（移动端）">
+        <summary>测评提纲（展开 / 收起）</summary>
+        <ol><li><a href="#evidence-scope">评测依据与限制</a></li><li><a href="#expectation-reset">从复合标注出发校准对入门专线方案的预期</a></li><li class="toc-sub"><a href="#why-compound-label-fluctuates">为何叠加术语并不自动等同于零波动体验</a></li><li><a href="#entry-handoff">国内接入对等互联与 IEPL 交接段的风险面</a></li><li class="toc-sub"><a href="#first-hop-isp-variance">跨运营商第一跳带来的时延离散问题</a></li><li class="toc-sub"><a href="#handoff-queue-congestion">转交网关处的队列调度与峰值排队效应</a></li><li><a href="#seven-day-method">七日日志簿实测路径设计与采样节奏</a></li><li class="toc-sub"><a href="#day1-to-day3-baseline">首日至第三日：静态建档与平峰基线采集</a></li><li class="toc-sub"><a href="#day4-to-day7-stress">第四日至第七日：业务压力复现与异常归档</a></li><li><a href="#workload-fitness">不同日常业务在混合入口架构下的承受力观察</a></li><li class="toc-sub"><a href="#session-vs-chunked">长连接会话与分片下载的观察侧重差异</a></li><li><a href="#cost-vs-uncertainty">低价门槛下如何控制验证与切换成本</a></li><li class="toc-sub"><a href="#stop-loss-thresholds">设定明确的止损阈值与备用切换策略</a></li><li><a href="#review-verdict-scope">七日日志记录框架与当前评审结论边界</a></li><li><a href="#pending-tests">待实测项目清单</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <div class="disclosure-banner" role="note">
+      <strong>编辑展示与商业合作披露：</strong>
+      本页品牌顺序为本站固定编辑展示顺序，不代表第三方权威机构排名或已完成独立实测评分。页面中的“前往品牌官网”入口均通过站内 <code>/go/&lt;id&gt;</code> 路由直达对应页面，可能包含商业推广返佣关系；未核实指标均已如实标注待核实。 本页为独立评测与风险分析报告，与品牌档案页内容完全分开；所有未测项目均明确列为待验证。
+    </div>
+
+        <section class="evidence-panel" id="evidence-scope" aria-label="评测依据与限制">
+          <div class="evidence-col">
+            <h3>当前已有客观依据</h3>
+            <ul><li>站内登记的参考起步价为8元/月，处于收录库入门价位段。</li><li>线路字段同时标注“内网专线”与“IEPL”，属于两段式混合描述。</li><li>协议字段登记为VLESS，主流现代开源客户端通常具备基础支持能力。</li></ul>
+          </div>
+          <div class="evidence-col is-pending">
+            <h3>尚待实际测试验证</h3>
+            <ul><li>电信、联通、移动宽带及蜂窝热点下至国内入口段的路由跳数与丢包率。</li><li>连续七日不同时段（平峰、午间、晚高峰、凌晨）的连接稳定性与抖动离散度。</li><li>长连接终端会话、实时语音及大文件分片下载在混合链路下的中断频次。</li><li>真实出口IP归属地、DNS解析路径及是否存在隐性流量倍率消耗。</li></ul>
+          </div>
+          <p class="evidence-limit"><strong>结论限制说明：</strong>在完成多网络、多时段独立采样前，本报告不对环球梯的实际速度、延迟或稳定性输出评分与优劣排名；以下所有判断均属于架构预期与排障实验设计，仅供读者构建个人验收标准。</p>
+        </section>
+
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">测评信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>品牌是什么</dt><dd>本页是针对环球梯的独立架构审视与测试方法报告，与基础档案页分开撰写，聚焦混合专线标注的风险边界与验证流程。</dd></div><div><dt>当前公开资料</dt><dd>当前可核对的输入仅包含8元/月参考起步价、“内网专线+IEPL”复合标注、VLESS协议支持及存在公开优惠码登记。</dd></div><div><dt>重点核查项</dt><dd>核心检视点在于境内接入段对跨运营商用户的第一跳离散度、交接机房晚高峰排队现象，以及七日内表现的重复稳定性。</dd></div><div><dt>判断依据</dt><dd>分析依据源自跨境网络分层传输原理、低预算通道资源分配常识与站内公开基础字段，不包含未公开的实测数据。</dd></div><div><dt>仍未知/待验证</dt><dd>实测往返时延区间、单线程持续吞吐、晚高峰丢包率、出口IP属性、节点掉线频次与平台故障恢复速度全部待实测。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel review-prose">
+          
+        <section class="prose-section" id="expectation-reset">
+          <h2>从复合标注出发校准对入门专线方案的预期</h2>
+          <p>在排障现场，最容易误导新手判断的往往不是慢本身，而是购买前建立的失真预期。看到“内网专线+IEPL”这组词汇再配合八元起步价，不少人会下意识幻想全天任何时段都能保持低抖动、零丢包且秒开各类跨境服务。作为评审方，第一步是把技术名词还原为边界条件：架构描述只说明流量大致打算怎么走，并不承诺每一个终端都能分到充裕的独占余量。</p>
+          
+          
+          
+          <div class="prose-sub" id="why-compound-label-fluctuates">
+            <h3>为何叠加术语并不自动等同于零波动体验</h3>
+            <p>端到端质量取决于最薄弱的环节。即使跨境二层段损耗较低，只要境内接入侧在晚九点打满，或落地出口被并发任务占用，客户端感知依然是停顿或降画质。</p><p>叠加标注还可能掩盖节点投入不均：部分服务仅在热点地区部署优质交接通道，其余冷门地区走普通转发。若只测单个热门节点，容易忽略整体离散程度。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="entry-handoff">
+          <h2>国内接入对等互联与 IEPL 交接段的风险面</h2>
+          <p>为了把模糊的感受转化为可观测的对象，可以把环球梯宣称的路径拆解为“本地到入口”“入口到跨境网关”“境外落地到目标站”三段来逐一设问。其中，前两段的衔接最容易暴露混合架构的真实水准。</p>
+          
+          
+          
+          <div class="prose-sub" id="first-hop-isp-variance">
+            <h3>跨运营商第一跳带来的时延离散问题</h3>
+            <p>假设使用南方某省移动家宽，而服务商主要部署针对北方联通或电信优化的入口，数据包进入内网段前便需跨越省际结算边界。白天或许平稳，进入晚间高峰后抖动与重传概率便会上升。</p><p>判断入口适配度不能只看均值，更要看一小时内连续探测的极差变化。若多数样本平稳却每隔几分钟出现尖峰，问题常出在跨网拥塞或入口限流策略上。</p>
+            
+          </div>
+          <div class="prose-sub" id="handoff-queue-congestion">
+            <h3>转交网关处的队列调度与峰值排队效应</h3>
+            <p>多地区入口流量汇总至同一组 IEPL 网关时，转发性能、连接上限与端口缓冲均会形成约束。入门价位常依赖更高复用率覆盖成本，晚八点至十一点易出现缓冲膨胀，即看似连通但点击迟滞。</p><p>识别排队的一个线索是：在无本地大下载时，观察轻量请求与持续吞吐并行时的变化。若持续下载一启动就拖慢网页请求，往往说明队列缺乏公平调度或接近饱和。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="seven-day-method">
+          <h2>七日日志簿实测路径设计与采样节奏</h2>
+          <p>单次测速截图只能说明那一秒钟的偶然状态，对评估混合专线毫无统计意义。针对环球梯这种八元门槛、待验证项较多的对象，建议把首月投入视作一张观测门票，严格按照连续七日的日志簿节奏积累纵向样本，再决定后续去留。</p>
+          
+          
+          
+          <div class="prose-sub" id="day1-to-day3-baseline">
+            <h3>首日至第三日：静态建档与平峰基线采集</h3>
+            <p>第一天先记录节点分组、倍率标注、客户端内核版本及流量重置日。第二、三天在工作日上午与晚九点各做轻量检查，固定使用相同节点与网络环境，避免切换网络混淆样本。</p><p>前三天仅作常规浏览与文档同步，观察有无无预警断线、订阅超时或 DNS 异常。每次结束核对后台已用流量与本地统计值，排查是否存在隐性倍率偏差。</p>
+            
+          </div>
+          <div class="prose-sub" id="day4-to-day7-stress">
+            <h3>第四日至第七日：业务压力复现与异常归档</h3>
+            <p>后四天逐步贴近真实负载：远程协作关注 SSH 长会话是否因 NAT 超时静默断开；视频与语音用户留意切换画质时是否频繁重连。遇维护波动务必记下时刻、报错与恢复耗时。</p><p>第七日汇总复盘：若仅个别节点偶发异常可优选规避；若多节点连续数晚退化且无公告说明，便已拿到明确的淘汰依据。</p>
+            <ul><li>每天固定时间窗口记录一次，避免只挑凌晨空闲时段制造虚假安心感。</li><li>每次更换客户端版本或系统代理模式时单独注明，保证前后数据可对比。</li><li>遇到断流先切至手机热点复测，排除自家光猫或路由器自身重启导致的误判。</li></ul>
+          </div>
+        </section>
+        <section class="prose-section" id="workload-fitness">
+          <h2>不同日常业务在混合入口架构下的承受力观察</h2>
+          <p>并非所有上网需求都对抖动和断流同等敏感。同样的线路条件，在查阅静态技术文档时也许毫无障碍，换到交互式远控或实时语音场景就可能频繁触发重连提示。因此验收时必须绑定自己的核心业务类型，而不是泛泛追问“好不好用”。</p>
+          
+          
+          
+          <div class="prose-sub" id="session-vs-chunked">
+            <h3>长连接会话与分片下载的观察侧重差异</h3>
+            <p>网页浏览和分片式文件下载天生具备一定的容错缓冲，短暂的路由抖动只需自动重发几个数据包便会被用户忽略。相比之下，开发终端长连接、在线文档协同以及实时音视频通话对连续性要求苛刻得多：哪怕只是几秒钟的入口切换或丢包尖峰，也可能导致会话直接超时踢出。</p><p>如果用户主要依赖后一类高连续性业务，那么在测试环球梯时就应该把“连续挂机掉线次数”与“切换节点后的恢复耗时”排在下载峰值之前。即便单线程吞吐表现尚可，频繁的短暂中断也会严重打断工作心流。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="cost-vs-uncertainty">
+          <h2>低价门槛下如何控制验证与切换成本</h2>
+          <p>八元起步价的优势在于沉没成本可控，但这并不意味着可以放松风险管理。真正的隐性成本往往不是那几块钱账单，而是关键时刻断联耽误工作、以及账号信息反复暴露带来的维护负担。</p>
+          
+          
+          
+          <div class="prose-sub" id="stop-loss-thresholds">
+            <h3>设定明确的止损阈值与备用切换策略</h3>
+            <p>在试单前写下三条底线可避免凑合心理：例如七日内核心时段多次失联、扣流明显偏高却无倍率说明、订阅频繁失效且无公告。触碰任意一条即应停用切换。</p><p>有刚需的使用者更宜把待验证方案放在次要槽位，仅分流非关键流量，切忌在完整观察周期前押注全部工作依赖。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="review-verdict-scope">
+          <h2>七日日志记录框架与当前评审结论边界</h2>
+          <p>基于当前仅掌握公开登记信息的现实，本站对环球梯保持严格的中立待验立场。下表汇总了一套可直接复制使用的精简日志模板，帮助读者以最少精力完成一次客观、可复核的本地核验。若需回顾基础静态参数与缺失资料清单，请对照阅读环球梯品牌档案页面。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">观测阶段</th><th scope="col">重点记录字段</th><th scope="col">判定关注点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>第 1 日（初始化）</td><td>客户端版本、节点分组、初始流量、重置日</td><td>参数是否清晰，账单与页面说明是否一致</td></tr><tr><td>第 2–3 日（平峰）</td><td>白天与夜间轻量探测、DNS 解析归属</td><td>不同运营商第一跳是否平稳，有无异常报错</td></tr><tr><td>第 4–5 日（业务）</td><td>长连接保持状态、下载连续性、实际消耗差值</td><td>是否出现静默断开或未标明的倍率扣减</td></tr><tr><td>第 6–7 日（复盘）</td><td>高峰波动次数、故障公告透明度、备用切换</td><td>综合决定降级备用、续观察或直接停用</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+          <div class="brand-card-actions" style="margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--border-hairline);align-items:center;">
+            <a class="btn btn-outline" href="../../brands/huanqiuti/">对照 环球梯 品牌档案</a>
+            <a class="btn btn-primary" href="../../go/huanqiuti" data-go-id="huanqiuti" rel="nofollow sponsored noopener" target="_blank">前往品牌官网</a>
+            <button type="button" class="btn btn-outline" data-copy-coupon="hq66">复制优惠码：hq66</button>
+          </div>
+        </article>
+
+        <section class="notice-box" id="pending-tests">
+          <strong>待实际测试清单（未完成前不作实测结论）：</strong>
+          <ul style="margin:0.45rem 0 0;padding-left:1.2rem;">
+            <li>三网宽带及移动数据环境下至国内入口节点的连续路由追踪与丢包采样。</li><li>连续七日平峰与晚高峰对比观测，记录连接失败率与响应时延离散区间。</li><li>单线程持续传输与并行小请求干扰实验，检验交接网关是否存在排队膨胀。</li><li>长连接保活时长与 NAT 超时断开测试，评估远程开发及实时语音可用度。</li><li>实际出口 IP 纯净度、DNS 解析泄漏检查与平台流量计费准确性核对。</li>
+          </ul>
+        </section>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>如果我只有晚上才有空测试，七日日志簿还需要白天记录吗？</summary>
+            <p class="faq-answer">如果条件允许，至少在周末或午休时段补充两到三次平峰样本会更有参照价值。只有把空闲时段和晚高峰数据放在同一张表里对照，才能分清波动是源自本地网络原本就差，还是专门由晚间跨境入口拥塞触发。若确实只能在夜间观测，也应固定大致时段并连续记录多天以降低偶然偏差。</p>
+          </details>
+          <details class="faq-item">
+            <summary>测试环球梯时发现个别节点连不上，是否就可以直接判定整体线路不可用？</summary>
+            <p class="faq-answer">不能一概而论。单个节点失联可能是该落地正在临时维护、域名解析尚未刷新或恰好被你所在的运营商局部拦截。比较客观的做法是同时抽查同组多个地区的节点，并尝试切换手机热点交叉验证。只有当大面积节点在多网络环境下持续失联且无公告说明时，才足以指向服务整体稳定性问题。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么不能直接看单次测速截图来判断“内网专线+IEPL”是真是假？</summary>
+            <p class="faq-answer">单次测速极易受到突发空闲带宽、多线程并发叠加以及测速点就近缓存的影响，既无法暴露高峰期排队拥堵，也看不出真实路由是否经过二层跨境通道。想要辨别混合架构的含金量，需要结合多日高峰期的连续性、跨运营商路由波动规律、长连接保持能力以及计费透明度进行综合核验。</p>
+          </details>
+          <details class="faq-item">
+            <summary>试用结束后若觉得不合适，离开前应做好哪些清理工作？</summary>
+            <p class="faq-answer">首先在本地所有客户端中移除该服务的订阅链接与残余配置，并检查系统代理或虚拟网卡是否已恢复默认状态；其次确认账号后台没有勾选自动续费或绑定免密代扣协议；最后若该服务曾共享使用与其他重要网站相同的密码，应立即更改密码以防凭据复用风险。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../brands/huanqiuti/">环球梯品牌客观档案记录</a></li><li><a href="../../articles/reusable-speedtest-recording-template/">可直接复用的测速记录模板</a></li><li><a href="../../articles/keepalive-and-nat-timeout-disconnects/">连接保活与 NAT 超时断线排查</a></li><li><a href="../../articles/decoding-airport-marketing-claims/">解码机场常见营销宣传表述</a></li><li><a href="../../methodology/">评测标准与待实测标签说明</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="测评目录">
+        <p class="page-toc-title">测评提纲</p>
+        <ol><li><a href="#evidence-scope">评测依据与限制</a></li><li><a href="#expectation-reset">从复合标注出发校准对入门专线方案的预期</a></li><li class="toc-sub"><a href="#why-compound-label-fluctuates">为何叠加术语并不自动等同于零波动体验</a></li><li><a href="#entry-handoff">国内接入对等互联与 IEPL 交接段的风险面</a></li><li class="toc-sub"><a href="#first-hop-isp-variance">跨运营商第一跳带来的时延离散问题</a></li><li class="toc-sub"><a href="#handoff-queue-congestion">转交网关处的队列调度与峰值排队效应</a></li><li><a href="#seven-day-method">七日日志簿实测路径设计与采样节奏</a></li><li class="toc-sub"><a href="#day1-to-day3-baseline">首日至第三日：静态建档与平峰基线采集</a></li><li class="toc-sub"><a href="#day4-to-day7-stress">第四日至第七日：业务压力复现与异常归档</a></li><li><a href="#workload-fitness">不同日常业务在混合入口架构下的承受力观察</a></li><li class="toc-sub"><a href="#session-vs-chunked">长连接会话与分片下载的观察侧重差异</a></li><li><a href="#cost-vs-uncertainty">低价门槛下如何控制验证与切换成本</a></li><li class="toc-sub"><a href="#stop-loss-thresholds">设定明确的止损阈值与备用切换策略</a></li><li><a href="#review-verdict-scope">七日日志记录框架与当前评审结论边界</a></li><li><a href="#pending-tests">待实测项目清单</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

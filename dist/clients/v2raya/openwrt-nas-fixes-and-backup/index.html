@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenWrt 与 NAS 部署 v2rayA 排障与备份指南｜firewall4 旁路由实务｜机场测一测</title>
+  <meta name="description" content="针对 OpenWrt 23.05/24.10（fw4）与群晖/飞牛等 NAS 环境的 v2rayA 实战排障，覆盖 kmod-nft-tproxy 核查、旁路由接入、配置备份恢复及密码重置加固。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2raya/openwrt-nas-fixes-and-backup/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="OpenWrt 与 NAS 部署 v2rayA 排障与备份指南｜firewall4 旁路由实务｜机场测一测">
+  <meta property="og:description" content="针对 OpenWrt 23.05/24.10（fw4）与群晖/飞牛等 NAS 环境的 v2rayA 实战排障，覆盖 kmod-nft-tproxy 核查、旁路由接入、配置备份恢复及密码重置加固。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2raya/openwrt-nas-fixes-and-backup/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="OpenWrt 与 NAS 部署 v2rayA 排障与备份指南｜firewall4 旁路由实务｜机场测一测">
+  <meta name="twitter:description" content="针对 OpenWrt 23.05/24.10（fw4）与群晖/飞牛等 NAS 环境的 v2rayA 实战排障，覆盖 kmod-nft-tproxy 核查、旁路由接入、配置备份恢复及密码重置加固。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2raya/openwrt-nas-fixes-and-backup/#webpage","url":"https://jichangceyice.homes/clients/v2raya/openwrt-nas-fixes-and-backup/","name":"OpenWrt 与 NAS 部署 v2rayA 排障与备份指南｜firewall4 旁路由实务｜机场测一测","description":"针对 OpenWrt 23.05/24.10（fw4）与群晖/飞牛等 NAS 环境的 v2rayA 实战排障，覆盖 kmod-nft-tproxy 核查、旁路由接入、配置备份恢复及密码重置加固。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayA","item":"https://jichangceyice.homes/clients/v2raya/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2A5","item":"https://jichangceyice.homes/clients/v2raya/openwrt-nas-fixes-and-backup/"}]},{"@type":"Article","headline":"OpenWrt 与 NAS 运行 v2rayA 实务：旁路由排障、模块缺失应对与备份加固","description":"针对 OpenWrt 23.05/24.10（fw4）与群晖/飞牛等 NAS 环境的 v2rayA 实战排障，覆盖 kmod-nft-tproxy 核查、旁路由接入、配置备份恢复及密码重置加固。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2raya/openwrt-nas-fixes-and-backup/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"把 v2rayA 备份包复制到另一台新 OpenWrt 或 Debian 主机后能直接用吗？","acceptedAnswer":{"@type":"Answer","text":"大多数情况下可以直接平滑恢复订阅、管理员账户、设置偏好与 RoutingA 脚本。只需提前注意两点差异：一是新主机的防火墙后端（iptables 或 nftables）与内核模块状态需正确配置对应环境变量；二是检查新机中 Xray-core 的绝对路径是否一致，避免因 V2RAYA_V2RAY_BIN 路径变动导致核心启动报错。"}},{"@type":"Question","name":"群晖或飞牛 NAS 提示内核缺少 tproxy 模块，是不是就不能用 v2rayA 了？","acceptedAnswer":{"@type":"Answer","text":"并非不能使用，只是不能强行开启依赖 TProxy 的 UDP 透明代理。你依然可以在 NAS 中用常规 Docker bridge 模式运行 v2rayA，把 20170（SOCKS5）与 20172（分流 HTTP）端口开放给同网段的可信容器和设备作为显式代理使用；或者退回兼容性更宽的 TCP redirect，如确有全屋透明代理需求再搭配一台小主机做旁路由。"}},{"@type":"Question","name":"在 OpenWrt 上升级 v2rayA 或固件前，最怕丢掉哪些数据？","acceptedAnswer":{"@type":"Answer","text":"最关键的数据全部集中在配置目录 /etc/v2raya 内，包括你的机场订阅地址、手动添加的单节点、自写的 RoutingA 分流规则以及高级 DNS 上游设定。如果固件开启了升级不保留配置或重置 Overlay，这些信息会被彻底清空，因此强烈建议每次变更或刷机前单独将 /etc/v2raya 打包保存到个人电脑硬盘上。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2raya/">v2rayA</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2A5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayA</span>
+        <span class="mono">CY-CT-V2A5</span>
+        <span>系列第 5 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>OpenWrt 与 NAS 运行 v2rayA 实务：旁路由排障、模块缺失应对与备份加固</h1>
+      <p class="page-lead">针对 OpenWrt 23.05/24.10（firewall4）与家用商用 NAS 环境，梳理闪存空间不足、内核裁剪缺失 TProxy 模块、旁路由网关与 DHCP 分发以及升级丢配置等高频问题，提供完整的 /etc/v2raya 备份迁移、口令重置与公网零暴露加固流程。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="OpenWrt 与 NAS 运行 v2rayA 实务：旁路由排障、模块缺失应对与备份加固 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：认清嵌入式固件与商用 NAS 的硬限制</a></li><li><a href="#environment">适用环境与三类典型家庭宿主定位</a></li><li><a href="#steps">详细操作步骤：旁路由稳态接入与定时冷备份</a></li><li><a href="#example">实际操作示例：配置备份恢复与忘记密码安全重置</a></li><li><a href="#config-notes">配置说明：NAS 容器无 TProxy 模块的替代思路与升级规范</a></li><li><a href="#troubleshooting">常见故障解决：OpenWrt 与 NAS 高频踩坑速查</a></li><li><a href="#security">安全注意事项：NAS 与路由器控制面绝对红线</a></li><li><a href="#summary">总结：构建可长期值守的家庭与工作室网关</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 OpenWrt 软路由与家用 NAS 设备的 v2rayA 长期运维手册，聚焦兼容性排障、备份迁移与安全加固。</dd></div><div><dt>适用前提</dt><dd>OpenWrt 23.05 起全面转向基于 nftables 的 firewall4（fw4），需核查 kmod-nft-tproxy 等模块；v2rayA 持久化配置默认存放于 /etc/v2raya。</dd></div><div><dt>核查重点</dt><dd>确认固件可用 Overlay 闪存空间与内存余量、检查目标内核是否提供 TProxy 模块、排查旁路由与主路由网关/DNS 分发关系，并验证冷备份可恢复性。</dd></div><div><dt>整理依据</dt><dd>依据 OpenWrt firewall4 官方体系特征、常见 ARM/x86 NAS Docker 部署限制及 v2rayA 备份重置命令规范整理。</dd></div><div><dt>限制边界</dt><dd>不同品牌商用 NAS 与第三方精简 OpenWrt 固件裁剪内核模块的程度差异很大，无法保证所有设备均可启用 UDP TProxy。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：认清嵌入式固件与商用 NAS 的硬限制</h2>
+          <p>在标准 x86 物理机 Ubuntu 上运行 v2rayA 往往一路顺畅，但一旦把它搬进 128 MB 闪存的家用硬路由 OpenWrt，或者放进群晖、飞牛等定制内核 NAS 的 Docker 套件里，硬件资源与内核裁剪就会立刻暴露出来。动手部署或升级之前，务必先量体裁衣检查三项指标。</p><p>第一是存储余量：Xray-core 二进制加上 <code>geosite.dat</code> 与 <code>geoip.dat</code> 数据库往往就要吃掉数十兆空间，小闪存硬路由极易因为 Overlay 分区爆满导致配置无法保存；第二是内核模块：很多商用 NAS 的 Linux 内核为了精简与稳定默认并未编译 <code>nft_tproxy</code> 或 <code>xt_TPROXY</code>，盲目照抄标准 Docker 透明代理参数只会反复报错；第三是业务隔离：NAS 上如果跑着重要的家庭照片与办公文档，切忌让激进的旁路由实验直接把整个存储系统卷进断网风险。</p><pre class="code-block"><code># 在 OpenWrt 终端核查闪存余量、内存与 firewall4 TProxy 模块
+df -h /overlay /tmp
+free -m
+opkg list-installed | grep -E &#39;v2raya|xray|kmod-nft-tproxy|kmod-ipt-tproxy&#39;
+
+# 在 NAS Linux SSH 终端核查内核版本与 TProxy 模块可用性
+uname -r
+lsmod | grep -i tproxy || find /lib/modules/$(uname -r) -iname &#39;*tproxy*&#39;</code></pre>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与三类典型家庭宿主定位</h2>
+          <p>本篇建议适用于 OpenWrt 23.05/24.10（<code>firewall4</code> / <code>nftables</code> 架构）主旁路由以及运行 Docker Engine 的常见家用 NAS（如群晖 DSM、飞牛 fnOS 或 Debian 自建 NAS）。根据设备职责不同，推荐采取差异化运行姿态，避免“一台小设备什么都干”拖垮全屋网络。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>设备类型</th><th>推荐运行模式</th><th>主要瓶颈与风险点</th><th>运维优先级建议</th></tr></thead><tbody><tr><td>x86 OpenWrt 软路由</td><td>原生包 + <code>fw4</code>/nftables TProxy</td><td>内存充裕，重点防 <code>dnsmasq</code> 回环</td><td>独立担任旁路由，保留主路由兜底</td></tr><tr><td>小闪存 ARM OpenWrt</td><td>精简规则或仅显式代理</td><td>Overlay 空间与 CPU 算力吃紧</td><td>裁剪多余 Geo 数据，定期清日志</td></tr><tr><td>群晖 / 飞牛等 NAS</td><td>Docker <code>bridge</code> 显式代理（优先）</td><td>定制内核常缺 TProxy 模块</td><td>无模块时勿硬开透明代理，改供 <code>20170/20172</code></td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：旁路由稳态接入与定时冷备份</h2>
+          <p>如果你想用 OpenWrt 软路由给家中电视盒子和笔记本提供无感代理，强烈推荐采用“主路由继续负责拨号与 DHCP，软路由作为同网段旁路由按需接管指定设备”的方式，这样哪怕软路由升级或重启，全屋基础宽带依然不会瘫痪。</p><ol><li>为 OpenWrt 旁路由设置与主路由同网段的静态 LAN IP（例如主路由 <code>192.168.1.1</code>，旁路由 <code>192.168.1.2</code>），关闭旁路由自身的 DHCP 服务以免抢答分配地址。</li><li>在旁路由上安装匹配版本的 <code>v2raya</code> 与 <code>xray-core</code>（若运行透明代理，提前补装 <code>kmod-nft-tproxy</code> 等必要内核包并确认无闪存告警）。</li><li>启动 v2rayA 并导入通用订阅，完成基础分流与防污染 DNS 调试，确认旁路由自身访问国内外站点均稳定流畅。</li><li>仅在需要代理的终端设备（如 Apple TV 或工作电脑）中手动将默认网关与 DNS 服务器填写为 <code>192.168.1.2</code>，验证多日无断流与掉线。</li><li>每次大改规则或准备升级镜像/固件之前，把 <code>/etc/v2raya</code>（或宿主机挂载的持久化目录）完整打包备份到离线位置，防止配置损坏无从恢复。</li><li>建立月度巡检习惯：检查剩余空间、更新过期的 <code>geosite</code>/<code>geoip</code> 文件、确认管理员密码强度与公网零端口映射。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：配置备份恢复与忘记密码安全重置</h2>
+          <p>由于 v2rayA 把订阅源、节点勾选状态、设置参数、管理员口令哈希与自定义 RoutingA 脚本统一保存在配置目录中（默认 <code>/etc/v2raya</code>），无论是升级 Docker 镜像、更换软路由硬件还是误改坏配置，掌握一套标准冷备份与无损重置命令都能让你在几分钟内原地复活。</p><pre class="code-block"><code># 1. 停止服务并打包备份配置目录（Linux / OpenWrt 通用）
+# 若为 Docker 部署，请先把 /etc/v2raya 替换为宿主机实际挂载目录
+BACKUP_FILE=&quot;/root/v2raya-backup-$(date +%F).tar.gz&quot;
+tar -czf &quot;$BACKUP_FILE&quot; -C /etc v2raya
+ls -lh &quot;$BACKUP_FILE&quot;
+
+# 2. 需要回滚恢复时：先停服、解包覆盖、再启动
+# systemctl stop v2raya   （或 OpenWrt: /etc/init.d/v2raya stop）
+tar -xzf &quot;$BACKUP_FILE&quot; -C /etc
+# systemctl start v2raya  （或 OpenWrt: /etc/init.d/v2raya start）
+
+# 3. 忘记 Web 管理密码时：无损重置口令而不丢失订阅与规则
+# 原生部署（先停服务）：
+v2raya --reset-password -c /etc/v2raya
+
+# Docker 部署示例（假设容器名为 v2raya）：
+docker stop v2raya
+docker run --rm -v /opt/v2raya/config:/etc/v2raya v2raya/v2raya:latest --reset-password
+docker start v2raya</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：NAS 容器无 TProxy 模块的替代思路与升级规范</h2>
+          <p>在许多商业 NAS 系统上，当你尝试以 <code>host</code> 模式启动 v2rayA 并切换 <code>tproxy</code> 时，常会遇到防火墙表创建失败或找不到模块的报错。与其冒险刷入非官方内核驱动破坏 NAS 数据可靠性，不如结合实际场景选用更稳妥的替代策略：</p><ul><li>如果只是想让 NAS 上的下载器、媒体刮削器或 Docker 服务走代理：保持 v2rayA 运行在最小权限 <code>bridge</code> 模式下，直接向这些应用填入 <code>http://NAS_IP:20172</code> 或 <code>socks5://NAS_IP:20170</code> 显式代理环境变量即可，稳定度远高于透明代理。</li><li>如果内核确实支持 <code>iptables</code>/<code>nftables</code> 重定向但缺少 <code>TProxy</code>：可以暂且把透明代理实现方式退回 <code>redirect</code> 接管 TCP 网页流量，或把全屋透明代理职责迁往一台轻量 OpenWrt 旁路由主机。</li><li>升级镜像与核心的版本节奏：先查官方 GitHub Release 说明确认是否有环境变量或数据库迁移变更，拉取新镜像重建容器前务必留好上文生成的 <code>.tar.gz</code> 备份；切勿盲目启用无人值守自动更新（例如随意配 Watchtower）自动重启你的网络网关。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：OpenWrt 与 NAS 高频踩坑速查</h2>
+          <p>下面汇总了路由器与存储设备部署中最常出现且最耗费精力的四类典型故障现象与直接处置动作。</p><ul><li>OpenWrt 安装包或更新规则提示 <code>No space left on device</code>：查看 <code>/overlay</code> 使用率，清理多余旧日志（如 <code>/tmp/v2raya.log</code>）、卸载不再使用的插件主题，或把体量较大的 Geo 数据库移往外置挂载盘并做好软链接。</li><li>旁路由接管后微信发图慢、国内网盘或银行 App 异常：优先核对旁路由 <code>dnsmasq</code> 与 v2rayA 的 DNS 转发有没有打架或漏勾大陆白名单；同时留意 OpenWrt 是否在「网络 -&gt; 防火墙 -&gt; 常规设置」中对 <code>LAN</code> 区域错误启用了不对称转发拦截。</li><li>NAS 系统大版本升级后 v2rayA 容器起不来：部分 NAS 升级后会重置自定义 <code>sysctl</code> 参数、卸载手动加载的内核模块或调整 Docker 权限边界；升级完成后先复查 <code>lsmod</code>、<code>ip_forward</code> 和挂载目录权限。</li><li>备份文件恢复到新设备后提示订阅更新异常或核心路径缺失：新老主机安装的底层 <code>xray</code> 路径可能不同（如 <code>/usr/bin/xray</code> 与 <code>/usr/local/bin/xray</code>），登录新机后首先核验 <code>V2RAYA_V2RAY_BIN</code> 环境变量及文件执行权限。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：NAS 与路由器控制面绝对红线</h2>
+          <p>家用 NAS 往往同时存放着个人证件备份与家庭隐私文件，而 OpenWrt 则是全屋流量的第一道门关。给这两类设备部署 v2rayA 时，必须守住如下安全红线：</p><ul><li>严禁在主路由的「端口转发 / 虚拟服务器」规则里把 NAS 或旁路由的 <code>2017</code>、<code>20170</code>、<code>20171</code>、<code>20172</code> 端口映射到公网。</li><li>如果确实需要在外网远程管理家里的 v2rayA，先搭建加密回连通道（如 WireGuard 或 Tailscale），经由虚拟内网 IP 访问控制台。</li><li>备份生成的 <code>v2raya-backup-*.tar.gz</code> 压缩包内含你的订阅地址、节点凭据和管理员密码哈希，应妥善存放在本地加密盘或私密离线介质，切勿直接上传至公开网盘分享或随意发在群聊里。</li><li>切忌为了图省事从不明博客下载来路不明的预装整合包固件，或给容器开启无必要的公网访问映射。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结：构建可长期值守的家庭与工作室网关</h2>
+          <p>在 OpenWrt 与 NAS 上长期稳健运行 v2rayA 的核心心法在于“认清硬件边界、保持职责分离、勤做离线冷备份”。性能充裕的软路由专心担任旁路由透明转发，定制内核的 NAS 优先以最小权限提供显式代理，再配合严格的公网零暴露原则与一键重置/恢复手段，才能真正把这套开源工具变成省心可靠的日常基础设施。</p><p>至此，v2rayA 系列五篇核心教程已经完整覆盖了安装部署、订阅与 RoutingA、nftables 透明代理、DNS 防污染以及路由/NAS 长期运维。如需横向对比无界面 YAML 核心或其他 Linux 方案，可随时返回详情页或 Linux 专题继续浏览。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>把 v2rayA 备份包复制到另一台新 OpenWrt 或 Debian 主机后能直接用吗？</summary>
+              <p class="faq-answer">大多数情况下可以直接平滑恢复订阅、管理员账户、设置偏好与 RoutingA 脚本。只需提前注意两点差异：一是新主机的防火墙后端（iptables 或 nftables）与内核模块状态需正确配置对应环境变量；二是检查新机中 Xray-core 的绝对路径是否一致，避免因 V2RAYA_V2RAY_BIN 路径变动导致核心启动报错。</p>
+            </details>
+            <details class="faq-item">
+              <summary>群晖或飞牛 NAS 提示内核缺少 tproxy 模块，是不是就不能用 v2rayA 了？</summary>
+              <p class="faq-answer">并非不能使用，只是不能强行开启依赖 TProxy 的 UDP 透明代理。你依然可以在 NAS 中用常规 Docker bridge 模式运行 v2rayA，把 20170（SOCKS5）与 20172（分流 HTTP）端口开放给同网段的可信容器和设备作为显式代理使用；或者退回兼容性更宽的 TCP redirect，如确有全屋透明代理需求再搭配一台小主机做旁路由。</p>
+            </details>
+            <details class="faq-item">
+              <summary>在 OpenWrt 上升级 v2rayA 或固件前，最怕丢掉哪些数据？</summary>
+              <p class="faq-answer">最关键的数据全部集中在配置目录 /etc/v2raya 内，包括你的机场订阅地址、手动添加的单节点、自写的 RoutingA 分流规则以及高级 DNS 上游设定。如果固件开启了升级不保留配置或重置 Overlay，这些信息会被彻底清空，因此强烈建议每次变更或刷机前单独将 /etc/v2raya 打包保存到个人电脑硬盘上。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2raya/dns-anti-pollution-and-modes/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayA 防止 DNS 污染与多模式解析配置：端口 53 冲突与死循环排查</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2raya/">返回 v2rayA 详情页</a><a class="related-chip" href="../../../clients/v2raya/dns-anti-pollution-and-modes/">上一篇：DNS 防污染与解析模式</a><a class="related-chip" href="../../../clients/v2raya/linux-docker-install-and-webui/">回到第 1 篇：Linux 与 Docker 部署</a><a class="related-chip" href="../../../clients/mihomo/">对比无界面内核 Mihomo</a><a class="related-chip" href="../../../clients/">查看全部客户端导航</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2raya/">← 返回 v2rayA 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/linux/">Linux客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="OpenWrt 与 NAS 运行 v2rayA 实务：旁路由排障、模块缺失应对与备份加固 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：认清嵌入式固件与商用 NAS 的硬限制</a></li><li><a href="#environment">适用环境与三类典型家庭宿主定位</a></li><li><a href="#steps">详细操作步骤：旁路由稳态接入与定时冷备份</a></li><li><a href="#example">实际操作示例：配置备份恢复与忘记密码安全重置</a></li><li><a href="#config-notes">配置说明：NAS 容器无 TProxy 模块的替代思路与升级规范</a></li><li><a href="#troubleshooting">常见故障解决：OpenWrt 与 NAS 高频踩坑速查</a></li><li><a href="#security">安全注意事项：NAS 与路由器控制面绝对红线</a></li><li><a href="#summary">总结：构建可长期值守的家庭与工作室网关</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

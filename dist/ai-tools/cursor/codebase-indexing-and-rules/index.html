@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursor 代码库索引、忽略清单与 MDC 规则配置｜机场测一测</title>
+  <meta name="description" content="深入解析 Cursor 语义索引切块与同步机制，演示如何用忽略清单严防密钥泄露，并给出多包仓库 .cursor/rules 分层编写规范与维护策略。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/cursor/codebase-indexing-and-rules/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Cursor 代码库索引、忽略清单与 MDC 规则配置｜机场测一测">
+  <meta property="og:description" content="深入解析 Cursor 语义索引切块与同步机制，演示如何用忽略清单严防密钥泄露，并给出多包仓库 .cursor/rules 分层编写规范与维护策略。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/cursor/codebase-indexing-and-rules/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cursor 代码库索引、忽略清单与 MDC 规则配置｜机场测一测">
+  <meta name="twitter:description" content="深入解析 Cursor 语义索引切块与同步机制，演示如何用忽略清单严防密钥泄露，并给出多包仓库 .cursor/rules 分层编写规范与维护策略。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/cursor/codebase-indexing-and-rules/#webpage","url":"https://jichangceyice.homes/ai-tools/cursor/codebase-indexing-and-rules/","name":"Cursor 代码库索引、忽略清单与 MDC 规则配置｜机场测一测","description":"深入解析 Cursor 语义索引切块与同步机制，演示如何用忽略清单严防密钥泄露，并给出多包仓库 .cursor/rules 分层编写规范与维护策略。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"Cursor","item":"https://jichangceyice.homes/ai-tools/cursor/"},{"@type":"ListItem","position":4,"name":"CY-AI-CSR5","item":"https://jichangceyice.homes/ai-tools/cursor/codebase-indexing-and-rules/"}]},{"@type":"Article","headline":"Cursor 代码库索引与分层规则设计：忽略清单护密、MDC 规范与权重调优","description":"深入解析 Cursor 语义索引切块与同步机制，演示如何用忽略清单严防密钥泄露，并给出多包仓库 .cursor/rules 分层编写规范与维护策略。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/cursor/codebase-indexing-and-rules/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果项目里同时存在旧版 .cursorrules 文件和新的 .cursor/rules 目录，该怎么处理？","acceptedAnswer":{"@type":"Answer","text":"不要长期两套并行堆积相互矛盾的要求。建议先通读旧文件，把依然有效的核心禁令按全局与目录作用域拆分迁入新目录下的多份 .mdc 文件；验证新规则触发正常且不含冲突描述后，再通过一次独立提交归档或移除旧的单体文件，避免上下文里同时塞入两遍重复指令。"}},{"@type":"Question","name":"在 .cursorignore 里排除了某个配置文件后，能保证绝对不会出现密钥泄露吗？","acceptedAnswer":{"@type":"Answer","text":"不能把单一忽略文件当作绝对安全保证。忽略规则主要降低索引器与自动检索误读敏感文件的概率，但如果你自己主动把文件内容复制粘贴进聊天窗，或者安装的其他高权限插件直接读取了磁盘，泄露依然会发生。真正的防线是本机不长期存放明文生产密钥，并配合仓库提交前密钥扫描与最小权限令牌。"}},{"@type":"Question","name":"为什么明明在规则文件里写了禁止引入新依赖，模型偶尔还是会写出未安装库的导入语句？","acceptedAnswer":{"@type":"Answer","text":"常见原因有两个：一是规则文件未设为常驻且当前操作文件没有命中对应的路径通配条件，导致规则根本没进入本次会话上下文；二是全局规则塞了过多冗长废话稀释了那条禁令。排查时先确认规则右上角或引用栏是否显示已生效，再把关键禁令精简到靠前位置并在指令里显式强调核对现有依赖清单。"}},{"@type":"Question","name":"代码库索引同步速度异常缓慢，甚至长期停在某百分比，一般从哪里着手排查？","acceptedAnswer":{"@type":"Answer","text":"优先排查是不是漏掉了超大生成目录、本地虚拟环境、构建缓存、压缩打包资源或指向外部巨型目录的软链接循环。对照根目录体积排名前几的子文件夹逐个补进忽略清单，随后清理并触发重新同步。另外若处于不稳定的代理网络环境下，长连接频繁中断也会导致上传同步反复重试，可配合客户端网络诊断核查。"}},{"@type":"Question","name":"一份 .mdc 规则文件写多长最合适，需要把整个开发手册都贴进去吗？","acceptedAnswer":{"@type":"Answer","text":"切忌把几十页的百科式开发手册原样塞进去。长篇大论不仅吞噬可用上下文空间，还会让关键限制淹没在无关背景里。更高效的组织方式是每份规则聚焦单一主题、控制在几十行可核验要求之内，至于详尽的架构背景或长教程，可以存成普通文档按需在特定任务时手动引用挂载。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/cursor/">Cursor</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-CSR5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-CSR5</span>
+            <span class="badge">索引与规则</span>
+            <span>核验日期：2026-12-26</span>
+          </div>
+          <h1>Cursor 代码库索引与分层规则设计：忽略清单护密、MDC 规范与权重调优</h1>
+          <p class="page-lead">让 AI 准确理解一座持续演进的代码仓库，靠的不是每次提问都疯狂复制粘贴，而是给索引器画清安全边界并把隐性约定写成可触发的规则文件。本文拆解语义索引的工作方式、密钥防护忽略清单配置、.mdc 分层规则字段含义以及一个多包 TypeScript 仓库的落地范例。内容核验至 2026-12-26，菜单项变动请对照当前客户端。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#how-semantic-indexing-works">代码库索引到底做了什么：切块、向量化与增量同步</a></li><li><a href="#ignore-files-and-secret-protection">忽略清单双防线：把密钥凭证与高噪产物拦在门外</a></li><li class="toc-sub"><a href="#verify-ignore-behavior">写完忽略清单后如何确认真正生效</a></li><li><a href="#mdc-rules-anatomy">规则文件编写规范：拆解 .cursor/rules 下的分层结构</a></li><li><a href="#monorepo-rules-case">实战演练：为多包 TypeScript 仓库设计三层 MDC 规则</a></li><li><a href="#rule-tuning-and-pitfalls">规则权重调优、失效排查与隐私安全边界</a></li><li><a href="#governance-closing">局限性说明与索引治理小结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>聚焦 Cursor 语义代码索引治理、敏感文件隔离与分层项目规则（.mdc）编写维护的工程实务指南。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026-12-26，Cursor 支持代码库语义索引、自定义忽略清单过滤及 .cursor/rules 目录下的多文件规则管理；具体规则触发 UI 与旧版兼容策略以官方文档为准。</dd></div><div><dt>重点核查项</dt><dd>重点排查密钥与生产导出样本是否已双重排除、构建产物是否污染检索排名、规则文件是否使用明确作用域且精炼无冲突。</dd></div><div><dt>判断依据</dt><dd>结合检索增强生成（RAG）基本原理、仓库安全防泄露清单与中大型多包团队协作经验编写，不含虚构的检索命中率或加速比例。</dd></div><div><dt>待核实/未知项</dt><dd>索引切块窗口大小、服务端向量存储细节与未来规则元数据扩展字段属于官方内部实现或迭代项，不可作为长期固定值依赖。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="how-semantic-indexing-works">
+          <h2>代码库索引到底做了什么：切块、向量化与增量同步</h2>
+          <p>刚接触 Cursor 的工程师常把“开启代码库索引”误解为在本地建了一张普通的字符串倒排表。实际上，它更接近一套语义检索预处理流水线：编辑器扫描允许收录的源码文件，按语法结构或行数窗口把代码切成大小适中的片段，在加密传输后映射为可供相似度计算的向量表示，并将结果关联到本地文件校验哈希上。</p><p>正因依赖哈希增量同步，日常改几个文件时索引器只需更新变动片段，而不需要推翻重来；但当你刚跨分支切换了一次包含数百个文件重命名的大合并，或者发现刚新建的工具函数始终不被语义搜索提及，就应该打开设置里的索引状态栏留意是否仍在排队同步，必要时手动触发重新同步。另外还要认清它的能力短板：语义检索擅长回答“哪处逻辑负责处理退款状态流转”，却不如精确字符搜索适合找“所有拼写完全一致的某个配置键名”——遇到精确查找任务时，搭配全局文本搜索或符号引用定位反而更稳更准。</p>
+          <ul><li>超大单文件（如数万行自动生成的 API 定义或迁移快照）容易被切碎，检索上下文时效果往往很差。</li><li>刚切换分支后给增量同步留出短暂完成时间，避免在索引半旧半新时盲目发起全仓分析。</li><li>删除本地无用历史分支副本与打包残留目录，能够显著减轻无意义的哈希比对开销。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="ignore-files-and-secret-protection">
+          <h2>忽略清单双防线：把密钥凭证与高噪产物拦在门外</h2>
+          <p>保护仓库安全的第一道闸门不是事后翻阅聊天记录，而是在索引扫描和代理读取之前就立好硬围栏。在工程根目录维护 <code>.cursorignore</code> 文件，采用与 <code>.gitignore</code> 相近的匹配语法，用来明确声明哪些文件绝不应进入 AI 检索与自动化上下文范围。</p><p>很多人疑惑“已经写进 <code>.gitignore</code> 了，为什么还要多此一举？”核心原因在于两者的服务对象完全不同：有些文件团队出于历史或部署原因确实必须保留在版本库里，例如加密前的配置模板、老旧测试导出样本、静态压缩依赖包或第三方生成的巨大 JSON 数据表，它们不能从 Git 里抹掉，却完全不该塞进语义向量库凑噪声，更不该在模型做跨文件检索时被顺手抓去当参考。对于明确存放密码、证书或令牌的敏感目录，哪怕已被 <code>.gitignore</code> 忽略，也建议在 <code>.cursorignore</code> 中重复明写一遍，构筑清晰可审计的双保险。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">待拦截资产类型</th><th scope="col">误入索引后的隐患</th><th scope="col">推荐写入规则示例</th><th scope="col">补救或管理动作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>环境变量与私钥凭证</td><td>真实令牌与数据库连接串暴露给对话上下文</td><td><code>.env</code>、<code>.env.*</code>、<code>*.pem</code>、<code>*.key</code>、<code>secrets/</code></td><td>已误传时立刻吊销并轮换全部对应密钥</td></tr><tr><td>脱敏前数据与本地库文件</td><td>触发客户隐私合规风险并塞爆检索窗口</td><td><code>*.sql</code>、<code>*.dump</code>、<code>*.sqlite</code>、<code>fixtures/raw/</code></td><td>仅保留结构精简的脱敏合成测试样例</td></tr><tr><td>编译输出与压缩资源</td><td>误导模型直接修改生成产物而非源头源码</td><td><code>dist/</code>、<code>build/</code>、<code>out/</code>、<code>*.min.js</code>、<code>*.map</code></td><td>生成产物统一由构建命令在验证阶段重算</td></tr><tr><td>依赖包与缓存目录</td><td>淹没自研业务代码排名并大幅拖慢同步</td><td><code>node_modules/</code>、<code>.venv/</code>、<code>vendor/</code>、<code>target/</code></td><td>通过包管理清单与官方文档引用外部库 API</td></tr><tr><td>运行日志与覆盖率报告</td><td>充斥过期报错栈，干扰模型对现行缺陷判断</td><td><code>logs/</code>、<code>*.log</code>、<code>coverage/</code>、<code>tmp/</code></td><td>需要分析报错时按需手动摘取相关几十行片段</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+          <div class="prose-sub" id="verify-ignore-behavior">
+            <h3>写完忽略清单后如何确认真正生效</h3>
+            <p>规则写完不能只靠脑补生效。新建一个不含真实密码的假占位文件放进对应匹配目录下，触发索引刷新后，尝试在对话框内按语义描述寻找该占位内容；同时留意 <code>.cursorignore</code> 中的否定语法与目录末尾斜杠写法，避免误写反向规则把整座敏感文件夹重新放行。此外，部分客户端版本会细分“仅排除出索引”与“禁止代理直接读取”的差异行为，若需严格硬隔离敏感配置，请务必核对当期官方文档对忽略语义的说明。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="mdc-rules-anatomy">
+          <h2>规则文件编写规范：拆解 .cursor/rules 下的分层结构</h2>
+          <p>早期的单文件 <code>.cursorrules</code> 在小玩具项目里确实顺手，可一旦仓库膨胀到包含前后端、脚本工具与数据库迁移多个模块，把几百条要求全堆进一份长文档就会彻底失灵：后端规范占满前端对话的注意力预算，历史补丁和最新架构互相打架，模型开始随机挑几条遵守。</p><p>现行推荐的做法是在项目根目录建立 <code>.cursor/rules/</code> 文件夹，把规则拆解成多份主题单一、篇幅克制的 <code>.mdc</code> 文件。每份文件顶部通常包含元数据区，用 <code>description</code> 说明这份规则管什么，用 <code>globs</code> 指定匹配哪些目录或后缀，用 <code>alwaysApply</code> 决定是否每次对话无条件加载。把“管什么”与“什么时候生效”声明清楚，才能让上下文保持清爽锐利。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">生效方式</th><th scope="col">关键配置特征</th><th scope="col">适合存放的内容</th><th scope="col">常见滥用警示</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>全局常驻</td><td><code>alwaysApply: true</code></td><td>核心安全红线、包管理命令、绝对禁止的危险动作</td><td>写进上千字风格杂谈会稀释真正底线</td></tr><tr><td>按路径自动挂接</td><td>设置 <code>globs</code> 且关闭常驻</td><td>特定框架写法、目录分层边界、数据库迁移约定</td><td>通配符写得过于宽泛会导致误触发</td></tr><tr><td>按描述语义按需选用</td><td>写清 <code>description</code>，无宽泛 glob</td><td>发布脚本指南、性能排查步骤、国际化文案流程</td><td>描述含糊不清会让编辑器很难判断何时挂载</td></tr><tr><td>手动点名调用</td><td>由开发者在对话框中显式引用</td><td>大型季度迁移清单、特殊安全审计模板</td><td>不适合放每次提交都必须遵守的日常底线</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="monorepo-rules-case">
+          <h2>实战演练：为多包 TypeScript 仓库设计三层 MDC 规则</h2>
+          <p>下面以一个包含 <code>apps/web</code>（前端门户）、<code>services/ledger</code>（账务核算）和共享类型包的 TypeScript 多包仓库为例，示范怎么把杂乱的团队评审意见整理成三份互不打架的 <code>.mdc</code> 规则，既精悍又可直接验收。</p><p>第一份是 <code>00-repo-baseline.mdc</code>，设为全局常驻，正文控制在十五行左右：明确包管理器统一指令、严禁未经说明擅自升级锁文件、禁止把密钥或令牌硬编码在任何源码或测试用例里、以及每次完成逻辑修改后必须在终端跑通对应子包的类型检查与测试。第二份是 <code>10-web-ui.mdc</code>，通过 <code>globs: apps/web/<strong>/*.{ts,tsx,css}</code> 局部挂载：要求所有交互图标按钮补齐无障碍标签、禁止绕过设计令牌系统硬写十六进制色值、状态加载与错误态必须共用组件库既有封装。第三份是 <code>20-ledger-safety.mdc</code>，限定 <code>globs: services/ledger/</strong>/*.ts</code>：严禁使用原生浮点运算处理货币金额，统一调用现有精确计算辅助函数；新增变更账本的接口必须要求幂等键并在事务内落库；所有错误抛出必须使用既定账务错误码枚举。这样一来，改前端页面时模型绝不会被账务事务细节分散精力，动账务核心时又会牢牢盯住精度与幂等红线。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="rule-tuning-and-pitfalls">
+          <h2>规则权重调优、失效排查与隐私安全边界</h2>
+          <p>写规则最容易犯的两个毛病，一是把格式化工具干得更好的事反复唠叨（例如“缩进用两个空格、末尾不加分号”），二是写一堆无法检验的空话（例如“请编写优雅、可扩展、高内聚低耦合的现代代码”）。前一种浪费宝贵的注意力额度，后一种模型根本无法落地判断。判断一条规则值不值得写进去的标准很朴素：如果它已经能被 ESLint、Prettier、Biome 或编译器自动抓出来，就删掉规则文字交给确定性工具；留给 <code>.mdc</code> 的应当是工具检查不出来的架构边界、业务禁区与既有工具复用指南。</p><p>同时要牢记一条安全底线：忽略清单与规则文件都属于客户端侧的协作护栏，无法替代服务端密钥管理与代码仓库推送前扫描（secret scanning）。一旦发现某次会话因为忽略规则拼写错误把真实私钥或生产口令发进了对话框，哪怕立刻删光聊天记录并补全 <code>.cursorignore</code>，也无法撤回已经离开本机的字节流，正确动作只有立即在云平台或数据库侧轮换吊销凭证并通知安全负责人评估影响。</p>
+          <ul><li>规则编写优先采用短祈使句，必要时配一个五至十行的“推荐写法 vs 禁止写法”微对照。</li><li>团队评审中如果同一个 AI 误区连续出现两次，就在对应目录规则里增补一条精准禁令。</li><li>每个迭代周期花五分钟剔除已重构废弃的旧接口引用，防止过时规则把新代码带回老坑。</li><li>在本地或持续集成流水线接入密钥正则检测，与 <code>.cursorignore</code> 形成前后双层防护。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="governance-closing">
+          <h2>局限性说明与索引治理小结</h2>
+          <p>需要客观看到，再精致的语义索引和规则体系也不是银弹：当需求跨越未文档化的外部系统约定，或者历史代码本身就存在彼此矛盾的命名习惯时，检索系统会把旧冲突如实呈递到模型眼前。面对高度混乱的遗留模块，先通过人工整理出清晰入口与小范围说明文档，往往比盲目堆砌十份长规则更见效。</p><p>归根到底，维护 <code>.cursorignore</code> 与 <code>.cursor/rules/</code> 就像打理一间工作台的收纳格：把不该碰的危险品锁进柜子，把常用工具按手边分区摆好，既能让每次查询更快命中有价值的资产，也能让新同事和 AI 助手在同一套清晰可查的仓库秩序下协作交付。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>如果项目里同时存在旧版 .cursorrules 文件和新的 .cursor/rules 目录，该怎么处理？</summary>
+            <p class="faq-answer">不要长期两套并行堆积相互矛盾的要求。建议先通读旧文件，把依然有效的核心禁令按全局与目录作用域拆分迁入新目录下的多份 .mdc 文件；验证新规则触发正常且不含冲突描述后，再通过一次独立提交归档或移除旧的单体文件，避免上下文里同时塞入两遍重复指令。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 .cursorignore 里排除了某个配置文件后，能保证绝对不会出现密钥泄露吗？</summary>
+            <p class="faq-answer">不能把单一忽略文件当作绝对安全保证。忽略规则主要降低索引器与自动检索误读敏感文件的概率，但如果你自己主动把文件内容复制粘贴进聊天窗，或者安装的其他高权限插件直接读取了磁盘，泄露依然会发生。真正的防线是本机不长期存放明文生产密钥，并配合仓库提交前密钥扫描与最小权限令牌。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么明明在规则文件里写了禁止引入新依赖，模型偶尔还是会写出未安装库的导入语句？</summary>
+            <p class="faq-answer">常见原因有两个：一是规则文件未设为常驻且当前操作文件没有命中对应的路径通配条件，导致规则根本没进入本次会话上下文；二是全局规则塞了过多冗长废话稀释了那条禁令。排查时先确认规则右上角或引用栏是否显示已生效，再把关键禁令精简到靠前位置并在指令里显式强调核对现有依赖清单。</p>
+          </details>
+          <details class="faq-item">
+            <summary>代码库索引同步速度异常缓慢，甚至长期停在某百分比，一般从哪里着手排查？</summary>
+            <p class="faq-answer">优先排查是不是漏掉了超大生成目录、本地虚拟环境、构建缓存、压缩打包资源或指向外部巨型目录的软链接循环。对照根目录体积排名前几的子文件夹逐个补进忽略清单，随后清理并触发重新同步。另外若处于不稳定的代理网络环境下，长连接频繁中断也会导致上传同步反复重试，可配合客户端网络诊断核查。</p>
+          </details>
+          <details class="faq-item">
+            <summary>一份 .mdc 规则文件写多长最合适，需要把整个开发手册都贴进去吗？</summary>
+            <p class="faq-answer">切忌把几十页的百科式开发手册原样塞进去。长篇大论不仅吞噬可用上下文空间，还会让关键限制淹没在无关背景里。更高效的组织方式是每份规则聚焦单一主题、控制在几十行可核验要求之内，至于详尽的架构背景或长教程，可以存成普通文档按需在特定任务时手动引用挂载。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/cursor/">返回 Cursor 工具专题</a></li><li><a href="../../../ai-tools/cursor/install-and-project-init/">Cursor 安全安装与首个项目初始化</a></li><li><a href="../../../ai-tools/cursor/repo-indexing-and-agent-workflow/">Cursor 仓库索引与 Agent 协作实操</a></li><li><a href="../../../ai-tools/cursor/project-import-refactoring-and-git-rollback/">Cursor 项目导入、跨文件重构与 Git 回滚</a></li><li><a href="../../../ai-tools/coding/layered-ai-coding-tool-selection/">AI 编程工具分层选型参考</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#how-semantic-indexing-works">代码库索引到底做了什么：切块、向量化与增量同步</a></li><li><a href="#ignore-files-and-secret-protection">忽略清单双防线：把密钥凭证与高噪产物拦在门外</a></li><li class="toc-sub"><a href="#verify-ignore-behavior">写完忽略清单后如何确认真正生效</a></li><li><a href="#mdc-rules-anatomy">规则文件编写规范：拆解 .cursor/rules 下的分层结构</a></li><li><a href="#monorepo-rules-case">实战演练：为多包 TypeScript 仓库设计三层 MDC 规则</a></li><li><a href="#rule-tuning-and-pitfalls">规则权重调优、失效排查与隐私安全边界</a></li><li><a href="#governance-closing">局限性说明与索引治理小结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

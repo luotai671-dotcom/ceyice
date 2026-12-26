@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlClash 订阅管理与 JavaScript 覆写脚本教程（main 函数示例）｜机场测一测</title>
+  <meta name="description" content="详解 FlClash 的 YAML 订阅导入逻辑与 JavaScript 覆写脚本写法，提供清洗提示伪节点、插入前置直连规则与策略组调整的实用代码模板。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/flclash/subscription-and-override-rules/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="FlClash 订阅管理与 JavaScript 覆写脚本教程（main 函数示例）｜机场测一测">
+  <meta property="og:description" content="详解 FlClash 的 YAML 订阅导入逻辑与 JavaScript 覆写脚本写法，提供清洗提示伪节点、插入前置直连规则与策略组调整的实用代码模板。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/flclash/subscription-and-override-rules/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FlClash 订阅管理与 JavaScript 覆写脚本教程（main 函数示例）｜机场测一测">
+  <meta name="twitter:description" content="详解 FlClash 的 YAML 订阅导入逻辑与 JavaScript 覆写脚本写法，提供清洗提示伪节点、插入前置直连规则与策略组调整的实用代码模板。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/flclash/subscription-and-override-rules/#webpage","url":"https://jichangceyice.homes/clients/flclash/subscription-and-override-rules/","name":"FlClash 订阅管理与 JavaScript 覆写脚本教程（main 函数示例）｜机场测一测","description":"详解 FlClash 的 YAML 订阅导入逻辑与 JavaScript 覆写脚本写法，提供清洗提示伪节点、插入前置直连规则与策略组调整的实用代码模板。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"FlClash","item":"https://jichangceyice.homes/clients/flclash/"},{"@type":"ListItem","position":4,"name":"CY-CT-FLC2","item":"https://jichangceyice.homes/clients/flclash/subscription-and-override-rules/"}]},{"@type":"Article","headline":"FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化","description":"详解 FlClash 的 YAML 订阅导入逻辑与 JavaScript 覆写脚本写法，提供清洗提示伪节点、插入前置直连规则与策略组调整的实用代码模板。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/flclash/subscription-and-override-rules/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果机场订阅策略组名字经常改动，覆写脚本怎么写才不容易报错？","acceptedAnswer":{"@type":"Answer","text":"可以在脚本里动态读取第一个类型为 select 的代理策略组名称，而不是死板硬编码 PROXY。例如先用 `const mainGroup = groups.find(g => g.type === \"select\")?.name || \"DIRECT\";` 取值，确认拿到了合法组名再拼装进自定义代理规则中。这样即使更换了另一家命名习惯完全不同的机场，脚本也能稳妥兼容不崩盘。"}},{"@type":"Question","name":"FlClash 支持同时给一个订阅绑定多个覆写脚本吗？","acceptedAnswer":{"@type":"Answer","text":"一般建议把针对同一份订阅的规则合并为一个结构清晰的主脚本统一维护，并按“字段兜底 → 节点清洗 → 策略组微调 → 顶部规则注入 → DNS 覆盖”的固定顺序书写。这样可以直观掌控执行先后次序，避免多个分散脚本各自修改 `config.rules` 或 `config.dns` 时出现意料之外的覆盖冲突，排障时也只需检查一个入口文件。"}},{"@type":"Question","name":"为什么我在脚本里改了 DNS 对象，但 FlClash 运行时还是按旧的解析走？","acceptedAnswer":{"@type":"Answer","text":"这种情况常见于全局设置与单订阅覆写互相抢占。请在 FlClash 的「工具」→「进阶配置」→「DNS」里检查是否同时开启了应用层面的强制 DNS 覆写开关，并核查脚本返回的对象中 `config.dns.enable` 是否已显式设为 `true`。排障时可以先暂时关闭应用层全局 DNS 覆盖，只留脚本侧或只留界面侧一种来源，观察日志确认真实生效者后再定稿。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/flclash/">FlClash</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-FLC2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">FlClash</span>
+        <span class="mono">CY-CT-FLC2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化</h1>
+      <p class="page-lead">很多用户在 FlClash 里直接修改下载下来的订阅文件，结果一刷新订阅改动就被清空。本文拆解 FlClash 的配置叠加机制，重点演示如何编写标准的 main(config) JavaScript 覆写脚本，实现自动剔除过期提示节点、前置公司内网与常用直连规则、安全调整策略组，并给出完整的双订阅实操案例。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#why-override-not-edit">使用前准备：为什么不要直接手改远程订阅文件</a></li><li><a href="#suitable-scenarios">适用环境与覆写方式差异对照</a></li><li><a href="#step-by-step-script-setup">详细操作步骤：从导入订阅到绑定覆写脚本</a></li><li><a href="#worked-example-js">实际操作示例：双机场订阅的节点清洗与直连置顶脚本</a></li><li><a href="#config-details-and-order">配置说明：规则优先级、no-resolve 与策略组引用安全</a></li><li><a href="#troubleshooting-override">常见故障解决：脚本不生效与策略组报错定位</a></li><li><a href="#security-remote-script">安全注意事项：警惕不明来源的远程覆写脚本</a></li><li><a href="#summary-override">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>专门讲解 FlClash 订阅生命周期与 JavaScript 动态覆写脚本编排的进阶实操指南。</dd></div><div><dt>适用前提</dt><dd>FlClash 内置 mihomo 核心，优先识别 Clash/mihomo 格式 YAML 订阅，支持在「工具」→「进阶配置」→「脚本」中添加顶层 main(config) 函数并绑定至指定配置卡片覆写。</dd></div><div><dt>核查重点</dt><dd>重点核查脚本入口函数签名是否返回完整 config 对象、剔除节点时是否同步清理策略组引用、自定义直连规则是否通过 unshift 置于顶部优先匹配。</dd></div><div><dt>整理依据</dt><dd>依据 FlClash 公开脚本覆写机制、mihomo 规则自上而下首条命中语义及日常订阅维护经验编写。</dd></div><div><dt>限制边界</dt><dd>不同机场下发的原始策略组命名差异较大，示例脚本里的策略组名称需结合本人订阅文件中的实际名称核对替换。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="why-override-not-edit">
+          <h2>使用前准备：为什么不要直接手改远程订阅文件</h2>
+          <p>刚用上 FlClash 的用户如果想把公司内网域名设为直连，或者觉得某个节点名称太乱想删掉几行公告节点，最直觉的动作往往是打开订阅配置文件直接编辑保存。短期来看确实立刻生效，但只要点击一次「更新订阅」或者等到定时自动刷新时间到达，机场服务器返回的新 YAML 就会毫不留情地把你手改过的文件整个覆盖掉。</p><p>正确的维护姿势是把“外部数据源”和“个人定制层”彻底解耦。机场订阅负责提供最新节点入口、密钥和基础分流规则，而你的个性化修改全部放进独立的覆写（Override）或 JavaScript 脚本（Script）里。每次拉取订阅后，FlClash 会自动把完整配置对象送入脚本函数加工一遍，再交给 mihomo 核心加载运行，既保证了节点实时更新，又让个人规则长期稳如磐石。</p><ul><li>确认机场控制台提供的是标准 Clash 或 mihomo YAML 订阅链接，而非单行 Base64 节点列表。</li><li>提前看一眼自己订阅里的主力代理策略组准确名称（常见如 PROXY、节点选择 或机场品牌自定义名），脚本引用时需完全匹配。</li><li>准备把修改拆分为小型、意图清晰的规则段，避免一次性复制来源不明的上百行网络脚本导致核心启动报错。</li><li>修改覆写脚本前先通过「工具」→「备份与恢复」做一次本地压缩包快照，便于改错后几秒回滚。</li></ul>
+        </section>
+        <section class="prose-section" id="suitable-scenarios">
+          <h2>适用环境与覆写方式差异对照</h2>
+          <p>如果你用过 Clash Verge Rev 或 Clash Party，可能习惯使用 YAML Merge 合并片段来改配置。而在 FlClash 中，动态脚本能力主要围绕 JavaScript 的顶层 <code>main(config)</code> 函数展开：程序会把解析后的整个配置变成 JS 对象传给 <code>main</code>，你用熟悉的数组操作、正则过滤和字段赋值处理完毕后再 <code>return config</code> 即可。这套方式在四端（包括 Android 手机）表现一致，且支持搭配 WebDAV 跨设备复用。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>配置定制需求</th><th>直接手改订阅文件</th><th>FlClash 图形覆写开关</th><th>JavaScript 覆写脚本</th></tr></thead><tbody><tr><td>更新订阅后是否保留</td><td>否，会被新文件覆盖</td><td>是，独立于远程订阅保存</td><td>是，每次更新自动重新执行</td></tr><tr><td>修改基础端口/日志/DNS</td><td>不推荐，容易丢失</td><td>非常适合，勾选即生效</td><td>支持，适合需要条件判断时使用</td></tr><tr><td>前置插入少量直连域名</td><td>不推荐</td><td>部分版本支持规则覆写项</td><td>非常适合，<code>unshift</code> 精准置顶</td></tr><tr><td>批量清洗公告/过期伪节点</td><td>费时且每次都要重删</td><td>无法动态按关键词清洗</td><td>最擅长，<code>filter</code> 联动清理引用</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="step-by-step-script-setup">
+          <h2>详细操作步骤：从导入订阅到绑定覆写脚本</h2>
+          <p>把一套可靠的自定义配置跑起来，只需要按“导入基准订阅 → 编写脚本 → 绑定卡片 → 重载验证”四步完成。每一步都可以直接在 FlClash 界面里闭环操作，不需要安装额外的 Node.js 或外部编辑器。</p><ol><li>打开 FlClash 进入「配置」页面，点击添加并选择从 URL 导入，粘贴机场给出的 Clash/mihomo 订阅链接，完成首次拉取后确认未弹出 YAML 语法错误。</li><li>进入「工具」→「进阶配置」→「脚本」（不同小版本菜单措辞可能微调为扩展/脚本管理），点击新增按钮创建一个本地脚本并起一个辨识度高的名称，例如“日常规则与节点清洗”。</li><li>将包含 <code>function main(config) { ... return config; }</code> 结构的 JavaScript 代码粘贴进去，仔细检查所有括号、逗号与引号闭合无误后点击保存。</li><li>返回「配置」页面，找到目标订阅卡片右侧的更多菜单并进入「覆写」设置，将覆写类型切换至脚本模式并勾选刚刚创建的脚本。</li><li>对订阅卡片执行一次手动更新或重启核心，随后切换至「代理」和连接记录页面检查伪节点是否已被过滤、自定义直连规则是否生效。</li></ol>
+        </section>
+        <section class="prose-section" id="worked-example-js">
+          <h2>实际操作示例：双机场订阅的节点清洗与直连置顶脚本</h2>
+          <p>小周同时保留了一家主力专线机场和一家低价备用机场。主力订阅里混杂了“剩余流量：120 GB”“套餐到期：2027-01”“更新请访问官网”这类提示用假节点，经常干扰自动测速和视觉查找；同时他需要确保公司内网域名 <code>corp.internal</code>、家庭路由器 <code>router.lan</code> 永远走直连，并把某个特定开发文档站强制指派到自己的主力策略组。</p><p>与其每次更新手动翻删，小周在 FlClash 中写入了下面这段实用脚本。脚本第一段安全兜底确保字段存在，第二段按关键词找出全部提示假节点并同步从 <code>proxies</code> 与每个 <code>proxy-groups</code> 中剔除引用，第三段则使用 <code>unshift</code> 把自定义直连与指定分流插到规则数组最顶部，确保不会被订阅末尾的兜底条目拦截。</p><pre class="code-block"><code>function main(config) {
+  // 1. 安全初始化核心数组，避免原订阅缺字段导致报错
+  config.rules = Array.isArray(config.rules) ? config.rules : [];
+  config.proxies = Array.isArray(config.proxies) ? config.proxies : [];
+  const groups = Array.isArray(config[&#39;proxy-groups&#39;]) ? config[&#39;proxy-groups&#39;] : [];
+
+  // 2. 清洗公告与剩余流量提示伪节点，并同步清理策略组引用
+  const noiseKeywords = [&#39;剩余流量&#39;, &#39;到期&#39;, &#39;官网&#39;, &#39;重置&#39;, &#39;建议更新&#39;];
+  const removedNames = new Set(
+    config.proxies
+      .filter((p) =&gt; p &amp;&amp; p.name &amp;&amp; noiseKeywords.some((kw) =&gt; p.name.includes(kw)))
+      .map((p) =&gt; p.name)
+  );
+
+  if (removedNames.size &gt; 0) {
+    config.proxies = config.proxies.filter((p) =&gt; p &amp;&amp; !removedNames.has(p.name));
+    for (const g of groups) {
+      if (Array.isArray(g.proxies)) {
+        g.proxies = g.proxies.filter((name) =&gt; !removedNames.has(name));
+      }
+    }
+  }
+
+  // 3. 在规则顶部插入高优先级自定义分流（将 PROXY 替换为实际策略组名）
+  const topRules = [
+    &#39;DOMAIN-SUFFIX,corp.internal,DIRECT&#39;,
+    &#39;DOMAIN-SUFFIX,router.lan,DIRECT&#39;,
+    &#39;IP-CIDR,192.168.0.0/16,DIRECT,no-resolve&#39;,
+    &#39;DOMAIN-SUFFIX,developer.mozilla.org,PROXY&#39;,
+  ];
+  config.rules.unshift(...topRules);
+
+  return config;
+}</code></pre>
+        </section>
+        <section class="prose-section" id="config-details-and-order">
+          <h2>配置说明：规则优先级、no-resolve 与策略组引用安全</h2>
+          <p>写对脚本的关键不在语法花哨，而在于理解 mihomo 核心的两条铁律：一是规则数组严格按自上而下顺序匹配，第一条命中即刻执行并终止后续扫描；二是策略组（<code>proxy-groups</code>）绝不能引用一个已经被你从 <code>proxies</code> 里删除的节点名称，否则核心在校验阶段就会直接报错拒启。</p><p>这也是为什么示例脚本里同时做了两层动作：先在 <code>removedNames</code> 集合里记录所有被删节点名，再遍历策略组剔除对应引用；而且对于局域网 IP 段规则加上了 <code>no-resolve</code> 参数，避免内核为了匹配一条纯 IP 规则而额外对每个普通域名多发起一次不必要的 DNS 解析，从而拖慢网页首包速度。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>脚本处理细节</th><th>常见错误写法</th><th>正确工程做法</th><th>可能引发的后果</th></tr></thead><tbody><tr><td>插入直连规则</td><td>使用 <code>config.rules.push(...)</code> 追加到末尾</td><td>使用 <code>config.rules.unshift(...)</code> 插到顶部</td><td>末尾规则被订阅自带的 MATCH 兜底提前吞掉</td></tr><tr><td>删除无用节点</td><td>只过滤 <code>config.proxies</code> 数组</td><td>同步从每个 <code>proxy-groups</code> 移除同名项</td><td>内核启动提示 proxy not found 报错中断</td></tr><tr><td>IP 网段规则</td><td>省略 <code>no-resolve</code> 修饰参数</td><td>对内网/直连 CIDR 规则附加 <code>no-resolve</code></td><td>域名请求触发多余 DNS 探测导致卡顿与泄漏</td></tr><tr><td>脚本返回值</td><td>修改完字段忘记写 <code>return config</code></td><td>始终在函数末尾显式返回完整对象</td><td>FlClash 无法取得有效配置对象而启动失败</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting-override">
+          <h2>常见故障解决：脚本不生效与策略组报错定位</h2>
+          <p>脚本写完后若出现订阅加载转圈、核心崩溃或规则看似没生效，按下面四条逐一比对通常都能在一两分钟内找到症结。</p><ul><li>保存脚本后提示无法加载配置：检查是否把一个根本不存在的策略组名写进了自定义规则（例如订阅里叫「节点选择」，你却写了「PROXY」）；如果不确定组名，可以先打开原订阅的 <code>proxy-groups</code> 核对首项名称。</li><li>全部节点被误删导致策略组空置：关键词过滤器写得太宽泛（例如误写了“香港”或“1x”这类常用词），会连同正常节点一并清除；应限定为绝对不会出现在正常线路里的公告词，或加入保护条件确保清理后数组非空。</li><li>规则插进去了但流量没按预期直连：打开 FlClash 的实时连接面板刷新目标网站，核对实际命中记录。如果看到命中了更靠前的规则，说明订阅里已有优先级冲突项；如果根本没有域名记录，检查是不是系统代理排除项或浏览器缓存了旧解析。</li><li>多端同步后另一台设备报错：不同订阅或旧版核心的字段兼容略有差异，若某台设备仅使用单机场且策略组名不同，建议不要把强绑定组名的脚本设为全局通用覆写，而是只绑定到对应的那一份订阅卡片。</li></ul>
+        </section>
+        <section class="prose-section" id="security-remote-script">
+          <h2>安全注意事项：警惕不明来源的远程覆写脚本</h2>
+          <p>FlClash 允许通过远程 URL 导入脚本，这虽然方便了规则共享，但也带来了显著的供应链风险。JavaScript 覆写脚本拥有改写你整份代理配置文件的完整权限——包括把所有敏感银行域名悄悄重定向到陌生中转服务器，或者把你的 DNS 上游篡改至恶意解析端，甚至向配置里塞入未知外部出站节点。</p><p>因此，安全底线十分明确：凡是自己看不懂逻辑的超长混淆脚本，或者网上匿名贴出的“万能神仙分流脚本”，一律不要直接导入主力日常环境；能用几十行明文、可逐行审阅的本地短脚本解决的需求，就绝不盲目订阅别人托管在公网上的黑盒 URL。同样，向公共在线转换网站提交含个人鉴权 Token 的机场订阅地址也是高危动作，尽量在 FlClash 本地完成全部编排。</p>
+        </section>
+        <section class="prose-section" id="summary-override">
+          <h2>总结</h2>
+          <p>掌握 FlClash 的 <code>function main(config)</code> 覆写脚本后，你再也不用担心机场更新订阅冲掉辛苦调好的内网直连规则，也无需每天在一堆广告提示假节点里翻找真正可用的线路。记住“数据源与定制层分离、前置规则用 unshift、删节点必清策略组引用、拒绝来源不明黑盒脚本”这四条准则，你的 FlClash 配置就会既清爽又长久可控。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果机场订阅策略组名字经常改动，覆写脚本怎么写才不容易报错？</summary>
+              <p class="faq-answer">可以在脚本里动态读取第一个类型为 select 的代理策略组名称，而不是死板硬编码 PROXY。例如先用 <code>const mainGroup = groups.find(g =&gt; g.type === &quot;select&quot;)?.name || &quot;DIRECT&quot;;</code> 取值，确认拿到了合法组名再拼装进自定义代理规则中。这样即使更换了另一家命名习惯完全不同的机场，脚本也能稳妥兼容不崩盘。</p>
+            </details>
+            <details class="faq-item">
+              <summary>FlClash 支持同时给一个订阅绑定多个覆写脚本吗？</summary>
+              <p class="faq-answer">一般建议把针对同一份订阅的规则合并为一个结构清晰的主脚本统一维护，并按“字段兜底 → 节点清洗 → 策略组微调 → 顶部规则注入 → DNS 覆盖”的固定顺序书写。这样可以直观掌控执行先后次序，避免多个分散脚本各自修改 <code>config.rules</code> 或 <code>config.dns</code> 时出现意料之外的覆盖冲突，排障时也只需检查一个入口文件。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我在脚本里改了 DNS 对象，但 FlClash 运行时还是按旧的解析走？</summary>
+              <p class="faq-answer">这种情况常见于全局设置与单订阅覆写互相抢占。请在 FlClash 的「工具」→「进阶配置」→「DNS」里检查是否同时开启了应用层面的强制 DNS 覆写开关，并核查脚本返回的对象中 <code>config.dns.enable</code> 是否已显式设为 <code>true</code>。排障时可以先暂时关闭应用层全局 DNS 覆盖，只留脚本侧或只留界面侧一种来源，观察日志确认真实生效者后再定稿。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/flclash/cross-platform-install-setup/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/flclash/tun-and-android-per-app/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">FlClash 桌面 TUN 虚拟网卡与 Android 分应用访问控制：流量接管、快捷磁贴与息屏保活</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/flclash/">FlClash 客户端完整档案</a><a class="related-chip" href="../../../clients/flclash/cross-platform-install-setup/">上一篇：四端下载核验与首次启动</a><a class="related-chip" href="../../../clients/flclash/dns-and-connection-fixes/">下一篇：DNS 解析与连接故障排查</a><a class="related-chip" href="../../../clients/flclash/webdav-sync-and-backup/">WebDAV 同步与配置备份教程</a><a class="related-chip" href="../../../clients/mihomo-party/">Mihomo Party（Clash Party）对比</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/flclash/">← 返回 FlClash 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#why-override-not-edit">使用前准备：为什么不要直接手改远程订阅文件</a></li><li><a href="#suitable-scenarios">适用环境与覆写方式差异对照</a></li><li><a href="#step-by-step-script-setup">详细操作步骤：从导入订阅到绑定覆写脚本</a></li><li><a href="#worked-example-js">实际操作示例：双机场订阅的节点清洗与直连置顶脚本</a></li><li><a href="#config-details-and-order">配置说明：规则优先级、no-resolve 与策略组引用安全</a></li><li><a href="#troubleshooting-override">常见故障解决：脚本不生效与策略组报错定位</a></li><li><a href="#security-remote-script">安全注意事项：警惕不明来源的远程覆写脚本</a></li><li><a href="#summary-override">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

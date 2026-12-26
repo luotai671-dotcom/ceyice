@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surge 策略组进阶与 RULE-SET 分流编排实战｜机场测一测</title>
+  <meta name="description" content="详解 Surge 策略组（select、url-test、fallback、smart）差异，演示 policy-path 正则分组、RULE-SET 与 no-resolve 写法及匹配排查。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/surge/policy-groups-and-rulesets/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Surge 策略组进阶与 RULE-SET 分流编排实战｜机场测一测">
+  <meta property="og:description" content="详解 Surge 策略组（select、url-test、fallback、smart）差异，演示 policy-path 正则分组、RULE-SET 与 no-resolve 写法及匹配排查。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/surge/policy-groups-and-rulesets/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Surge 策略组进阶与 RULE-SET 分流编排实战｜机场测一测">
+  <meta name="twitter:description" content="详解 Surge 策略组（select、url-test、fallback、smart）差异，演示 policy-path 正则分组、RULE-SET 与 no-resolve 写法及匹配排查。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/surge/policy-groups-and-rulesets/#webpage","url":"https://jichangceyice.homes/clients/surge/policy-groups-and-rulesets/","name":"Surge 策略组进阶与 RULE-SET 分流编排实战｜机场测一测","description":"详解 Surge 策略组（select、url-test、fallback、smart）差异，演示 policy-path 正则分组、RULE-SET 与 no-resolve 写法及匹配排查。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Surge","item":"https://jichangceyice.homes/clients/surge/"},{"@type":"ListItem","position":4,"name":"CY-CT-SRG2","item":"https://jichangceyice.homes/clients/surge/policy-groups-and-rulesets/"}]},{"@type":"Article","headline":"Surge 策略组进阶与 RULE-SET 分流编排：从 Smart 组到正则筛选","description":"详解 Surge 策略组（select、url-test、fallback、smart）差异，演示 policy-path 正则分组、RULE-SET 与 no-resolve 写法及匹配排查。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/surge/policy-groups-and-rulesets/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"smart 策略组和传统的 url-test 组到底有什么实质区别？","acceptedAnswer":{"@type":"Answer","text":"传统 url-test 只在每隔固定 interval 秒数时向测试地址发送一次轻量请求，单纯挑出当下响应最快的节点，无法感知实际浏览过程中的突发丢包或连接重试；而 smart 策略组是算法驱动的动态调度器，会持续统计真实连接的握手耗时、往返延迟与失败率，在节点波动时更快切向备选路径，整体体验更平滑。"}},{"@type":"Question","name":"为什么规则里的 IP-CIDR 和 GEOIP 后面总要加上 no-resolve？","acceptedAnswer":{"@type":"Answer","text":"如果一条基于 IP 的规则没有加 no-resolve，当某个纯域名请求依次往下匹配到该行时，Surge 为了判断目标 IP 是否落在对应网段内，就必须强行发起一次本地 DNS 解析。这不仅拖慢网页首包速度，还可能让原本应该交由远端代理解析的海外域名提前暴露给本地网络。加上 no-resolve 后，只有原本就是 IP 连接的请求才会参与匹配。"}},{"@type":"Question","name":"使用 policy-regex-filter 筛节点时，把高倍率节点也选进自动测速组了怎么办？","acceptedAnswer":{"@type":"Answer","text":"可以在正则表达式中结合负向先行断言或把常见高倍率关键词排除，例如在筛选地区词的同时过滤包含“倍率”“x3”“专线专用”等标注的条目。此外，日常也可以直接联系或查阅机场控制台，看看其是否按地区和倍率提供了独立的订阅筛选参数，从源头减少正则维护复杂度。"}},{"@type":"Question","name":"iPhone 上复用包含 PROCESS-NAME 规则的 Mac 配置文件会报错无法启动吗？","acceptedAnswer":{"@type":"Answer","text":"一般不会因此彻底阻断基础代理功能，但由于 iOS 和 iPadOS 沙盒架构限制，网络扩展无法获取发起连接的第三方 App 进程名，这类规则在移动端会被跳过或忽略。如果跨端共用同一配置，建议把桌面端专属进程规则独立拆分进仅在 Mac 启用的 .sgmodule 模块中，让主配置保持跨端干净。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/surge/">Surge</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SRG2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Surge</span>
+        <span class="mono">CY-CT-SRG2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Surge 策略组进阶与 RULE-SET 分流编排：从 Smart 组到正则筛选</h1>
+      <p class="page-lead">深入拆解 Surge 策略调度体系与规则自上而下的匹配顺序，结合跨国办公与流媒体混合场景示例，手把手编写包含外部节点清单正则筛选、Smart 智能策略组及避免本地 DNS 泄漏的完整 IP 分流骨架。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Surge 策略组进阶与 RULE-SET 分流编排：从 Smart 组到正则筛选 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">一、使用前准备：理顺策略解耦思路</a></li><li><a href="#env">二、适用环境与版本差异提醒</a></li><li><a href="#steps">三、详细操作步骤：四步搭建可维护分流骨架</a></li><li><a href="#example">四、实际操作示例：兼顾跨国研发与流媒体的双层配置</a></li><li><a href="#config">五、配置说明：五大策略组类型对比表</a></li><li><a href="#troubleshooting">六、常见故障解决：规则不生效与策略乱跳</a></li><li><a href="#security">七、安全注意事项：远程列表与正则边界</a></li><li><a href="#summary">八、总结与进阶衔接</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>帮助 Surge 用户掌握策略组类型选型、节点自动正则分组与 RULE-SET 高效分流编写的技术实操文章。</dd></div><div><dt>适用前提</dt><dd>官方支持 select、url-test、fallback、load-balance 及算法驱动的 smart 策略组，支持 policy-path、policy-regex-filter 与远程 RULE-SET 规则集。</dd></div><div><dt>核查重点</dt><dd>核查规则自上而下的首条命中顺序、IP 类规则是否附加 no-resolve 防止额外本地解析、自动测速组 interval 与 tolerance 是否合理避免频繁抖动。</dd></div><div><dt>整理依据</dt><dd>依据 Surge 官方使用手册（manual.nssurge.com）策略组与规则引擎规范整理，核验日期 2026-12-26。</dd></div><div><dt>限制边界</dt><dd>Smart 策略组与具体协议筛选效果受当前软件大版本及机场节点命名规则影响，如节点名缺乏统一地区标签则需调整正则匹配词。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>一、使用前准备：理顺策略解耦思路</h2>
+          <p>当机场节点数量超过几十条、日常需求又同时涵盖办公协作、代码仓库、AI 平台和高清流媒体时，靠人肉在一条长列表里反复切换出口很快就会变得抓狂。Surge 之所以在重度用户中口碑稳固，很大程度源于它把“有什么节点”“按什么逻辑挑节点”和“哪些流量走哪一组”拆成了三个彻底独立的段落。</p><p>动手编排前，建议先确认三件事：本机已跑通首份可用配置、手头了解主力机场节点命名规律（例如是否统一包含 HK、JP、SG、US 等地区标识），以及明确哪些国内服务必须绝对直连以免触发异地风控或带宽浪费。</p><ul><li>准备一份可正常访问且已验证可用的远程代理列表链接或现有节点条目，用于配合 policy-path 测试。</li><li>确定需要独立控流的三至四个业务大类，例如日常海外、AI 服务、流媒体与内网直连，避免一上来就拆出十几组增加维护负担。</li><li>明确所选远程 RULE-SET 规则源来自可信且持续更新的公开维护仓库，并在导入前浏览其条目规模以免拖慢移动端内存。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>二、适用环境与版本差异提醒</h2>
+          <p>本教程涉及的绝大多数策略组与规则指令在 Surge Mac、Surge iOS 与 Surge iPadOS 上均保持语法一致，唯独桌面端专属的进程名规则（PROCESS-NAME）无法在移动端网络扩展中生效。若打算通过 iCloud 把同一套配置文件同时给 Mac 和 iPhone 复用，编写进程规则前应留意移动端忽略或语法兼容提示。</p><p>另外，官方推出的 smart 智能策略组属于较新代际的特性，如果你仍停留在多年前的旧版授权维护窗口内，解析时可能会提示策略类型未知。此时只需平稳退回成熟的 url-test 配合 tolerance 参数或 fallback 故障转移组即可获得可靠体验。</p>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>三、详细操作步骤：四步搭建可维护分流骨架</h2>
+          <p>与其复制一份上千行却完全看不懂的第三方超级配置，不如按下面四个步骤亲手搭一套结构清晰、排障一目了然的分流体系。</p><ol><li>划分底层地区子策略组：使用 policy-path 引入节点清单，并结合 policy-regex-filter 正则表达式按香港、日本、新加坡、美国等地区自动收拢节点，以后机场增减单条服务器时无需手动改写策略组列表。</li><li>为不同地区组匹配恰当调度算法：稳定性优先的节点组可选用 smart 组（新版环境）或带 tolerance 容差阈值的 url-test 组；需要主备严格切换的专线加中转场景，则适合用 fallback 组按顺序排定优先级。</li><li>建立业务层选择组：在地区子组之上再建一层 select 手动选择组，例如“AI 工具”“流媒体”“主力出口”，它们的候选成员不是零散单节点，而是刚才定义好的地区子组及 DIRECT，方便日后一键把某类业务整体切到另一个地区。</li><li>按“精确例外 → 业务规则 → 地域直连 → 兜底”排序 [Rule]：把局域网网段、公司私有域名和明确排除项放在最上方，中间接入各业务对应的 RULE-SET，末尾放置含 no-resolve 参数的 GEOIP,CN 与 FINAL 兜底收口。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>四、实际操作示例：兼顾跨国研发与流媒体的双层配置</h2>
+          <p>下面以一位平时既要稳定访问 GitHub、海外文档与 AI 开发接口，又想在晚间顺畅切换日本或新加坡出口看视频的工程师为例，展示一段可直接对照改造的策略组与规则片段（请把示例链接替换为你自己的合法节点源与可信规则集地址）。</p><ul><li>香港与日本组设置了 tolerance=80 毫秒，意味着只有新节点的测速结果比当前胜出节点低超过 80 毫秒时才会切换，避免因轻微延迟波动频繁切断长连接。</li><li>IP-CIDR 与 GEOIP 规则统一加上了 no-resolve 参数，防止在域名尚未确定归属前强行发起本地 DNS 解析造成泄漏或阻塞。</li><li>FINAL 末尾的 dns-failed 标志表示如果某域名在本地解析失败，也会交给主力出口由远端代理尝试解析，降低海外被污染域名误判率。</li></ul><pre class="code-block"><code>[Proxy Group]
+# 业务层：面向场景的手动控制面板
+主力出口 = select, 智能优选, 香港自动, 日本自动, 新加坡自动, DIRECT
+AI开发组 = select, 新加坡自动, 日本自动, 美国自动, 主力出口
+流媒体组 = select, 香港自动, 新加坡自动, 日本自动, 主力出口
+
+# 调度层：基于地区标识的自动子组（若旧版不支持 smart，可改为 url-test 并补充 tolerance=100）
+智能优选 = smart, policy-path=https://example.com/nodes.list, update-interval=86400
+香港自动 = url-test, policy-path=https://example.com/nodes.list, policy-regex-filter=(?i)(HK|香港|Hong Kong), url=http://www.gstatic.com/generate_204, interval=600, tolerance=80
+日本自动 = url-test, policy-path=https://example.com/nodes.list, policy-regex-filter=(?i)(JP|日本|Japan), url=http://www.gstatic.com/generate_204, interval=600, tolerance=80
+新加坡自动 = url-test, policy-path=https://example.com/nodes.list, policy-regex-filter=(?i)(SG|新加坡|Singapore), url=http://www.gstatic.com/generate_204, interval=600, tolerance=80
+美国自动 = fallback, policy-path=https://example.com/nodes.list, policy-regex-filter=(?i)(US|美国|United States), url=http://www.gstatic.com/generate_204, interval=600
+
+[Rule]
+# 1. 局域网与高频精确例外（最先匹配）
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+DOMAIN-SUFFIX,internal.company.example,DIRECT
+# Mac 桌面端若需让特定命令行或工具直连，可按需开启进程规则
+PROCESS-NAME,Tailscale,DIRECT
+
+# 2. 业务专属规则集（示例 URL 需替换为可信规则源）
+RULE-SET,https://example.com/rules/ai-services.list,AI开发组
+RULE-SET,https://example.com/rules/streaming.list,流媒体组
+RULE-SET,https://example.com/rules/reject-basic.list,REJECT
+
+# 3. 境内直连与兜底策略
+RULE-SET,LAN,DIRECT
+DOMAIN-SUFFIX,cn,DIRECT
+GEOIP,CN,DIRECT,no-resolve
+FINAL,主力出口,dns-failed</code></pre>
+        </section>
+        <section class="prose-section" id="config">
+          <h2>五、配置说明：五大策略组类型对比表</h2>
+          <p>选择哪种策略组，本质上是在“连接稳定性”“响应速度”与“人工可控性”之间做取舍。下表汇总了 Surge 官方文档中最常用的五种策略组适用场景。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>策略组类型</th><th>核心选路逻辑</th><th>关键参数</th><th>最适合的场景</th></tr></thead><tbody><tr><td>select</td><td>完全由用户在界面手动点选指定出口</td><td>无测速周期参数</td><td>顶层业务控制面板、固定出口地区需求</td></tr><tr><td>url-test</td><td>定期向测试 URL 发包并选用最低延迟节点</td><td>url、interval、tolerance</td><td>常规地区自动组、对首包延迟敏感场景</td></tr><tr><td>fallback</td><td>严格按列表顺序使用，仅当靠前节点失效时顺延</td><td>url、interval</td><td>主力专线配备用中转、有明确主备偏好</td></tr><tr><td>load-balance</td><td>把不同连接分散到组内多个可用节点上</td><td>url、interval</td><td>多线程下载分担单节点负载（慎用于强登录态站点）</td></tr><tr><td>smart</td><td>算法动态综合握手耗时、往返延迟、丢包与重试</td><td>policy-path 等标准成员定义</td><td>新版 Surge 环境下追求低抖动自适应优选</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>六、常见故障解决：规则不生效与策略乱跳</h2>
+          <p>规则引擎本质上是确定性的顺序匹配器，绝大多数“明明写了规则却没走对”的怪象，只要对照请求记录里的命中条目就能迅速破案。</p><ul><li>某域名明明写了走代理却还是直连：检查它上方是否先命中了更宽泛的 DOMAIN-KEYWORD、某条第三方 RULE-SET 或直连规则，Surge 命中第一条后就会立刻停止向下匹配。</li><li>AI 或银行账号登录频繁掉线或提示环境异常：确认是否把此类强会话黏性服务放进了 load-balance 或 interval 过短且未设 tolerance 的 url-test 组，导致连续请求来自不同出口 IP。</li><li>正则筛选出的地区子组显示为空：打开 policy-path 返回的原始节点列表核对真实备注名称，检查是否使用了全角符号、不同语言写法，或机场改用旗帜图标而未写字母缩写。</li><li>规则集更新缓慢甚至导致启动卡顿：精简冗余的超大规模第三方 RULE-SET，并确认托管该规则集的站点未被当前错误规则循环代理或遭遇网络阻断。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>七、安全注意事项：远程列表与正则边界</h2>
+          <p>无论是外部 RULE-SET 还是 policy-path，本质上都是在周期性拉取外部第三方文本来决定你的流量流向。如果误信来源不明的拼凑清单，不仅可能把本应直连的敏感内网流量导向代理，还可能引入恶意 REJECT 或劫持规则。</p><ul><li>尽量只订阅维护历史清晰、公开托管在可信仓库中的精简规则集，定期打开实际文本抽检关键域名走向。</li><li>不要在公共论坛或社交平台原样张贴包含 policy-path 完整链接的配置片段，该地址往往直接携带你的机场订阅鉴权信息。</li><li>针对公司内网、银行金融及政务类服务，尽量在规则表最顶端以独立直连条目锁定，避免外部规则集更新时误修改行为。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>八、总结与进阶衔接</h2>
+          <p>一套经得起长期使用的 Surge 策略体系，往往不是规则条数最多的那套，而是层次最分明的那套。通过“业务层手动组 + 地区层自动组 + 精确前置例外 + no-resolve 兜底”的四段结构，日常维护工作会从逐条救火变成偶发的地区切换。</p><p>在分流逻辑稳固之后，下一步就需要处理更底层的域名解析与整机接管边界——尤其是为什么开启终端代理、局域网设备访问或外出回连家中电脑时会出现超时，这些都会在下一篇 DNS、增强模式与 Surge Ponte 指南中展开。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>smart 策略组和传统的 url-test 组到底有什么实质区别？</summary>
+              <p class="faq-answer">传统 url-test 只在每隔固定 interval 秒数时向测试地址发送一次轻量请求，单纯挑出当下响应最快的节点，无法感知实际浏览过程中的突发丢包或连接重试；而 smart 策略组是算法驱动的动态调度器，会持续统计真实连接的握手耗时、往返延迟与失败率，在节点波动时更快切向备选路径，整体体验更平滑。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么规则里的 IP-CIDR 和 GEOIP 后面总要加上 no-resolve？</summary>
+              <p class="faq-answer">如果一条基于 IP 的规则没有加 no-resolve，当某个纯域名请求依次往下匹配到该行时，Surge 为了判断目标 IP 是否落在对应网段内，就必须强行发起一次本地 DNS 解析。这不仅拖慢网页首包速度，还可能让原本应该交由远端代理解析的海外域名提前暴露给本地网络。加上 no-resolve 后，只有原本就是 IP 连接的请求才会参与匹配。</p>
+            </details>
+            <details class="faq-item">
+              <summary>使用 policy-regex-filter 筛节点时，把高倍率节点也选进自动测速组了怎么办？</summary>
+              <p class="faq-answer">可以在正则表达式中结合负向先行断言或把常见高倍率关键词排除，例如在筛选地区词的同时过滤包含“倍率”“x3”“专线专用”等标注的条目。此外，日常也可以直接联系或查阅机场控制台，看看其是否按地区和倍率提供了独立的订阅筛选参数，从源头减少正则维护复杂度。</p>
+            </details>
+            <details class="faq-item">
+              <summary>iPhone 上复用包含 PROCESS-NAME 规则的 Mac 配置文件会报错无法启动吗？</summary>
+              <p class="faq-answer">一般不会因此彻底阻断基础代理功能，但由于 iOS 和 iPadOS 沙盒架构限制，网络扩展无法获取发起连接的第三方 App 进程名，这类规则在移动端会被跳过或忽略。如果跨端共用同一配置，建议把桌面端专属进程规则独立拆分进仅在 Mac 启用的 .sgmodule 模块中，让主配置保持跨端干净。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/surge/install-license-and-first-profile/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Surge 安装核验、跨平台授权机制与首份配置文件导入实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/surge/dns-enhanced-mode-and-ponte/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Surge DNS 加密解析、增强模式排除项与 Surge Ponte 跨公网直连实战</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/surge/">返回 Surge 客户端详情页</a><a class="related-chip" href="../../../clients/surge/install-license-and-first-profile/">上一篇：安装授权与首份配置导入</a><a class="related-chip" href="../../../clients/surge/dns-enhanced-mode-and-ponte/">下一篇：DNS、增强模式与 Surge Ponte</a><a class="related-chip" href="../../../clients/loon/">对比同源规则思路的 Loon</a><a class="related-chip" href="../../../clients/">全部客户端教程总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/surge/">← 返回 Surge 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Surge 策略组进阶与 RULE-SET 分流编排：从 Smart 组到正则筛选 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">一、使用前准备：理顺策略解耦思路</a></li><li><a href="#env">二、适用环境与版本差异提醒</a></li><li><a href="#steps">三、详细操作步骤：四步搭建可维护分流骨架</a></li><li><a href="#example">四、实际操作示例：兼顾跨国研发与流媒体的双层配置</a></li><li><a href="#config">五、配置说明：五大策略组类型对比表</a></li><li><a href="#troubleshooting">六、常见故障解决：规则不生效与策略乱跳</a></li><li><a href="#security">七、安全注意事项：远程列表与正则边界</a></li><li><a href="#summary">八、总结与进阶衔接</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayN系统代理与自动配置管理：模式切换、残留修复与PAC说明｜机场测一测</title>
+  <meta name="description" content="全面解析v2rayN三种系统代理模式（自动配置、清除、不改变）、Windows代理例外名单配置、PAC模式演进现状、命令行终端代理联动、异常残留恢复及与TUN模式的取舍。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayn/system-proxy-and-pac/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayN系统代理与自动配置管理：模式切换、残留修复与PAC说明｜机场测一测">
+  <meta property="og:description" content="全面解析v2rayN三种系统代理模式（自动配置、清除、不改变）、Windows代理例外名单配置、PAC模式演进现状、命令行终端代理联动、异常残留恢复及与TUN模式的取舍。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayn/system-proxy-and-pac/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayN系统代理与自动配置管理：模式切换、残留修复与PAC说明｜机场测一测">
+  <meta name="twitter:description" content="全面解析v2rayN三种系统代理模式（自动配置、清除、不改变）、Windows代理例外名单配置、PAC模式演进现状、命令行终端代理联动、异常残留恢复及与TUN模式的取舍。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayn/system-proxy-and-pac/#webpage","url":"https://jichangceyice.homes/clients/v2rayn/system-proxy-and-pac/","name":"v2rayN系统代理与自动配置管理：模式切换、残留修复与PAC说明｜机场测一测","description":"全面解析v2rayN三种系统代理模式（自动配置、清除、不改变）、Windows代理例外名单配置、PAC模式演进现状、命令行终端代理联动、异常残留恢复及与TUN模式的取舍。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayN","item":"https://jichangceyice.homes/clients/v2rayn/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2N5","item":"https://jichangceyice.homes/clients/v2rayn/system-proxy-and-pac/"}]},{"@type":"Article","headline":"v2rayN系统代理与自动配置管理：例外名单、终端变量、PAC演进与TUN协同","description":"全面解析v2rayN三种系统代理模式（自动配置、清除、不改变）、Windows代理例外名单配置、PAC模式演进现状、命令行终端代理联动、异常残留恢复及与TUN模式的取舍。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayn/system-proxy-and-pac/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我在v2rayN开启了系统代理，微信正常但Chrome始终打不开外网？","acceptedAnswer":{"@type":"Answer","text":"最常见的原因是Chrome里安装了其他代理插件（例如之前配置的切换扩展或某些加速插件），扩展的优先级高于Windows系统代理设置，导致Chrome流量根本没送到v2rayN本地端口。可先打开Chrome的无痕窗口或临时停用代理类扩展，同时检查chrome://settings/system确认未弹出“某个扩展正在控制此设置”的提示。"}},{"@type":"Question","name":"v2rayN参数设置里的SOCKS端口和HTTP端口到底该填哪一个给软件用？","acceptedAnswer":{"@type":"Answer","text":"这取决于目标软件支持哪种协议。绝大多数终端工具（如curl、Git、pip、npm）以及Windows系统代理都直接支持HTTP代理端口；若软件支持socks5h（让远端代为解析域名防污染），填SOCKS端口体验更好。另外较新版本v2rayN多提供混合端口能力，具体监听值务必以参数设置里的核心基础设置页面实时显示的数字为准。"}},{"@type":"Question","name":"笔记本每次切换办公室Wi-Fi和家里宽带都要手动清系统代理吗？","acceptedAnswer":{"@type":"Answer","text":"如果v2rayN本身一直在后台正常运转且节点连通，通常不需要每次切网都手动清除系统代理，因为浏览器依然是向本机127.0.0.1发送请求，再由v2rayN通过当前新网络出站。但若办公室Wi-Fi要求登录认证页（Captive Portal）或启用了企业内网认证代理，临时切到“清除系统代理”往往更容易弹出认证窗口。"}},{"@type":"Question","name":"开启TUN模式后还需要同时把系统代理设成自动配置吗？","acceptedAnswer":{"@type":"Answer","text":"一般不需要重复叠加。TUN模式在操作系统IP层借助WinTun虚拟网卡统一接管了几乎所有应用的流量，浏览器流量自然也会进入虚拟网卡并遵循核心路由。把系统代理保持在“清除”或“不改变”状态反而可以避免请求先走一遍本地HTTP代理再套一层转发，排障路径更加单一清晰。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2rayn/">v2rayN</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2N5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayN</span>
+        <span class="mono">CY-CT-V2N5</span>
+        <span>系列第 5 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayN系统代理与自动配置管理：例外名单、终端变量、PAC演进与TUN协同</h1>
+      <p class="page-lead">很多断网事故并非节点宕机，而是系统代理状态失配或退出残留所致。本文厘清v2rayN自动配置系统代理的原理、新版淡化PAC模式的原因与替代方案，演示终端环境变量及浏览器扩展配合技巧，并提供退出断网一键自救清单。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayN系统代理与自动配置管理：例外名单、终端变量、PAC演进与TUN协同 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#sysproxy-prep">使用前准备：认识Windows系统代理监听机制</a></li><li><a href="#sysproxy-modes">适用环境：三种系统代理模式与PAC演进说明</a></li><li><a href="#sysproxy-steps">详细操作步骤：配置自动代理、例外名单与高级参数</a></li><li><a href="#sysproxy-example">实际操作示例：终端命令行临时联动与退出代理恢复</a></li><li><a href="#sysproxy-config">配置说明：浏览器扩展替代旧PAC与局域网共享开关</a></li><li><a href="#sysproxy-fix">常见故障解决：关软件后全网打不开与内网失联</a></li><li><a href="#sysproxy-security">安全注意事项：防范未知PAC脚本与公共Wi-Fi代理风险</a></li><li><a href="#sysproxy-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>帮助Windows用户正确配置v2rayN系统代理、例外名单、终端代理与TUN边界的操作指南。</dd></div><div><dt>适用前提</dt><dd>v2rayN托盘支持清除系统代理、自动配置系统代理与不改变系统代理三种核心状态；较新版本已不再主推静态PAC模式，而是依托核心路由规则与代理例外列表协同工作。</dd></div><div><dt>核查重点</dt><dd>核对本地SOCKS/HTTP监听端口、系统代理开关与绕过列表、浏览器扩展冲突及异常退出后的代理残留清理。</dd></div><div><dt>整理依据</dt><dd>依据Windows WinINET系统代理机制、v2rayN托盘菜单设计与命令行环境变量规范整理。</dd></div><div><dt>限制边界</dt><dd>部分桌面应用、UWP容器软件与网络游戏默认忽略Windows系统代理，须视情况配合TUN或独立代理参数。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="sysproxy-prep">
+          <h2>使用前准备：认识Windows系统代理监听机制</h2>
+          <p>在Windows桌面里，应用程序决定“是否把流量交给代理软件”主要有两条途径：第一条是主动读取系统代理（即WinINET设置，Edge、Chrome等主流浏览器默认遵守）；第二条是忽略系统代理直接发往网卡，这类流量只有靠程序自身的代理参数、终端环境变量，或者通过WinTun创建虚拟网卡（TUN模式）才能接管。</p><p>打开v2rayN前先检查两点：一是进入参数设置核对本地监听端口号（例如常见默认SOCKS端口10808以及混合或HTTP端口），确保没有被其他开发代理、Fiddler、Charles或同类客户端占住；二是观察Windows系统设置里的“网络和Internet-代理”，确认当前没有残存第三方软件写入的“使用设置脚本（PAC）”地址，否则多个入口同时争夺控制权会让浏览器行为飘忽不定。</p><ul><li>确认Chrome或Edge中没有安装处于强制接管状态的旧代理扩展（如遗留的规则插件冲突）。</li><li>记录v2rayN中配置的本地SOCKS与HTTP端口，后续终端或IDE联动需要准确引用。</li><li>区分平时需要代理的是“仅浏览器”，还是“同时包含Git、SSH、包管理器和桌面软件”。</li><li>若在公司办公网使用，提前抄下企业内部域名的豁免清单，方便填入系统代理例外列表。</li></ul>
+        </section>
+        <section class="prose-section" id="sysproxy-modes">
+          <h2>适用环境：三种系统代理模式与PAC演进说明</h2>
+          <p>很多老教程依然在教读者在v2rayN右键菜单里勾选“开启PAC”并手动维护pac.txt。需要客观看待这一变化：在较新版本的v2rayN架构中，旧式静态PAC文件生成与自动模式已经逐步退场，不再是官方主推的工作流。原因很现实——PAC脚本只能在浏览器等少数支持脚本解析的客户端里按URL粗略判断，既无法涵盖TCP/UDP底层协议，也难以跟上现代GeoIP与动态DNS分流需求。</p><p>如今更稳健的做法是用“自动配置系统代理 + 核心侧路由规则 + Windows例外列表”替代旧式PAC。下面对照表清晰列出当前三种系统代理状态与TUN模式的定位差异。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>模式选项</th><th>对Windows系统设置的影响</th><th>适合的使用情境</th></tr></thead><tbody><tr><td>清除系统代理</td><td>关闭Windows手动代理开关，清空指向</td><td>停止上网代理、仅保留本地端口供特定工具调用或退出前清理</td></tr><tr><td>自动配置系统代理</td><td>将系统HTTP/HTTPS代理指向v2rayN本地端口</td><td>日常浏览器上网、遵守系统代理的办公应用（配合核心路由分流）</td></tr><tr><td>不改变系统代理</td><td>v2rayN不读写Windows系统代理开关</td><td>配合ZeroOmega等浏览器扩展、或仅开启TUN模式/终端环境变量时</td></tr><tr><td>TUN 模式（另行开关）</td><td>创建WinTun虚拟网卡在IP层接管全机流量</td><td>命令行、UWP、非代理感知桌面软件需统一分流时（需管理员权限）</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="sysproxy-steps">
+          <h2>详细操作步骤：配置自动代理、例外名单与高级参数</h2>
+          <p>为了避免每次打开内网系统或开发本地调试页面时还要反复切开关，建议一次性把系统代理例外名单和启动行为理顺。</p><ol><li>确认主界面节点已经通过真连接测速，并且底部路由模式处于“绕过大陆”或你的自定义规则集。</li><li>打开“设置-参数设置-系统代理设置”，检查“系统代理例外（绕过列表）”，确保包含 localhost、127.*、10.*、172.16.*–172.31.*、192.168.* 等常用本地和内网网段，必要时补充公司内部顶级后缀（如 *.corp.local）。</li><li>检查“高级系统代理设置”选项：常规情况下保持默认简洁即可，只有确需为不同软件提供精确分流脚本时，才了解系统自带代理脚本接口的作用。</li><li>返回主界面或右键托盘图标，将系统代理切换为“自动配置系统代理”。此时托盘图标颜色会随之变化，表明Windows代理参数已成功写入。</li><li>打开Windows设置中的“网络和Internet-代理”做交叉核验，确认“使用代理服务器”处于开启状态，地址为127.0.0.1且端口与v2rayN本地监听端口完全匹配。</li><li>养成正常退出习惯：关闭软件前尽量点击托盘退出菜单（正常退出时程序会自动尝试清除系统代理），避免直接去任务管理器强制结束进程留下无效端口配置。</li></ol>
+        </section>
+        <section class="prose-section" id="sysproxy-example">
+          <h2>实际操作示例：终端命令行临时联动与退出代理恢复</h2>
+          <p>当你不想为了拉取一次Git仓库或安装一个Python包就申请管理员权限开启整机TUN模式时，最优雅的做法是把v2rayN切到“自动配置系统代理”或“不改变系统代理”，然后在当前PowerShell窗口临时注入环境变量。下面的示例演示如何按实际端口启用、验证并在用完后立即注销环境变量（端口请按本机v2rayN设置修改）。</p><pre class="code-block"><code># 1. 在当前 PowerShell 会话临时设置代理（假设本地混合/HTTP端口为 10808）
+$env:HTTP_PROXY  = &quot;http://127.0.0.1:10808&quot;
+$env:HTTPS_PROXY = &quot;http://127.0.0.1:10808&quot;
+$env:ALL_PROXY   = &quot;socks5h://127.0.0.1:10808&quot;
+
+# 2. 验证终端请求是否经由代理端口出站（观察返回值而非卡死超时）
+curl.exe -I --max-time 8 https://www.example.com
+
+# 3. 检查 Windows 注册表中当前系统代理是否残留（排障只读查询）
+Get-ItemProperty -Path &quot;HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings&quot; |
+  Select-Object ProxyEnable, ProxyServer, AutoConfigURL
+
+# 4. 调试结束后清理当前窗口环境变量
+Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY, Env:ALL_PROXY -ErrorAction SilentlyContinue</code></pre>
+        </section>
+        <section class="prose-section" id="sysproxy-config">
+          <h2>配置说明：浏览器扩展替代旧PAC与局域网共享开关</h2>
+          <p>如果你过去之所以迷恋PAC，是因为希望“只有A浏览器里的几个站点走v2rayN，而B浏览器和微信全部彻底不碰代理”，那么现在的标准组合比静态PAC干净得多：把v2rayN系统代理设为“不改变系统代理”，保持本地端口常开，再在目标浏览器中安装开源可信的代理切换扩展（如ZeroOmega），将情境模式指向本机127.0.0.1和对应SOCKS5/HTTP端口，即可实现标签页级与域名级的按需切换。</p><p>至于设置里的“允许来自局域网的连接”，它会把监听地址从仅限本机回环（127.0.0.1）扩展到所有网卡地址（0.0.0.0）。只在可信的家庭路由器内网里临时给手机或另一台测试机借用时才打开它，用完即刻关回。</p><ul><li>系统代理与TUN不要无脑盲目叠开：当开启TUN模式接管全机IP流量后，通常可以将系统代理保持在“清除”或“不改变”状态，减少重复转发和个别老应用的兼容怪象。</li><li>PAC旧URL清理：若此前使用过其他软件，Windows代理设置的“使用设置脚本”栏位里残留了失效的 AutoConfigURL，务必手动关闭并清空，否则即使关闭了手动代理开关仍可能断网。</li><li>例外列表语法：Windows手动代理绕过列表使用英文分号分隔，不支持正则表达式，通配符写法须简明规范。</li></ul>
+        </section>
+        <section class="prose-section" id="sysproxy-fix">
+          <h2>常见故障解决：关软件后全网打不开与内网失联</h2>
+          <p>系统代理层最经典的故障往往发生得猝不及防，比如笔记本突然断电、系统强制重启更新，或者直接强杀了v2rayN进程，重新开机后连国内搜索引擎都彻底打不开。</p><ul><li>退出v2rayN后所有网页均提示代理服务器拒绝连接：打开Windows“设置-网络和Internet-代理”，将手动代理设置中的“使用代理服务器”拨至关闭并保存；或重新启动v2rayN，在托盘把状态改为“清除系统代理”再正常退出。</li><li>修改系统代理后Edge立即生效但命令行git clone依然超时：这是正常现象，命令行工具通常不读WinINET设置，请按上文示例配置会话环境变量，或给git单独设置代理，或改用管理员权限下的TUN模式。</li><li>公司内网Web系统提示502或无法解析域名：把内网网段及内网域名通配符加入v2rayN的系统代理例外列表，同时确保内网规则在核心路由里被设为direct；涉及企业VPN共存时注意先测试关闭系统代理对比。</li><li>系统代理开关总是每隔几秒自己被关掉：排查电脑上是否安装了其他安全管家、企业终端管控策略（组策略锁死代理）或另一款后台残留的代理软件正在抢写注册表键值。</li></ul>
+        </section>
+        <section class="prose-section" id="sysproxy-security">
+          <h2>安全注意事项：防范未知PAC脚本与公共Wi-Fi代理风险</h2>
+          <p>在搜索旧式PAC解决方案时，切忌直接把网上来历不明的远端HTTPS PAC链接填入Windows“使用设置脚本”框中。恶意的远程PAC脚本不仅能够随时把你的银行和邮箱流量劫持指向攻击者自建的中转服务器，还能借助脚本逻辑探测你在访问哪些内网与工作系统。</p><p>同理，如果本机开启了v2rayN的“允许来自局域网的连接”，Windows防火墙又恰好放行了公用网络入站，你在机场候机厅、酒店或咖啡馆连接公共Wi-Fi时，等于向整个局域网免费开放了一台无密码代理跳板，不仅盗用流量，还可能让你承担他人异常访问的出口风险。</p>
+        </section>
+        <section class="prose-section" id="sysproxy-summary">
+          <h2>总结</h2>
+          <p>梳理清v2rayN的系统代理机制后，日常操作就会少掉大半神秘断网故障：常规桌面浏览用“自动配置系统代理”配合核心路由与例外列表；精细按站控制用“不改变系统代理”加可信浏览器扩展替代过时的静态PAC；命令行与全局软件按需使用环境变量或TUN接管；同时牢记退出清理与注册表只读自查方法。接下来我们将进入维护核心篇——v2rayN核心更新与运行异常排查。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>为什么我在v2rayN开启了系统代理，微信正常但Chrome始终打不开外网？</summary>
+              <p class="faq-answer">最常见的原因是Chrome里安装了其他代理插件（例如之前配置的切换扩展或某些加速插件），扩展的优先级高于Windows系统代理设置，导致Chrome流量根本没送到v2rayN本地端口。可先打开Chrome的无痕窗口或临时停用代理类扩展，同时检查chrome://settings/system确认未弹出“某个扩展正在控制此设置”的提示。</p>
+            </details>
+            <details class="faq-item">
+              <summary>v2rayN参数设置里的SOCKS端口和HTTP端口到底该填哪一个给软件用？</summary>
+              <p class="faq-answer">这取决于目标软件支持哪种协议。绝大多数终端工具（如curl、Git、pip、npm）以及Windows系统代理都直接支持HTTP代理端口；若软件支持socks5h（让远端代为解析域名防污染），填SOCKS端口体验更好。另外较新版本v2rayN多提供混合端口能力，具体监听值务必以参数设置里的核心基础设置页面实时显示的数字为准。</p>
+            </details>
+            <details class="faq-item">
+              <summary>笔记本每次切换办公室Wi-Fi和家里宽带都要手动清系统代理吗？</summary>
+              <p class="faq-answer">如果v2rayN本身一直在后台正常运转且节点连通，通常不需要每次切网都手动清除系统代理，因为浏览器依然是向本机127.0.0.1发送请求，再由v2rayN通过当前新网络出站。但若办公室Wi-Fi要求登录认证页（Captive Portal）或启用了企业内网认证代理，临时切到“清除系统代理”往往更容易弹出认证窗口。</p>
+            </details>
+            <details class="faq-item">
+              <summary>开启TUN模式后还需要同时把系统代理设成自动配置吗？</summary>
+              <p class="faq-answer">一般不需要重复叠加。TUN模式在操作系统IP层借助WinTun虚拟网卡统一接管了几乎所有应用的流量，浏览器流量自然也会进入虚拟网卡并遵循核心路由。把系统代理保持在“清除”或“不改变”状态反而可以避免请求先走一遍本地HTTP代理再套一层转发，排障路径更加单一清晰。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2rayn/routing-rules-and-split/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayN路由规则与分流设置：绕过大陆、自定义域名IP与Geo数据更新实操</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2rayn/core-updates-and-runtime-fixes/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">v2rayN核心更新及运行异常排查：Xray与sing-box升级、杀软误杀与端口冲突修复</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2rayn/">返回 v2rayN 详情页</a><a class="related-chip" href="../../../clients/v2rayn/routing-rules-and-split/">上一篇：路由规则与分流设置</a><a class="related-chip" href="../../../clients/v2rayn/core-updates-and-runtime-fixes/">下一篇：核心更新及运行异常排查</a><a class="related-chip" href="../../../clients/v2rayn/backup-and-version-migration/">配置备份与版本迁移</a><a class="related-chip" href="../../../clients/windows/">Windows 客户端总览</a><a class="related-chip" href="../../../diagnostics/five-layer-disconnect-troubleshooting/">五层断流排障通用指南</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2rayn/">← 返回 v2rayN 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayN系统代理与自动配置管理：例外名单、终端变量、PAC演进与TUN协同 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#sysproxy-prep">使用前准备：认识Windows系统代理监听机制</a></li><li><a href="#sysproxy-modes">适用环境：三种系统代理模式与PAC演进说明</a></li><li><a href="#sysproxy-steps">详细操作步骤：配置自动代理、例外名单与高级参数</a></li><li><a href="#sysproxy-example">实际操作示例：终端命令行临时联动与退出代理恢复</a></li><li><a href="#sysproxy-config">配置说明：浏览器扩展替代旧PAC与局域网共享开关</a></li><li><a href="#sysproxy-fix">常见故障解决：关软件后全网打不开与内网失联</a></li><li><a href="#sysproxy-security">安全注意事项：防范未知PAC脚本与公共Wi-Fi代理风险</a></li><li><a href="#sysproxy-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

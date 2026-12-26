@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JetBrains AI 档案：IDE 语义重构、Junie 代理与积分计费实操｜机场测一测</title>
+  <meta name="description" content="全面解析 JetBrains AI 在 IntelliJ IDEA、PyCharm 等强类型 IDE 中的集成价值，拆解 Mellum 补全、Junie 自主代理、积分套餐层级、BYOK 接入与企业代理设置。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/jetbrains-ai/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="JetBrains AI 档案：IDE 语义重构、Junie 代理与积分计费实操｜机场测一测">
+  <meta property="og:description" content="全面解析 JetBrains AI 在 IntelliJ IDEA、PyCharm 等强类型 IDE 中的集成价值，拆解 Mellum 补全、Junie 自主代理、积分套餐层级、BYOK 接入与企业代理设置。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/jetbrains-ai/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JetBrains AI 档案：IDE 语义重构、Junie 代理与积分计费实操｜机场测一测">
+  <meta name="twitter:description" content="全面解析 JetBrains AI 在 IntelliJ IDEA、PyCharm 等强类型 IDE 中的集成价值，拆解 Mellum 补全、Junie 自主代理、积分套餐层级、BYOK 接入与企业代理设置。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/jetbrains-ai/#webpage","url":"https://jichangceyice.homes/ai-tools/jetbrains-ai/","name":"JetBrains AI 档案：IDE 语义重构、Junie 代理与积分计费实操｜机场测一测","description":"全面解析 JetBrains AI 在 IntelliJ IDEA、PyCharm 等强类型 IDE 中的集成价值，拆解 Mellum 补全、Junie 自主代理、积分套餐层级、BYOK 接入与企业代理设置。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程工具与开发环境","item":"https://jichangceyice.homes/ai-tools/coding/"},{"@type":"ListItem","position":4,"name":"JetBrains AI","item":"https://jichangceyice.homes/ai-tools/jetbrains-ai/"}]},{"@type":"Article","headline":"JetBrains AI：功能解析、使用教程与常见问题","description":"全面解析 JetBrains AI 在 IntelliJ IDEA、PyCharm 等强类型 IDE 中的集成价值，拆解 Mellum 补全、Junie 自主代理、积分套餐层级、BYOK 接入与企业代理设置。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/jetbrains-ai/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"免费社区版 IntelliJ IDEA 或 PyCharm 能否直接开通官方 JetBrains AI Free 套餐？","acceptedAnswer":{"@type":"Answer","text":"通常不能。按照 JetBrains 当前的授权规则，包含 AI Free 在内的官方 AI 订阅档位需要绑定付费商业版 IDE 许可证（例如 IntelliJ IDEA Ultimate、PyCharm Pro 或 All Products Pack）才能激活使用。如果只使用免费社区版，建议通过兼容插件体系接入第三方 AI 扩展或自备 API Key 工具。"}},{"@type":"Question","name":"JetBrains AI 的积分池计费与自研 Mellum 代码补全之间是什么关系？","acceptedAnswer":{"@type":"Answer","text":"JetBrains 将高频轻量代码补全与重型云端大模型推理分开核算：由自家代码补全模型 Mellum 承担的基础补全在订阅方案内不限量可用，用来保障日常敲代码的低延迟体验；而发起复杂聊天、多文件代码生成、调用第三方前沿模型或驱动 Junie 代理执行任务，则会按实际计算量从月度 AI 积分池（1 积分约对应 1 美元等值用量）中扣减。"}},{"@type":"Question","name":"JetBrains IDE 里的 AI Assistant 对话助手和 Junie 编码代理有何区别？","acceptedAnswer":{"@type":"Answer","text":"AI Assistant 偏向即时人机辅助，擅长解释选中代码、解读异常堆栈、起草单测与生成规范提交说明，修改幅度通常由开发者逐段掌控；而 Junie 是更偏自主的多步编程代理，能够自行理解多文件任务目标、制定执行计划、修改相关源文件并运行项目构建或测试命令来校验结果。相应地，Junie 单次任务消耗的云端积分也明显高于常规问答。"}},{"@type":"Question","name":"不想一直购买 JetBrains 官方加购积分，能否改用自己的大模型 API Key？","acceptedAnswer":{"@type":"Answer","text":"可以。JetBrains 已为 AI Assistant 与 Junie 开放了第三方模型供应商与自备 API Key（BYOK）接入途径，用户可在设置界面填入 OpenAI、Anthropic 或 Google 等平台密钥，按源头厂商账单直接结算调用费用。启用前需注意核对各模型对上下文长度、工具调用与隐私保留政策的不同说明。"}},{"@type":"Question","name":"大型 Gradle 或 Maven 工程开启 JetBrains AI 后觉得卡顿该如何调优？","acceptedAnswer":{"@type":"Answer","text":"卡顿往往来自 JVM 堆内存偏小与无关目录被重复索引。建议打开 Help 菜单下的内存设置，根据物理内存把最大堆容量合理上调至 4GB 左右，同时把构建输出目录、前端打包产物和静态快照目录标记为 Excluded。此外，在项目根目录编写 .aiignore 排除巨型测试数据文件，可有效降低每次上下文检索与序列化负担。"}},{"@type":"Question","name":"在公司代码库使用 JetBrains AI 时该如何防止敏感密钥和私有配置被发送给云端？","acceptedAnswer":{"@type":"Answer","text":"第一步是在仓库根目录配置 .aiignore 文件，采用类似 .gitignore 的规则明确屏蔽 .env、证书私钥、数据库连接配置与客户样本导出文件；第二步是在 IDE 的 Data Sharing 设置里核对遥测与数据收集选项。对于采用组织许可证的企业团队，管理员还可在管理后台统一禁用高风险仓库或限制外部云端模型开关。"}},{"@type":"Question","name":"为什么终端里能连上海外接口但 JetBrains AI Assistant 一直提示连接失败？","acceptedAnswer":{"@type":"Answer","text":"因为 JetBrains IDE 运行在 JVM 之上，并不会无条件继承操作系统终端里的 HTTP_PROXY 或 HTTPS_PROXY 变量。需要在 IDE 内部进入 Settings 下的 System Settings 与 HTTP Proxy 页面单独配置手动代理地址，并在 No proxy for 栏补齐公司内网 Git、Maven/PyPI 私服及 localhost，最后点击连接测试确认官方接口可达。"}},{"@type":"Question","name":"同时使用 IntelliJ IDEA、PyCharm 和 WebStorm 需要购买三份 JetBrains AI 订阅吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。JetBrains AI 订阅（或 All Products Pack 附带的对应额度）绑定的是你的 JetBrains 个人或组织账号，而非某一个孤立的 IDE 安装包。只要在同一账号下登录多款受支持的专业版 IDE，就可以共享同一个月度 AI 积分池与基础权益，但各款 IDE 内部的独立代理设置与 .aiignore 文件仍需各自检查。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/coding/">AI编程工具与开发环境</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">JetBrains AI</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI编程工具与开发环境</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>JetBrains AI：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">面向强类型语言与企业级大型工程的深度集成 AI 套件：以无损 AST 重构、可靠单元测试联动与清晰的积分/BYOK 双轨预算为核心护城河。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="JetBrains AI 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>JetBrains 为 IntelliJ IDEA、PyCharm、WebStorm、GoLand、Rider 等自家桌面 IDE 打造的原生 AI 助手、补全引擎与 Junie 代理服务。</dd></div><div><dt>公开核验事实</dt><dd>核对截至 2026-12-26：个人方案划分为 AI Free、AI Pro（月付约 10 美元起）与 AI Ultimate（月付约 30 美元起）等积分制层级；Junie 与第三方大模型调用消耗云端积分，亦允许接入自备 API Key。</dd></div><div><dt>重点核查项</dt><dd>核对现有 IDE 许可证是否满足 AI 激活门槛（如 AI Free 通常需绑定付费商业版 IDE 而非独立免费社区版），评估月度积分与重度代理任务的消耗速率。</dd></div><div><dt>整理依据</dt><dd>依据 JetBrains 官方网站定价说明、IDE AI Assistant 集成机制与 Junie 产品资料整理，不含未核实的第三方跑分榜单。</dd></div><div><dt>待确认与边界</dt><dd>不同国家/地区税务、教育/开源免费授权细则以及各档位月度赠送积分的具体数值可能随官方季度调整变化，购买前务必在官方账单页逐项确认。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>JetBrains AI</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/coding/">AI编程工具与开发环境</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://www.jetbrains.com/ai/" target="_blank" rel="noopener noreferrer nofollow">https://www.jetbrains.com/ai/</a></dd></div>
+          <div><dt>支持平台</dt><dd>Windows（JetBrains IDE）、macOS（JetBrains IDE）、Linux（JetBrains IDE）</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>面向强类型语言与企业级大型工程的深度集成 AI 套件：以无损 AST 重构、可靠单元测试联动与清晰的积分/BYOK 双轨预算为核心护城河。</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>与 JetBrains 全系专业 IDE 原生融合，对话与补全可直接读取 PSI 语法树、类型推导及项目级引用关系；内置针对代码补全优化的自研 Mellum 模型，结合按额度核算的 AI 积分池管理高阶云端模型与多步任务消耗；配套自主编程代理 Junie，可理解多文件上下文、制定任务步骤并自动触发构建与测试验证；提供 AI Free（需付费专业版 IDE 激活）、AI Pro、AI Ultimate 以及随 All Products Pack 附带的灵活档位，并支持按需加购积分与 BYOK；原生支持在版本控制、异常堆栈、数据库控制台与 HTTP Client 中一键发起解释、修复与提交信息生成</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>Java/Kotlin、Python、Go、C#/.NET 与 PHP 等后端核心工程师，维护大型企业级单体仓库的架构师，以及已有 JetBrains 订阅的研发团队。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>大型存量 Spring Boot 或 Django 服务渐进改造、深层泛型与接口引用分析、复杂异常堆栈诊断、基于现有测试框架的边界单测补齐以及提交记录标准化。</dd></div>
+        </dl>
+        <p>在众多轻量编辑器纷纷围绕聊天窗口重构界面的背景下，JetBrains AI 走了一条更加克制却扎实的路线：它不试图抛弃数十年积累的程序结构索引（PSI）和确定性重构工具链，而是把 AI 能力无缝塞进 IntelliJ IDEA、PyCharm、WebStorm 等早已在企业后端占据主导地位的重型工作台里。对每天面对上千个 Java 类、复杂依赖注入或跨模块 Go 接口的工程师而言，这种“语义检查兜底 + 模型辅助起草”的协同，往往比盲目让纯文本代理全盘重写安全得多。</p><p>计费与生态设计上，JetBrains 也逐步演进到更精细的积分制与开放接入并存形态：高频的轻量补全由自家优化的 Mellum 支撑，而调用前沿云端大模型以及运行多步编程代理 Junie 则统一折算为月度 AI 积分（Credits），并允许额度耗尽后按需加购或改用自备 API Key（BYOK）。这让团队既能享受开箱即用的一站式授权，也避免在轻度对话场景下背负虚高的固定月费。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>编译器级 PSI 上下文与确定性重构互补</h3>
+                      <p>JetBrains IDE 最核心的资产是能在本地精确解析每一处类继承、注解扫描、泛型边界与调用链。AI Assistant 在解释代码、生成重构方案或修补编译错误时，不是靠模糊的正则切块去猜变量含义，而是能够直接借力 IDE 的静态诊断结果与符号导航。实际工程里，最佳实践是让 AI 负责生成迁移草图与边缘用例，再把重命名、抽方法、移动包等高风险操作交回确定性的 IDE 重构引擎执行，做到零遗漏引用。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>积分池计费层级与 Junie 自主代理分工</h3>
+                      <p>按 JetBrains 公开的积分模型，大约 1 积分对应约 1 美元等值的云端模型计算额度。日常轻量行内补全借助 Mellum 保持顺畅响应，不挤压重型任务预算；而涉及多文件改动、阅读项目结构、运行 Gradle/pytest 并依据结果自我修正的 Junie 代理任务，会集中消耗月度云端积分。对于偶尔让 AI 跑复杂任务的用户，AI Pro 档位搭配按需加购往往足够；若每天重度依赖多步代理重构，则需重点评估 AI Ultimate 或 BYOK 路线。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>全流程嵌入式入口而非孤立聊天侧栏</h3>
+                      <p>除了右侧的常规对话面板，JetBrains 把 AI 动作拆散在开发者目光停留最多的地方：Git 提交框内一键生成规范 Commit Message、控制台红色异常堆栈旁直接点击解释根因、SQL 控制台辅助编写与优化查询语句、以及行内高亮选中片段发起原地修改预览。由于全部修改都经过内置的左右分栏差异对比视图，开发者可以逐块接受或丢弃，不必在剪贴板与外部网页之间频繁切换。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>企业合规边界与 BYOK/第三方模型弹性</h3>
+                      <p>面对注重代码主权与审计的金融、政企研发团队，JetBrains 在后台提供了清晰的组织级开关，允许管理员统一控制哪些成员可使用云端 AI、指定排除敏感仓库目录，或直接屏蔽向云端发送上下文片段。同时，支持接入 OpenAI、Anthropic 等自备 API Key 或适配协议的本地/私有端点，帮助企业在保留统一 IDE 工具体验的前提下满足各自的内网安全红线。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>高效使用 JetBrains AI 的关键在于“区分任务权重”：能用 Alt+Enter 快速修复、Optimize Imports 或 Rename 解决的问题绝不浪费积分去问大模型；遇到跨服务接口变更或陌生框架报错时，才选中关键类与堆栈发给 AI Assistant，并优先利用 .aiignore 排除生成的构建产物、测试夹具大文件和敏感配置文件。跑 Junie 之前务必把任务拆小为“单个明确测试可通过”的单元，并在独立 Git 分支上执行。</p>
+        <h3>实际应用场景</h3><p>典型场景是在大型 Spring Boot 或 PyCharm 数据服务中补齐遗留核心模块的单元测试覆盖。开发者可先借助 IDE 的调用层次视图定位高风险分支，再让 AI Assistant 依据现有 JUnit/Mockito 或 pytest 风格自动生成正常路径、空值边界与异常抛出测试用例；最后直接利用内置覆盖率运行器验证绿色通过率，整个闭环从头到尾不离开同一个窗口。</p>
+        <h3>功能限制与边界</h3><p>JetBrains 全家桶本身体积庞大、初次建立大型工程索引时 CPU 与内存开销较高，再叠加多步代理与后台模型交互后，对低配轻薄本不太友好。同时，其 AI 服务与自家商业许可证深度绑定——仅使用免费社区版 IDE 时，通常无法直接启用部分官方 AI 档位（如 AI Free 要求绑定付费版 IDE）。此外，重度运行 Junie 消耗积分的速度明显高于普通补全，不加节制地丢入庞大仓库任务很容易在月中耗尽配额。</p>
+        <h3>与同类工具的区别</h3><p>与 VS Code 及其衍生编辑器相比，JetBrains AI 胜在无需自己拼凑五六个插件就能拥有顶级的强类型语言理解、数据库工具与调试器闭环，但插件生态轻巧度与第三方前沿开源 Agent 尝鲜速度稍逊一筹。与 Claude Code 或 Aider 等纯终端工具相比，它保留了直观的 GUI 差异审查与图形化断点联动，但在纯 SSH 无桌面服务器上还是命令行智能体更顺手。</p>
+        <h3>适合哪些用户</h3><p>适合主力编写 Java、Kotlin、Python、Go、C# 等中大型企业工程、已习惯 JetBrains 快捷键与重构体系，并且希望在可靠静态检查护航下引入 AI 助手与受控积分预算的专业开发者。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>以下步骤以 IntelliJ IDEA 或 PyCharm 为例，说明如何在确保许可证、内存、隐私排除与代理设置全部理顺后，稳定启用 JetBrains AI 与 Junie 工作流。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>核查 IDE 版本授权与激活对应 AI 档位</h3>
+                      <p>在 Help → Register 中确认当前使用的是付费版 IDE 或 All Products Pack，还是独立免费社区版。随后在 Settings → Tools → AI Assistant 中登录 JetBrains 账号，根据日常使用强度确认是否开启 AI Free、AI Pro、AI Ultimate，或在第三方提供商处配置自备 API Key。</p>
+                    </li>
+                    <li>
+                      <h3>配置 .aiignore 并核实组织隐私开关</h3>
+                      <p>在项目根目录创建 .aiignore 文件，参照 .gitignore 语法屏蔽 .env、证书私钥、本地 SQLite 快照、打包产物与第三方大体积 SDK。若身处公司网络或团队许可证下，提前在 Settings → Tools → AI Assistant → Data Sharing 与管理员面板核对数据采集与排除策略。</p>
+                    </li>
+                    <li>
+                      <h3>调优 IDE JVM 堆内存与索引排除目录</h3>
+                      <p>打开 Help → Change Memory Settings，为大型多模块工程适当预留充足的堆内存（常见主力开发机建议视总内存设为 4096MB 左右，避免频繁 GC 拖慢补全弹窗），同时将 node_modules、dist、build 等无关产物目录标记为 Excluded，防止无谓增大检索噪声。</p>
+                    </li>
+                    <li>
+                      <h3>在 IDE 内部独立校准 HTTP Proxy 与免代理名单</h3>
+                      <p>JetBrains IDE 不一定完全同步终端 Shell 的代理变量。进入 Settings → Appearance &amp; Behavior → System Settings → HTTP Proxy，明确选择自动检测或手动 HTTP/SOCKS 地址，并在 No proxy for 一栏补齐公司内网 Git、Maven 私服、Nexus 与 localhost 等地址，完成后点击 Check connection 测试连通官方 AI 端点。</p>
+                    </li>
+                    <li>
+                      <h3>组合确定性重构与小粒度 Junie 验证流程</h3>
+                      <p>切换到一个新建的 Git 分支，先用常规 Inspections 清理基础编译警告；需要跨文件调整逻辑时再唤起 AI Assistant 或 Junie，在提示中明确指定涉及的类与验证命令（如 mvn test -Dtest=...），待代理完成后使用 Git Rollback 与内置 Diff 工具逐项审查。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>JetBrains AI 连接异常的高发原因在于两套网络栈错位：IDE 自身通过 JVM 读取 HTTP Proxy 设置，而它拉起的终端工具或 Junie 执行的构建命令则读取系统环境变量与 ~/.m2、pip.conf 镜像配置。如果遇到聊天正常但下载依赖报错，或私服鉴权失败，应优先检查 No proxy for 通配符与构建工具自身的代理文件；若身处受限网络，建议固定稳定海外出口地区访问 JetBrains 账号鉴权与云端模型网关，切忌把公司内网仓库域名混入全局代理。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          同分类关联 3 篇
+        </span>
+      </div>
+      
+      <h3 class="ai-sub-group-title">同分类关联深度教程（AI编程工具与开发环境）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/coding/ide-plugins-vs-terminal-agents-boundaries/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-COD3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">IDE 插件、原生 AI 编辑器、终端 Agent 与自动化编程：四类形态的能力边界与权限模型</h3>
+            <p class="q-summary">把插件补全、原生 AI 编辑器、终端 Agent 和云端自动化编程工具混为一谈，是研发团队最常遭遇的选型误区。本文从上下文视野、文件读写权限、网络代理继承机制与成本分层切入，辅以完整的混合重构案例和接入验收步骤，帮助你为不同研发环节找到边界清晰的工具分工。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/coding/layered-ai-coding-tool-selection/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-DEV1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">AI 编程工具分层选型框架：补全插件、编辑器、终端 Agent 分工与组合实操</h3>
+            <p class="q-summary">并不存在一把通吃单行续写、跨文件重构、终端排查与隔离后台任务的万能工具。与其跟着热点频繁搬家换编辑器，不如按交互半径把工作拆清四层，明确插件、AI 编辑器与终端 Agent 各自的擅长区间，用真实组合开发案例理顺交付流程，并管好重叠订阅成本与质量门禁。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/coding/docker-wsl2-mcp-network-routing/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-DEV2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Docker、WSL2 与 MCP 跨层网络路由：实操排查、端口冲突与安全边界</h3>
+            <p class="q-summary">当一套 AI 开发栈同时横跨桌面宿主机、WSL2 子系统、Docker 开发容器和本地或远程 MCP 工具服务时，“这边通那边挂”几乎成了高频日常。真正的破局点不是到处盲填代理地址，而是先画清四层回环与网桥边界，再按步骤排查 Docker、WSL2 与 MCP，同步清查端口冲突、内网直连清单与凭证安全。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：利用 PSI 重构与受控积分预算安全升级遗留 Spring Boot 服务接口</h2>
+        <p><strong>任务背景：</strong>某支付后端团队维护着一套跨六个子模块的 Spring Boot 旧服务，需要为一个核心账单查询接口补充幂等参数并完善异常处理与单元测试，既担心手动改造遗漏调用方，又担心直接让自主代理全库乱改把积分瞬间烧光。</p>
+        <h3>执行步骤</h3>
+               <ol><li>先在 IntelliJ IDEA 中利用内置 Change Signature 确定性重构给目标接口增加新参数，让 IDE 自动更新所有可见调用点并立即确认编译通过。</li><li>编写简短的 .aiignore 排除历史归档报表目录与脱敏测试大表，确保本次对话与 Junie 上下文只聚焦在相关 controller 与 service 模块。</li><li>调用 AI Assistant 生成新参数校验规则与边界测试草稿，再单开一轮小型 Junie 任务补齐 Mock 断言并自动跑通指定单测类，期间盯紧积分消耗提示。</li><li>借助 Built-in Coverage 查看分支覆盖情况，在 Diff 视图剔除 AI 多余修改的无关注释和格式化变动，仅提交干净的业务变更。</li></ol>
+        <p><strong>结果验收：</strong>本次任务消耗远低于整库全自动重构预算，所有跨模块签名变更由 IDE 确定性引擎保证零漏改，新增的 10 余个边界测试在 CI 流水线一次通过。</p>
+        <p><strong>规避的常见误区：</strong>避开了盲目将大型企业单体仓库交给黑盒代理自由修改带来的编译崩溃与高额积分账单，也避免了因未配置 No proxy for 而导致 Maven 私服快照拉取失败、无法触发本地测试的常见环境阻塞。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>免费社区版 IntelliJ IDEA 或 PyCharm 能否直接开通官方 JetBrains AI Free 套餐？</summary>
+            <p class="faq-answer">通常不能。按照 JetBrains 当前的授权规则，包含 AI Free 在内的官方 AI 订阅档位需要绑定付费商业版 IDE 许可证（例如 IntelliJ IDEA Ultimate、PyCharm Pro 或 All Products Pack）才能激活使用。如果只使用免费社区版，建议通过兼容插件体系接入第三方 AI 扩展或自备 API Key 工具。</p>
+          </details>
+          <details class="faq-item">
+            <summary>JetBrains AI 的积分池计费与自研 Mellum 代码补全之间是什么关系？</summary>
+            <p class="faq-answer">JetBrains 将高频轻量代码补全与重型云端大模型推理分开核算：由自家代码补全模型 Mellum 承担的基础补全在订阅方案内不限量可用，用来保障日常敲代码的低延迟体验；而发起复杂聊天、多文件代码生成、调用第三方前沿模型或驱动 Junie 代理执行任务，则会按实际计算量从月度 AI 积分池（1 积分约对应 1 美元等值用量）中扣减。</p>
+          </details>
+          <details class="faq-item">
+            <summary>JetBrains IDE 里的 AI Assistant 对话助手和 Junie 编码代理有何区别？</summary>
+            <p class="faq-answer">AI Assistant 偏向即时人机辅助，擅长解释选中代码、解读异常堆栈、起草单测与生成规范提交说明，修改幅度通常由开发者逐段掌控；而 Junie 是更偏自主的多步编程代理，能够自行理解多文件任务目标、制定执行计划、修改相关源文件并运行项目构建或测试命令来校验结果。相应地，Junie 单次任务消耗的云端积分也明显高于常规问答。</p>
+          </details>
+          <details class="faq-item">
+            <summary>不想一直购买 JetBrains 官方加购积分，能否改用自己的大模型 API Key？</summary>
+            <p class="faq-answer">可以。JetBrains 已为 AI Assistant 与 Junie 开放了第三方模型供应商与自备 API Key（BYOK）接入途径，用户可在设置界面填入 OpenAI、Anthropic 或 Google 等平台密钥，按源头厂商账单直接结算调用费用。启用前需注意核对各模型对上下文长度、工具调用与隐私保留政策的不同说明。</p>
+          </details>
+          <details class="faq-item">
+            <summary>大型 Gradle 或 Maven 工程开启 JetBrains AI 后觉得卡顿该如何调优？</summary>
+            <p class="faq-answer">卡顿往往来自 JVM 堆内存偏小与无关目录被重复索引。建议打开 Help 菜单下的内存设置，根据物理内存把最大堆容量合理上调至 4GB 左右，同时把构建输出目录、前端打包产物和静态快照目录标记为 Excluded。此外，在项目根目录编写 .aiignore 排除巨型测试数据文件，可有效降低每次上下文检索与序列化负担。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在公司代码库使用 JetBrains AI 时该如何防止敏感密钥和私有配置被发送给云端？</summary>
+            <p class="faq-answer">第一步是在仓库根目录配置 .aiignore 文件，采用类似 .gitignore 的规则明确屏蔽 .env、证书私钥、数据库连接配置与客户样本导出文件；第二步是在 IDE 的 Data Sharing 设置里核对遥测与数据收集选项。对于采用组织许可证的企业团队，管理员还可在管理后台统一禁用高风险仓库或限制外部云端模型开关。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么终端里能连上海外接口但 JetBrains AI Assistant 一直提示连接失败？</summary>
+            <p class="faq-answer">因为 JetBrains IDE 运行在 JVM 之上，并不会无条件继承操作系统终端里的 HTTP_PROXY 或 HTTPS_PROXY 变量。需要在 IDE 内部进入 Settings 下的 System Settings 与 HTTP Proxy 页面单独配置手动代理地址，并在 No proxy for 栏补齐公司内网 Git、Maven/PyPI 私服及 localhost，最后点击连接测试确认官方接口可达。</p>
+          </details>
+          <details class="faq-item">
+            <summary>同时使用 IntelliJ IDEA、PyCharm 和 WebStorm 需要购买三份 JetBrains AI 订阅吗？</summary>
+            <p class="faq-answer">不需要。JetBrains AI 订阅（或 All Products Pack 附带的对应额度）绑定的是你的 JetBrains 个人或组织账号，而非某一个孤立的 IDE 安装包。只要在同一账号下登录多款受支持的专业版 IDE，就可以共享同一个月度 AI 积分池与基础权益，但各款 IDE 内部的独立代理设置与 .aiignore 文件仍需各自检查。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/coding/">浏览 AI编程工具与开发环境 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/vscode/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Visual Studio Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">微软推出的可扩展跨平台代码编辑器，既是 GitHub Copilot Agent 模式与 MCP 生态的主场，也是托管 Cline、Continue 等第三方 AI 扩展最成熟的通用底座。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/github-copilot/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">GitHub Copilot</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">背靠 GitHub 生态的跨 IDE AI 编程平台，兼顾代码补全、本地与云端 Agent 任务、自动化 Pull Request 审查以及组织级合规管控。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/zed/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Zed</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">采用 Rust 与 GPU 加速引擎 GPUI 构建的高性能协作代码编辑器，原生整合多模型 AI 面板、编辑预测与开放的 Agent Client Protocol（ACP）外部智能体标准。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/claude-code/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Claude Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">Anthropic 推出的原生终端编程智能体，直接在 Shell 中理解大型代码库、联动 Git 与测试，并依靠 CLAUDE.md、权限模式、确定性 Hooks 与 MCP 构筑可控工程护栏。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://www.jetbrains.com/ai/" target="_blank" rel="noopener noreferrer nofollow">JetBrains AI 官方网站与套餐页</a> — AI Assistant、Mellum、Junie 与个人/企业积分层级最新官方说明。</li><li><a href="https://www.jetbrains.com/help/ai-assistant/installation-guide-ai-assistant.html" target="_blank" rel="noopener noreferrer nofollow">JetBrains AI 文档中心</a> — 安装激活、数据隐私、.aiignore 与第三方模型/BYOK 配置手册。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/coding/">返回「AI编程工具与开发环境」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="JetBrains AI 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步｜机场测一测</title>
+  <meta name="description" content="详解 Stash 首页 Tiles 状态磁贴与折叠磁贴用法、script-providers 脚本接口以及 Mac/iPhone/iPad 间安全使用 iCloud 同步防冲突的实操流程。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/stash/tiles-scripts-and-apple-sync/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步｜机场测一测">
+  <meta property="og:description" content="详解 Stash 首页 Tiles 状态磁贴与折叠磁贴用法、script-providers 脚本接口以及 Mac/iPhone/iPad 间安全使用 iCloud 同步防冲突的实操流程。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/stash/tiles-scripts-and-apple-sync/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步｜机场测一测">
+  <meta name="twitter:description" content="详解 Stash 首页 Tiles 状态磁贴与折叠磁贴用法、script-providers 脚本接口以及 Mac/iPhone/iPad 间安全使用 iCloud 同步防冲突的实操流程。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/stash/tiles-scripts-and-apple-sync/#webpage","url":"https://jichangceyice.homes/clients/stash/tiles-scripts-and-apple-sync/","name":"Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步｜机场测一测","description":"详解 Stash 首页 Tiles 状态磁贴与折叠磁贴用法、script-providers 脚本接口以及 Mac/iPhone/iPad 间安全使用 iCloud 同步防冲突的实操流程。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Stash","item":"https://jichangceyice.homes/clients/stash/"},{"@type":"ListItem","position":4,"name":"CY-CT-STH3","item":"https://jichangceyice.homes/clients/stash/tiles-scripts-and-apple-sync/"}]},{"@type":"Article","headline":"Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步","description":"详解 Stash 首页 Tiles 状态磁贴与折叠磁贴用法、script-providers 脚本接口以及 Mac/iPhone/iPad 间安全使用 iCloud 同步防冲突的实操流程。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/stash/tiles-scripts-and-apple-sync/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"把第三方远程磁贴加进首页，它会不会读取我其他 App 的聊天记录或密码？","acceptedAnswer":{"@type":"Answer","text":"普通 Dashboard 状态磁贴脚本运行在 Stash 提供的受限 JavaScript 沙盒里，无法直接读取微信、备忘录或其他独立 App 的本地数据。但它依然能够发起网络请求并读取配置传入的参数，因此如果你把机场订阅 Token 或隐私密钥错填进了不可信脚本的参数里，同样会造成凭据泄露。"}},{"@type":"Question","name":"为什么我在磁贴里把 interval 设成 10 秒，手机还是没有每秒实时刷新？","acceptedAnswer":{"@type":"Answer","text":"这是出于系统续航和脚本并发控制的合理限制。即使把配置里的间隔写得很短，在 iOS 后台挂起或未停留在首页视图时，脚本也不会持续高频轮询外部服务器。对于状态摘要和出口地区信息，建议把 interval 维持在 300 到 600 秒以上，需要立刻查看最新结果时手动下拉刷新一次更省电。"}},{"@type":"Question","name":"开启 iCloud 同步之后，在公司 Mac 上选中的节点会不会自动同步切换 iPhone？","acceptedAnswer":{"@type":"Answer","text":"iCloud 同步的核心对象是配置文件、覆写文件与相关资源模板，而不是强制把所有设备的瞬时运行开关或正在使用的单个临时出口强行锁死一致。这样设计反而更合理——你可以在公司 Mac 上固定开发地区节点，同时让出门在外的 iPhone 保持自动优选或蜂窝节能策略。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/stash/">Stash</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-STH3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Stash</span>
+        <span class="mono">CY-CT-STH3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步</h1>
+      <p class="page-lead">聚焦 Stash 最具辨识度的两大原生体验——基于 JavaScript 的 Dashboard 状态磁贴与苹果 iCloud 多端配置协同。文章给出轻量状态探测磁贴配置示例、脚本权限边界控制及“单机主改”防冲突同步工作流。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备与轻量化原则</a></li><li><a href="#env">适用环境与脚本磁贴分类对照</a></li><li><a href="#steps">详细操作步骤：配置磁贴并打通 iCloud 同步</a></li><li><a href="#example">实际操作示例：编写低频网络状态磁贴与脚本骨架</a></li><li><a href="#config-notes">核心脚本 API 与 iCloud 防冲突准则说明</a></li><li><a href="#troubleshooting">常见故障解决：磁贴卡加载与同步延迟</a></li><li><a href="#security">安全注意事项：控制脚本外联与凭据范围</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导用户以低开销方式定制 Stash 首页状态磁贴并安全打通 Mac、iPhone 与 iPad 之间 iCloud 同步的进阶实践教程。</dd></div><div><dt>适用前提</dt><dd>Tiles 由 JavaScript 脚本驱动并支持 tiles 与 script-providers YAML 配置以及 Collapsed Tiles 折叠磁贴；脚本常用 $done、$persistentStore 与 $argument 接口；iCloud 同步依托同一苹果账户容器实现。</dd></div><div><dt>核查重点</dt><dd>控制磁贴 refresh interval 避免高频外部请求，核查第三方脚本来源与外发行为，并在 iCloud 同步中坚持单一主改设备原则防止旧缓存覆盖。</dd></div><div><dt>整理依据</dt><dd>依据 stash.wiki 中 Tiles、Script Providers 及 iCloud 同步公开文档规范整理。</dd></div><div><dt>限制边界</dt><dd>自定义脚本查询外部接口的返回结构取决于第三方 API 稳定性，不同网络下 iCloud 推送延迟亦存在数秒到数分钟波动。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备与轻量化原则</h2>
+          <p>打开 Stash 首页仪表盘时，除了顶部的实时速率曲线和策略开关，最吸引人的就是下方排列整齐的状态磁贴（Tiles）。很多人初次接触就被社区里五花八门的卡片截图吸引，恨不得一口气挂上十几个节点检测、汇率看板、流量进度条和平台解锁状态磁贴；但真正用上一周后就会发现，手机电量掉得更快，打开主面板也常出现转圈卡顿。</p><p>所以在使用磁贴与脚本之前，先确立两条非常朴素的准备原则：第一，磁贴只放你每天打开应用时确实需要一眼确认的少数指标（例如当前出口地区或某个备用服务连通性），通常两到三个足矣；第二，多端同步前确保 Mac、iPhone 和 iPad 登录的是同一个本人自持的 iCloud 账户，并且已在系统设置里为 Stash 打开了 iCloud 云盘同步开关。</p><ul><li>已完成基础订阅导入，并掌握新建独立 <code>.stoverride</code> 覆写文件的方法（磁贴推荐写进覆写中便于随时开关）。</li><li>在所有需要协同的苹果设备上确认登录同一 iCloud 账户，网络连通且剩余云空间充足。</li><li>明确打算展示的状态信息来源，优先选用只返回精简 JSON 或纯文本的轻量化探测接口。</li><li>提前决定哪一台设备担任“主修改端”（通常推荐屏幕更大、打字更顺手的 Mac 或 iPad）。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>适用环境与脚本磁贴分类对照</h2>
+          <p>Stash 的 JavaScript 引擎覆盖多个运行位置，不同形态的脚本对后台电量、内存峰值与隐私边界的影响差异很大。在决定往配置里添加新脚本之前，先对照下表认清它属于哪一类、会在什么时候被触发执行。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>脚本/磁贴形态</th><th>配置段位置</th><th>主要触发时机</th><th>功耗与内存影响</th></tr></thead><tbody><tr><td>标准 Dashboard 磁贴</td><td>tiles + script-providers</td><td>打开主页、下拉刷新或到达设定 interval</td><td>低至中等，取决于接口数量与超时设定</td></tr><tr><td>折叠磁贴（Collapsed Tiles）</td><td>tiles 相关精简展示位置</td><td>在代理详情或可用性检查菜单按需展开查看</td><td>极低，适合存放低频排障探测卡片</td></tr><tr><td>定时任务脚本</td><td>cron / script-providers</td><td>按计划周期在后台执行</td><td>中等，移动设备应尽量减少高频定时任务</td></tr><tr><td>HTTP 请求重写脚本</td><td>http-rewrite / script-providers</td><td>每次命中指定 URL 或 MITM 主机名时触发</td><td>较高，需谨慎控制匹配范围防耗电与隐私泄露</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：配置磁贴并打通 iCloud 同步</h2>
+          <p>把状态磁贴封装进独立的 <code>.stoverride</code> 文件有两个明显好处：既不会随着机场订阅更新而消失，又能在某天接口失效或怀疑它拖慢界面时一键停用。下面按顺序完成磁贴挂载与跨端 iCloud 同步设置。</p><ol><li>在主修改设备（如 Mac）上新建一份名为“首页轻量状态磁贴”的本地 <code>.stoverride</code> 覆写文件，准备在其中同时声明 <code>tiles</code> 展示项与对应的 <code>script-providers</code> 数据源。</li><li>为远程脚本填写可靠的 HTTPS 地址、合理的缓存更新周期（如 <code>interval: 86400</code>），并为磁贴本身设置克制的刷新间隔（如 <code>interval: 600</code>），避免每次切回应用都频繁重复探测。</li><li>启用该覆写文件并回到首页，下拉刷新一次确认磁贴标题、文案与图标正常渲染；若一直停留在加载提示，检查脚本是否依赖特定外部域名以及该域名能否按当前规则正常访问。</li><li>在 Mac 的 Stash 设置中确认开启 iCloud 同步，静待十到三十秒让本地新增的覆写文件完成云端上传，随后确保此时不要在手机上编辑同名文件。</li><li>打开 iPhone 与 iPad 的 Stash，检查系统 iCloud 同步开关同样处于启用状态，手动下拉刷新配置与覆写列表，确认刚才的磁贴覆写已完整出现并按需开启生效。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：编写低频网络状态磁贴与脚本骨架</h2>
+          <p>假设一名经常往返办公室与咖啡馆的 MacBook 与 iPhone 用户，希望在首页一眼看到当前出口是否稳定，同时又不想引入几百行看不懂的第三方远程大脚本。他可以编写一段仅二十余行、只调用内置基础 API 的极简脚本，把它放进自己的私有测试覆写里调试。</p><p>下面的示例演示了 <code>tiles</code> 块、<code>script-providers</code> 的 <code>payload</code> 内联调试模式，以及 <code>$done</code> 与 <code>$argument</code> 接口的基本协作方式。实际接入外部状态查询时，再把 <code>payload</code> 替换为审阅过源码的 <code>url</code> 远程引用即可。</p><pre class="code-block"><code>name: 首页轻量状态磁贴
+desc: 以低频刷新展示当前环境摘要，便于快速确认配置是否就绪
+
+tiles:
+  - name: env-status-tile
+    interval: 600
+    title: &quot;当前网络环境&quot;
+    content: &quot;正在检查状态...&quot;
+    argument: &quot;tag=主力分流&quot;
+
+script-providers:
+  env-status-tile:
+    interval: 86400
+    payload: |
+      const arg = typeof $argument === &quot;string&quot; ? $argument : &quot;&quot;;
+      const tag = arg.includes(&quot;tag=&quot;) ? arg.split(&quot;tag=&quot;)[1] : &quot;默认模式&quot;;
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      $done({
+        title: &quot;环境巡检 · &quot; + tag,
+        content: &quot;最近触发：&quot; + timeStr + &quot;\n状态：本地覆写正常加载&quot;,
+        icon: &quot;checkmark.shield.fill&quot;,
+        &quot;icon-color&quot;: &quot;#2E7D6F&quot;
+      });</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>核心脚本 API 与 iCloud 防冲突准则说明</h2>
+          <p>在 Stash 的脚本运行环境里，三个最常用的基础接口分别是：<code>$done(value)</code> 用来结束本次脚本并向磁贴界面交回渲染对象；<code>$persistentStore</code> 用来轻量读取或保存少量的跨次运行状态（切忌拿来塞入大体积缓存字符串）；<code>$argument</code> 则用来从 YAML 里把自定义标签或参数传进同一份复用脚本中，从而免去为了改一个标题复制两份代码。</p><p>同步层面最容易踩的坑则是把 iCloud 当成实时协同白板。苹果云盘本身面向异步文件同步设计，并不提供代码仓库那样严谨的行级合并。想要长期安稳不丢配置，请对照以下分工纪律操作：</p><ul><li>单机主改原则：所有对 <code>.stoverride</code>、规则集合路径与磁贴脚本的结构性修改统一在 Mac（或选定的主力机）上完成，手机与平板只负责读取结果和临时切换节点。</li><li>避免离线双改：在飞机模式或地铁弱网下切勿同时打开 iPhone 和 iPad 编辑同一份覆写，联网恢复时容易产生旧时间戳文件反向覆盖或多余冲突副本。</li><li>命名清晰可辨：同步文件统一采用简短无特殊字符的英文或中文名称，避免和第三方远程覆写使用完全相同的内部标识名。</li><li>区分本地与临时配置：调试用的临时测试配置尽量放在“仅本地”目录并单独备注，待稳定后再挪入同步主力覆写中。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：磁贴卡加载与同步延迟</h2>
+          <p>磁贴与 iCloud 都属于依赖异步回调的功能，出问题时界面往往不会直接弹报错，而是表现为一直显示默认文案或者另一台设备迟迟看不到新文件。以下四条排查线索覆盖了最常见的现象。</p><ul><li>磁贴始终停在“正在检查状态...”：重点检查脚本末尾是否在异常分支漏掉了 <code>$done()</code> 回调，或者脚本内请求了超时接口未设超时上限，导致引擎挂起等待。</li><li>远程脚本更新后界面依然显示旧外观：<code>script-providers</code> 默认受 <code>interval</code> 缓存周期控制，排查时可手动在脚本管理中触发一次强制更新，或确认远程 CDN 缓存是否尚未刷新。</li><li>Mac 改完一小时 iPhone 仍没同步过来：依次检查两台设备的 iCloud 云盘开关、Stash 专属同步开关、是否处于低电量模式导致后台同步挂起，以及剩余 iCloud 存储空间是否已爆满。</li><li>出现重复覆写或莫名回退成昨天的规则：大概率发生过双机同时编辑冲突，先暂停开启旧副本，核对文件修改时间保留正确版本，其余过期冲突文件导出备份后再删除清理。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：控制脚本外联与凭据范围</h2>
+          <p>状态磁贴脚本看似无害，但一旦从网上复制未经审阅的远程 <code>.js</code> 链接，脚本完全可以向作者指定的外部接口发起请求，甚至利用 <code>$persistentStore</code> 长期留存某些信息。因此在接入任何流量查询、账户余量或节点探测类磁贴时，务必弄清它到底需要哪些输入参数，绝对不要在第三方磁贴的 <code>argument</code> 字段中直接明文填入机场主密码或完整后台登录 Cookie。</p><p>同步维度上也要记住，iCloud 容器里存放的配置文件往往附带你的远程订阅链接与自定义规则。务必给本人 Apple ID 开启双重认证并妥善保管恢复密钥，绝不在借用他人或公共体验的 Mac 上登录并同步你的个人 Stash 配置数据。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>仪表盘磁贴与 iCloud 同步恰恰体现了 Stash 在苹果原生体验上的差异化用心：前者把原本藏在日志深处的网络摘要变成一眼可读的轻量卡片，后者则让一台设备上打磨成熟的规则体系自然流淌到身边的其他屏幕。只要坚持“少量高频磁贴、审阅脚本源码、低频刷新周期”以及“单机主改防冲突”的工程纪律，你就能在美观、省电与数据安全之间拿到相当舒服的平衡点。下一篇我们将进一步深入 DNS 解析机制与 iOS 后台内存上限调优，解决老机型息屏断流的顽疾。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>把第三方远程磁贴加进首页，它会不会读取我其他 App 的聊天记录或密码？</summary>
+              <p class="faq-answer">普通 Dashboard 状态磁贴脚本运行在 Stash 提供的受限 JavaScript 沙盒里，无法直接读取微信、备忘录或其他独立 App 的本地数据。但它依然能够发起网络请求并读取配置传入的参数，因此如果你把机场订阅 Token 或隐私密钥错填进了不可信脚本的参数里，同样会造成凭据泄露。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我在磁贴里把 interval 设成 10 秒，手机还是没有每秒实时刷新？</summary>
+              <p class="faq-answer">这是出于系统续航和脚本并发控制的合理限制。即使把配置里的间隔写得很短，在 iOS 后台挂起或未停留在首页视图时，脚本也不会持续高频轮询外部服务器。对于状态摘要和出口地区信息，建议把 interval 维持在 300 到 600 秒以上，需要立刻查看最新结果时手动下拉刷新一次更省电。</p>
+            </details>
+            <details class="faq-item">
+              <summary>开启 iCloud 同步之后，在公司 Mac 上选中的节点会不会自动同步切换 iPhone？</summary>
+              <p class="faq-answer">iCloud 同步的核心对象是配置文件、覆写文件与相关资源模板，而不是强制把所有设备的瞬时运行开关或正在使用的单个临时出口强行锁死一致。这样设计反而更合理——你可以在公司 Mac 上固定开发地区节点，同时让出门在外的 iPhone 保持自动优选或蜂窝节能策略。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/stash/rules-overrides-and-policy-groups/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Stash 分流规则、Override 覆写与策略组编排指南</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/stash/dns-memory-limit-and-tuning/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Stash DNS 解析调优与 iOS 后台内存上限压降实战</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/stash/">返回 Stash 详情页</a><a class="related-chip" href="../../../clients/stash/rules-overrides-and-policy-groups/">上一篇：规则覆写与策略组编排</a><a class="related-chip" href="../../../clients/stash/dns-memory-limit-and-tuning/">下一篇：DNS 与内存上限调优</a><a class="related-chip" href="../../../clients/macos/">macOS 客户端专区</a><a class="related-chip" href="../../../clients/ipados/">iPadOS 客户端专区</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/stash/">← 返回 Stash 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Stash Dashboard 状态磁贴、脚本扩展与 iCloud 多端同步 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备与轻量化原则</a></li><li><a href="#env">适用环境与脚本磁贴分类对照</a></li><li><a href="#steps">详细操作步骤：配置磁贴并打通 iCloud 同步</a></li><li><a href="#example">实际操作示例：编写低频网络状态磁贴与脚本骨架</a></li><li><a href="#config-notes">核心脚本 API 与 iCloud 防冲突准则说明</a></li><li><a href="#troubleshooting">常见故障解决：磁贴卡加载与同步延迟</a></li><li><a href="#security">安全注意事项：控制脚本外联与凭据范围</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

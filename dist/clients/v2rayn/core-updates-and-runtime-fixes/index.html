@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayN核心更新及运行异常排查：双核维护、废弃字段与闪退定位｜机场测一测</title>
+  <meta name="description" content="讲解v2rayN主程序与Xray-core、sing-box、Geo数据的分层更新策略，详解升级后核心丢失、端口占用、语法废弃报错、WinTun启动失败及日志诊断实操。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayn/core-updates-and-runtime-fixes/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayN核心更新及运行异常排查：双核维护、废弃字段与闪退定位｜机场测一测">
+  <meta property="og:description" content="讲解v2rayN主程序与Xray-core、sing-box、Geo数据的分层更新策略，详解升级后核心丢失、端口占用、语法废弃报错、WinTun启动失败及日志诊断实操。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayn/core-updates-and-runtime-fixes/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayN核心更新及运行异常排查：双核维护、废弃字段与闪退定位｜机场测一测">
+  <meta name="twitter:description" content="讲解v2rayN主程序与Xray-core、sing-box、Geo数据的分层更新策略，详解升级后核心丢失、端口占用、语法废弃报错、WinTun启动失败及日志诊断实操。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayn/core-updates-and-runtime-fixes/#webpage","url":"https://jichangceyice.homes/clients/v2rayn/core-updates-and-runtime-fixes/","name":"v2rayN核心更新及运行异常排查：双核维护、废弃字段与闪退定位｜机场测一测","description":"讲解v2rayN主程序与Xray-core、sing-box、Geo数据的分层更新策略，详解升级后核心丢失、端口占用、语法废弃报错、WinTun启动失败及日志诊断实操。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayN","item":"https://jichangceyice.homes/clients/v2rayn/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2N6","item":"https://jichangceyice.homes/clients/v2rayn/core-updates-and-runtime-fixes/"}]},{"@type":"Article","headline":"v2rayN核心更新及运行异常排查：Xray与sing-box升级、杀软误杀与端口冲突修复","description":"讲解v2rayN主程序与Xray-core、sing-box、Geo数据的分层更新策略，详解升级后核心丢失、端口占用、语法废弃报错、WinTun启动失败及日志诊断实操。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayn/core-updates-and-runtime-fixes/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"更新v2rayN主程序时，能不能直接把新压缩包全选覆盖解压到旧文件夹？","acceptedAnswer":{"@type":"Answer","text":"虽然很多小版本升级确实允许直接覆盖，但风险在于旧版本遗留的废弃DLL或冲突依赖可能会引起奇怪闪退，且覆盖失败时连旧版也回不去。更稳妥的习惯是把新版解压到一个全新的同级目录，先在完全退出旧版后把旧的guiConfigs复制过去启动验证，确认全部节点与核心正常后再归档删除旧程序目录。"}},{"@type":"Question","name":"为什么我明明在任务管理器里关掉了v2rayN窗口，端口还是提示被占用？","acceptedAnswer":{"@type":"Answer","text":"一方面要看是否只是最小化到了右下角系统托盘而非真正退出；另一方面，如果v2rayN主界面曾发生无响应崩溃，它拉起的子进程xray.exe或sing-box.exe偶尔会成为孤儿进程继续留在后台占住10808端口。可在任务管理器“详细信息”标签页查找并结束残留核心进程，或用上文的PowerShell命令精准定位PID。"}},{"@type":"Question","name":"GeoSite和GeoIP规则库多久更新一次比较合适？","acceptedAnswer":{"@type":"Answer","text":"这些规则库主要由社区持续补充国内新上线的云服务、CDN网段与域名分类，普通用户每月检查更新一次已经足够平衡准确度与省心程度。如果在平时浏览过程中突然发现某个国内大型新网站异常耗费代理流量或解析异常，也可以临时手动更新一次并重启核心生效。"}},{"@type":"Question","name":"遇到杀毒软件报毒删除xray.exe后，我怎么确认是不是误杀？","acceptedAnswer":{"@type":"Answer","text":"核心判据只有一条：看来源和哈希值。如果你是从官方github.com/XTLS/Xray-core或github.com/2dust/v2rayN的Releases下载的压缩包，且核对过发布页提供的SHA-256摘要完全一致，那么开源无签名代理核心触发启发式告警属于典型误报；若文件来自陌生论坛或第三方打包器，则不要恢复，应直接删除并查杀全盘。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2rayn/">v2rayN</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2N6</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayN</span>
+        <span class="mono">CY-CT-V2N6</span>
+        <span>系列第 6 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayN核心更新及运行异常排查：Xray与sing-box升级、杀软误杀与端口冲突修复</h1>
+      <p class="page-lead">v2rayN采用前端外壳与底层核心解耦设计，更新方便但也易因版本失配触发报错。本文系统说明主程序、双核心与Geo规则库的安全更新顺序，逐一解决升级后核心闪退、杀软静默隔离、10808端口冲突及TUN驱动异常问题。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayN核心更新及运行异常排查：Xray与sing-box升级、杀软误杀与端口冲突修复 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#upd-prep">使用前准备：区分主程序、双核心与Geo数据四类资产</a></li><li><a href="#upd-env">适用环境：何时应该升级，何时建议暂缓观望</a></li><li><a href="#upd-steps">详细操作步骤：安全的分层更新与手工替换流程</a></li><li><a href="#upd-example">实际操作示例：用命令行快速排查核心闪退与端口占用</a></li><li><a href="#upd-config">配置说明：核心类型指派与TUN权限边界核对</a></li><li><a href="#upd-troubleshooting">常见故障解决：更新后五大高频异常速查表</a></li><li><a href="#upd-security">安全注意事项：杜绝从第三方网盘拼装核心二进制</a></li><li><a href="#upd-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导用户安全升级v2rayN底层核心并排查升级后各类启动与运行异常的维护手册。</dd></div><div><dt>适用前提</dt><dd>v2rayN支持在软件内分别检查更新主程序、Xray-core、sing-box及Geo规则文件，各核心二进制独立存放于bin对应子目录。</dd></div><div><dt>核查重点</dt><dd>更新前备份旧核心、核对发布渠道、查看binConfigs临时配置报错行及排查Windows端口占用进程与杀软拦截记录。</dd></div><div><dt>整理依据</dt><dd>依据v2rayN分层更新架构、Xray与sing-box版本迭代特性及Windows常见进程故障定位方法整理。</dd></div><div><dt>限制边界</dt><dd>不同大版本上游核心偶有废弃旧配置字段的调整，实际兼容窗口需参照对应Release更新日志确认。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="upd-prep">
+          <h2>使用前准备：区分主程序、双核心与Geo数据四类资产</h2>
+          <p>很多用户在点完一次更新发现连不上网后，常说“v2rayN更新坏了”，其实未必是外壳程序出了问题。v2rayN真正干活的是一套分层组件：最外层是负责显示表格界面和生成配置的GUI外壳；内层是真正执行协议握手的Xray-core与sing-box可执行文件；辅助层则是决定域名归属的GeoSite和GeoIP数据库文件。</p><p>因此在按下更新按钮前，先把当前的bin目录（尤其是正在稳定工作的旧版本xray.exe或sing-box.exe）和guiConfigs复制一份快照到旁边文件夹。这样一旦新核心引入了不兼容的字段变更或触发了本机杀软新特征误报，你不需要四处找历史安装包，十秒钟就能把旧文件覆盖回去恢复办公。</p><ul><li>明确当前要更新的对象：界面异常查外壳，新协议报错查核心，分流误判查Geo库。</li><li>更新前先看一眼Github Releases上的Breaking Changes或废弃说明，尤其是sing-box跨小版本升级时。</li><li>保留一份验证可用的旧版bin备份包，不要在紧急会议或出差出发前盲目点击“全部更新”。</li><li>确认当前代理状态可控，若直连访问GitHub Releases过慢，先选用一个稳定节点再走代理更新。</li></ul>
+        </section>
+        <section class="prose-section" id="upd-env">
+          <h2>适用环境：何时应该升级，何时建议暂缓观望</h2>
+          <p>安全补丁与协议兼容性需要跟进，但“盲目追新”对生产力桌面并非永远最优解。特别是当你依赖的机场节点参数很稳定、平时日常工作顺利时，定期以月度节奏更新Geo数据和有安全修复的新核心就足够稳妥。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>组件类型</th><th>建议更新时机</th><th>潜在风险点</th></tr></thead><tbody><tr><td>v2rayN 主程序外壳</td><td>出现界面Bug、安全修复或适配新数据库结构时</td><td>跨大版本可能变更数据存储格式或移除旧菜单</td></tr><tr><td>Xray-core</td><td>机场新增XHTTP/新uTLS参数或上游发布安全补丁时</td><td>部分旧版服务端参数在新版中可能触发严格校验</td></tr><tr><td>sing-box</td><td>需跟进Hysteria2/TUIC特性或对应协议报错时</td><td>大版本清理废弃JSON字段较果断，需留意外壳同步</td></tr><tr><td>GeoSite / GeoIP 文件</td><td>国内新建CDN误走代理或每月例行维护时</td><td>若下载中途断流生成0字节空文件，会导致核心拒启</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="upd-steps">
+          <h2>详细操作步骤：安全的分层更新与手工替换流程</h2>
+          <p>v2rayN自带“检查更新”菜单，既支持在线一键拉取，也允许在网络受限或遇到校验异常时手工替换二进制文件。推荐采用以下标准流程：</p><ol><li>完全关闭TUN模式并暂时备份目录：将整个 guiConfigs 与 bin 文件夹压缩或拷贝到如 D:\Backups\v2rayN-prev 位置作为回滚点。</li><li>打开v2rayN主菜单的“检查更新”，先单独检查 Geo 文件更新并等待提示完成；确认bin目录下对应的 .dat 或规则文件体积正常（绝不是0 KB或几十字节的错误HTML页）。</li><li>按需更新 Xray-core 或 sing-box：更新完成后切回主界面，观察信息面板是否提示核心替换成功并自动重载。</li><li>进行冒烟验证：对主力分组执行一次真连接测速，分别打开一个国内站点、一个海外站点检查路由日志；若节点列表涉及双协议，记得分别切一条VLESS与一条Hysteria2/TUIC节点验证两套核心都健康运行。</li><li>若在线自动更新反复失败，可直接去对应官方GitHub Releases（如XTLS/Xray-core或SagerNet/sing-box）下载Windows对应架构压缩包，彻底退出v2rayN后仅解压替换可执行文件，并核对文件夹名和主程序名未被嵌套多层。</li></ol>
+        </section>
+        <section class="prose-section" id="upd-example">
+          <h2>实际操作示例：用命令行快速排查核心闪退与端口占用</h2>
+          <p>当界面左下角不断刷出“启动服务失败”或“核心退出”却看不清原因时，直接脱离图形壳在PowerShell里做三项只读检查最有效：核对端口是不是被别人占了、核心二进制文件还在不在、以及临时生成的配置文件语法到底错在哪一行。</p><pre class="code-block"><code># 1. 查看默认本地端口（如 10808 / 10809）是否被其他进程占用
+Get-NetTCPConnection -LocalPort 10808,10809 -ErrorAction SilentlyContinue |
+  Select-Object LocalAddress, LocalPort, State, OwningProcess
+
+# 2. 若查到异常 PID，反查具体占用程序名称（把 12345 换成真实 PID）
+Get-Process -Id 12345 -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, Path
+
+# 3. 确认 Xray / sing-box 核心版本与是否被杀软删成空文件
+D:\Apps\v2rayN\bin\xray\xray.exe version
+D:\Apps\v2rayN\bin\sing_box\sing-box.exe version
+
+# 4. 对 binConfigs 中生成的临时配置做语法静态预检（按实际文件名替换）
+D:\Apps\v2rayN\bin\xray\xray.exe run -test -config D:\Apps\v2rayN\binConfigs\config.json</code></pre>
+        </section>
+        <section class="prose-section" id="upd-config">
+          <h2>配置说明：核心类型指派与TUN权限边界核对</h2>
+          <p>升级完毕后，如果原本正常的节点突然切不动，别忘了去“设置-核心类型设置”看一眼各协议映射。部分用户在重装或跨版本迁移后，因为默认指派与自己导入的协议不匹配，出现了能测出列表却拉不起核心的误解。另外建议顺手检查日志级别，排查期间可临时调高至info或warning获取详细堆栈，确认稳定运行后再改回常规级别以减少磁盘写入量。</p><ul><li>多协议混用原则：VLESS/VMess/Trojan 默认可保持 Xray-core；Hysteria2/TUIC/WireGuard 等按需指派给 sing-box。</li><li>WinTun驱动组件：TUN模式依赖匹配的 wintun.dll，且必须在管理员权限下启动v2rayN才能创建虚拟网卡并写入路由表；若更新后TUN反复报创建失败，检查主程序是否丢失管理员运行授权或驱动被安全软件拦截。</li><li>自定义JSON配置风险：如果你手工导入过外部完整的Xray或sing-box JSON配置文件，v2rayN不会自动改写里面的过时字段，核心跨大版本升级后需要人工参照官方迁移指南修订。</li></ul>
+        </section>
+        <section class="prose-section" id="upd-troubleshooting">
+          <h2>常见故障解决：更新后五大高频异常速查表</h2>
+          <p>结合桌面端实际排障记录，升级后触发的运行异常高度集中在以下五类，对应处理路径非常明确：</p><ul><li>报错 bind: Only one usage of each socket address is normally permitted：典型的本地端口冲突。可能是上次异常退出后残留了孤儿xray.exe/sing-box.exe进程，打开任务管理器结束同名进程，或换用另一组未占用端口即可。</li><li>提示找不到指定核心可执行文件：十有八九是被Windows Defender或第三方杀软在解压替换的瞬间静默删除了。打开安全中心保护历史核验恢复，并确认排除目录路径没有写错。</li><li>sing-box 报错 deprecated field 或 unknown option：典型的前端外壳版本滞后于最新sing-box大版本，或者手写的自定义配置含有废弃语法。先回滚至上一个兼容核心版本，待v2rayN外壳同步适配后再升级。</li><li>更新Geo文件后核心直接拒启并报 invalid protobuf/dat：说明更新过程中网络中断把坏文件或网页404页面覆盖进了geosite.dat/geoip.dat。用之前备份的正常文件覆盖，或重新切稳定节点再拉取一次。</li><li>更新主程序后界面报错缺少DLL或直接崩溃：检查是否混用了框架依赖版与自带运行时版的压缩包文件，建议直接把新包解压到全新空目录测试，而不是盲目往旧目录里做覆盖解压。</li></ul>
+        </section>
+        <section class="prose-section" id="upd-security">
+          <h2>安全注意事项：杜绝从第三方网盘拼装核心二进制</h2>
+          <p>核心二进制文件拥有你电脑上所有代理流量的完整明文读写视野。一旦图省事去某个陌生论坛下载他人“编译优化版”“魔改提速版”的xray.exe或sing-box.exe放进bin目录，即便外壳v2rayN完全官方正版，整台机器的通信秘密与订阅凭据也已彻底失守。</p><p>务必坚持只从官方GitHub仓库发布页获取主程序、Xray-core、sing-box以及Geo数据库，遇到下载缓慢宁可通过已验证的可靠通道更新，也不要接受来历不明的网盘中转二进制文件。</p>
+        </section>
+        <section class="prose-section" id="upd-summary">
+          <h2>总结</h2>
+          <p>v2rayN的分层架构赋予了它极高的排错透明度与升级灵活性。只要牢记“更新前留快照、组件分开升、先查端口与杀软记录、遇到语法异常用命令行静态预检”，就能把升级踩坑的概率压到最低。如果核心本身运行正常但网页依然打不开或不断超时，请继续阅读下一篇连接失败、超时与DNS深度诊断教程。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>更新v2rayN主程序时，能不能直接把新压缩包全选覆盖解压到旧文件夹？</summary>
+              <p class="faq-answer">虽然很多小版本升级确实允许直接覆盖，但风险在于旧版本遗留的废弃DLL或冲突依赖可能会引起奇怪闪退，且覆盖失败时连旧版也回不去。更稳妥的习惯是把新版解压到一个全新的同级目录，先在完全退出旧版后把旧的guiConfigs复制过去启动验证，确认全部节点与核心正常后再归档删除旧程序目录。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我明明在任务管理器里关掉了v2rayN窗口，端口还是提示被占用？</summary>
+              <p class="faq-answer">一方面要看是否只是最小化到了右下角系统托盘而非真正退出；另一方面，如果v2rayN主界面曾发生无响应崩溃，它拉起的子进程xray.exe或sing-box.exe偶尔会成为孤儿进程继续留在后台占住10808端口。可在任务管理器“详细信息”标签页查找并结束残留核心进程，或用上文的PowerShell命令精准定位PID。</p>
+            </details>
+            <details class="faq-item">
+              <summary>GeoSite和GeoIP规则库多久更新一次比较合适？</summary>
+              <p class="faq-answer">这些规则库主要由社区持续补充国内新上线的云服务、CDN网段与域名分类，普通用户每月检查更新一次已经足够平衡准确度与省心程度。如果在平时浏览过程中突然发现某个国内大型新网站异常耗费代理流量或解析异常，也可以临时手动更新一次并重启核心生效。</p>
+            </details>
+            <details class="faq-item">
+              <summary>遇到杀毒软件报毒删除xray.exe后，我怎么确认是不是误杀？</summary>
+              <p class="faq-answer">核心判据只有一条：看来源和哈希值。如果你是从官方github.com/XTLS/Xray-core或github.com/2dust/v2rayN的Releases下载的压缩包，且核对过发布页提供的SHA-256摘要完全一致，那么开源无签名代理核心触发启发式告警属于典型误报；若文件来自陌生论坛或第三方打包器，则不要恢复，应直接删除并查杀全盘。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2rayn/system-proxy-and-pac/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayN系统代理与自动配置管理：例外名单、终端变量、PAC演进与TUN协同</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2rayn/connection-timeout-and-dns/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">v2rayN连接失败、超时和DNS问题解决：分层定位、FakeDNS与时钟偏差诊断</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2rayn/">返回 v2rayN 详情页</a><a class="related-chip" href="../../../clients/v2rayn/system-proxy-and-pac/">上一篇：系统代理与自动配置管理</a><a class="related-chip" href="../../../clients/v2rayn/connection-timeout-and-dns/">下一篇：连接失败、超时和DNS排错</a><a class="related-chip" href="../../../clients/v2rayn/backup-and-version-migration/">配置备份与版本迁移</a><a class="related-chip" href="../../../clients/v2rayn/install-and-runtime-env/">了解下载与运行时初始化</a><a class="related-chip" href="../../../clients/sing-box/">了解通用核心 sing-box</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2rayn/">← 返回 v2rayN 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayN核心更新及运行异常排查：Xray与sing-box升级、杀软误杀与端口冲突修复 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#upd-prep">使用前准备：区分主程序、双核心与Geo数据四类资产</a></li><li><a href="#upd-env">适用环境：何时应该升级，何时建议暂缓观望</a></li><li><a href="#upd-steps">详细操作步骤：安全的分层更新与手工替换流程</a></li><li><a href="#upd-example">实际操作示例：用命令行快速排查核心闪退与端口占用</a></li><li><a href="#upd-config">配置说明：核心类型指派与TUN权限边界核对</a></li><li><a href="#upd-troubleshooting">常见故障解决：更新后五大高频异常速查表</a></li><li><a href="#upd-security">安全注意事项：杜绝从第三方网盘拼装核心二进制</a></li><li><a href="#upd-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

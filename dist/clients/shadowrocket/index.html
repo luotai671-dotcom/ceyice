@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shadowrocket（小火箭）评测与配置指南：协议支持、获取安全与内存调优 | 机场测一测</title>
+  <meta name="description" content="深入解析 Shadowrocket 在 iOS 与 iPadOS 上的原生引擎特点、现代协议覆盖范围、五步订阅上手流程及非国区 App Store 账户安全红线，附带 tvOS 兼容性说明与排查建议。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/shadowrocket/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Shadowrocket（小火箭）评测与配置指南：协议支持、获取安全与内存调优 | 机场测一测">
+  <meta property="og:description" content="深入解析 Shadowrocket 在 iOS 与 iPadOS 上的原生引擎特点、现代协议覆盖范围、五步订阅上手流程及非国区 App Store 账户安全红线，附带 tvOS 兼容性说明与排查建议。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/shadowrocket/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Shadowrocket（小火箭）评测与配置指南：协议支持、获取安全与内存调优 | 机场测一测">
+  <meta name="twitter:description" content="深入解析 Shadowrocket 在 iOS 与 iPadOS 上的原生引擎特点、现代协议覆盖范围、五步订阅上手流程及非国区 App Store 账户安全红线，附带 tvOS 兼容性说明与排查建议。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/shadowrocket/#webpage","url":"https://jichangceyice.homes/clients/shadowrocket/","name":"Shadowrocket（小火箭）评测与配置指南：协议支持、获取安全与内存调优 | 机场测一测","description":"深入解析 Shadowrocket 在 iOS 与 iPadOS 上的原生引擎特点、现代协议覆盖范围、五步订阅上手流程及非国区 App Store 账户安全红线，附带 tvOS 兼容性说明与排查建议。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Shadowrocket","item":"https://jichangceyice.homes/clients/shadowrocket/"}]},{"@type":"Article","headline":"Shadowrocket：完整使用手册、配置指南与独立教程库","description":"深入解析 Shadowrocket 在 iOS 与 iPadOS 上的原生引擎特点、现代协议覆盖范围、五步订阅上手流程及非国区 App Store 账户安全红线，附带 tvOS 兼容性说明与排查建议。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/shadowrocket/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"下载 Shadowrocket 时把网上找来的共享 Apple ID 登录进系统设置会有什么后果？","acceptedAnswer":{"@type":"Answer","text":"把他人共享或购买来的账户登录到系统设置顶部的 iCloud 栏位属于高危行为，一旦账户控制者启用丢失模式并远程锁定设备，手机或平板就会立刻变砖，相册、通讯录与备忘录也有外泄风险。正确做法是尽量自行注册并开启双重认证的非大陆区 Apple 账户；若仅临时借用下载，也绝不能登录系统 iCloud，只能进入 App Store 商店内的账户入口并下载后立刻退出。"}},{"@type":"Question","name":"Shadowrocket 导入订阅后显示连接正常但国内 App 加载变慢甚至断流怎么办？","acceptedAnswer":{"@type":"Answer","text":"最常见原因是首页的全局路由被误选为了代理模式而非配置模式，导致微信、淘宝等国内流量也被绕行到海外节点。请先将全局路由改回配置，再到配置标签页确认已下载并启用可靠的远程分流规则文件。如果依然变慢，可以打开数据标签页观察具体请求是否误命中了代理策略，同时关闭暂时不需要的庞大重写模块与 HTTPS 解密开关。"}},{"@type":"Question","name":"为什么 Shadowrocket 在锁屏或切换 Wi-Fi 到 5G 后偶尔自动断开？","acceptedAnswer":{"@type":"Answer","text":"苹果对后台网络扩展施加了非常严格的内存上限，一旦规则列表过于臃肿、同时挂了大量广告过滤规则或脚本，系统就会在后台主动回收扩展进程。建议精简非必要的远程规则与插件，避免同时开启多个大型正则重写，并在设置页的按需连接中合理配置自动重连选项。如果只有切网瞬间掉线，通常是蜂窝与无线路由切换时原有长连接超时，等待数秒自动重建或手动重拨即可。"}},{"@type":"Question","name":"已经购买了 iOS 版 Shadowrocket，在 Apple TV 上使用需要重新花钱吗？","acceptedAnswer":{"@type":"Answer","text":"不需要重复购买。只要在 Apple TV 的 tvOS App Store 中登录当年购买 Shadowrocket 的同一个非大陆区 Apple 账户，即可在已购项目中直接下载安装对应的电视版客户端。电视端界面针对遥控器操作做了适配，支持通过同局域网扫码或粘贴链接的方式快速同步 iPhone 上正在使用的节点与配置，无需用遥控器逐字输入长串订阅地址。"}},{"@type":"Question","name":"Shadowrocket 的延迟测试数字很低，为什么打开网页或 AI 工具依然报错？","acceptedAnswer":{"@type":"Answer","text":"首页默认的测试模式有时只衡量 TCP 握手时间，并不代表真实网页请求或远端服务认可该出口。建议在设置中将测试方式切换为更贴近实际流量的 URL 或 HTTP 响应测试，再观察真实可用延迟。如果测速有响应但特定平台依旧提示地区受限或拒绝访问，通常是因为节点出口 IP 归属或纯净度不符合目标平台风控要求，此时需要更换其他地区或线路质量更稳定的节点。"}},{"@type":"Question","name":"机场后台只给了 Clash YAML 格式订阅，能直接贴进 Shadowrocket 使用吗？","acceptedAnswer":{"@type":"Answer","text":"通常不能直接原样导入。Shadowrocket 优先识别通用节点订阅、单条分享链接以及自身兼容的分节式 conf 配置文件，直接填写面向 mihomo 内核的 YAML 订阅地址往往会出现无法解析或节点为空。请先回到服务商控制台查找标注适用于 Shadowrocket 或通用的订阅入口；如果确实缺失，宁可在本地可信工具中转换格式，也不要随意把鉴权订阅提交到陌生公共在线转换网站。"}},{"@type":"Question","name":"在 Shadowrocket 中启用 HTTPS 解密后部分银行和办公软件打不开是什么原因？","acceptedAnswer":{"@type":"Answer","text":"这类敏感应用普遍启用了证书锁定机制，一旦检测到通信链路上由 Shadowrocket 的自签本地根证书代签响应，就会主动拒绝握手以防止中间人监听。排查时应立即回到配置页的解密设置，切勿在主机名栏填写通配符去无差别拦截全部域名，只保留少数确需调试的目标主机名，并在完成测试后关闭解密总开关，必要时还可将对应域名从解密列表剔除。"}},{"@type":"Question","name":"更换新 iPhone 或 iPad 时如何完整迁移 Shadowrocket 里的节点和配置文件？","acceptedAnswer":{"@type":"Answer","text":"最稳妥的做法是结合云端与离线双备份。在旧设备上打开设置中的 iCloud 备份选项将配置文件与节点列表同步至自有云盘，同时通过底部配置页把自改的 conf 文件和模块导出到系统文件应用作为离线副本。新设备登录同一个非国区商店账户重新下载客户端后，既可恢复备份，也可直接从机场后台复制最新订阅重新拉取，并在确认连通后安全清理旧设备上的含密配置。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Shadowrocket</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">SR</span>
+        <span class="badge badge-primary">Shadowrocket 原生引擎</span>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Shadowrocket：完整使用手册、配置指南与独立教程库</h1>
+      <p class="page-lead">面向 iPhone 与 iPad 用户的轻量级规则分流代理客户端，以广泛协议兼容、低内存占用与低学习门槛著称，适合作为苹果移动生态的日常主力或入门配置工具。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Shadowrocket 页面目录（移动端）">
+        <summary>客户端目录（展开 / 收起）</summary>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（8篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </details>
+        
+    
+    <section class="geo-card geo-card-review" aria-label="客户端核心信息直答卡">
+        <div class="geo-card-title">客户端直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>软件是什么</dt><dd>Shadowrocket 是一款基于规则分流的苹果生态原生闭源代理工具（中文社区俗称小火箭），本身不内置任何服务器节点，仅负责解析用户导入的订阅链接、手动节点或本地配置并接管网络扩展流量。</dd></div><div><dt>公开核验事实</dt><dd>通过 Apple App Store（非中国大陆区）一次买断分发；支持 iOS、iPadOS 与 tvOS 通用获取；原生支持 VLESS、Reality、Hysteria 2、TUIC、AnyTLS、Shadowsocks-2022、Trojan 与 WireGuard 等多代协议。</dd></div><div><dt>重点核查项</dt><dd>重点核查订阅链接是否含兼容协议参数、默认路由模式是否设为配置而非全局代理、外区获取账号是否严格与系统 iCloud 隔离，以及后台网络扩展是否因规则体积过大被系统回收。</dd></div><div><dt>整理依据</dt><dd>依据 App Store 官方商品页（id932747118）公开兼容列表、更新日志说明及 iOS/iPadOS NEPacketTunnelProvider 系统机制整理，核验日期为 2026-12-26。</dd></div><div><dt>待确认边界</dt><dd>不同国家或地区 App Store 的实时含税售价会随汇率与商店档位调整，具体金额以官方商店结算页为准；软件不开源，无法由外部直接审计底层二进制实现细节。</dd></div></dl>
+      </section>
+    <article class="prose-panel" id="client-overview">
+      <section class="prose-section">
+        <h2>一、软件品牌介绍、定位发展与获取方式</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>客户端名称</dt><dd>Shadowrocket</dd></div>
+          <div><dt>维护状态</dt><dd><span class="ai-brand-status ai-brand-status--active">活跃维护</span></dd></div>
+          <div><dt>底层核心</dt><dd>Shadowrocket 原生引擎</dd></div>
+          <div><dt>授权与分发</dt><dd>闭源商业付费软件（App Store 一次买断，地区定价以商店实时公示为准）</dd></div>
+          <div><dt>支持协议</dt><dd>Shadowsocks、Shadowsocks-2022、VMess、VLESS、Reality、Trojan、Hysteria 2、TUIC、AnyTLS、Snell、NaïveProxy、WireGuard</dd></div>
+          <div><dt>官方入口</dt><dd><a href="https://apps.apple.com/us/app/shadowrocket/id932747118" target="_blank" rel="noopener noreferrer nofollow">https://apps.apple.com/us/app/shadowrocket/id932747118</a></dd></div>
+          <div class="ai-spec-full"><dt>支持的操作系统</dt><dd class="client-os-link-row"><a class="btn btn-outline btn-sm" href="../../clients/ios/">iOS客户端</a><a class="btn btn-outline btn-sm" href="../../clients/ipados/">iPadOS客户端</a></dd></div>
+        </dl>
+        <h3>1. 品牌介绍</h3>
+        <p>在苹果移动生态的众多规则代理软件中，Shadowrocket 长期承担着入门首选与高效率日常主力的双重角色。它没有把界面堆砌成复杂的抓包控制台，而是以首页、配置、数据、设置四个底部标签页组织核心操作：节点列表、测速延迟、订阅更新与连接总开关都集中在一屏之内。对于只需要导入订阅、自动分流、偶尔切换地区出口的大多数手机和平板用户来说，这种直觉化布局显著降低了初次上手的摩擦成本。</p><p>技术底层方面，Shadowrocket 采用针对苹果网络扩展框架（NEPacketTunnelProvider）专门打磨的原生闭源引擎，在协议追新速度上表现积极。无论是传统的 Shadowsocks、VMess、Trojan，还是近两年主流服务商广泛部署的 VLESS 加 Reality、Hysteria 2、TUIC 与 AnyTLS，它通常都能在较短周期内跟进适配。同时它的内存控制相对克制，在启用精简分流规则集时不容易触碰移动端后台扩展的严苛内存红线。</p><p>需要特别强调的是合规与获取安全边界：由于中国大陆区 App Store 未上架此类工具，用户必须借助非大陆地区 Apple 账户购买安装。网络上流传的所谓免费共享账户往往伴随着极高的锁机与敲诈风险，绝对不能登录到系统设置的 iCloud 主账户栏位；即便仅在商店层下载，也远不如自己注册并保管外区账户来得稳妥。</p>
+        <h3>2. 定位与发展情况</h3><p>Shadowrocket 最早面向 iOS 平台发布于早期代理工具兴起阶段，历经十余年持续迭代，逐步从单纯支持 Shadowsocks 节点的轻量工具演进为覆盖十余种现代传输协议、策略组、规则集、模块重写与客厅电视端 tvOS 的苹果生态常青应用。与部分转向重型脚本开发工作台的同类商业软件不同，开发者始终保持克制的四标签界面与紧凑包体，但在协议跟进周期上非常积极，每逢社区出现 Shadowsocks-2022、VLESS Reality、Hysteria 2、TUIC 或 AnyTLS 等新标准时，往往能较快在 App Store 正式版中补齐适配。</p>
+        <h3>3. 系统版本与设备要求</h3><p>运行环境以官方 App Store 商品页最新公示为准，建议保持较新的 iOS 或 iPadOS 正式版系统，以获得完整的 NEPacketTunnelProvider 网络扩展稳定性、现代 TLS 加密套件支持及后台内存调度优化；客厅终端需搭载对应兼容版本的 tvOS 并连接同一非大陆区 App Store 账户获取。若使用较旧机型或低运行内存的早期 iPad，应主动缩减远程规则集体积并避免开启多层正则重写与 HTTPS 解密，以降低系统因内存压力回收扩展进程的概率。软件本身不依赖额外运行时或越狱权限，也无须安装第三方企业证书描述文件。</p>
+        <h3>4. 官方下载与获取方式</h3><p>Shadowrocket 唯一官方正版分发渠道为非中国大陆地区的 Apple App Store（应用编号 id932747118，美区商店页面位于 apps.apple.com/us/app/shadowrocket/id932747118），采用一次买断制，实际含税价格会随所属商店地区与汇率策略动态调整，请以结算页面实时显示为准。下载前务必核对开发者名称、应用图标与版本更新日志，谨防山寨同名或引导订阅高额周费的仿冒应用。强烈建议自行注册并开启双重认证的外区 Apple 账户，仅在 App Store 媒体与购买项目入口登录，绝不要将任何第三方共享账户填入系统设置的 iCloud 主账户栏位。任何宣称免商店直装破解版、IPA 签名包或描述文件安装的网页链接均存在严重恶意篡改风险。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-capabilities">
+      <section class="prose-section">
+        <h2>二、核心功能解析、协议兼容与 DNS / TUN 机制</h2>
+        <div class="ai-feature-list">
+          
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">01</span>轻量原生引擎与广泛协议跟进</h3>
+                <p>相较于依赖重型跨平台内核移植的方案，Shadowrocket 的原生实现更加贴合移动端功耗与内存预算。它同时覆盖了老牌兼容协议与新一代传输架构，从 Shadowsocks-2022、VMess、Trojan 到 VLESS Reality、Hysteria 2、TUIC 及 AnyTLS 都能统一收纳在同一节点列表中，避免用户为了不同协议的节点在多款应用之间频繁切换。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">02</span>清晰的四标签交互与快速订阅管理</h3>
+                <p>首页右上角的加号可直接完成类型选择、订阅链接粘贴与二维码扫码识别，导入后默认按备注自动归组并支持一键连通性测试。长按节点或切换底部配置标签页即可编辑本地与远程规则文件、调整策略组引用或开启按需自动连接，高频操作路径短，即便在单手握持手机通勤时也能快速完成节点切换。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">03</span>规则模块扩展与基础流量观测</h3>
+                <p>虽然主定位并非专业开发者抓包器，但它仍然内置了本地模块加载、基础 HTTP 改写、域名分组分流与连接日志查看能力。数据标签页可以回溯近期请求命中的具体规则与出口策略，当某款应用突然打不开或误走代理通道时，无需借助电脑端调试工具就能直接定位是 DNS 解析异常还是规则分流偏差。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">04</span>灵活的按需连接与场景适配</h3>
+                <p>在设置页开启按需连接后，软件可根据当前处于蜂窝网络、家庭 Wi-Fi 还是指定 SSID 自动决定是否保持隧道驻留。配合局域网共享代理开关，它还可以把手机或平板的代理端口临时开放给同网段内的其他设备使用，在出差或没有桌面软路由的环境中非常实用。</p>
+              </div>
+        </div>
+        <h3>平台兼容与发行形态</h3>
+        <p>Shadowrocket 面向 iPhone（iOS）与 iPad（iPadOS）提供原生适配，同一买断账户也可在 Apple TV 的 tvOS 端直接获取，适合客厅流媒体与电视盒子场景统一使用同一份订阅。在 iPadOS 大屏分屏及台前调度状态下，界面能正常响应双栏或窄窗布局，外接 USB-C 拓展坞切换有线网卡后隧道也能自动重建。部分配备 Apple Silicon 芯片的 Mac 虽然在商店中可能出现兼容下载选项，但考虑到桌面端缺乏针对窗口菜单栏与复杂路由的深度优化，Mac 电脑仍更建议选用原生桌面客户端。</p>
+        <h3>VLESS 等协议兼容情况</h3><p>原生引擎在协议覆盖广度上处于苹果移动端第一梯队：既兼容历史悠久的 Shadowsocks、VMess 与 Trojan，也同步支持 Shadowsocks-2022、VLESS（含 Vision 与 Reality 握手）、Hysteria 2、TUIC、AnyTLS、Snell、NaïveProxy 以及 WireGuard。对于同一家服务商混用多代线路协议的场景，所有节点可以无障碍归档在同一份订阅与首页列表内统一切换测速。需要注意，部分服务商为 VLESS Reality 或 Hysteria 2 配置了较新参数（如特定流控、端口跳跃或指纹伪装字段）时，应先确保客户端已更新到商店最新版本；若机场仅下发原生 Clash YAML 扩展属性，部分专属传输语法可能无法原样复现，应优先选用服务商针对 Shadowrocket 输出的标准订阅格式。</p>
+        <h3>代理模式与分流规则</h3><p>首页顶部的全局路由提供配置、代理、直连与场景四类清晰工作模式。日常使用强烈推荐停留在配置模式，让流量依据当前启用的配置文件自上而下依次匹配规则：先走高优先级自定义域名与局域网绕过，再匹配广告拦截或分流规则集，最后由 FINAL 兜底决定默认走向。代理模式会把几乎全部符合隧道路由条件的流量强制送往当前选中节点，仅适合临时排查规则是否误判；直连模式则保留隧道外壳但全部放行本地网络；场景模式可根据 Wi-Fi 名称或蜂窝状态自动切换预设策略，适合在家、公司和外出通勤之间切换不同分流策略。</p>
+        <h3>DNS 设置与解析策略</h3><p>合理的 DNS 策略是避免域名解析污染、降低国内网站绕行延迟与防止隐私泄漏的核心。Shadowrocket 支持在配置文件的 General 段落及设置页中定义主 dns-server、回退 fallback-dns-server 以及加密解析协议（如 DoH 与 DoT），并配合 always-real-ip 与 hijack-dns 处理需要真实 IP 返回的特定服务或应用内硬编码查询。推荐让国内常用解析走就近可信公共 DNS 或运营商系统解析，海外及未命中直连的域名交由代理隧道远端解析或加密上游处理；切忌在配置中无节制堆砌大量缓慢的海外明文 DNS 地址，否则会导致冷启动网页首包等待明显变长，甚至在弱网下出现 DNS 超时连锁故障。</p>
+        <h3>系统代理与 TUN 功能说明</h3><p>与桌面端区分系统 HTTP 代理和 TUN 虚拟网卡不同，iOS 与 iPadOS 出于沙盒安全模型限制，统一通过苹果官方提供的 NEPacketTunnelProvider 虚拟网卡隧道接管设备网络流量，不存在桌面端意义上的全局手动系统代理残留问题。隧道启动后会依照配置中的 tun-excluded-routes 与 skip-proxy 将局域网保留网段、本机回环及特定系统推送域排除在外，以保证隔空投送、本地打印机、路由器后台与银行推送通道正常工作。若在设置页开启局域网代理共享，Shadowrocket 会在当前无线局域网内开放本地 HTTP/SOCKS 端口供同网段电脑或平板临时借用，但仅限于家庭或个人可控热点，切勿在公共 Wi-Fi 环境下暴露共享监听端口。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-operations">
+      <section class="prose-section">
+        <h2>三、安装启动、订阅管理、备份安全与故障排查</h2>
+        <h3>安装与首次启动步骤</h3>
+        <ol class="ai-tutorial-steps">
+          
+              <li>
+                <h3>通过自持非国区账户获取正版应用</h3>
+                <p>在 App Store 的媒体与购买项目入口登录自己创建并开启双重认证的非大陆地区 Apple 账户，搜索应用 ID 为 932747118 的正版条目完成购买与下载。务必核对开发者信息与商店页面，拒绝第三方网站提供的未知安装描述文件。</p>
+              </li>
+              <li>
+                <h3>首次授权网络扩展并确认路由模式</h3>
+                <p>启动应用后先将首页的全局路由选项保持在配置模式，切勿在导入规则前盲目切换为全局代理。随后拨动顶部连接开关触发系统弹窗，输入锁屏密码或通过面容识别允许添加 VPN 网络配置。</p>
+              </li>
+              <li>
+                <h3>导入节点订阅或扫描二维码</h3>
+                <p>点击首页右上角加号，选择类型中的订阅条目，将服务商后台复制的完整 HTTPS 订阅地址粘贴至 URL 栏并填写易识别的备注名保存；若使用网页端控制台，也可直接使用扫码按钮导入单个节点或整组订阅。</p>
+              </li>
+              <li>
+                <h3>拉取精简分流规则并启用远程配置</h3>
+                <p>切换到底部配置标签页，在远程文件栏导入适合移动端内存预算的常用分流规则文件，点击后选择使用配置。导入完成后回到首页检查连接行为，确认国内常用站点走直连、海外服务按规则匹配节点。</p>
+              </li>
+              <li>
+                <h3>执行连通性检测与按需参数收尾</h3>
+                <p>点击首页连通性测试，将测试方式视需求保持为 HTTP 响应测试以便更贴近真实网页可用性，选定低延迟且稳定的节点后开启连接。如需日常自动更新订阅，可在设置页的订阅栏目开启打开时更新与自动后台刷新。</p>
+              </li>
+        </ol>
+        <h3>订阅导入要点</h3><p>标准导入路径位于首页右上角加号，选择类型中的订阅条目后填入服务商后台提供的完整 HTTPS 链接与易记备注名，保存后即可自动拉取并按订阅分组呈现节点；桌面网页控制台的用户也可直接使用左上角扫码功能完成免输入导入。多数机场同时维护通用节点订阅、Clash YAML 与 Shadowrocket 专属格式，建议优先复制明确标注适用于小火箭或通用的订阅地址，若遇到无法识别的格式或需要合并多机场节点，宁可选择本地客户端转换或可信开源工具，也不要随意把携带个人鉴权令牌的订阅链接粘贴到不明公共在线转换网站。日常可在设置的订阅栏目中按需启用打开时更新，但若服务商存在订阅请求频率限制，不建议盲目开启过短周期的后台高频刷新。</p>
+        <h3>节点与配置管理</h3><p>当订阅包含数十乃至上百个节点时，合理分组与测速方法直接决定选线效率。Shadowrocket 默认按不同订阅来源折叠节点，用户也可以通过筛选关键词、排序或归入自定义策略组来快速隔离高倍率专线、流媒体线路与备用节点。测速时务必区分仅探测 TCP 端口握手的基础方式与更贴近实际网页请求的 HTTP 或 CONNECT 响应测试，避免被只通入口端口却无法访问外网的假低延迟节点误导。对于长期闲置、早已失效或明显异常的手动导入节点，建议定期清理；若想在多节点之间实现故障自动切换，优先在配置文件的 Proxy Group 段编排 url-test 或 fallback 策略组，而非只依赖手工逐个点选。</p>
+        <h3>版本更新与配置备份</h3><p>客户端版本升级直接通过当年购买时使用的非大陆区 App Store 完成，打开商店已购项目即可核查并更新至官方最新版，升级前无需卸载旧应用，通常不会丢失现有本地订阅与配置。在更换 iPhone 或 iPad 前，可利用设置页内的 iCloud 备份与恢复功能同步配置文件与常用节点数据，也可将自定义配置文件、本地模块与常用规则通过系统文件应用导出为纯文本离线归档，存放在自己掌控的加密空间中。跨设备迁移后建议先检查远程配置文件是否成功拉取最新副本，再逐一验证订阅鉴权是否仍有效；若打算弃用旧设备，务必先关闭按需连接并从旧机安全删除含敏感令牌的配置记录。</p>
+        <h3>安全与隐私注意事项</h3><p>作为掌握整机出站流量与订阅凭据的网络核心工具，Shadowrocket 的安全边界主要集中在三个层面。第一是账户与软件来源安全，只从官方非国区 App Store 获取正版应用，绝对禁止把共享 Apple ID 登录到系统 iCloud 以防远程锁机和隐私泄密。第二是订阅与规则卫生，远程配置、重写模块与 JavaScript 脚本应仅来自可信维护者，避免盲目导入来源不明的整合配置包，防止域名被劫持或恶意分流。第三是 HTTPS 解密控制，仅在自己明确需要本地接口调试时才临时生成并信任自签 CA 证书，且务必把 MITM hostname 范围限制在极少数目标域名内，日常使用完毕即关闭解密开关，同时确保不同设备不要共享同一份私钥证书。</p>
+        <h3>常见故障排查思路</h3><p>当出现能连上图标但打不开网页、国内 App 异常变慢或锁屏后频繁断流时，可按由浅入深的五层思路定位：先核查首页全局路由是否误停在代理或直连，而非预期的配置模式；再切换首页延迟测试方法为真实请求测试，排除节点入口可达但出口失效或系统时间偏差问题；随后切到底部数据标签页检查近期请求与日志，辨别是 DNS 解析失败、RULE-SET 拉取超时还是某条误判规则拦截了关键接口；若锁屏或切网后频频断开，优先检查是否叠加了过多远程规则与重写模块导致触发苹果后台扩展内存回收；最后对照蜂窝数据与不同 Wi-Fi 网络交叉测试，区分本地宽带限制与服务商节点自身维护故障。</p>
+        <div class="ai-env-note"><strong>已知局限与迁移边界：</strong>首先也是最关键的安全红线在于账户获取环节：绝对禁止把网上购买、借用或免费领取的共享 Apple ID 登录到系统设置顶部的 iCloud 账户栏位，否则一旦遭遇恶意远程锁机将导致设备变砖与相册隐私泄露，正确做法是仅在 App Store 商店层短期登录或长期自持独立外区账户。其次，软件属于闭源商业应用，既无法自行审计底层代码，也不提供原生的 Windows 或 Android 版本，跨多平台同步规则需要依赖第三方配置转换或手动维护。最后，在手机端堆叠过多远程脚本、超大体积广告拦截列表或同时启用 HTTPS 解密时，很容易触发 iOS 对网络扩展的硬性内存终止限制，表现为锁屏后隧道频繁掉线。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="client-tutorials" aria-labelledby="client-tut-heading">
+      <div class="section-head">
+        <h2 id="client-tut-heading">四、独立教程文章目录（共 8 篇）</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核验日期：2026-12-26</span>
+      </div>
+      <p class="section-sub">点击下方任意篇目进入独立教程文章页阅读完整步骤、实操示例、配置说明、目录定位与上一篇/下一篇连续学习。</p>
+      <div class="client-tut-highlights">
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">热门教程（优先阅读）</div>
+                  <ul>
+                    <li><a href="../../clients/shadowrocket/acquire-install-first-setup/">Shadowrocket 获取、安装与首次设置：非国区下载安全红线与初始配置</a></li><li><a href="../../clients/shadowrocket/nodes-and-subscription-import/">Shadowrocket 节点添加及订阅导入：扫码、链接解析与多协议管理</a></li><li><a href="../../clients/shadowrocket/rules-and-split-routing/">Shadowrocket 规则配置与分流：四种全局路由模式与精准匹配实战</a></li>
+                  </ul>
+                </div>
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">最新教程（近期更新）</div>
+                  <ul>
+                    <li><a href="../../clients/shadowrocket/backup-and-device-migration/">Shadowrocket 配置备份与迁移：iCloud 同步、离线归档与换机清理</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/shadowrocket/rulesets-and-policy-groups/">Shadowrocket 规则集与策略组：自动测速切换、地区分流与内存瘦身</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/shadowrocket/connection-failure-fixes/">Shadowrocket 连接失败原因与解决：五层排查法定位超时与掉线</a><span class="mono client-tut-date">2026-12-26</span></li>
+                  </ul>
+                </div>
+        </div>
+      <div class="questions-grid">
+        
+    <a class="question-card" href="../../clients/shadowrocket/acquire-install-first-setup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR1</span>
+        <span class="q-cat">第 1 篇 · 安装入门</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 获取、安装与首次设置：非国区下载安全红线与初始配置</h3>
+      <p class="q-summary">面向首次接触苹果生态规则代理工具的读者，完整梳理 Shadowrocket 正版 App Store 核验步骤、严禁共享账户登录 iCloud 的安全边界、首次添加 VPN 网络扩展授权流程，以及安装后必须立即检查的四项初始参数。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/nodes-and-subscription-import/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR2</span>
+        <span class="q-cat">第 2 篇 · 节点订阅</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 节点添加及订阅导入：扫码、链接解析与多协议管理</h3>
+      <p class="q-summary">掌握 Shadowrocket 中最常用的三种节点导入途径，弄清 VLESS、Reality、Hysteria 2 与 Trojan 等多协议在手机端的字段核验方法，学会筛选失效节点并避免因乱用在线订阅转换站导致鉴权令牌外泄。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/rules-and-split-routing/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR3</span>
+        <span class="q-cat">第 3 篇 · 分流规则</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 规则配置与分流：四种全局路由模式与精准匹配实战</h3>
+      <p class="q-summary">让国内应用秒开直连、海外服务精准走节点的核心在于分流规则。本篇从首页四种全局路由切换切入，完整解释规则自上而下首次命中的匹配逻辑，配合自定义直连与代理规则写法演示、no-resolve 参数解析以及规则测试工具验收方法，帮你远离网银风控与套餐流量浪费。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/dns-and-network-settings/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR4</span>
+        <span class="q-cat">第 4 篇 · DNS设置</span>
+      </div>
+      <h3 class="q-title">Shadowrocket DNS 及网络设置：加密解析、防泄漏与隧道参数调优</h3>
+      <p class="q-summary">很多看起来像节点慢或网页打不开的问题，真凶其实是 DNS 解析污染、上游响应迟钝或局域网路由冲突。本篇全面拆解 Shadowrocket 的 DNS 与隧道网络设置，给出适合移动端日常稳态运行的参数思路。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/config-file-management/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR5</span>
+        <span class="q-cat">第 5 篇 · 配置管理</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 配置文件管理：本地与远程文件、模块叠加与纯文本编辑</h3>
+      <p class="q-summary">很多用户分不清首页订阅节点和底部配置文件的边界，结果一更新模板就把个人规则冲光了。本篇从配置页本地文件、远程文件与模块三大区块讲起，完整剖析标准 conf 七大段落结构、克隆备份、模块增量叠加与纯文本排错技巧，助你搭建不怕覆盖的稳定配置体系。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/connection-failure-fixes/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR6</span>
+        <span class="q-cat">第 6 篇 · 故障排查</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 连接失败原因与解决：五层排查法定位超时与掉线</h3>
+      <p class="q-summary">当手机状态栏亮着 VPN 图标却刷不出页面，或者一锁屏连接就自动断开时，盲目重装往往毫无帮助。本篇用工程化五层隔离排查流程，带你从本地网络与系统时间校验、HTTP 真实测速、全局路由与 IPv6、数据日志审查到后台扩展内存瘦身逐一锁定故障真凶。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/rulesets-and-policy-groups/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR7</span>
+        <span class="q-cat">第 7 篇 · 策略规则</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 规则集与策略组：自动测速切换、地区分流与内存瘦身</h3>
+      <p class="q-summary">当节点多达几十条、又希望流媒体走新加坡而 AI 工具固定走美国或日本时，靠手动点选既累又易出错。本篇详解 RULE-SET 外部规则集引用与五大策略组编排逻辑，演示正则自动归集节点与主备容灾写法，同时教你规避大规则集引发的 iOS 后台扩展内存强杀问题。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/shadowrocket/backup-and-device-migration/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-SR8</span>
+        <span class="q-cat">第 8 篇 · 备份迁移</span>
+      </div>
+      <h3 class="q-title">Shadowrocket 配置备份与迁移：iCloud 同步、离线归档与换机清理</h3>
+      <p class="q-summary">换新手机或升级平板时，重新梳理订阅、策略组和个人规则非常耗时。本篇梳理云端与离线双保险备份方案，演示向新 iPhone、iPad 及客厅 Apple TV 的安全迁移步骤，并列出退旧设备前的隐私擦除清单。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+      </div>
+      <h3 class="ai-sub-group-title" style="margin-top:1.25rem;">所属系统综合 12 步实操长文（2 篇）</h3>
+             <div class="questions-grid">
+               
+    <a class="question-card" href="../../clients/ios/shadowrocket-stash-ios-guide/">
+      <div class="q-meta">
+        <span class="q-code">CY-CLI-IOS</span>
+        <span class="q-cat">系统综合指南</span>
+      </div>
+      <h3 class="q-title">iPhone 代理客户端指南：Shadowrocket 与 Stash 规则精简、内存红线与描述文件管理</h3>
+      <p class="q-summary">iOS 封闭的沙盒体系与严格的后台扩展内存上限，决定了 iPhone 上的代理调优重点与桌面端截然不同。本文围绕 Shadowrocket 与 Stash 两款常见商店应用，依其真实底部导航与配置页结构，详解官方商店核验、VPN 描述文件授权、订阅与覆写管理、规则精简防强杀、蜂窝与无线按需切换、DNS 排查及卸载善后。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/ipados/stash-shadowrocket-ipados-guide/">
+      <div class="q-meta">
+        <span class="q-code">CY-CLI-IPAD</span>
+        <span class="q-cat">系统综合指南</span>
+      </div>
+      <h3 class="q-title">iPadOS 大屏办公代理指南：Stash 与 Shadowrocket 适配台前调度、扩展坞有线网及分屏协作</h3>
+      <p class="q-summary">把 iPad 当作主力移动办公设备时，它面临的网络场景远比手机复杂：既要应对台前调度、分屏浏览与侧拉多窗口并发，又要频繁插拔外接显示器与 USB-C 扩展坞有线网卡。本手册针对 Stash 与 Shadowrocket 在 iPadOS 上的真实宽屏交互，讲解官方获取核验、配置导入与 iCloud 冲突防范、多窗口代理监控、局域网共享安全、DNS 排查及重置清理。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+    </a>
+             </div>
+    </section>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">五、专属常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>下载 Shadowrocket 时把网上找来的共享 Apple ID 登录进系统设置会有什么后果？</summary>
+            <p class="faq-answer">把他人共享或购买来的账户登录到系统设置顶部的 iCloud 栏位属于高危行为，一旦账户控制者启用丢失模式并远程锁定设备，手机或平板就会立刻变砖，相册、通讯录与备忘录也有外泄风险。正确做法是尽量自行注册并开启双重认证的非大陆区 Apple 账户；若仅临时借用下载，也绝不能登录系统 iCloud，只能进入 App Store 商店内的账户入口并下载后立刻退出。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Shadowrocket 导入订阅后显示连接正常但国内 App 加载变慢甚至断流怎么办？</summary>
+            <p class="faq-answer">最常见原因是首页的全局路由被误选为了代理模式而非配置模式，导致微信、淘宝等国内流量也被绕行到海外节点。请先将全局路由改回配置，再到配置标签页确认已下载并启用可靠的远程分流规则文件。如果依然变慢，可以打开数据标签页观察具体请求是否误命中了代理策略，同时关闭暂时不需要的庞大重写模块与 HTTPS 解密开关。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么 Shadowrocket 在锁屏或切换 Wi-Fi 到 5G 后偶尔自动断开？</summary>
+            <p class="faq-answer">苹果对后台网络扩展施加了非常严格的内存上限，一旦规则列表过于臃肿、同时挂了大量广告过滤规则或脚本，系统就会在后台主动回收扩展进程。建议精简非必要的远程规则与插件，避免同时开启多个大型正则重写，并在设置页的按需连接中合理配置自动重连选项。如果只有切网瞬间掉线，通常是蜂窝与无线路由切换时原有长连接超时，等待数秒自动重建或手动重拨即可。</p>
+          </details>
+          <details class="faq-item">
+            <summary>已经购买了 iOS 版 Shadowrocket，在 Apple TV 上使用需要重新花钱吗？</summary>
+            <p class="faq-answer">不需要重复购买。只要在 Apple TV 的 tvOS App Store 中登录当年购买 Shadowrocket 的同一个非大陆区 Apple 账户，即可在已购项目中直接下载安装对应的电视版客户端。电视端界面针对遥控器操作做了适配，支持通过同局域网扫码或粘贴链接的方式快速同步 iPhone 上正在使用的节点与配置，无需用遥控器逐字输入长串订阅地址。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Shadowrocket 的延迟测试数字很低，为什么打开网页或 AI 工具依然报错？</summary>
+            <p class="faq-answer">首页默认的测试模式有时只衡量 TCP 握手时间，并不代表真实网页请求或远端服务认可该出口。建议在设置中将测试方式切换为更贴近实际流量的 URL 或 HTTP 响应测试，再观察真实可用延迟。如果测速有响应但特定平台依旧提示地区受限或拒绝访问，通常是因为节点出口 IP 归属或纯净度不符合目标平台风控要求，此时需要更换其他地区或线路质量更稳定的节点。</p>
+          </details>
+          <details class="faq-item">
+            <summary>机场后台只给了 Clash YAML 格式订阅，能直接贴进 Shadowrocket 使用吗？</summary>
+            <p class="faq-answer">通常不能直接原样导入。Shadowrocket 优先识别通用节点订阅、单条分享链接以及自身兼容的分节式 conf 配置文件，直接填写面向 mihomo 内核的 YAML 订阅地址往往会出现无法解析或节点为空。请先回到服务商控制台查找标注适用于 Shadowrocket 或通用的订阅入口；如果确实缺失，宁可在本地可信工具中转换格式，也不要随意把鉴权订阅提交到陌生公共在线转换网站。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 Shadowrocket 中启用 HTTPS 解密后部分银行和办公软件打不开是什么原因？</summary>
+            <p class="faq-answer">这类敏感应用普遍启用了证书锁定机制，一旦检测到通信链路上由 Shadowrocket 的自签本地根证书代签响应，就会主动拒绝握手以防止中间人监听。排查时应立即回到配置页的解密设置，切勿在主机名栏填写通配符去无差别拦截全部域名，只保留少数确需调试的目标主机名，并在完成测试后关闭解密总开关，必要时还可将对应域名从解密列表剔除。</p>
+          </details>
+          <details class="faq-item">
+            <summary>更换新 iPhone 或 iPad 时如何完整迁移 Shadowrocket 里的节点和配置文件？</summary>
+            <p class="faq-answer">最稳妥的做法是结合云端与离线双备份。在旧设备上打开设置中的 iCloud 备份选项将配置文件与节点列表同步至自有云盘，同时通过底部配置页把自改的 conf 文件和模块导出到系统文件应用作为离线副本。新设备登录同一个非国区商店账户重新下载客户端后，既可恢复备份，也可直接从机场后台复制最新订阅重新拉取，并在确认连通后安全清理旧设备上的含密配置。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-clients" aria-labelledby="related-clients-heading">
+      <div class="section-head">
+        <h2 id="related-clients-heading">六、相关客户端推荐</h2>
+        <a class="section-head-link" href="../../clients/">返回全部 17 款客户端 →</a>
+      </div>
+      <div class="client-grid client-grid--compact">
+        
+    <a class="client-card" href="../../clients/loon/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--teal" aria-hidden="true">LN</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Loon</span>
+            <span class="client-card-engine">Loon 原生商业引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS（另支持 tvOS）</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>兼具丰富现代协议覆盖与高度模块化插件生态的苹果移动与客厅网络工具，让 iOS、iPadOS 与 tvOS 用户能够通过图形化开关灵活组合分流、重写与脚本。</p>
+      <p class="client-card-desc">主打一键插件生态与精细权限管控的苹果原生商业代理工具，现代协议覆盖全面，兼顾 iOS、iPadOS 与 tvOS 使用体验。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/stash/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">ST</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Stash</span>
+            <span class="client-card-engine">Clash/mihomo 兼容商业引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">macOS</span><span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>为苹果全生态打造的现代化规则代理客户端，以原生兼容 Clash YAML 配置体系、可视化仪表盘磁贴与无损覆写能力见长，大幅降低桌面与移动跨端迁移成本。</p>
+      <p class="client-card-desc">兼容 Clash YAML 语法的苹果全生态商业客户端，提供现代仪表盘磁贴、覆写机制与 iCloud 同步，兼顾美观与易维护性。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/quantumult-x/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">QX</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Quantumult X</span>
+            <span class="client-card-engine">Quantumult X 原生商业引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 iOS 与 iPadOS 进阶用户的经典脚本重写与网络调试型代理工具，擅长纯文本精细分流、HTTP 请求日志审查、MITM 解密及定时自动化脚本任务。</p>
+      <p class="client-card-desc">以脚本重写、请求日志与 MITM 著称的苹果移动端老牌商业工具，但前沿新协议跟进速度通常滞后于开源内核客户端。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/sing-box/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">SB</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">sing-box</span>
+            <span class="client-card-engine">sing-box 原生通用核心</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span><span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向全平台与路由环境的通用开源代理核心，同时配套官方图形客户端矩阵（SFM、SFI、SFA）及 CLI 守护进程，以强类型 JSON 与二进制规则集实现低开销跨端调度。</p>
+      <p class="client-card-desc">全平台原生通用代理核心及官方 GUI 矩阵，覆盖六端与命令行透明网关部署，以低内存二进制规则集著称但配置门槛偏高。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>七、官方仓库与资料来源</h2>
+        <ul>
+          <li><a href="https://apps.apple.com/us/app/shadowrocket/id932747118" target="_blank" rel="noopener noreferrer nofollow">App Store 美国区官方页面（Shadowrocket）</a> — 核验开发者身份、支持系统版本、协议更新日志与地区定价的官方商店入口，请勿在非官方网页下载所谓破解版。</li><li><a href="https://account.apple.com" target="_blank" rel="noopener noreferrer nofollow">Apple 账户官方管理入口</a> — 用于管理自有 Apple 账户地区、付款方式与双重认证，避免使用来历不明的共享账户登录设备系统。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 核验整理。下载开源安装包请务必核对官方发布仓库与校验和，非国区 App Store 购买软件切勿在系统 iCloud 主账户登录陌生共享账号。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端教程中心">
+      <h2>返回客户端教程中心</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../clients/">返回客户端导航首页（17 款）</a>
+        <a class="btn btn-outline" href="../../clients/ios/">iOS客户端</a><a class="btn btn-outline" href="../../clients/ipados/">iPadOS客户端</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Shadowrocket 页面目录">
+        <p class="page-toc-title">客户端目录</p>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（8篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

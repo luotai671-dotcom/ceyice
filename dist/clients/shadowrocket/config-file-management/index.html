@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shadowrocket配置文件管理教程｜conf结构、远程更新与模块用法｜机场测一测</title>
+  <meta name="description" content="全面拆解 Shadowrocket 配置标签页中的本地文件、远程文件与模块三类资源，详解 conf 七大核心段落、避免更新冲掉个人修改的方法以及安全维护习惯。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/shadowrocket/config-file-management/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Shadowrocket配置文件管理教程｜conf结构、远程更新与模块用法｜机场测一测">
+  <meta property="og:description" content="全面拆解 Shadowrocket 配置标签页中的本地文件、远程文件与模块三类资源，详解 conf 七大核心段落、避免更新冲掉个人修改的方法以及安全维护习惯。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/shadowrocket/config-file-management/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Shadowrocket配置文件管理教程｜conf结构、远程更新与模块用法｜机场测一测">
+  <meta name="twitter:description" content="全面拆解 Shadowrocket 配置标签页中的本地文件、远程文件与模块三类资源，详解 conf 七大核心段落、避免更新冲掉个人修改的方法以及安全维护习惯。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/shadowrocket/config-file-management/#webpage","url":"https://jichangceyice.homes/clients/shadowrocket/config-file-management/","name":"Shadowrocket配置文件管理教程｜conf结构、远程更新与模块用法｜机场测一测","description":"全面拆解 Shadowrocket 配置标签页中的本地文件、远程文件与模块三类资源，详解 conf 七大核心段落、避免更新冲掉个人修改的方法以及安全维护习惯。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Shadowrocket","item":"https://jichangceyice.homes/clients/shadowrocket/"},{"@type":"ListItem","position":4,"name":"CY-CT-SR5","item":"https://jichangceyice.homes/clients/shadowrocket/config-file-management/"}]},{"@type":"Article","headline":"Shadowrocket 配置文件管理：本地与远程文件、模块叠加与纯文本编辑","description":"全面拆解 Shadowrocket 配置标签页中的本地文件、远程文件与模块三类资源，详解 conf 七大核心段落、避免更新冲掉个人修改的方法以及安全维护习惯。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/shadowrocket/config-file-management/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果我删除了配置页里的一个远程文件，首页导入的节点订阅会跟着消失吗？","acceptedAnswer":{"@type":"Answer","text":"不会消失。首页的节点订阅与配置页的 .conf 规则文件属于完全独立的两组数据。删除某个配置文件只会移除对应的分流规则、通用参数和策略组模板，首页里原有的节点列表和订阅分组都会完整保留；不过删之前记得先切换并启用另一份可用配置。"}},{"@type":"Question","name":"本地文件和远程文件同时存在时，Shadowrocket 到底按哪一个运行？","acceptedAnswer":{"@type":"Answer","text":"无论列表里存放了多少份本地或远程文件，同一时间永远只有你点击并勾选“使用配置”的那一份主配置处于生效状态（左侧会有明确选中标记）。如果同时打开了底部“模块”里的开关，则已启用的模块内容会按叠加方式合并到这份当前主配置之上。"}},{"@type":"Question","name":"从网上复制的规则文件提示兼容 Surge 格式，能直接放进 Shadowrocket 用吗？","acceptedAnswer":{"@type":"Answer","text":"大部分基础语法（如 [General]、[Rule] 中的 DOMAIN/DOMAIN-SUFFIX/IP-CIDR/GEOIP 以及简单策略组）高度相通，通常可以顺利载入。但若文件里包含 Surge 独有的高级桌面指令、复杂面板或新版专有参数，仍可能出现忽略或报错提示，使用前最好浏览纯文本并做一次规则测试验证。"}},{"@type":"Question","name":"我从来不做抓包调试，有必要去设置里生成并信任 CA 证书吗？","acceptedAnswer":{"@type":"Answer","text":"完全没有必要。常规网页浏览、海外 AI 工具使用、流媒体访问以及域名分流均不需要安装任何 CA 根证书。保持 HTTPS 解密关闭且不信任自签证书，不仅能避免银行与企业应用触发证书锁定报错，也能显著降低移动端不必要的安全风险与额外运算耗电。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/shadowrocket/">Shadowrocket</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SR5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Shadowrocket</span>
+        <span class="mono">CY-CT-SR5</span>
+        <span>系列第 5 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Shadowrocket 配置文件管理：本地与远程文件、模块叠加与纯文本编辑</h1>
+      <p class="page-lead">很多用户分不清首页订阅节点和底部配置文件的边界，结果一更新模板就把个人规则冲光了。本篇从配置页本地文件、远程文件与模块三大区块讲起，完整剖析标准 conf 七大段落结构、克隆备份、模块增量叠加与纯文本排错技巧，助你搭建不怕覆盖的稳定配置体系。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Shadowrocket 配置文件管理：本地与远程文件、模块叠加与纯文本编辑 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：区分“节点订阅”和“配置文件”两套概念</a></li><li><a href="#environment">适用环境与配置页三大资源对比</a></li><li><a href="#steps">详细操作步骤：用“底板 + 模块”搭出不怕更新的配置体系</a></li><li class="toc-sub"><a href="#step-download-remote">第一步：导入并核查一份精简远程配置底板</a></li><li class="toc-sub"><a href="#step-clone">第二步：克隆为本地副本作为日常安全工作区</a></li><li class="toc-sub"><a href="#step-module">第三步：将个人高频微调拆分到独立模块</a></li><li class="toc-sub"><a href="#step-edit-text">第四步：善用纯文本编辑与实时语法核查</a></li><li><a href="#example">实际操作示例：可读性极高的精简 conf 骨架与本地模块</a></li><li><a href="#config-notes">配置说明：控制文件体积与模块冲突边界</a></li><li><a href="#troubleshooting">常见故障解决：配置保存报错、模块不生效与解密异常</a></li><li><a href="#security">安全注意事项：严审远程模块与限制 MITM 证书范围</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>帮助用户建立 Shadowrocket 配置文件分类意识、掌握 conf 核心段落与模块化增量维护方案的进阶管理教程。</dd></div><div><dt>适用前提</dt><dd>底部配置页区分本地文件、远程文件与模块（Module）三个管理区块；标准 conf 文件常见段落为 General、Proxy、Proxy Group、Rule、Host、URL Rewrite 与 MITM。</dd></div><div><dt>核查重点</dt><dd>将易变的机场节点订阅与相对稳定的个人规则配置分开管理；修改远程文件前先克隆为本地副本或把个人规则拆入独立模块，严控启用模块与 MITM 主机名范围。</dd></div><div><dt>整理依据</dt><dd>依据 Shadowrocket 配置页实际管理模型、分节式 conf 文本语法与苹果网络扩展内存限制整理。</dd></div><div><dt>限制边界</dt><dd>部分第三方远程模块包含脚本或重写逻辑，其持续维护质量与兼容表现取决于外部仓库作者，须自行审核文本内容。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：区分“节点订阅”和“配置文件”两套概念</h2>
+          <p>在 Shadowrocket 的日常使用里，新手最容易混淆的两个词就是“订阅”和“配置”。其实它们的职责划分得非常清楚：首页里的订阅只负责告诉你“有哪些可用服务器、怎么加密连接”，好比一本通讯录；底部配置页里的 .conf 文件则负责规定“哪类流量直连、用哪个 DNS、局域网网段怎么排除、策略组怎么分组”，好比一本交通法则。</p><p>把通讯录和交通法则解耦之后，无论你换哪一家机场、增减哪条线路，只要配置文件维护得干净稳妥，分流习惯就能原封不动保留下来。反之，如果你直接去改一个会定期从网盘刷新的远程配置文件，下次一点更新，辛苦添加的几十条直连规则就会瞬间归零。</p><ul><li>明确目前至少保留了一套可正常联网的基础节点订阅，便于测试切换不同配置。</li><li>区分自己是否真的需要 HTTPS 解密或 URL 重写，绝大多数日常用户只需关注规则与通用设置。</li><li>如打算手动修改纯文本配置，建议先确认苹果自带的“文件”应用空间可用，方便随时导出文本备份。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与配置页三大资源对比</h2>
+          <p>打开 Shadowrocket 底部第二个“配置”标签页，从上到下核心结构由本地文件、远程文件以及底部的模块三块构成。弄清楚三者的读写特性，就能杜绝绝大多数误覆盖事故。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>资源区块</th><th>数据来源与更新机制</th><th>修改后是否会被覆盖</th><th>推荐承担的职责</th></tr></thead><tbody><tr><td>本地文件</td><td>App 自带 default.conf 或用户克隆/新建</td><td>不会自动被远端冲掉</td><td>存放个人主力定制配置、试验副本与回退基准。</td></tr><tr><td>远程文件</td><td>通过 HTTPS URL 从远端下载的 conf 模板</td><td>执行更新后会完整重写</td><td>快速引入社区维护的干净分流底板，切忌直接手改内容。</td></tr><tr><td>模块（Module）</td><td>以 .sgmodule / .module 形态导入的补丁片段</td><td>独立开关控制，更新主配置不受影响</td><td>用于叠加少量内网域名规则、DNS 微调或按需调试项。</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：用“底板 + 模块”搭出不怕更新的配置体系</h2>
+          <p>最省心的长期维护模式是避免直接揉改庞大的远程文件，而是建立“稳定底板 + 可控模块”或者“克隆本地主力 + 定期对照更新”两套清晰工作流。</p>
+          <div class="prose-sub" id="step-download-remote">
+            <h3>第一步：导入并核查一份精简远程配置底板</h3>
+            <p>在配置页点击右上角加号，把可信的精简分流配置文件 URL 粘贴进去点击下载，文件会落入远程文件列表。先不要急着点“使用配置”，建议轻点该文件旁的圆圈 i 或选择“编辑纯文本”，大致扫一遍里面的 [General]、[Rule] 与是否夹带陌生的 [URL Rewrite] 或 [MITM] 指令。确认内容透明清爽、没有塞进不明域名跳转或全局通配解密后，再启用它。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-clone">
+            <h3>第二步：克隆为本地副本作为日常安全工作区</h3>
+            <p>如果你习惯自己往主配置里添加规则、调整 DNS 或精简策略组，最保险的做法是在该远程文件上轻点并选择“克隆”（或复制为新本地文件），给它起个带用途和日期的名字，例如 daily-2026.conf。新文件会出现在上方“本地文件”区域，从此不再受远程自动覆盖影响。每当原远程模板有大版本优化时，先看更新说明再决定是否合并新条目。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-module">
+            <h3>第三步：将个人高频微调拆分到独立模块</h3>
+            <p>假设你依然希望主配置直接跟踪可信远程模板的更新，又不愿自己的公司域名直连和家用 NAS 例外被冲掉，就可以改用底部的“模块”栏位。新建一个本地模块，只写三五行自己的专属规则或 Host 映射并启用开关。以后无论底板更新多少次，只要该模块保持开启，Shadowrocket 都会在加载阶段自动把你的专属补丁合并进生效规则。排查故障时只需轻轻关闭对应模块开关，几秒钟就能完成隔离测试。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-edit-text">
+            <h3>第四步：善用纯文本编辑与实时语法核查</h3>
+            <p>对于几十条以上的规则整理或策略组批量微调，表单点选效率远不如纯文本编辑器。点击配置项选择“编辑纯文本”，可以直接在手机或 iPad 上增删段落、用井号添加注释说明每条规则的添加原因与日期。每次保存前务必检查中英文逗号是否混用、段落名方括号是否闭合、同一策略名有没有拼写不一致。保存完毕返回首页切换一次连接，观察状态栏与日志是否出现报错提示。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：可读性极高的精简 conf 骨架与本地模块</h2>
+          <p>一份优秀的移动端配置文件应该像干净的代码一样结构分明、克制冗余。下面展示七大常用段落的基本骨架，以及一份用来存放个人办公直连规则的轻量模块示范，读者可以对照检查自己正在使用的模板是否过于杂乱。</p><pre class="code-block"><code># 示例一：标准精简 Shadowrocket 配置文件骨架
+[General]
+bypass-system = true
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+dns-server = system, https://223.5.5.5/dns-query
+ipv6 = false
+
+[Proxy]
+# 若使用首页独立订阅，此处可留空以免写死节点凭据
+
+[Proxy Group]
+# 详见本系列第 7 篇规则集与策略组教程
+
+[Rule]
+DOMAIN-SUFFIX,cn,DIRECT
+GEOIP,CN,DIRECT,no-resolve
+FINAL,PROXY
+
+[Host]
+# 按需把公司内部域名指向内网 DNS，日常可留空
+
+[URL Rewrite]
+# 仅在明确了解用途时添加，日常保持精简
+
+[MITM]
+# 默认关闭；如确需调试务必限制为单个具体域名，严禁填写 * 通配符
+
+# 示例二：个人独立模块（office-direct.sgmodule）
+#!name=办公与家用内网直连补丁
+#!desc=独立于主配置存放个人直连例外，更新主配置不丢失
+
+[Rule]
+DOMAIN-SUFFIX,oa.example.cn,DIRECT
+DOMAIN-SUFFIX,git.internal.local,DIRECT
+IP-CIDR,192.168.50.0/24,DIRECT,no-resolve</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：控制文件体积与模块冲突边界</h2>
+          <p>Shadowrocket 之所以长期被评价为省电稳定，很大程度上归功于原生引擎的内存控制。但无论引擎多精简，苹果系统给 NEPacketTunnelProvider 后台进程划出的硬性内存配额都非常有限。当你同时开启了主配置、五六个大体积远程规则集、十几个带脚本的去广告模块以及 HTTPS 解密时，进程内存很容易越界而被系统无声杀死。</p><p>另外要注意多模块之间的叠加顺序：如果两个不同模块都修改了同一条 DNS 指令、或者一个模块把某域名设为直连而另一个模块把它重定向了，最终行为很容易令人摸不着头脑。每启用一个新模块前，最好问自己一句：我最近一周真的会用到它吗？</p><ul><li>定期清理“历史垃圾”：不再使用的测试副本与失效远程模板及时左滑删除，减少混乱。</li><li>不要在配置文件的 [Proxy] 段里硬编码机场密码：节点统一放在首页订阅管理更易更换与保密。</li><li>注释养成习惯：在自加规则上方写一句井号备注，半年后回看依然清楚为什么加了这条域名。</li><li>大改前先克隆：任何准备批量替换规则或修改 [General] 关键项的操作，都应先保留一份可用旧版。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：配置保存报错、模块不生效与解密异常</h2>
+          <p>在手工整理配置文件与模块时，最常遇到的是语法符号错误、模块冲突以及误开启 HTTPS 解密后的证书警告。对照下表即可快速定位根因。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>问题表现</th><th>典型原因</th><th>排查修复动作</th></tr></thead><tbody><tr><td>编辑保存后无法连接或报错</td><td>规则中使用了中文逗号、漏写策略名或引用了不存在的策略组</td><td>重新打开纯文本检查报错行附近标点与策略组拼写，必要时先切回克隆旧副本。</td></tr><tr><td>更新远程配置后自定义规则全没了</td><td>此前直接修改的是远程文件而不是本地副本或模块</td><td>重新补回规则时改放到独立模块或克隆的本地配置中，杜绝再次被覆写。</td></tr><tr><td>启用某模块后部分银行或办公软件报错</td><td>模块内置了宽泛的 URL Rewrite 或 MITM 主机名拦截</td><td>立刻关闭该可疑模块并断开重连，逐行检查其 Rewrite 与 MITM 段是否涉及敏感域名。</td></tr><tr><td>配置列表文件过多不知哪份真正生效</td><td>频繁下载不同教程链接导致本地/远程堆积同名文件</td><td>认准列表左侧带有选中标记的文件，用测试规则验证后再清理其余废弃条目。</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：严审远程模块与限制 MITM 证书范围</h2>
+          <p>在所有 Shadowrocket 进阶功能中，风险最高的莫过于盲目导入陌生远程模块并一键开启 HTTPS 解密（MITM）。一旦你在系统设置的描述文件与证书信任设置里信任了自签 CA 根证书，又在配置文件里写上了包含大量域名的 hostname 清单甚至通配符，配合未经审计的第三方重写脚本，理论上这些脚本就能够读取到你访问对应网站时的明文请求头、Cookie 甚至登录令牌。</p><p>对于九成以上的普通使用者而言，日常完全不需要安装和信任 HTTPS 解密证书，也不需要启用带 JavaScript 响应体改写功能的陌生模块。若开发者确实有临时抓包调试需求，也应严格做到用完即关解密总开关、hostname 只精确填写自己的测试域名，并且绝不在多台不同手机之间复制分发同一份 CA 私钥。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>管理 Shadowrocket 配置文件的最佳实践可以浓缩成一句话：节点归订阅、骨架归配置、例外归模块、高危解密默认关。当你习惯了先克隆备份、再审查纯文本、最后用独立模块存放个性化补丁，无论以后远程规则怎么迭代还是自己换了哪家机场，整个分流环境都能保持清爽可控。下一篇我们将切入实战排障视角，系统梳理连接失败的常见原因与快速定位步骤。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果我删除了配置页里的一个远程文件，首页导入的节点订阅会跟着消失吗？</summary>
+              <p class="faq-answer">不会消失。首页的节点订阅与配置页的 .conf 规则文件属于完全独立的两组数据。删除某个配置文件只会移除对应的分流规则、通用参数和策略组模板，首页里原有的节点列表和订阅分组都会完整保留；不过删之前记得先切换并启用另一份可用配置。</p>
+            </details>
+            <details class="faq-item">
+              <summary>本地文件和远程文件同时存在时，Shadowrocket 到底按哪一个运行？</summary>
+              <p class="faq-answer">无论列表里存放了多少份本地或远程文件，同一时间永远只有你点击并勾选“使用配置”的那一份主配置处于生效状态（左侧会有明确选中标记）。如果同时打开了底部“模块”里的开关，则已启用的模块内容会按叠加方式合并到这份当前主配置之上。</p>
+            </details>
+            <details class="faq-item">
+              <summary>从网上复制的规则文件提示兼容 Surge 格式，能直接放进 Shadowrocket 用吗？</summary>
+              <p class="faq-answer">大部分基础语法（如 [General]、[Rule] 中的 DOMAIN/DOMAIN-SUFFIX/IP-CIDR/GEOIP 以及简单策略组）高度相通，通常可以顺利载入。但若文件里包含 Surge 独有的高级桌面指令、复杂面板或新版专有参数，仍可能出现忽略或报错提示，使用前最好浏览纯文本并做一次规则测试验证。</p>
+            </details>
+            <details class="faq-item">
+              <summary>我从来不做抓包调试，有必要去设置里生成并信任 CA 证书吗？</summary>
+              <p class="faq-answer">完全没有必要。常规网页浏览、海外 AI 工具使用、流媒体访问以及域名分流均不需要安装任何 CA 根证书。保持 HTTPS 解密关闭且不信任自签证书，不仅能避免银行与企业应用触发证书锁定报错，也能显著降低移动端不必要的安全风险与额外运算耗电。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/shadowrocket/dns-and-network-settings/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Shadowrocket DNS 及网络设置：加密解析、防泄漏与隧道参数调优</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/shadowrocket/connection-failure-fixes/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Shadowrocket 连接失败原因与解决：五层排查法定位超时与掉线</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/shadowrocket/dns-and-network-settings/">上一篇：DNS 及网络设置</a><a class="related-chip" href="../../../clients/shadowrocket/connection-failure-fixes/">下一篇：连接失败原因与解决</a><a class="related-chip" href="../../../clients/shadowrocket/rulesets-and-policy-groups/">进阶：规则集与策略组</a><a class="related-chip" href="../../../clients/shadowrocket/">返回 Shadowrocket 详情页</a><a class="related-chip" href="../../../clients/shadowrocket/backup-and-device-migration/">跨端备份：配置备份与迁移</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/shadowrocket/">← 返回 Shadowrocket 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a><a class="btn btn-outline" href="../../../clients/ipados/">iPadOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Shadowrocket 配置文件管理：本地与远程文件、模块叠加与纯文本编辑 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：区分“节点订阅”和“配置文件”两套概念</a></li><li><a href="#environment">适用环境与配置页三大资源对比</a></li><li><a href="#steps">详细操作步骤：用“底板 + 模块”搭出不怕更新的配置体系</a></li><li class="toc-sub"><a href="#step-download-remote">第一步：导入并核查一份精简远程配置底板</a></li><li class="toc-sub"><a href="#step-clone">第二步：克隆为本地副本作为日常安全工作区</a></li><li class="toc-sub"><a href="#step-module">第三步：将个人高频微调拆分到独立模块</a></li><li class="toc-sub"><a href="#step-edit-text">第四步：善用纯文本编辑与实时语法核查</a></li><li><a href="#example">实际操作示例：可读性极高的精简 conf 骨架与本地模块</a></li><li><a href="#config-notes">配置说明：控制文件体积与模块冲突边界</a></li><li><a href="#troubleshooting">常见故障解决：配置保存报错、模块不生效与解密异常</a></li><li><a href="#security">安全注意事项：严审远程模块与限制 MITM 证书范围</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

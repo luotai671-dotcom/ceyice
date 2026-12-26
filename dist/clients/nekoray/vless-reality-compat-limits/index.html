@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NekoRay 旧核兼容边界：VLESS Reality 握手失败诊断｜机场测一测</title>
+  <meta name="description" content="拆解 NekoRay v3.26 与 v4.0.1 在停更后面对 VLESS、XTLS-Reality、uTLS 指纹、XHTTP 与 Hysteria2 新参数时的兼容性限制，教你区分旧核失效与机场故障。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/nekoray/vless-reality-compat-limits/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="NekoRay 旧核兼容边界：VLESS Reality 握手失败诊断｜机场测一测">
+  <meta property="og:description" content="拆解 NekoRay v3.26 与 v4.0.1 在停更后面对 VLESS、XTLS-Reality、uTLS 指纹、XHTTP 与 Hysteria2 新参数时的兼容性限制，教你区分旧核失效与机场故障。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/nekoray/vless-reality-compat-limits/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="NekoRay 旧核兼容边界：VLESS Reality 握手失败诊断｜机场测一测">
+  <meta name="twitter:description" content="拆解 NekoRay v3.26 与 v4.0.1 在停更后面对 VLESS、XTLS-Reality、uTLS 指纹、XHTTP 与 Hysteria2 新参数时的兼容性限制，教你区分旧核失效与机场故障。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/nekoray/vless-reality-compat-limits/#webpage","url":"https://jichangceyice.homes/clients/nekoray/vless-reality-compat-limits/","name":"NekoRay 旧核兼容边界：VLESS Reality 握手失败诊断｜机场测一测","description":"拆解 NekoRay v3.26 与 v4.0.1 在停更后面对 VLESS、XTLS-Reality、uTLS 指纹、XHTTP 与 Hysteria2 新参数时的兼容性限制，教你区分旧核失效与机场故障。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"NekoRay","item":"https://jichangceyice.homes/clients/nekoray/"},{"@type":"ListItem","position":4,"name":"CY-CT-NKR3","item":"https://jichangceyice.homes/clients/nekoray/vless-reality-compat-limits/"}]},{"@type":"Article","headline":"NekoRay 面对现代 VLESS 与 Reality 协议的兼容边界与报错解析","description":"拆解 NekoRay v3.26 与 v4.0.1 在停更后面对 VLESS、XTLS-Reality、uTLS 指纹、XHTTP 与 Hysteria2 新参数时的兼容性限制，教你区分旧核失效与机场故障。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/nekoray/vless-reality-compat-limits/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么同一条 VLESS Reality 节点在 v2rayN 上秒连，在 NekoRay v4.0.1 上却报错？","acceptedAnswer":{"@type":"Answer","text":"因为两者的内核版本与引擎类型已经拉开明显差距。v2rayN 默认可调度持续更新的 Xray-core 处理 XTLS-Reality 与新版传输选项，而停更的 NekoRay v4.0.1 既移除了 Xray-core，内置的 sing-box 也停留在 2024 年底的历史版本，面对后续新参数自然会出现解析或握手失败。"}},{"@type":"Question","name":"本地系统时间差了几分钟真的会导致 Reality 连接失败吗？","acceptedAnswer":{"@type":"Answer","text":"确实如此。无论是标准 TLS 还是 Reality 机制，在校验会话有效期和防止重放攻击时都对客户端与服务端的时间同步十分敏感。若电脑 CMOS 电池耗尽或双系统切换导致时间偏移超过允许窗口，即便配置完全正确也会反复握手超时，建议始终开启自动校时。"}},{"@type":"Question","name":"机场只给了一份新版 sing-box JSON 订阅，旧版 NekoRay 能直接导入吗？","acceptedAnswer":{"@type":"Answer","text":"大多无法正常加载。随着上游 sing-box 大版本迭代，新版 JSON 模板广泛使用 SRS 二进制规则集与重构后的 DNS 和入站字段，归档的 NekoRay 前端与旧版核心往往无法识别这些新写法。最稳妥的方案是改用官方 sing-box 客户端或原生支持最新格式的活跃前端。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/nekoray/">NekoRay</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-NKR3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">NekoRay</span>
+        <span class="mono">CY-CT-NKR3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>NekoRay 面对现代 VLESS 与 Reality 协议的兼容边界与报错解析</h1>
+      <p class="page-lead">存量 NekoRay 用户在遇到节点突然大面积超时或握手拒绝时，常常误以为是宽带或机场线路出故障。本文从 v3.26 双核断点与 v4.0.1 单核冻结出发，逐项拆解现代传输协议在归档客户端上的兼容天花板。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="NekoRay 面对现代 VLESS 与 Reality 协议的兼容边界与报错解析 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#compat-prep">使用前准备：避免把“旧核脱节”误判为“机场跑路”</a></li><li><a href="#compat-env">适用环境：双核冻结状态下的协议支持矩阵</a></li><li><a href="#compat-steps">详细操作步骤：四步定位兼容故障还是链路异常</a></li><li><a href="#compat-example">实际操作示例：辨析旧版解析失败的典型 VLESS 参数差异</a></li><li><a href="#compat-config">配置说明：为什么不能靠“强塞新版核心文件”强行修复</a></li><li><a href="#compat-troubleshoot">常见故障解决：Reality 与新协议典型报错速查</a></li><li><a href="#compat-security">安全注意事项：警惕兼容补丁名义下的风险</a></li><li><a href="#compat-summary">总结：认清技术代差，把排障时间省下来用于迁移</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <div class="ai-status-callout ai-status-callout--discontinued" role="note">
+          <div class="ai-status-callout-title">维护状态提醒：已停止维护归档（核验日期：2026-12-26）</div>
+          <p>NekoRay（MatsuriDayo 桌面端项目）已于 2025 年 3 月 17 日进入官方只读归档与停止维护状态，不再建议用于新装环境或作为主力推荐客户端。本文仅作历史档案、旧配置导出与安全迁移参考，新装请优先改用活跃维护的 Clash Verge Rev、v2rayN、FlClash 或 sing-box。</p>
+        </div><section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>分析已归档的 NekoRay 旧版核心面对现代 VLESS、Reality、XHTTP、Hysteria2 与 TUIC 协议演进时的兼容局限与排障手册。</dd></div><div><dt>适用前提</dt><dd>v3.26（2023 年 12 月）是最后保留 Xray-core 的主流 3.x 分支；v4.0.1（2024 年 12 月）彻底移除了 Xray-core，锁定于 2024 年底的 sing-box 版本，2025 年 3 月 17 日仓库只读归档后不再跟进任何上游协议更新。</dd></div><div><dt>核查重点</dt><dd>重点核查节点是否依赖新版传输扩展、Reality 字段完整性、uTLS 指纹匹配以及本地系统时钟偏差，并通过活跃客户端做对照验证。</dd></div><div><dt>整理依据</dt><dd>基于 Xray-core、sing-box 与 NekoRay 历史分支变更记录及常见 TLS/Reality 握手失败特征整理。</dd></div><div><dt>限制边界</dt><dd>不同机场后台下发的协议扩展字段各不相同，单次报错的具体根因仍需结合交叉对照测试与脱敏日志确认。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="compat-prep">
+          <h2>使用前准备：避免把“旧核脱节”误判为“机场跑路”</h2>
+          <p>在社区排查工单中，一类高频误判是用户依然守着两三年前下载的 NekoRay 压缩包，更新订阅后发现延迟测试全部变红或提示未知协议，于是立即怀疑宽带运营商封锁或者服务商节点全挂。实际上，近两年代理协议栈的演进节奏远比普通软件快，停更前端与上游服务端之间早已拉开显著代差。</p><p>展开本轮兼容性核查前，请先确保手边已经准备好至少一款仍在活跃维护的对比工具（例如 Windows 上的 v2rayN、Clash Verge Rev，或跨平台 FlClash），用于对同一批订阅节点执行对照测试。只有在同一台电脑、同一条宽带下完成双客户端交叉比对，才能客观定性究竟是线路问题还是旧核兼容极限。</p><ul><li>记录当前 NekoRay 的精确版本号，并确认本机运行的是 v3.26（双核）还是 v4.0.1（纯 sing-box）。</li><li>准备同一家服务商的官方最新订阅链接，分别核对它提供的格式类型（通用 Base64、Clash YAML 或 sing-box JSON）。</li><li>确认操作系统时钟已开启自动网络时间同步，排除因本地时间偏移超过阈值导致的 TLS/Reality 假性失败。</li><li>提前记下待测试节点的协议名称、传输方式（TCP、gRPC、WS、XHTTP 等）与安全层类型（TLS 或 Reality）。</li></ul>
+        </section>
+        <section class="prose-section" id="compat-env">
+          <h2>适用环境：双核冻结状态下的协议支持矩阵</h2>
+          <p>由于 MatsuriDayo 在 4.x 阶段彻底剥离了 Xray-core，而整个项目又在 2025 年 3 月彻底归档，今天留存在桌面硬盘上的任何一份 NekoRay 都面临着“两条路各缺一半”的尴尬局面。下面这张对照表清晰呈现了两个历史版本线面对当前常见协议时的真实表现边界。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>现代协议与传输特性</th><th>NekoRay v3.26（旧双核）</th><th>NekoRay v4.0.1（旧 sing-box）</th><th>推荐迁入的活跃方案</th></tr></thead><tbody><tr><td>常规 VMess / Trojan / SS</td><td>基本可用，但缺乏后续安全补丁</td><td>基本可用，受限于旧版核心行为</td><td>v2rayN / Clash Verge Rev</td></tr><tr><td>基础 VLESS + Reality + Vision</td><td>早期参数可握手，对新扩展敏感</td><td>仅支持当时 sing-box 解析范围</td><td>v2rayN（Xray）/ sing-box</td></tr><tr><td>XHTTP / 新式传输变体</td><td>通常无法识别或参数被静默丢弃</td><td>无对应 Xray 专属传输实现</td><td>v2rayN（新版 Xray-core）</td></tr><tr><td>Hysteria2 端口跳跃与新选项</td><td>内置核心过老，新字段易解析报错</td><td>仅限 2024 年底前已有旧特性</td><td>Clash Verge Rev / FlClash / sing-box</td></tr><tr><td>SRS / MRS 新版规则集格式</td><td>无法支持新版二进制规则语法</td><td>与新版 sing-box 规则演进脱节</td><td>官方 sing-box / mihomo 前端</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="compat-steps">
+          <h2>详细操作步骤：四步定位兼容故障还是链路异常</h2>
+          <p>不要在旧版 NekoRay 的高级选项里反复盲猜切换参数，按照下面四步在十分钟内即可得出确切结论。</p><ul><li>第一步：核验节点原始参数字段。右键查看超时节点的配置详情或对应的分享链接，重点留意是否包含 type=xhttp、较新的 uTLS 指纹值、Hysteria2 端口范围参数或新版流控字段，若出现 NekoRay 界面上根本没有输入框的新选项，即可直接判定为前端解析盲区。</li><li>第二步：排查底层日志中的核心拒载信号。开启软件底部日志窗口，在发起单节点真连接测试时观察是否出现“unknown transport”、“invalid flow”、“unsupported field”或 TLS 握手被远端直接重置等关键词。</li><li>第三步：执行活跃客户端同环境对照。完全关闭 NekoRay 系统代理后，打开最新安装的 v2rayN 或 Clash Verge Rev（切勿同时开启两个客户端的 TUN 接管），导入同一份机场最新订阅并测试相同地区节点。</li><li>第四步：依据对照结果做最终裁决。若新客户端秒开网页而 NekoRay 持续报错，说明 100% 属于归档旧核兼容限制，应直接卸载旧客户端结束排查；若两边均超时，再回头核查机场账户余额、节点维护公告或本地运营商宽带状态。</li></ul>
+        </section>
+        <section class="prose-section" id="compat-example">
+          <h2>实际操作示例：辨析旧版解析失败的典型 VLESS 参数差异</h2>
+          <p>在实际运维中，现代机场下发的 VLESS 加 Reality 链接往往同时包含流控、公钥、ShortId 与特定传输层标记。以下脱敏示例对比了旧版 NekoRay 容易踩坑的关键字段与核查要点（示例域名与 UUID 均为虚构占位符，不可用于真实连接）。</p><pre class="code-block"><code># 典型现代 VLESS + Reality 分享链接脱敏结构示例
+vless://00000000-0000-0000-0000-000000000000@example-node.invalid:443
+  ?encryption=none
+  &amp;security=reality
+  &amp;sni=example.com
+  &amp;fp=chrome
+  &amp;pbk=DEMO_PUBLIC_KEY_PLACEHOLDER
+  &amp;sid=a1b2c3d4
+  &amp;type=tcp
+  &amp;flow=xtls-rprx-vision#Demo-Node
+
+# 常见在旧版 NekoRay 失效的变动情况：
+# 1) type 变为新版 Xray 专属传输（如 xhttp），v4.0.1（纯 sing-box）无法处理
+# 2) fp（uTLS 指纹）或流控规则依赖新版核心更新，v3.26 旧核可能握手被拒
+# 3) 机场改为下发新版 sing-box JSON 模板，旧前端读取后直接提示未知字段</code></pre>
+        </section>
+        <section class="prose-section" id="compat-config">
+          <h2>配置说明：为什么不能靠“强塞新版核心文件”强行修复</h2>
+          <p>部分动手能力较强的使用者听说 NekoRay 底层也是调用 sing-box 或 xray，便试图从其他 GitHub 仓库单独下载最新的核心二进制文件，直接覆盖进旧版 NekoRay 的程序目录。在停更之前，偶尔小版本热替换确实能救急；但放在仓库已经归档的今天，这种做法的成功率极低且暗藏隐患。</p><p>原因在于上游 sing-box 在多个大版本演进中果断清理了大量历史遗留的 DNS、入站嗅探与路由匹配字段，而已经冻结代码的 NekoRay 图形前端依然按照 2024 年及更早的老模板拼接启动 JSON。当新核心读取到这些被废弃的键名时，往往直接拒绝启动并吐出一连串令人困惑的 schema 错误。因此，前端与核心必须协同演进，单独替换单文件既治标不治本，又容易在升级后造成整个配置环境崩溃。</p>
+        </section>
+        <section class="prose-section" id="compat-troubleshoot">
+          <h2>常见故障解决：Reality 与新协议典型报错速查</h2>
+          <p>若你在迁出前仍需快速看懂旧版日志到底在报什么错，可以参考以下四种极具代表性的故障现象与本质解释。</p><ul><li>现象一：TCP 测速有毫秒数值，但真实网页请求始终超时或重置。解释：这说明节点 IP 与端口可达，但协议层握手被远端拒绝，常见于系统时间误差过大、Reality 公钥/ShortId 参数解析残缺或旧核 TLS 指纹被服务端策略拒绝。</li><li>现象二：更新订阅后新节点数量明显比网页后台少了一半。解释：NekoRay 的订阅解析器静默跳过并丢弃了它不认识的新协议链接或扩展参数（例如新版传输或特殊字段），导致列表看起来残缺不全。</li><li>现象三：从 v3.26 升级到 v4.0.1 后原本可用的节点突然全部报错。解释：4.x 彻底移除了 Xray-core，旧版里依赖 Xray 特定行为或自定义 Xray JSON 的条目失去驱动引擎，无法直接被 sing-box 接管。</li><li>现象四：Hysteria2 节点在弱网下频繁断流或直接提示参数非法。解释：早期内置 sing-box 版本对后续新增的拥塞控制或端口跳跃参数支持不完整，换用现代 mihomo 或新版 sing-box 客户端即可验证恢复。</li></ul>
+        </section>
+        <section class="prose-section" id="compat-security">
+          <h2>安全注意事项：警惕兼容补丁名义下的风险</h2>
+          <p>面对协议兼容报错，最忌讳在焦虑之下四处寻找所谓“绕过限制补丁”或“免更新核心整合包”。越是号称能让停更老软件支持最新协议的第三方魔改压缩包，越容易在核心二进制层面做手脚。</p><ul><li>不要随意下载匿名网盘分享的“NekoRay 专用新版内核替换包”，所有活跃内核均应通过对应开源项目的官方 Releases 校验获取。</li><li>切勿在未确认真实原因前频繁把 TLS 安全开关改为跳过证书验证（allowInsecure），这会直接破坏加密校验并引入中间人窃听风险。</li><li>排查日志时如遇到握手密钥或服务端真实 IP，务必完成打码脱敏再向机场客服或社区反馈。</li></ul>
+        </section>
+        <section class="prose-section" id="compat-summary">
+          <h2>总结：认清技术代差，把排障时间省下来用于迁移</h2>
+          <p>代理协议与加密握手特征是一场持续演进的攻防工程，客户端前端不可能在停止代码维护的情况下长期保持百分百兼容。NekoRay v3.26 与 v4.0.1 各自定格在 2023 年底与 2024 年底的技术切片上，今天出现 VLESS Reality、XHTTP、Hysteria2 或规则集不兼容只是时间问题，而非偶然运气不好。</p><p>与其花费数小时在过期界面里反复试错，不如用活跃维护的新版 v2rayN 或 Clash Verge Rev 做一次五分钟交叉验证：若确认节点本身完全健康，直接完成彻底迁出与旧环境清理，就能一次性告别绝大部分莫名其妙的握手报错。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>为什么同一条 VLESS Reality 节点在 v2rayN 上秒连，在 NekoRay v4.0.1 上却报错？</summary>
+              <p class="faq-answer">因为两者的内核版本与引擎类型已经拉开明显差距。v2rayN 默认可调度持续更新的 Xray-core 处理 XTLS-Reality 与新版传输选项，而停更的 NekoRay v4.0.1 既移除了 Xray-core，内置的 sing-box 也停留在 2024 年底的历史版本，面对后续新参数自然会出现解析或握手失败。</p>
+            </details>
+            <details class="faq-item">
+              <summary>本地系统时间差了几分钟真的会导致 Reality 连接失败吗？</summary>
+              <p class="faq-answer">确实如此。无论是标准 TLS 还是 Reality 机制，在校验会话有效期和防止重放攻击时都对客户端与服务端的时间同步十分敏感。若电脑 CMOS 电池耗尽或双系统切换导致时间偏移超过允许窗口，即便配置完全正确也会反复握手超时，建议始终开启自动校时。</p>
+            </details>
+            <details class="faq-item">
+              <summary>机场只给了一份新版 sing-box JSON 订阅，旧版 NekoRay 能直接导入吗？</summary>
+              <p class="faq-answer">大多无法正常加载。随着上游 sing-box 大版本迭代，新版 JSON 模板广泛使用 SRS 二进制规则集与重构后的 DNS 和入站字段，归档的 NekoRay 前端与旧版核心往往无法识别这些新写法。最稳妥的方案是改用官方 sing-box 客户端或原生支持最新格式的活跃前端。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/nekoray/legacy-config-and-node-export/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">NekoRay 旧版配置目录盘点与节点链接安全导出教程</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/nekoray/legacy-tun-and-dns-fixes/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">卸载 NekoRay 后断网怎么办？系统代理、TUN 网卡与 DNS 残留清理指南</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/nekoray/discontinued-status-and-risk-audit/">NekoRay 停更归档与风险审计</a><a class="related-chip" href="../../../clients/nekoray/legacy-config-and-node-export/">旧版配置与节点安全导出</a><a class="related-chip" href="../../../clients/nekoray/legacy-tun-and-dns-fixes/">残留 TUN 与 DNS 故障修复</a><a class="related-chip" href="../../../clients/v2rayn/">v2rayN 双核心切换指南</a><a class="related-chip" href="../../../clients/sing-box/">sing-box 官方档案与兼容说明</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/nekoray/">← 返回 NekoRay 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/linux/">Linux客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="NekoRay 面对现代 VLESS 与 Reality 协议的兼容边界与报错解析 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#compat-prep">使用前准备：避免把“旧核脱节”误判为“机场跑路”</a></li><li><a href="#compat-env">适用环境：双核冻结状态下的协议支持矩阵</a></li><li><a href="#compat-steps">详细操作步骤：四步定位兼容故障还是链路异常</a></li><li><a href="#compat-example">实际操作示例：辨析旧版解析失败的典型 VLESS 参数差异</a></li><li><a href="#compat-config">配置说明：为什么不能靠“强塞新版核心文件”强行修复</a></li><li><a href="#compat-troubleshoot">常见故障解决：Reality 与新协议典型报错速查</a></li><li><a href="#compat-security">安全注意事项：警惕兼容补丁名义下的风险</a></li><li><a href="#compat-summary">总结：认清技术代差，把排障时间省下来用于迁移</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

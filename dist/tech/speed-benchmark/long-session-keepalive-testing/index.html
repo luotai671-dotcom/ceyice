@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>长时间连接稳定性、SSH保活与断连统计指南｜机场测一测</title>
+  <meta name="description" content="面向远程终端、流式对话与长轮询业务，拆解会话超时、状态表回收、心跳保活机制与断连原因分类，建立可复核的持续在线统计法。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/tech/speed-benchmark/long-session-keepalive-testing/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="长时间连接稳定性、SSH保活与断连统计指南｜机场测一测">
+  <meta property="og:description" content="面向远程终端、流式对话与长轮询业务，拆解会话超时、状态表回收、心跳保活机制与断连原因分类，建立可复核的持续在线统计法。">
+  <meta property="og:url" content="https://jichangceyice.homes/tech/speed-benchmark/long-session-keepalive-testing/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="长时间连接稳定性、SSH保活与断连统计指南｜机场测一测">
+  <meta name="twitter:description" content="面向远程终端、流式对话与长轮询业务，拆解会话超时、状态表回收、心跳保活机制与断连原因分类，建立可复核的持续在线统计法。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/tech/speed-benchmark/long-session-keepalive-testing/#webpage","url":"https://jichangceyice.homes/tech/speed-benchmark/long-session-keepalive-testing/","name":"长时间连接稳定性、SSH保活与断连统计指南｜机场测一测","description":"面向远程终端、流式对话与长轮询业务，拆解会话超时、状态表回收、心跳保活机制与断连原因分类，建立可复核的持续在线统计法。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"跨境测速与稳态基准","item":"https://jichangceyice.homes/tech/speed-benchmark/"},{"@type":"ListItem","position":3,"name":"CY-SPEED-04","item":"https://jichangceyice.homes/tech/speed-benchmark/long-session-keepalive-testing/"}]},{"@type":"Article","headline":"长时间连接稳定性测试指南：SSH会话、流式输出与断连统计","description":"面向远程终端、流式对话与长轮询业务，拆解会话超时、状态表回收、心跳保活机制与断连原因分类，建立可复核的持续在线统计法。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/tech/speed-benchmark/long-session-keepalive-testing/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我的终端会话一离开座位倒杯水就卡死，但一直不停敲字却很少掉线？","acceptedAnswer":{"@type":"Answer","text":"这正是典型的空闲状态表回收特征。当你持续敲击键盘并接收屏幕回显时，数据流不断刷新光猫、运营商地址转换网关及各级代理节点里的会话活跃计时，因此连接得以安然存活。一旦你起身离开、终端进入长达数分钟的完全静默，某一级中间件就会认为这条会话已经废弃而静默删除映射记录，既不弹窗也不报错。等你回来再按回车，发出去的报文再也找不到原有通道，只能傻等重传超时。只要在客户端开启合理间隔的应用层保活机制，并确认连续无响应后的退出阈值，通常就能有效缓解此类无声假死并及时重连，避免回到座位后还要反复手动强退重建窗口。"}},{"@type":"Question","name":"在长连接测试中，为什么把终端连接和流式对话分开测试更有意义？","acceptedAnswer":{"@type":"Answer","text":"虽然两者都属于长寿命会话，但流量模型和穿越的中间组件截然不同。远程终端通常走单一持续的加密交互通道，报文体积小但对往返延迟与硬重置极度敏感；流式文本输出则多基于超文本长响应或事件流，经常途经多层内容分发网络与反向代理，对服务端空闲读取超时以及短时停顿尤为脆弱。分开记录能够避免把远端接口自身的排队超时误判成跨境专线不稳定，也能清楚判断某条线路究竟是在底层隧道上容易断流，还是仅仅因为某类反向代理超时参数偏紧而不太适合长耗时流式响应应用，这样排查起来就能直击要害。"}},{"@type":"Question","name":"启用了终端心跳保活之后还是在数据传输途中突然断开，该往哪方向查？","acceptedAnswer":{"@type":"Answer","text":"如果在数据持续双向流动期间仍然断线，说明问题已经超越了简单的空闲回收。第一优先级是检查本机对照组，确认是否发生了无线漫游切网、宽带重拨、系统休眠或电源管理导致的网卡重置；第二优先级是核查代理客户端日志，看断开瞬间是否伴随订阅自动更新、规则重载或节点测速切线；第三优先级则是观察是否属于服务端主动发起的重置，或者同一时间段内所有经由该入口的长短连接集体失联。按这三个层次从近到远逐一剥离，很快就能缩小故障半径并避开盲目反复重连与无谓更换配置，显著提升日常远端开发与运维排查的确定性。"}},{"@type":"Question","name":"用自动化脚本挂在后台测长连接，会不会把无线网卡省电模式也算成线路故障？","acceptedAnswer":{"@type":"Answer","text":"非常有可能，这是个人自测最容易踩的隐蔽陷阱之一。笔记本电脑在使用电池供电时，系统往往会自动启用激进的无线休眠、后台进程节流甚至合盖断网策略；手机锁屏一段时间后，系统省电调度也会冻结普通后台应用的网络唤醒。哪怕代理线路全程稳定，终端自己睡着了同样会在日志里留下一条漂亮的超时断连记录。因此执行长会话专项测试前，务必接通电源、关闭对应设备的休眠与网卡节能选项，并在条件允许时优先改用有线网线直连，这样捕获到的断连事件才能干净地归属于跨境链路本身而非终端睡眠或网卡节能切网。"}},{"@type":"Question","name":"怎样统计“断连恢复能力”才算客观，而不是只数总共断了几次？","acceptedAnswer":{"@type":"Answer","text":"断连次数只能描述故障频度，却掩盖了故障后果的轻重。一次瞬间自动重连、极短时间内便恢复工作的轻微抖动，与一次持续长时间无响应、必须手动重启客户端更换入口才能复活的故障，对体验的伤害天差地别。客观记录应当同时写明断连起止时间戳、故障持续时长、恢复方式属于无感自动重连还是人工干预，以及断连期间同设备直连对照组是否正常。把频次、中断时长与人工介入成本合并审视，再对照平峰与高峰各出现几次，才能真实刻画一条线路在长期办公与开发工作流中的可靠性边界与容错空间，比单一次数统计靠谱得多。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../tech/speed-benchmark/">跨境测速与稳态基准</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-SPEED-04</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-SPEED-04</span>
+            <span class="badge">稳态测速</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>长时间连接稳定性测试指南：SSH会话、流式输出与断连统计</h1>
+          <p class="page-lead">短促的测速脉冲很难揪出长连接才有的暗病。当远程终端静置后僵死、流式输出在半途悄然截断，背后往往牵涉有状态网关回收、代理空闲超时与无声黑洞丢包。通过心跳策略对照与断连原因分类统计，才能客观衡量一条线路的持久耐力。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#why-short-tests-miss-drops">短测速绿灯一片，长会话为何依然频频掉线</a></li><li><a href="#stateful-timeouts">静默断连的幕后推手：状态表与代理空闲回收</a></li><li class="toc-sub"><a href="#idle-vs-active-drops">空闲回收与活跃期中断的本质差别</a></li><li class="toc-sub"><a href="#streaming-pause-effect">流式输出“思考停顿”为何容易误伤长连接</a></li><li><a href="#keepalive-mechanics">心跳保活的两层防线与合理设置边界</a></li><li><a href="#disconnect-taxonomy">断连事件四分类：把模糊的“掉线了”变成可诊断数据</a></li><li><a href="#test-execution-protocol">可复现的长会话实测执行步骤</a></li><li class="toc-sub"><a href="#metrics-to-track">三项核心记录维度：存活、抖动与自愈</a></li><li class="toc-sub"><a href="#local-vs-remote-control">设置本地对照排除终端干扰</a></li><li><a href="#interpreting-drop-logs">从断连日志反推真实瓶颈与优化动作</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>针对长寿命跨境网络连接（SSH、流式接口、长轮询等）的保活机制说明与断连事件统计测试指南。</dd></div><div><dt>当前公开资料</dt><dd>中间路由器与代理网关普遍维护有限容量的连接状态表，长时间无数据往来的空闲会话可能被自动清理而不发出通知。</dd></div><div><dt>重点核查项</dt><dd>重点排查空闲回收阈值、传输层重置与静默卡死的比例差异、重连自愈耗时以及客户端休眠切换带来的伪断连。</dd></div><div><dt>判断依据</dt><dd>基于通用传输层状态机与常见终端客户端公开保活参数整理，核对日期 2026-12-25，具体平台超时策略以官方最新公告为准。</dd></div><div><dt>待核实/未知项</dt><dd>不预设某家代理服务或云端接口的精确空闲超时时长，也未囊括企业内网定制防火墙的深度会话审计规则。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="why-short-tests-miss-drops">
+          <h2>短测速绿灯一片，长会话为何依然频频掉线</h2>
+          <p>常规测速工具往往在数秒到数十秒内就能跑完退出，这种短促密集的数据流恰好让沿途网关一直保持连接状态活跃，因此很难撞上空闲超时、表项回收、动态入口切换或周期性重拨引发的隐蔽断连。然而真正消耗精力的工作流，恰恰高度依赖长时间维持同一条连接不中断。</p><p>无论是通过远程终端盯梢服务器编译日志，在代码编辑器里保持远端开发容器挂载，还是让流式接口持续吐出长篇分析结果，哪怕每隔一段时间才出现一次悄无声息的假死，都会迫使人反复重连、丢失上下文甚至损坏未保存进度。针对这类负载，测试思路必须从“跑得多快”切换到“能安稳不断多久”。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="stateful-timeouts">
+          <h2>静默断连的幕后推手：状态表与代理空闲回收</h2>
+          <p>数据包从本地终端抵达远端主机，中间往往穿过家庭光猫、运营商地址转换网关、本地代理内核、中转转发节点以及落地出口等多层有状态设备。每一层都会在内存中登记这条会话的五元组信息，以便把回包准确送回原主。由于内存表项有限，设备必须定期清理看似无人使用的老旧记录。</p>
+          
+          
+          
+          <div class="prose-sub" id="idle-vs-active-drops">
+            <h3>空闲回收与活跃期中断的本质差别</h3>
+            <p>空闲回收发生在长时间没有任何双向报文流动时，中间网关悄然删掉映射却不向两端发送结束通知；等到你重新敲下回车，数据包因为找不到对应登记而被直接丢弃，终端瞬间僵死。活跃期中断则更棘手，它说明在数据明明不断穿梭的情况下，连接依然因为路由重算、节点重启、会话限额或突发丢包超时而强行解体。</p>
+            
+          </div>
+          <div class="prose-sub" id="streaming-pause-effect">
+            <h3>流式输出“思考停顿”为何容易误伤长连接</h3>
+            <p>现代流式文本输出或长轮询任务经常呈现突发间歇特征：服务端先快速吐出一批字符，随后进入短暂计算或工具调用阶段，线路上可能好一阵没有任何新字节下发。若沿途反向代理或网关的读取空闲阈值偏紧，又缺少定期注释心跳帧，这段正常停顿便可能被误判为对端失联而提前掐断响应。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="keepalive-mechanics">
+          <h2>心跳保活的两层防线与合理设置边界</h2>
+          <p>对抗空闲清理最直接的办法，是在真正的空闲阈值到来之前主动发送少量探测报文刷新沿途状态表。工程上存在传输层心跳与协议应用层心跳两个层级，各自的能力边界并不相同。</p><p>传输层心跳由操作系统内核按配置发起，优点是无需改动上层程序，缺点是在不少操作系统中默认等待间隔过长，且经过多层加密代理封装后，某些本地代理只保活终端到代理内核的本地半段，并不一定把心跳穿透到远端落地节点。相比之下，终端客户端的应用层保活机制会把探测包作为真实加密载荷一路发到远端服务器，既能刷新全链路映射，也能及时察觉静默断线。</p>
+          <ul><li>终端客户端保活：配置定期向远端发送无害探测，并在连续数次无应答后主动退出僵死会话。</li><li>服务端双向确认：当远端需要防范僵尸终端占用资源时，也可启用配套应答检查避免单边残留。</li><li>流式接口注释帧：服务端在长耗时等待期间周期性下发空白心跳，避免网关判定为读取超时。</li><li>控制探测频率克制：保活间隔只需稳妥短于常见空闲阈值即可，过密反而会在移动网络下增加耗电与流量唤醒。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="disconnect-taxonomy">
+          <h2>断连事件四分类：把模糊的“掉线了”变成可诊断数据</h2>
+          <p>统计长连接稳定性时，最忌讳笼统地记一句“今天断了几次”。不同终止信号指向完全不同的根因，把它们拆开登记，排障方向立刻清晰许多。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">断连类型</th><th scope="col">常见表象与报错特征</th><th scope="col">高频诱因指向</th><th scope="col">建议排查重点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>正常协商关闭</td><td>双方互发结束信号，会话干脆退出</td><td>服务端任务完结、计划内重启或到达预设会话上限</td><td>核查远端服务日志与配置时长限制</td></tr><tr><td>硬重置中断</td><td>瞬间收到拒绝或连接被对端强行重置</td><td>中间件状态丢失、风控拦截或代理节点进程切换</td><td>对照节点变更时间与网关错误日志</td></tr><tr><td>静默黑洞卡死</td><td>画面停止刷新、敲键毫无反应直至超时</td><td>地址转换表项过期、单向路由中断或无线切网残存</td><td>开启应用层保活并区分空闲态与传输态</td></tr><tr><td>应用层超时报错</td><td>加密隧道尚在，但接口主动中断并报错</td><td>流式输出停顿过长、上游队列堵死或反向代理超时</td><td>分段检查首包间隔、响应头与服务端超时设置</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="test-execution-protocol">
+          <h2>可复现的长会话实测执行步骤</h2>
+          <p>为了区分到底是保活配置不足还是线路本身爱断流，建议把长会话测试拆为“带保活”与“不带保活”两组对照，分别在平峰期和晚高峰期运行。测试期间尽量固定设备供电状态并关闭系统自动休眠，避免把合盖休眠、无线节能断联误算到代理节点头上。</p>
+          
+          
+          
+          <div class="prose-sub" id="metrics-to-track">
+            <h3>三项核心记录维度：存活、抖动与自愈</h3>
+            <p>第一项记录单次会话连续无异常存活时长，重点留意是否存在固定周期一到就准点断开的规律；第二项记录活跃输出期间是否出现长时间字节停滞尖峰；第三项记录断连发生后重新握手恢复可用需要多久，以及是否必须手动切换节点才能恢复连通。</p>
+            
+          </div>
+          <div class="prose-sub" id="local-vs-remote-control">
+            <h3>设置本地对照排除终端干扰</h3>
+            <p>在同一台设备上同步观察一个纯国内直连长会话或局域网内会话作为对照组。如果代理会话与直连会话在同一分钟一起掉线，锅多半在家庭宽带光猫、无线路由器或电脑网卡驱动；如果只有跨境代理会话反复断裂而直连纹丝不动，才能把排查焦点锁定在代理链路与远端服务之间。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="interpreting-drop-logs">
+          <h2>从断连日志反推真实瓶颈与优化动作</h2>
+          <p>当你积累了一段连续事件日志后，观察重点应当落在模式而非单次巧合。如果断连总是精准卡在相同的空闲间隔之后，优先收紧客户端保活频率通常就能迎刃而解；如果断连无视心跳、在数据高速流动时依旧频繁触发硬重置，则更可能与节点热切换、入口负载过高或上游主动干扰有关。</p><p>针对流式交互频繁中断的情况，还要同步核对代理客户端是否对空闲连接设置了过于激进的清理规则，以及是否因规则误判让不同域名请求在多个出口间反复跳跃。把这些细节逐项厘清，长连接稳态表才能真正指导日常办公与开发部署。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>为什么我的终端会话一离开座位倒杯水就卡死，但一直不停敲字却很少掉线？</summary>
+            <p class="faq-answer">这正是典型的空闲状态表回收特征。当你持续敲击键盘并接收屏幕回显时，数据流不断刷新光猫、运营商地址转换网关及各级代理节点里的会话活跃计时，因此连接得以安然存活。一旦你起身离开、终端进入长达数分钟的完全静默，某一级中间件就会认为这条会话已经废弃而静默删除映射记录，既不弹窗也不报错。等你回来再按回车，发出去的报文再也找不到原有通道，只能傻等重传超时。只要在客户端开启合理间隔的应用层保活机制，并确认连续无响应后的退出阈值，通常就能有效缓解此类无声假死并及时重连，避免回到座位后还要反复手动强退重建窗口。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在长连接测试中，为什么把终端连接和流式对话分开测试更有意义？</summary>
+            <p class="faq-answer">虽然两者都属于长寿命会话，但流量模型和穿越的中间组件截然不同。远程终端通常走单一持续的加密交互通道，报文体积小但对往返延迟与硬重置极度敏感；流式文本输出则多基于超文本长响应或事件流，经常途经多层内容分发网络与反向代理，对服务端空闲读取超时以及短时停顿尤为脆弱。分开记录能够避免把远端接口自身的排队超时误判成跨境专线不稳定，也能清楚判断某条线路究竟是在底层隧道上容易断流，还是仅仅因为某类反向代理超时参数偏紧而不太适合长耗时流式响应应用，这样排查起来就能直击要害。</p>
+          </details>
+          <details class="faq-item">
+            <summary>启用了终端心跳保活之后还是在数据传输途中突然断开，该往哪方向查？</summary>
+            <p class="faq-answer">如果在数据持续双向流动期间仍然断线，说明问题已经超越了简单的空闲回收。第一优先级是检查本机对照组，确认是否发生了无线漫游切网、宽带重拨、系统休眠或电源管理导致的网卡重置；第二优先级是核查代理客户端日志，看断开瞬间是否伴随订阅自动更新、规则重载或节点测速切线；第三优先级则是观察是否属于服务端主动发起的重置，或者同一时间段内所有经由该入口的长短连接集体失联。按这三个层次从近到远逐一剥离，很快就能缩小故障半径并避开盲目反复重连与无谓更换配置，显著提升日常远端开发与运维排查的确定性。</p>
+          </details>
+          <details class="faq-item">
+            <summary>用自动化脚本挂在后台测长连接，会不会把无线网卡省电模式也算成线路故障？</summary>
+            <p class="faq-answer">非常有可能，这是个人自测最容易踩的隐蔽陷阱之一。笔记本电脑在使用电池供电时，系统往往会自动启用激进的无线休眠、后台进程节流甚至合盖断网策略；手机锁屏一段时间后，系统省电调度也会冻结普通后台应用的网络唤醒。哪怕代理线路全程稳定，终端自己睡着了同样会在日志里留下一条漂亮的超时断连记录。因此执行长会话专项测试前，务必接通电源、关闭对应设备的休眠与网卡节能选项，并在条件允许时优先改用有线网线直连，这样捕获到的断连事件才能干净地归属于跨境链路本身而非终端睡眠或网卡节能切网。</p>
+          </details>
+          <details class="faq-item">
+            <summary>怎样统计“断连恢复能力”才算客观，而不是只数总共断了几次？</summary>
+            <p class="faq-answer">断连次数只能描述故障频度，却掩盖了故障后果的轻重。一次瞬间自动重连、极短时间内便恢复工作的轻微抖动，与一次持续长时间无响应、必须手动重启客户端更换入口才能复活的故障，对体验的伤害天差地别。客观记录应当同时写明断连起止时间戳、故障持续时长、恢复方式属于无感自动重连还是人工干预，以及断连期间同设备直连对照组是否正常。把频次、中断时长与人工介入成本合并审视，再对照平峰与高峰各出现几次，才能真实刻画一条线路在长期办公与开发工作流中的可靠性边界与容错空间，比单一次数统计靠谱得多。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../tech/speed-benchmark/peak-hour-audit-methodology/">晚高峰专项测试口径</a></li><li><a href="../../../tech/speed-benchmark/layer-protocol-testing-scope/">分层协议测速差异</a></li><li><a href="../../../tech/speed-benchmark/long-term-stability-scorecard/">建立长期线路稳态记录表</a></li><li><a href="../../../tech/speed-benchmark/latency-jitter-loss-metrics/">延迟抖动与丢包指标原理</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速基准总览</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#why-short-tests-miss-drops">短测速绿灯一片，长会话为何依然频频掉线</a></li><li><a href="#stateful-timeouts">静默断连的幕后推手：状态表与代理空闲回收</a></li><li class="toc-sub"><a href="#idle-vs-active-drops">空闲回收与活跃期中断的本质差别</a></li><li class="toc-sub"><a href="#streaming-pause-effect">流式输出“思考停顿”为何容易误伤长连接</a></li><li><a href="#keepalive-mechanics">心跳保活的两层防线与合理设置边界</a></li><li><a href="#disconnect-taxonomy">断连事件四分类：把模糊的“掉线了”变成可诊断数据</a></li><li><a href="#test-execution-protocol">可复现的长会话实测执行步骤</a></li><li class="toc-sub"><a href="#metrics-to-track">三项核心记录维度：存活、抖动与自愈</a></li><li class="toc-sub"><a href="#local-vs-remote-control">设置本地对照排除终端干扰</a></li><li><a href="#interpreting-drop-logs">从断连日志反推真实瓶颈与优化动作</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

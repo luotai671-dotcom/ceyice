@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loon 评测与插件指南：现代协议覆盖、权限管理与 tvOS 协同 | 机场测一测</title>
+  <meta name="description" content="深入解析 Loon 在 iOS、iPadOS 与 tvOS 上的原生商业引擎、模块化 plugin 插件生态、权限细粒度控制、策略组规则与现代协议支持边界。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/loon/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Loon 评测与插件指南：现代协议覆盖、权限管理与 tvOS 协同 | 机场测一测">
+  <meta property="og:description" content="深入解析 Loon 在 iOS、iPadOS 与 tvOS 上的原生商业引擎、模块化 plugin 插件生态、权限细粒度控制、策略组规则与现代协议支持边界。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/loon/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Loon 评测与插件指南：现代协议覆盖、权限管理与 tvOS 协同 | 机场测一测">
+  <meta name="twitter:description" content="深入解析 Loon 在 iOS、iPadOS 与 tvOS 上的原生商业引擎、模块化 plugin 插件生态、权限细粒度控制、策略组规则与现代协议支持边界。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/loon/#webpage","url":"https://jichangceyice.homes/clients/loon/","name":"Loon 评测与插件指南：现代协议覆盖、权限管理与 tvOS 协同 | 机场测一测","description":"深入解析 Loon 在 iOS、iPadOS 与 tvOS 上的原生商业引擎、模块化 plugin 插件生态、权限细粒度控制、策略组规则与现代协议支持边界。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Loon","item":"https://jichangceyice.homes/clients/loon/"}]},{"@type":"Article","headline":"Loon：完整使用手册、配置指南与独立教程库","description":"深入解析 Loon 在 iOS、iPadOS 与 tvOS 上的原生商业引擎、模块化 plugin 插件生态、权限细粒度控制、策略组规则与现代协议支持边界。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/loon/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Loon 的插件（plugin）系统和普通远程重写脚本有什么本质区别？","acceptedAnswer":{"@type":"Answer","text":"传统重写往往需要用户手动把分流规则、重写正文、MITM 主机名与定时任务分别复制到配置文件的多个区块，维护和卸载都容易遗留垃圾条目。Loon 的插件则把一套完整功能封装成独立模块，提供一键安装、独立总开关、图形化参数输入面板与清晰的启用状态。关闭某个插件就能立刻撤回它附带的规则与脚本，同时还可以单独审查并限制插件权限，易用性和整洁度都更高。"}},{"@type":"Question","name":"安装来源不明的 Loon 插件可能带来哪些真实安全风险？","acceptedAnswer":{"@type":"Answer","text":"一旦某个插件声明了 MITM 解密域名并挂载响应修改脚本，它就可以在理论上读取甚至篡改经过这些域名的明文请求头、会话令牌或提交数据。因此绝不能盲目导入群聊里流传的未审计短链插件，更不要为了贪图便利随便给来历不明的插件放开全量网络或持久存储权限。建议只选用自己看得懂源代码或来自长期公开维护的透明仓库的插件，并善用 Loon 自带的权限细粒度收紧开关。"}},{"@type":"Question","name":"为什么在 Loon 里一次性开了十几个插件后，网页偶尔乱码且后台频繁掉线？","acceptedAnswer":{"@type":"Answer","text":"多个功能近似的插件同时启用时，它们内部的正则表达式和重写规则很可能重复命中同一个域名，先执行的脚本修改了响应结构，后执行的脚本就会解析失败甚至造成页面报错。此外每个插件携带的规则与脚本都会挤占 iOS 网络扩展极其有限的后台内存池，数量一多极易触发系统强制回收进程。排查时应先逐批停用非核心插件，保留精简稳定的基础分流后再按需逐个恢复。"}},{"@type":"Question","name":"Loon 的 DoH、DoQ 与 DoH3 加密 DNS 该怎么选，是否越新越好？","acceptedAnswer":{"@type":"Answer","text":"这三种都是为了避免明文 DNS 在传输链路中被监听或污染的加密解析方式，其中 DoH 基于 HTTPS 兼容性最稳妥，DoQ 与 DoH3 则基于 QUIC/UDP 在部分高丢包弱网下可能降低握手延迟。不过现实网络中部分校园网、公司内网或运营商策略会限制陌生 UDP 端口，导致 DoQ 或 DoH3 反而出现解析超时。日常建议优先以可靠的 DoH 作为主力上游，只有在确认当前网络 UDP 通畅时再尝试 DoQ 或 DoH3。"}},{"@type":"Question","name":"在 iPhone、iPad 和 Apple TV 上同时使用 Loon，配置需要分别从零折腾吗？","acceptedAnswer":{"@type":"Answer","text":"不必完全从头搭建。你可以把基础配置、订阅链接和精简规则整理妥当后，借助 Loon 的同步与导入功能在多台苹果设备间快速复用相同的策略思路。不过考虑到 Apple TV 的 tvOS 端主要承担客厅流媒体播放和基础网络分流任务，并不适合承载大量移动端专属重写脚本或复杂抓包插件，实际部署时建议给 tvOS 保留最精简纯净的节点与分流规则，既稳定又省心。"}},{"@type":"Question","name":"Loon 对 iOS、iPadOS、tvOS 和 Mac 的最低系统版本要求分别是什么？","acceptedAnswer":{"@type":"Answer","text":"根据 App Store 官方商品页（id1373567447）公布的兼容说明，在 iPhone 上运行需要 iOS 15.0 或更高版本，iPad 上需要 iPadOS 15.0 或更高版本，而在 Apple TV 启用客厅端原生功能则需要 tvOS 17.0 或更高版本。此外商店也标注支持配备 Apple Silicon M1 或更新芯片的 Mac（macOS 12.0+），但那属于移动应用兼容形态而非独立开发的完整桌面级工作台。"}},{"@type":"Question","name":"启用 Fake IP 后，家里路由器后台或部分苹果系统服务打不开怎么解决？","acceptedAnswer":{"@type":"Answer","text":"这类故障通常是设备把局域网域名或敏感系统域名也分配成了虚拟地址，或被错误卷入了代理虚拟网卡。可以先在配置通用段 [General] 里把受影响的域名（例如苹果系统域或内网后缀）加入 real-ip 列表以返回真实解析结果，同时确认 bypass-tun 与 skip-proxy 已经完整覆盖 192.168.0.0/16、localhost 与 *.local 等局域网范围，修改保存并重连后即可恢复正常。"}},{"@type":"Question","name":"为什么插件元数据里的 #!source= 校验和权限控制开关值得认真查看？","acceptedAnswer":{"@type":"Answer","text":"Loon 允许插件作者通过 #!source= 声明官方下载地址对应的 SHA-256 校验值，并在较新版本中引入受保护插件的 Apple App Attest 校验机制，用于降低插件被不明镜像站篡改掉包的风险。同时插件内部的细粒度权限设置允许用户逐项收紧网络请求、目标地址更改、持久化存储、通知发送与设置读写权限。导入新插件时先核查这两处信息，能大幅减少恶意脚本悄悄外传隐私数据的隐患。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Loon</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="client-icon-badge client-icon-badge--teal" aria-hidden="true">LN</span>
+        <span class="badge badge-primary">Loon 原生商业引擎</span>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Loon：完整使用手册、配置指南与独立教程库</h1>
+      <p class="page-lead">兼具丰富现代协议覆盖与高度模块化插件生态的苹果移动与客厅网络工具，让 iOS、iPadOS 与 tvOS 用户能够通过图形化开关灵活组合分流、重写与脚本。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Loon 页面目录（移动端）">
+        <summary>客户端目录（展开 / 收起）</summary>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </details>
+        
+    
+    <section class="geo-card geo-card-review" aria-label="客户端核心信息直答卡">
+        <div class="geo-card-title">客户端直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>软件是什么</dt><dd>Loon 是一款面向 iOS、iPadOS 与 tvOS 的闭源商业网络管理、抓包与规则代理工具，主打可视化插件机制、精细化权限控制与广泛的现代传输协议支持。</dd></div><div><dt>公开核验事实</dt><dd>通过非大陆区 App Store 分发并持续迭代；支持 VLESS、Reality、Hysteria 2、AnyTLS、Snell、Mieru、WireGuard 与 Tailscale 集成；支持 DoH、DoQ、DoH3 异步 DNS 与 JavaScript 插件脚本。</dd></div><div><dt>重点核查项</dt><dd>核查所选远程插件的来源可信度与申请权限清单、多个插件之间是否存在重叠正则重写冲突、订阅链接是否适配 Loon 原生节点语法，以及后台网络扩展是否因插件过多触发系统内存上限。</dd></div><div><dt>整理依据</dt><dd>依据 Loon 官方网站（nsloon.app）文档说明及 App Store 官方商品页（id1373567447）功能清单整理，核验日期为 2026-12-26。</dd></div><div><dt>待确认边界</dt><dd>不同地区商店提供的版本结构与实时定价会随官方策略调整，具体购买条款以 App Store 页面为准；作为闭源软件，外部无法审计其底层引擎实现。</dd></div></dl>
+      </section>
+    <article class="prose-panel" id="client-overview">
+      <section class="prose-section">
+        <h2>一、软件品牌介绍、定位发展与获取方式</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>客户端名称</dt><dd>Loon</dd></div>
+          <div><dt>维护状态</dt><dd><span class="ai-brand-status ai-brand-status--active">活跃维护</span></dd></div>
+          <div><dt>底层核心</dt><dd>Loon 原生商业引擎</dd></div>
+          <div><dt>授权与分发</dt><dd>闭源商业付费软件（App Store 官方分发，版本授权与地区定价以商店实时公示为准）</dd></div>
+          <div><dt>支持协议</dt><dd>Shadowsocks、ShadowsocksR、VMess、VLESS、Reality、Trojan、Hysteria 2、AnyTLS、Snell、WireGuard、Tailscale、Mieru</dd></div>
+          <div><dt>官方入口</dt><dd><a href="https://nsloon.app" target="_blank" rel="noopener noreferrer nofollow">https://nsloon.app</a></dd></div>
+          <div class="ai-spec-full"><dt>支持的操作系统</dt><dd class="client-os-link-row"><a class="btn btn-outline btn-sm" href="../../clients/ios/">iOS客户端</a><a class="btn btn-outline btn-sm" href="../../clients/ipados/">iPadOS客户端</a></dd></div>
+        </dl>
+        <h3>1. 品牌介绍</h3>
+        <p>如果把 Shadowrocket 看作轻巧直觉的入门工具，把 Surge 看作面向开发者的硬核工作台，那么 Loon 正好卡在了两者之间极其舒服的甜点区：它既有远比一般入门软件更精致的图形化策略组、异步 DNS 调度与请求解析能力，又没有强迫所有用户都去面对晦涩的纯文本配置文件。近年来真正让它在苹果圈层快速脱颖而出的，则是围绕 plugin 插件构建起来的一键扩展生态。</p><p>在传统重写工具里，想启用一项规则增强或请求改写往往需要手动把代码粘贴进不同配置段并反复核对正则语法；而在 Loon 中，大量功能被封装为独立的模块化插件，附带直观的参数开关与图形化配置面板，甚至还引入了细粒度的插件权限管理，允许用户按需收紧单个插件的网络访问、存储写入或通知调用范围，降低了高级玩法的误操作门槛。</p><p>与此同时，Loon 对现代协议生态的拥抱相当积极。除了 Shadowsocks、VMess、Trojan 与 WireGuard 等常规底座，它还陆续覆盖了 VLESS、Reality、Hysteria 2、AnyTLS、Snell、Mieru 乃至 Tailscale 私网集成，并支持 DoH、DoQ 与 DoH3 等现代加密解析方式。配合对 tvOS 客厅终端的原生兼容，用户完全可以在手机、平板与 Apple TV 上维持一套高度一致的分流逻辑。</p>
+        <h3>2. 定位与发展情况</h3><p>Loon 最早作为面向 iPhone 与 iPad 的图形化规则代理及抓包工具切入苹果生态，在持续迭代中逐步形成了与 Shadowrocket、Quantumult X 和 Surge 各有侧重的差异化定位：早期聚焦清晰的策略组可视化、订阅筛选和基础重写；随后顺应社区脚本化需求推出了模块化的 plugin 插件体系，把分流规则、重写、脚本、定时任务与参数表单整合进单一可开关单元，并持续补充插件权限管控、source 下载校验以及 Apple App Attest 等安全机制。随着 Apple TV 开放网络扩展框架，Loon 也顺势跟进适配 tvOS 客厅环境，同时在传输层持续吸纳 VLESS、Reality、Hysteria 2、AnyTLS、Snell、Mieru 以及 Tailscale 等现代协议与私网方案，保持活跃的商业迭代节奏。</p>
+        <h3>3. 系统版本与设备要求</h3><p>依据 App Store 官方商品页（id1373567447）公开的兼容性信息，在 iPhone 与 iPad 上安装运行 Loon 需要 iOS 15.0 或 iPadOS 15.0 及以上系统版本；在 Apple TV 上启用电视端适配则需要 tvOS 17.0 及以上系统以调用苹果新增的 VPN 网络框架。商店页面同时列出了配备 Apple Silicon M1 或更新芯片且运行 macOS 12.0 及以上版本的 Mac 兼容运行条件，以及 visionOS 1.0 及以上设备的兼容性说明，但 Mac 端实际仍属移动端生态延伸而非独立打造的传统桌面工作台。若计划启用 Tailscale 集成、DoQ/DoH3 加密解析或较新传输协议，建议将系统与 Loon 本体保持在较新版本并预留充足后台运行余量。</p>
+        <h3>4. 官方下载与获取方式</h3><p>Loon 属于仅通过苹果官方 App Store 分发的闭源商业付费软件，不在中国大陆区商店上架。获取时务必使用自己独立注册、开启双重认证的非大陆区 Apple 账户，在商店内检索 Loon 或通过官方商品编号 id1373567447 交叉核对开发者与更新记录后再购买下载。需要特别提醒的是，不同地区 App Store 可能存在版本形态或地区定价差异，实际授权条款与实时价格一律以商店结账页为准。绝对不要在系统设置的顶部 iCloud 账户栏登录陌生共享账号，也不要安装第三方网页诱导下载的企业签名描述文件或声称免费破解的侧载包，以免设备被远程锁死或订阅凭证遭到窃取。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-capabilities">
+      <section class="prose-section">
+        <h2>二、核心功能解析、协议兼容与 DNS / TUN 机制</h2>
+        <div class="ai-feature-list">
+          
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">01</span>可视化插件生态与细粒度权限管控</h3>
+                <p>Loon 的插件机制支持一键导入、参数表单可视化修改与独立启停，无需直接编辑主配置即可叠加分流规则、重写脚本或特定场景优化。更值得肯定的是其权限模型：用户可逐项审查并限制插件的持久存储、目标地址修改、通知发送与网络请求能力，提升扩展生态的安全透明度。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">02</span>全面的现代协议与私网组网覆盖</h3>
+                <p>在单一原生引擎内整合了从老牌兼容方案到前沿传输的完整协议矩阵，包括 VLESS 加 Reality、Hysteria 2、AnyTLS、Mieru、Snell 与 WireGuard 等，并内置 Tailscale 组网支持（含 MagicDNS 与出口节点等特性）。无论日常接入商业机场节点还是回连自建私有办公网络，都不必频繁更换客户端。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">03</span>分层策略组、远程分流与现代加密 DNS</h3>
+                <p>支持将远程订阅按正则关键词自动拆分进不同地区或用途的策略组，搭配手动切换、自动测速与故障转移策略实现平滑调度。DNS 子系统原生支持 DoH、DoQ 与 DoH3 以及异步解析，有效降低传统明文查询在复杂网络环境下的污染与抢答延迟。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">04</span>内置抓包分析与脚本调试面板</h3>
+                <p>无需离开手机即可在仪表与工具页查看近期连接明细、请求响应详情以及脚本运行日志。配合对 JavaScript 重写引擎的深度支持，无论是进阶玩家排查规则未命中，还是开发者在移动端快速校验接口头字段与返回内容，都能获得顺畅反馈。</p>
+              </div>
+        </div>
+        <h3>平台兼容与发行形态</h3>
+        <p>Loon 主要面向 iOS 与 iPadOS 手机和平板设备提供原生支持，并延伸适配了 Apple TV 的 tvOS 平台，适合家庭多苹果终端共享同一套节点与规则思路。在 iPadOS 上运行分屏或连接外接键盘时，策略管理、插件表单与连接日志页面都能充分利用大屏空间展开。需要明确的是，它当前主打移动与客厅生态，并未提供独立完整的原生态桌面级 Windows、Linux 或传统 macOS 工作台版本；桌面电脑用户通常需要与 Stash、Surge 或跨平台开源软件协同使用。</p>
+        <h3>VLESS 等协议兼容情况</h3><p>协议覆盖面是 Loon 在苹果闭源工具中的突出优势。除经典的 Shadowsocks、ShadowsocksR、VMess 与 Trojan 之外，其原生商业引擎已跟进支持 VLESS 与 Reality 抗探测组合、基于 QUIC 的 Hysteria 2、面向现代 TLS 传输的 AnyTLS、Snell、Mieru 以及 WireGuard，并内置了 Tailscale 私有组网集成能力。不过需要客观认识的是，商业闭源引擎对刚刚发布的实验性协议变体或小众魔改参数仍可能存在短暂适配窗口。遇到导入后个别 VLESS、Reality 或 Hysteria 2 节点无法握手的情况，应先后核验客户端版本是否已更新、服务端参数（如 SNI、公钥、short-id 或端口跳跃设置）是否完全符合 Loon 官方文档的字段写法。</p>
+        <h3>代理模式与分流规则</h3><p>Loon 在首页提供全局直连、全局代理与自动分流三种核心模式，日常长期使用建议保持在自动分流状态，让本地 [Rule] 与远程 [Remote Rule] 协同接管流量。规则匹配遵循自上而下的首条命中原则，因此应将局域网绕过、国内高频直连修正或个人定制规则放在前面，随后再挂接精简的远程分流规则集，最后以兜底 FINAL 规则收口。在策略引用方面，主配置文件中的规则可指向自定义策略组名，而在独立 plugin 插件内部编写的 [Rule] 条目仅允许使用 DIRECT、REJECT 类或 PROXY，其中 PROXY 会映射到用户在界面里为该插件手动绑定的目标策略组，既维持了插件可移植性，也避免插件越权篡改全局策略结构。</p>
+        <h3>DNS 设置与解析策略</h3><p>Loon 的 [General] 与 [Host] 模块提供了层次分明的现代 DNS 控制能力。用户既可以保留普通 UDP 解析并搭配 system 跟随当前网络，也能通过 doh-server 配置 HTTPS 加密解析、通过 doq-server 配置基于 QUIC 的加密查询，或利用 doh3-server 调用 HTTP/3 加密上游，多个地址之间以英文逗号分隔。遇到需要阻止设备绕过代理直连公共 DNS 的场景，可结合 hijack-dns 劫持指定端口或目标 IP 的 UDP 查询并返回 Fake IP；同时对于依赖真实解析结果或容易缓存异常的局域网服务与系统域名，则应在 real-ip 列表中显式豁免。部署时不必盲目追新，受限企业网或校园网若封禁陌生 UDP 端口，以稳定 DoH 作为主力往往比 DoQ/DoH3 更可靠。</p>
+        <h3>系统代理与 TUN 功能说明</h3><p>在 iOS、iPadOS 与 tvOS 的沙盒机制下，Loon 依托苹果官方 Network Extension 框架创建虚拟网络通道来接管系统流量，本质上更接近全局 TUN 接管而非桌面端松散的系统 HTTP 代理。为了避免本地路由器后台、打印机、AirDrop 协同或内网开发机通信被错误卷入代理通道，应在 [General] 段合理维护 skip-proxy 与 bypass-tun 列表（如常见的 192.168.0.0/16、localhost 与 *.local），仅在确实需要强行纳入特殊网段时才配合 include-tun 使用。苹果平台对网络扩展后台进程施加了严格的内存上限，开启过多插件或加载超大规模规则表会显著提升扩展被系统强制回收的风险，因此精简并发任务比堆叠开关更重要。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-operations">
+      <section class="prose-section">
+        <h2>三、安装启动、订阅管理、备份安全与故障排查</h2>
+        <h3>安装与首次启动步骤</h3>
+        <ol class="ai-tutorial-steps">
+          
+              <li>
+                <h3>确认官方商店版本并完成下载</h3>
+                <p>通过自持非中国大陆地区 Apple 账户进入 App Store 搜索应用 ID 1373567447，核对官方开发者身份与所在区域的版本说明后完成购买安装，严防来历不明的描述文件或共享账号登录系统。</p>
+              </li>
+              <li>
+                <h3>导入节点订阅或手动创建服务器</h3>
+                <p>切换至配置页面，在订阅管理栏粘贴服务商提供的 Loon 兼容订阅链接或常用节点分享链接，填写备注并拉取节点列表。完成后留意界面提示，确保目标协议字段没有解析告警。</p>
+              </li>
+              <li>
+                <h3>添加精简远程分流规则与策略组</h3>
+                <p>按照常用需求配置直连、海外服务、AI 工具与流媒体等分流规则引用，并利用筛选功能把对应地区节点关联到各自策略组。移动端初期建议优先使用结构精炼的规则集以节约内存。</p>
+              </li>
+              <li>
+                <h3>开启核心代理并授权网络扩展</h3>
+                <p>返回首页确认分流模式为自动分流，拨动顶部连接开关并在系统弹窗中允许添加 VPN 网络配置。连接成功后可访问常规国内外站点初步核对响应速度与出口归属是否符合预期。</p>
+              </li>
+              <li>
+                <h3>按需启用可信插件并审阅权限清单</h3>
+                <p>在插件标签页仅从自己核实过的来源导入必要插件，启用前仔细查看其声明的匹配域名、是否依赖 HTTPS 解密及所请求的各项运行权限。切勿一次性堆叠大量功能重叠的插件以免引发冲突。</p>
+              </li>
+        </ol>
+        <h3>订阅导入要点</h3><p>Loon 使用原生分段文本配置结构，远程节点订阅定义在 [Remote Proxy] 模块下，可为每份订阅设置备注名、UDP 转发偏好（udp=true）以及启停状态。导入前建议先在机场后台确认是否提供明确标注为 Loon 专用的订阅接口或兼容通用节点格式；直接粘贴 Clash YAML 配置链接通常无法正常解析出节点与规则。若机场只提供单一非原生格式，优先核查服务商官方转换入口，避免把携带鉴权令牌的真实订阅 URL 随意提交给来历不明的第三方在线转换网站。完成首次拉取后，应逐项观察解析告警提示并核对节点总数与协议标签，确保没有因过旧语法或不支持字段导致的静默丢弃。</p>
+        <h3>节点与配置管理</h3><p>当订阅内包含几十甚至上百个地区、倍率与用途各异的节点时，手动逐条翻找不仅低效还容易误切高倍率线路。Loon 通过 [Remote Filter] 与 [Proxy Group] 协作实现自动化归类：用户可在 [Remote Filter] 中选用 NodeSelect 手动勾选、NameKeyword 关键词匹配或 NameRegex 正则表达式筛选，剔除“到期提醒”“官网”“游戏专线”等无关条目，再把筛选结果引用进手动 select、自动测速 url-test 或故障转移 fallback 策略组。日常测试节点连通性时，应结合真实 URL 延迟探测与实际页面访问结果综合判断，并在不同订阅间保留清晰的命名前缀，防止节点重名引发策略引用混乱。</p>
+        <h3>版本更新与配置备份</h3><p>作为 App Store 分发的商业应用，Loon 主程序随商店账户自动或手动接收版本更新，但跨大版本升级前仍建议先将当前稳定运行的主配置文件完整导出备份。除主配置外，还应单独记录 [Remote Proxy] 订阅源地址、自建 [Remote Filter] 正则表达式、启用中的可信插件清单以及个人调整过的插件参数，防止覆盖或重置配置后难以复原。多台苹果设备（例如 iPhone、iPad 与 Apple TV）协同部署时，不建议直接照搬全量移动端插件到客厅电视端，更稳妥的做法是把核心节点与精简规则同步过去，为 tvOS 单独保留纯净轻量的流媒体分流配置，并定期清理长期停用且不再更新的远程规则和过期插件。</p>
+        <h3>安全与隐私注意事项</h3><p>使用 Loon 时需要同时关注三条安全边界。第一是客户端自身为闭源商业软件，外部无法逐行审计其底层实现，只能依赖开发者信誉、官方更新记录与苹果商店审核体系做出综合评估。第二是插件与 MITM 风险：任何要求开启 HTTPS 解密并填入 hostname 范围的脚本或插件，在技术上都能读取或改写对应域名的请求与响应内容，切忌使用通配符无差别解密或安装群聊来源的未审计短链插件，务必善用 Loon 提供的插件权限细粒度开关收紧网络访问、目标修改、持久存储、通知与设置读写权限，并留意作者提供的 SHA-256 source 校验声明。第三是订阅链接与 CA 证书私钥均属于敏感凭据，导出备份或排障截图时应及时遮盖鉴权 Token 与 ca-p12 私钥内容。</p>
+        <h3>常见故障排查思路</h3><p>当 Loon 出现网页打不开、部分 App 异常或后台频繁断连时，建议按“先分层定位、后逐项还原”的顺序处理。第一步确认首页运行模式未被误切到全局代理或全局直连，并打开仪表中的活动连接与请求日志，直接观察问题域名到底命中了直连、拒绝还是哪一个策略组。第二步检查节点本身可用性与协议兼容性，留意是否存在 UDP 受限导致 Hysteria 2 或 DoQ/DoH3 超时，必要时先切回基于 TCP 的常规节点与 DoH 解析做对照。第三步排查规则与插件冲突：如果开启大量插件后出现乱码或页面报错，先批量停用非核心插件及对应 MitM 主机名测试，逐个恢复以定位重叠正则。第四步检查局域网与系统域名是否漏配 real-ip 或 bypass-tun；若怀疑订阅链接失效或凭证泄露，及时在机场后台核对或重置链接。</p>
+        <div class="ai-env-note"><strong>已知局限与迁移边界：</strong>插件生态是 Loon 最大的卖点，同时也是最需要用户保持审慎的环节：一旦同时开启过多第三方插件，不仅容易因为正则表达式或重写规则彼此重叠而造成网页异常、排障困难，还会显著推高后台网络扩展的内存占用并增加触发系统强杀的概率。此外，任何需要挂载 HTTPS 解密证书的插件都具有读取或篡改对应域名请求内容的能力，绝不能盲目安装来源不明或申请过高权限的插件。最后，Loon 目前以 iOS、iPadOS 与 tvOS 为核心阵地，没有对应的 Windows 或 Linux 原生桌面版，跨平台用户需要另外选配桌面工具并自行维护配置映射。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="client-tutorials" aria-labelledby="client-tut-heading">
+      <div class="section-head">
+        <h2 id="client-tut-heading">四、独立教程文章目录（共 5 篇）</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核验日期：2026-12-26</span>
+      </div>
+      <p class="section-sub">点击下方任意篇目进入独立教程文章页阅读完整步骤、实操示例、配置说明、目录定位与上一篇/下一篇连续学习。</p>
+      <div class="client-tut-highlights">
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">热门教程（优先阅读）</div>
+                  <ul>
+                    <li><a href="../../clients/loon/install-and-node-subscription/">Loon 正版安装与节点订阅导入实战：iOS、iPadOS 与 tvOS 起步指南</a></li><li><a href="../../clients/loon/rules-and-policy-group-setup/">Loon 分流规则与策略组精调：Remote Filter 正则筛选、测速切换与优先级实战</a></li>
+                  </ul>
+                </div>
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">最新教程（近期更新）</div>
+                  <ul>
+                    <li><a href="../../clients/loon/connection-fixes-and-backup/">Loon 常见连接故障逐层排查与跨设备备份迁移手册（iPhone/iPad/tvOS）</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/loon/dns-mitm-and-memory-control/">Loon DNS 加密解析、MitM 安全边界与后台内存防强杀实务</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/loon/plugin-ecosystem-and-scripts/">Loon 插件生态与脚本权限管控：模块化 plugin 结构、参数配置与安全审计</a><span class="mono client-tut-date">2026-12-26</span></li>
+                  </ul>
+                </div>
+        </div>
+      <div class="questions-grid">
+        
+    <a class="question-card" href="../../clients/loon/install-and-node-subscription/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-LON1</span>
+        <span class="q-cat">第 1 篇 · 安装订阅</span>
+      </div>
+      <h3 class="q-title">Loon 正版安装与节点订阅导入实战：iOS、iPadOS 与 tvOS 起步指南</h3>
+      <p class="q-summary">从核对官方商品编号 id1373567447、辨别共享账号与侧载风险到导入第一份兼容机场订阅，本文系统拆解 Loon 在 iPhone、iPad 与 Apple TV 三端完成初始化、协议核验、首测连通与精简部署的完整操作路径，帮助新手避开格式误配。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/loon/rules-and-policy-group-setup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-LON2</span>
+        <span class="q-cat">第 2 篇 · 分流策略</span>
+      </div>
+      <h3 class="q-title">Loon 分流规则与策略组精调：Remote Filter 正则筛选、测速切换与优先级实战</h3>
+      <p class="q-summary">告别在几十个命名杂乱的节点里反复手动切换的烦恼，通过 Remote Filter 正则去噪、分层业务策略组与自上而下有序排列的远程规则集，搭出既节约移动流量又兼顾出口稳定性的 Loon 自动分流骨架，并附带可直接对照修改的配置实例。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/loon/plugin-ecosystem-and-scripts/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-LON3</span>
+        <span class="q-cat">第 3 篇 · 插件生态</span>
+      </div>
+      <h3 class="q-title">Loon 插件生态与脚本权限管控：模块化 plugin 结构、参数配置与安全审计</h3>
+      <p class="q-summary">模块化插件是 Loon 最具辨识度的核心卖点，也最容易因为盲目堆叠而诱发重写冲突、内存告警与隐私外泄隐患。本文系统拆解插件元信息标签、规则策略限定与细粒度权限收紧方法，并提供一份可逐行审计的自建团队分流插件范例。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/loon/dns-mitm-and-memory-control/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-LON4</span>
+        <span class="q-cat">第 4 篇 · DNS调优</span>
+      </div>
+      <h3 class="q-title">Loon DNS 加密解析、MitM 安全边界与后台内存防强杀实务</h3>
+      <p class="q-summary">网页首包解析偏慢、家里路由器后台打不开、银行 App 提示网络风险、锁屏几分钟后代理图标突然掉线？本文深入讲透 Loon 底层异步加密 DNS、TUN 局域网绕过、MitM 证书最小边界与应对苹果沙盒内存红线的实用调优手法。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/loon/connection-fixes-and-backup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-LON5</span>
+        <span class="q-cat">第 5 篇 · 排障备份</span>
+      </div>
+      <h3 class="q-title">Loon 常见连接故障逐层排查与跨设备备份迁移手册（iPhone/iPad/tvOS）</h3>
+      <p class="q-summary">遭遇节点连上却打不开网页，或换新手机迁移配置时，最忌讳同时乱改多个参数把原本正常的部分也搞乱。本文提供一套四层隔离的 Loon 故障定位决策树，并详解从 iPhone 到 iPad 与 Apple TV 的脱敏备份、凭据轮换与精简迁移步骤。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+      </div>
+      
+    </section>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">五、专属常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Loon 的插件（plugin）系统和普通远程重写脚本有什么本质区别？</summary>
+            <p class="faq-answer">传统重写往往需要用户手动把分流规则、重写正文、MITM 主机名与定时任务分别复制到配置文件的多个区块，维护和卸载都容易遗留垃圾条目。Loon 的插件则把一套完整功能封装成独立模块，提供一键安装、独立总开关、图形化参数输入面板与清晰的启用状态。关闭某个插件就能立刻撤回它附带的规则与脚本，同时还可以单独审查并限制插件权限，易用性和整洁度都更高。</p>
+          </details>
+          <details class="faq-item">
+            <summary>安装来源不明的 Loon 插件可能带来哪些真实安全风险？</summary>
+            <p class="faq-answer">一旦某个插件声明了 MITM 解密域名并挂载响应修改脚本，它就可以在理论上读取甚至篡改经过这些域名的明文请求头、会话令牌或提交数据。因此绝不能盲目导入群聊里流传的未审计短链插件，更不要为了贪图便利随便给来历不明的插件放开全量网络或持久存储权限。建议只选用自己看得懂源代码或来自长期公开维护的透明仓库的插件，并善用 Loon 自带的权限细粒度收紧开关。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么在 Loon 里一次性开了十几个插件后，网页偶尔乱码且后台频繁掉线？</summary>
+            <p class="faq-answer">多个功能近似的插件同时启用时，它们内部的正则表达式和重写规则很可能重复命中同一个域名，先执行的脚本修改了响应结构，后执行的脚本就会解析失败甚至造成页面报错。此外每个插件携带的规则与脚本都会挤占 iOS 网络扩展极其有限的后台内存池，数量一多极易触发系统强制回收进程。排查时应先逐批停用非核心插件，保留精简稳定的基础分流后再按需逐个恢复。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Loon 的 DoH、DoQ 与 DoH3 加密 DNS 该怎么选，是否越新越好？</summary>
+            <p class="faq-answer">这三种都是为了避免明文 DNS 在传输链路中被监听或污染的加密解析方式，其中 DoH 基于 HTTPS 兼容性最稳妥，DoQ 与 DoH3 则基于 QUIC/UDP 在部分高丢包弱网下可能降低握手延迟。不过现实网络中部分校园网、公司内网或运营商策略会限制陌生 UDP 端口，导致 DoQ 或 DoH3 反而出现解析超时。日常建议优先以可靠的 DoH 作为主力上游，只有在确认当前网络 UDP 通畅时再尝试 DoQ 或 DoH3。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 iPhone、iPad 和 Apple TV 上同时使用 Loon，配置需要分别从零折腾吗？</summary>
+            <p class="faq-answer">不必完全从头搭建。你可以把基础配置、订阅链接和精简规则整理妥当后，借助 Loon 的同步与导入功能在多台苹果设备间快速复用相同的策略思路。不过考虑到 Apple TV 的 tvOS 端主要承担客厅流媒体播放和基础网络分流任务，并不适合承载大量移动端专属重写脚本或复杂抓包插件，实际部署时建议给 tvOS 保留最精简纯净的节点与分流规则，既稳定又省心。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Loon 对 iOS、iPadOS、tvOS 和 Mac 的最低系统版本要求分别是什么？</summary>
+            <p class="faq-answer">根据 App Store 官方商品页（id1373567447）公布的兼容说明，在 iPhone 上运行需要 iOS 15.0 或更高版本，iPad 上需要 iPadOS 15.0 或更高版本，而在 Apple TV 启用客厅端原生功能则需要 tvOS 17.0 或更高版本。此外商店也标注支持配备 Apple Silicon M1 或更新芯片的 Mac（macOS 12.0+），但那属于移动应用兼容形态而非独立开发的完整桌面级工作台。</p>
+          </details>
+          <details class="faq-item">
+            <summary>启用 Fake IP 后，家里路由器后台或部分苹果系统服务打不开怎么解决？</summary>
+            <p class="faq-answer">这类故障通常是设备把局域网域名或敏感系统域名也分配成了虚拟地址，或被错误卷入了代理虚拟网卡。可以先在配置通用段 [General] 里把受影响的域名（例如苹果系统域或内网后缀）加入 real-ip 列表以返回真实解析结果，同时确认 bypass-tun 与 skip-proxy 已经完整覆盖 192.168.0.0/16、localhost 与 *.local 等局域网范围，修改保存并重连后即可恢复正常。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么插件元数据里的 #!source= 校验和权限控制开关值得认真查看？</summary>
+            <p class="faq-answer">Loon 允许插件作者通过 #!source= 声明官方下载地址对应的 SHA-256 校验值，并在较新版本中引入受保护插件的 Apple App Attest 校验机制，用于降低插件被不明镜像站篡改掉包的风险。同时插件内部的细粒度权限设置允许用户逐项收紧网络请求、目标地址更改、持久化存储、通知发送与设置读写权限。导入新插件时先核查这两处信息，能大幅减少恶意脚本悄悄外传隐私数据的隐患。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-clients" aria-labelledby="related-clients-heading">
+      <div class="section-head">
+        <h2 id="related-clients-heading">六、相关客户端推荐</h2>
+        <a class="section-head-link" href="../../clients/">返回全部 17 款客户端 →</a>
+      </div>
+      <div class="client-grid client-grid--compact">
+        
+    <a class="client-card" href="../../clients/quantumult-x/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">QX</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Quantumult X</span>
+            <span class="client-card-engine">Quantumult X 原生商业引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 iOS 与 iPadOS 进阶用户的经典脚本重写与网络调试型代理工具，擅长纯文本精细分流、HTTP 请求日志审查、MITM 解密及定时自动化脚本任务。</p>
+      <p class="client-card-desc">以脚本重写、请求日志与 MITM 著称的苹果移动端老牌商业工具，但前沿新协议跟进速度通常滞后于开源内核客户端。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/shadowrocket/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">SR</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Shadowrocket</span>
+            <span class="client-card-engine">Shadowrocket 原生引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS（另支持 tvOS）</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 iPhone 与 iPad 用户的轻量级规则分流代理客户端，以广泛协议兼容、低内存占用与低学习门槛著称，适合作为苹果移动生态的日常主力或入门配置工具。</p>
+      <p class="client-card-desc">苹果移动生态轻量高性价比规则客户端，支持主流现代协议与订阅导入，需通过非国区账户获取并严防共享账户风险。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/surge/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">SG</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Surge</span>
+            <span class="client-card-engine">Surge 商业网络调试引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">macOS</span><span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向开发者、网络工程师与重度极客的专业级网络调试与代理工具箱，集虚拟网卡接管、HTTPS 解密调试、模块化重写与跨公网设备直连（Ponte）于一体。</p>
+      <p class="client-card-desc">专业级苹果生态网络调试与代理工具箱，提供 Ponte 互联、MITM 抓包与模块机制，实行严格的跨平台分设备商业授权。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/stash/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">ST</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Stash</span>
+            <span class="client-card-engine">Clash/mihomo 兼容商业引擎</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">macOS</span><span class="client-os-tag">iOS</span><span class="client-os-tag">iPadOS</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>为苹果全生态打造的现代化规则代理客户端，以原生兼容 Clash YAML 配置体系、可视化仪表盘磁贴与无损覆写能力见长，大幅降低桌面与移动跨端迁移成本。</p>
+      <p class="client-card-desc">兼容 Clash YAML 语法的苹果全生态商业客户端，提供现代仪表盘磁贴、覆写机制与 iCloud 同步，兼顾美观与易维护性。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>七、官方仓库与资料来源</h2>
+        <ul>
+          <li><a href="https://nsloon.app" target="_blank" rel="noopener noreferrer nofollow">Loon 官方网站与文档</a> — 查阅 Loon 官方配置规范、策略语法、插件开发说明与功能特性介绍的一手入口。</li><li><a href="https://apps.apple.com/app/loon/id1373567447" target="_blank" rel="noopener noreferrer nofollow">App Store 官方商品页（Loon）</a> — 核验版本兼容性（含 iOS、iPadOS 与 tvOS）、新协议更新记录及所在地区商店实时定价。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 核验整理。下载开源安装包请务必核对官方发布仓库与校验和，非国区 App Store 购买软件切勿在系统 iCloud 主账户登录陌生共享账号。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端教程中心">
+      <h2>返回客户端教程中心</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../clients/">返回客户端导航首页（17 款）</a>
+        <a class="btn btn-outline" href="../../clients/ios/">iOS客户端</a><a class="btn btn-outline" href="../../clients/ipados/">iPadOS客户端</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Loon 页面目录">
+        <p class="page-toc-title">客户端目录</p>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

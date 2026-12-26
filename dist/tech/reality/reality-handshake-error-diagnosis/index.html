@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reality常见握手超时与证书校验失败的系统化排查步骤｜机场测一测</title>
+  <meta name="description" content="按从本地到远端的六阶段故障树拆解Reality握手超时、bad certificate、unrecognized name与静默回落报错，快速定位根因而非盲目重置订阅。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/tech/reality/reality-handshake-error-diagnosis/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Reality常见握手超时与证书校验失败的系统化排查步骤｜机场测一测">
+  <meta property="og:description" content="按从本地到远端的六阶段故障树拆解Reality握手超时、bad certificate、unrecognized name与静默回落报错，快速定位根因而非盲目重置订阅。">
+  <meta property="og:url" content="https://jichangceyice.homes/tech/reality/reality-handshake-error-diagnosis/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Reality常见握手超时与证书校验失败的系统化排查步骤｜机场测一测">
+  <meta name="twitter:description" content="按从本地到远端的六阶段故障树拆解Reality握手超时、bad certificate、unrecognized name与静默回落报错，快速定位根因而非盲目重置订阅。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/tech/reality/reality-handshake-error-diagnosis/#webpage","url":"https://jichangceyice.homes/tech/reality/reality-handshake-error-diagnosis/","name":"Reality常见握手超时与证书校验失败的系统化排查步骤｜机场测一测","description":"按从本地到远端的六阶段故障树拆解Reality握手超时、bad certificate、unrecognized name与静默回落报错，快速定位根因而非盲目重置订阅。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"Reality协议研究","item":"https://jichangceyice.homes/tech/reality/"},{"@type":"ListItem","position":3,"name":"CY-REALITY-04","item":"https://jichangceyice.homes/tech/reality/reality-handshake-error-diagnosis/"}]},{"@type":"Article","headline":"Reality常见握手超时与证书校验失败的系统化排查步骤","description":"按从本地到远端的六阶段故障树拆解Reality握手超时、bad certificate、unrecognized name与静默回落报错，快速定位根因而非盲目重置订阅。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/tech/reality/reality-handshake-error-diagnosis/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么同一份 Reality 订阅昨天还好好的，今天突然所有节点都报“bad certificate”或认证失败？","acceptedAnswer":{"@type":"Answer","text":"如果昨天完全正常而今天突然全线报错，且你本人没有修改过任何参数，高度提示发生了两种全局变化之一。第一种是服务端侧主动轮换了密钥对（pbk）、短标识（sid）或更换了借用目标域名（sni），而你本地客户端尚未同步更新到最新订阅记录，此时旧参数被判定为陌生流量并透明回落，自然就会拿到外部目标站证书而报错；第二种则是本地电脑新装了安全防护软件开启了本地 HTTPS 扫描，或者刚刚自动更新的客户端引入了临时兼容变动。优先尝试更新一次官方原格式订阅并检查安全软件拦截日志，往往最快定位问题并恢复正常连接。"}},{"@type":"Question","name":"排查时我发现用浏览器直接打开 Reality 配置里的 sni 域名打不开，这说明节点一定挂了吗？","acceptedAnswer":{"@type":"Answer","text":"不一定，但也值得警惕。如果你是在自己家里宽带直接用浏览器去访问那个 sni 域名，打不开或许只是因为该域名在你本地网络环境本身就访问受限或临时解析缓慢，但这并不必然等同于境外服务器也访问不到它。真正决定回落是否正常的，是代理服务器所在地到该借用目标站之间的连通性。反过来，如果你切换至境外网络验证或者查看服务商公告发现该目标站已经彻底停服、域名过期或改版关闭了 TLS 1.3，那就会实打实地影响回落健康度与日常可用性，此时通常需要由服务商统一更换健康的 sni 域名并通知用户及时更新订阅。"}},{"@type":"Question","name":"在公司电脑上开启 Reality 节点一直报证书校验错误，而在家里同一台笔记本上却秒连，这是怎么回事？","acceptedAnswer":{"@type":"Answer","text":"这种强烈随场所变化的对比结果，几乎百分之百指向办公网络环境里的中间干扰机制。很多企业内网为了履行数据防泄漏审计，会在网关出口处部署企业自签根证书的流量解密代理，或者在办公电脑上预装了端点安全软件拦截所有外部加密连接。一旦第三方组件试图在半路拆开并重新签发 TLS 证书，不仅会破坏 Reality 对预共享公钥与真实指纹的精确校验，还会直接触发证书不匹配告警。从纪律与安全角度出发，应当严格遵守公司网络使用规范，不要强行绕过办公安全审计策略，更不要在受管工作机上盲目禁用证书验证选项。"}},{"@type":"Question","name":"为什么刚打开客户端日志时满屏都是英文，我怎么分辨哪一行才是真正导致连不上的核心错误？","acceptedAnswer":{"@type":"Answer","text":"阅读代理内核日志讲究“先抓关键词、再看时间线”。你可以先清空旧日志，只针对出问题的那一条节点点击一次连通测试或打开一个海外网页，这样屏幕里新增的内容就只有短短十几行。从下往上看最后几条带有错误或失败字样的记录，重点寻找前面表格里提到的 timeout、EOF、authentication failed、unrecognized name 或 x509 等典型词组；不要被大量正常的连接流转与路由匹配记录分散注意力，因为那些只代表客户端曾经尝试过发包并完成分流判断。确认原因后记得把调试等级调回常规级别，避免长期在后台持续写入占用多余磁盘空间，也能让后续排障界面保持清爽高效。"}},{"@type":"Question","name":"遇到 Reality 节点持续超时时，反复点击“更新订阅”或“重置订阅链接”有没有帮助？","acceptedAnswer":{"@type":"Answer","text":"“更新订阅”和“重置订阅链接”是两个威力完全不同的操作，绝不能混为一谈。点击一次“更新订阅”是温和且正确的排障动作，它能帮你及时拉取服务商可能刚刚修改过的入口地址、公钥、短标识或新的 sni 目标站；但如果更新一两次后节点参数没有变化且依然超时，再连续点十遍也不会修好底层网络故障或本地路由异常。而“重置订阅链接”则会作废旧鉴权地址并生成全新的凭证，一般只在怀疑订阅泄露时才使用；在没弄清故障原因的情况下盲目重置，只会让你名下其他原本正常的手机或平板同时失联，反而把原本简单的问题越搞越复杂。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../tech/reality/">Reality协议研究</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-REALITY-04</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-REALITY-04</span>
+            <span class="badge">Reality</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>Reality常见握手超时与证书校验失败的系统化排查步骤</h1>
+          <p class="page-lead">当 Reality 节点出现握手超时或证书校验失败时，盲目重装软件或反复刷新订阅往往只会浪费时间。由于 Reality 存在“校验失败即静默回落真实目标站”的特殊机制，一句证书报错背后可能隐藏着公钥错配、目标站异常、内核版本断代或中间网络干扰等多重原因。遵循从下至上的六步故障树逐层剥离，才能精准揪出病灶。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#why-reality-errors-mislead">为何 Reality 的报错提示常常“看起来不像真实原因”</a></li><li><a href="#symptom-log-table">高频报错日志与优先排查动作速查表</a></li><li><a href="#six-stage-fault-tree">六阶段故障树：从本机出发逐跳向上排查</a></li><li class="toc-sub"><a href="#stage-1-local-basics">阶段一：确认基础连通性、系统时间与残留代理</a></li><li class="toc-sub"><a href="#stage-2-network-switch">阶段二：宽带与蜂窝热点十秒钟交叉比对</a></li><li class="toc-sub"><a href="#stage-3-param-diff">阶段三：逐项审计 pbk、sid、sni、fp 与 flow</a></li><li class="toc-sub"><a href="#stage-4-core-and-target">阶段四：核对内核版本与借用目标站健康度</a></li><li><a href="#stage-5-6-middlebox-mtu">容易被忽视的后两跳：中间设备干扰与并发策略</a></li><li><a href="#dangerous-fixes-to-avoid">排障过程中绝对不要采用的“假修复”做法</a></li><li><a href="#ticket-prep-template">确认非本地问题后：高效反馈工单的四要素</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>本文是一套面向现场排查的 Reality 故障诊断树，覆盖典型握手报错日志含义解读、本地环境剥离、参数交叉比对及目标站点健康核查流程。</dd></div><div><dt>当前公开资料</dt><dd>在主流开源代理核心日志中，Reality 故障常表现为 TLS handshake timeout、authentication failed、x509 certificate mismatch、unrecognized name 或意外返回目标站响应。</dd></div><div><dt>重点核查项</dt><dd>重点辨别报错是发生在“TCP 建连前”、“ClientHello 发送后”还是“拿到证书校验阶段”，因为这三个时间点直接对应截然不同的故障根源。</dd></div><div><dt>判断依据</dt><dd>本文依据 TLS 1.3 握手状态机规律与公开开源核心常见报错文案整理，不虚构任何服务商内部修复时效或节点可用率百分比。</dd></div><div><dt>待核实/未知项</dt><dd>不同网络运营商及企业/校园防火墙的临时策略调整无法从客户端直接窥见全貌，涉及节点后端状态请以 2026-12-25 后服务商官方最新公告为准。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="why-reality-errors-mislead">
+          <h2>为何 Reality 的报错提示常常“看起来不像真实原因”</h2>
+          <p>排查传统代理故障时，报错通常直白得多：密码错了提示鉴权失败，证书过期提示过期日期。但 Reality 天生带有一层“伪装面具”——一旦你的客户端在任何细节上没有通过它的暗号检验，服务端根本不会好心发回一句“抱歉你的 shortId 写错了”，而是把你的请求直接甩给外部借用目标站。</p><p>于是就诞生了排查史上最经典的一幕：明明是自己手抖复制错了一位公钥（pbk），客户端日志里弹出来的却是“证书与预期不符”或者“收到意外的 TLS 记录”——因为你其实正在跟那个毫无防备的真实目标站对话！先建立这个心理预期，就不会在看到证书字样时立刻跑去瞎关证书验证开关。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="symptom-log-table">
+          <h2>高频报错日志与优先排查动作速查表</h2>
+          <p>开始动手前，先打开客户端内核日志（必要时将日志等级临时调至 info 或 debug 级别），对照下表锁定故障停留在握手的哪一瞬间。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">典型日志关键词</th><th scope="col">握手卡住阶段</th><th scope="col">高频真实诱因</th><th scope="col">第一步验证动作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>i/o timeout / handshake timeout</td><td>TCP 建连或首包回传</td><td>入口端口不可达、本地网络阻断或目标地址失效</td><td>先测普通网页与切换手机热点，排除本地网络故障。</td></tr><tr><td>authentication failed / invalid</td><td>加密暗号验证阶段</td><td>pbk 公钥错误、sid 被改写或客户端核心版本太老</td><td>逐字比对原始订阅中的 pbk、sid 及核心更新日期。</td></tr><tr><td>bad certificate / x509 error</td><td>证书校验返回阶段</td><td>未能进入内部通道而误拿到外部真实目标站证书</td><td>严禁盲目跳过校验，回头核查 pbk、sid、sni 完整度。</td></tr><tr><td>unrecognized name</td><td>SNI 匹配协商阶段</td><td>填写的 sni 不在服务端白名单或拼写带非法前缀</td><td>确认 sni 为纯域名且严格匹配最新订阅下发值。</td></tr><tr><td>EOF / connection reset</td><td>建连后中途强断</td><td>中间设备干扰、flow 错配或借用目标站异常波动</td><td>检查 flow 与传输方式配对，并交叉对比多条节点。</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="six-stage-fault-tree">
+          <h2>六阶段故障树：从本机出发逐跳向上排查</h2>
+          <p>优秀的网络排障从不跳步猜测。把以下六个阶段按从近到远的顺序走完，通常不需要十分钟就能把责任边界切得干干净净。</p>
+          
+          
+          
+          <div class="prose-sub" id="stage-1-local-basics">
+            <h3>阶段一：确认基础连通性、系统时间与残留代理</h3>
+            <p>先暂时关闭代理软件，确认浏览器能正常打开常见直连网页，排除酒店或校园 Wi-Fi 尚未完成门户登录认证的情况。检查电脑或手机的系统日期与时区是否大致准确，避免因为系统时间严重漂移干扰常规网络校验。同时留意系统设置里是否还残留着之前某款代理软件留下的无效本地端口，防止新旧工具在回环地址上互相打架。</p>
+            
+          </div>
+          <div class="prose-sub" id="stage-2-network-switch">
+            <h3>阶段二：宽带与蜂窝热点十秒钟交叉比对</h3>
+            <p>把设备从当前 Wi-Fi 断开，临时切换到手机 5G/4G 流量热点再测试同一条 Reality 节点。如果热点下瞬间恢复通畅，而宽带下始终超时，基本就能定性为当前宽带运营商路由波动、光猫异常或办公网防火墙限制，没必要再折腾节点参数；如果两边同时报出完全一样的认证错误，则重点转向参数与服务端状态。</p>
+            
+          </div>
+          <div class="prose-sub" id="stage-3-param-diff">
+            <h3>阶段三：逐项审计 pbk、sid、sni、fp 与 flow</h3>
+            <p>重新拉取一次服务商官方最新订阅（留意不要走不可信第三方转换站），打开节点详情逐字核对五个要素：确认公钥没有缺失或混入空格、短标识前导零完好无损、sni 为纯域名且没有多余协议头、fp 是当前内核明确支持的浏览器指纹预设、以及 flow 只在适用 Raw TCP 拓扑下出现。任何一条被转换工具吞掉，都会引发经典的静默回落报错。</p>
+            
+          </div>
+          <div class="prose-sub" id="stage-4-core-and-target">
+            <h3>阶段四：核对内核版本与借用目标站健康度</h3>
+            <p>查看客户端关于页面，确保底层 Xray-core、sing-box 或 mihomo 内核并非几年前停止维护的旧分支。如果你是自建测试环境管理员，还可以从服务端侧检查自己选用的借用目标域名当下是否仍然正常在线、是否依旧支持 TLS 1.3 与 HTTP/2，并确认防火墙没有误拦对应出站回落流量。普通订阅用户遇到疑似目标站失效，只需对比同订阅下其他采用不同 sni 的节点即可快速印证。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="stage-5-6-middlebox-mtu">
+          <h2>容易被忽视的后两跳：中间设备干扰与并发策略</h2>
+          <p>当基础网络、参数与版本都排查无误却仍偶发断流或超时，就要把目光投向更隐蔽的两个角落：路径上的中间网络设备与软件自身的连接调度习惯。</p>
+          <ul><li>阶段五（查中间盒与端口策略）：部分公共网络或严格企业出口只放行常见 443 端口，若节点挂在非标端口上极易被静默丢弃；同时部分安全软件或杀毒套件的“HTTPS 流量扫描”功能会试图在本地插手替换证书，直接破坏 Reality 对真实公钥的验证流程，排查时应留意是否开启了此类本地拦截模块。</li><li>阶段六（查账号状态与并发测速）：短时间内连续对几十个节点发起高并发批量测速，可能触发上游入口的频率保护或连接数限制，表面看起来就是整批节点瞬间大面积超时。改为单独测试一两个主力节点，并登录控制台确认套餐未到期、流量未耗尽且未触发同时在线设备上限。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="dangerous-fixes-to-avoid">
+          <h2>排障过程中绝对不要采用的“假修复”做法</h2>
+          <p>不少教程在遇到证书报错时，喜欢教新手顺手打开“跳过证书验证”开关，这在 Reality 排障中是彻头彻尾的错误方向。</p>
+          <ul><li>不要尝试关闭安全验证：对于 Reality 而言，校验依据本身就是预共享公钥，盲目忽略报错不仅不会让你成功连上代理核心，反而可能掩盖了真实的参数配置错误，甚至在普通 TLS 节点上敞开中间人攻击大门。</li><li>不要频繁在网上到处找陌生节点对比粘贴：不同服务商的密钥与白名单完全独立，把别人的 sni 或 fp 随手拼进自己配置里，只会让本来只有一处错误的配置变成两三处错乱。</li><li>不要在未脱敏情况下公开贴出完整 debug 日志：高详尽度调试日志里可能包含你的服务器地址、UUID 片段与本地网络信息，求助时务必只截取错误类型关键词并做好敏感字段打码。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="ticket-prep-template">
+          <h2>确认非本地问题后：高效反馈工单的四要素</h2>
+          <p>如果在走完上述六步后，确认所有设备跨网络都统一复现同一条报错，基本可以判定需要上游服务商排查入口机房、后端服务或目标域名变更情况。向官方客服反馈时，一次提供清楚以下四项信息能大幅缩短来回沟通时间：发生问题的具体日期时段、所处宽带或移动网络类型、所用客户端名称及内核大概版本、以及脱敏后的那一行核心报错英文文案。相关服务状态与配置变更通知，请以 2026-12-25 后各官方最新公告为准。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>为什么同一份 Reality 订阅昨天还好好的，今天突然所有节点都报“bad certificate”或认证失败？</summary>
+            <p class="faq-answer">如果昨天完全正常而今天突然全线报错，且你本人没有修改过任何参数，高度提示发生了两种全局变化之一。第一种是服务端侧主动轮换了密钥对（pbk）、短标识（sid）或更换了借用目标域名（sni），而你本地客户端尚未同步更新到最新订阅记录，此时旧参数被判定为陌生流量并透明回落，自然就会拿到外部目标站证书而报错；第二种则是本地电脑新装了安全防护软件开启了本地 HTTPS 扫描，或者刚刚自动更新的客户端引入了临时兼容变动。优先尝试更新一次官方原格式订阅并检查安全软件拦截日志，往往最快定位问题并恢复正常连接。</p>
+          </details>
+          <details class="faq-item">
+            <summary>排查时我发现用浏览器直接打开 Reality 配置里的 sni 域名打不开，这说明节点一定挂了吗？</summary>
+            <p class="faq-answer">不一定，但也值得警惕。如果你是在自己家里宽带直接用浏览器去访问那个 sni 域名，打不开或许只是因为该域名在你本地网络环境本身就访问受限或临时解析缓慢，但这并不必然等同于境外服务器也访问不到它。真正决定回落是否正常的，是代理服务器所在地到该借用目标站之间的连通性。反过来，如果你切换至境外网络验证或者查看服务商公告发现该目标站已经彻底停服、域名过期或改版关闭了 TLS 1.3，那就会实打实地影响回落健康度与日常可用性，此时通常需要由服务商统一更换健康的 sni 域名并通知用户及时更新订阅。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在公司电脑上开启 Reality 节点一直报证书校验错误，而在家里同一台笔记本上却秒连，这是怎么回事？</summary>
+            <p class="faq-answer">这种强烈随场所变化的对比结果，几乎百分之百指向办公网络环境里的中间干扰机制。很多企业内网为了履行数据防泄漏审计，会在网关出口处部署企业自签根证书的流量解密代理，或者在办公电脑上预装了端点安全软件拦截所有外部加密连接。一旦第三方组件试图在半路拆开并重新签发 TLS 证书，不仅会破坏 Reality 对预共享公钥与真实指纹的精确校验，还会直接触发证书不匹配告警。从纪律与安全角度出发，应当严格遵守公司网络使用规范，不要强行绕过办公安全审计策略，更不要在受管工作机上盲目禁用证书验证选项。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么刚打开客户端日志时满屏都是英文，我怎么分辨哪一行才是真正导致连不上的核心错误？</summary>
+            <p class="faq-answer">阅读代理内核日志讲究“先抓关键词、再看时间线”。你可以先清空旧日志，只针对出问题的那一条节点点击一次连通测试或打开一个海外网页，这样屏幕里新增的内容就只有短短十几行。从下往上看最后几条带有错误或失败字样的记录，重点寻找前面表格里提到的 timeout、EOF、authentication failed、unrecognized name 或 x509 等典型词组；不要被大量正常的连接流转与路由匹配记录分散注意力，因为那些只代表客户端曾经尝试过发包并完成分流判断。确认原因后记得把调试等级调回常规级别，避免长期在后台持续写入占用多余磁盘空间，也能让后续排障界面保持清爽高效。</p>
+          </details>
+          <details class="faq-item">
+            <summary>遇到 Reality 节点持续超时时，反复点击“更新订阅”或“重置订阅链接”有没有帮助？</summary>
+            <p class="faq-answer">“更新订阅”和“重置订阅链接”是两个威力完全不同的操作，绝不能混为一谈。点击一次“更新订阅”是温和且正确的排障动作，它能帮你及时拉取服务商可能刚刚修改过的入口地址、公钥、短标识或新的 sni 目标站；但如果更新一两次后节点参数没有变化且依然超时，再连续点十遍也不会修好底层网络故障或本地路由异常。而“重置订阅链接”则会作废旧鉴权地址并生成全新的凭证，一般只在怀疑订阅泄露时才使用；在没弄清故障原因的情况下盲目重置，只会让你名下其他原本正常的手机或平板同时失联，反而把原本简单的问题越搞越复杂。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../tech/reality/">Reality 协议技术专题</a></li><li><a href="../../../tech/reality/reality-client-params-compatibility/">Reality 客户端 pbk/sid/sni 精解</a></li><li><a href="../../../tech/reality/reality-handshake-concept/">Reality 无自有证书握手概念</a></li><li><a href="../../../tech/vless/vless-transport-troubleshoot-security/">VLESS 传输选择与报错排查</a></li><li><a href="../../../diagnostics/">网络诊断与故障排查库</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#why-reality-errors-mislead">为何 Reality 的报错提示常常“看起来不像真实原因”</a></li><li><a href="#symptom-log-table">高频报错日志与优先排查动作速查表</a></li><li><a href="#six-stage-fault-tree">六阶段故障树：从本机出发逐跳向上排查</a></li><li class="toc-sub"><a href="#stage-1-local-basics">阶段一：确认基础连通性、系统时间与残留代理</a></li><li class="toc-sub"><a href="#stage-2-network-switch">阶段二：宽带与蜂窝热点十秒钟交叉比对</a></li><li class="toc-sub"><a href="#stage-3-param-diff">阶段三：逐项审计 pbk、sid、sni、fp 与 flow</a></li><li class="toc-sub"><a href="#stage-4-core-and-target">阶段四：核对内核版本与借用目标站健康度</a></li><li><a href="#stage-5-6-middlebox-mtu">容易被忽视的后两跳：中间设备干扰与并发策略</a></li><li><a href="#dangerous-fixes-to-avoid">排障过程中绝对不要采用的“假修复”做法</a></li><li><a href="#ticket-prep-template">确认非本地问题后：高效反馈工单的四要素</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

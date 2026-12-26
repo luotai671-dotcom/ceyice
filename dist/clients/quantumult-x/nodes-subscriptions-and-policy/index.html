@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quantumult X 订阅导入与策略组配置教程｜正则分组与分流规则｜机场测一测</title>
+  <meta name="description" content="手把手讲解 Quantumult X 导入远程节点订阅、解析器风险防范、利用 server-tag-regex 构建地区策略组，以及 filter_local 与 filter_remote 优先级编排。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/quantumult-x/nodes-subscriptions-and-policy/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Quantumult X 订阅导入与策略组配置教程｜正则分组与分流规则｜机场测一测">
+  <meta property="og:description" content="手把手讲解 Quantumult X 导入远程节点订阅、解析器风险防范、利用 server-tag-regex 构建地区策略组，以及 filter_local 与 filter_remote 优先级编排。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/quantumult-x/nodes-subscriptions-and-policy/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Quantumult X 订阅导入与策略组配置教程｜正则分组与分流规则｜机场测一测">
+  <meta name="twitter:description" content="手把手讲解 Quantumult X 导入远程节点订阅、解析器风险防范、利用 server-tag-regex 构建地区策略组，以及 filter_local 与 filter_remote 优先级编排。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/quantumult-x/nodes-subscriptions-and-policy/#webpage","url":"https://jichangceyice.homes/clients/quantumult-x/nodes-subscriptions-and-policy/","name":"Quantumult X 订阅导入与策略组配置教程｜正则分组与分流规则｜机场测一测","description":"手把手讲解 Quantumult X 导入远程节点订阅、解析器风险防范、利用 server-tag-regex 构建地区策略组，以及 filter_local 与 filter_remote 优先级编排。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Quantumult X","item":"https://jichangceyice.homes/clients/quantumult-x/"},{"@type":"ListItem","position":4,"name":"CY-CT-QTX2","item":"https://jichangceyice.homes/clients/quantumult-x/nodes-subscriptions-and-policy/"}]},{"@type":"Article","headline":"Quantumult X 订阅导入、节点管理与策略组规则：regex 分组与分流实战","description":"手把手讲解 Quantumult X 导入远程节点订阅、解析器风险防范、利用 server-tag-regex 构建地区策略组，以及 filter_local 与 filter_remote 优先级编排。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/quantumult-x/nodes-subscriptions-and-policy/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果策略组里混进了机场的“剩余流量”和“套餐到期”提示节点，怎么快速剔除？","acceptedAnswer":{"@type":"Answer","text":"最省事的方法是在 policy 段落对应的 server-tag-regex 表达式中使用负向零宽断言排除关键字，例如把常见的“流量”“到期”“官网”“套餐”“通知”写进排除集合，这样无论机场以后怎么刷新节点列表，公告占位条目都不会混进日常测速或手动选择列表中，也不会在自动切换时意外选中无效节点导致断网。"}},{"@type":"Question","name":"url-latency-benchmark 测速间隔是不是设置得越短越好？","acceptedAnswer":{"@type":"Answer","text":"不是。把测速间隔设得过短既增加手机后台唤醒和蜂窝流量消耗，也会让网络波动期间的出口 IP 反复变化，反而打断 AI 对话、远程连接与视频播放等长连接业务。日常移动使用将 check-interval 保持在 600 到 900 秒之间，同时搭配 50 至 80 毫秒左右的 tolerance 容差值，整体连接稳态表现会明显优于零容差高频测速。"}},{"@type":"Question","name":"Quantumult X 能不能同时添加两家不同机场的订阅链接合并管理？","acceptedAnswer":{"@type":"Answer","text":"完全可以。只需要在 server_remote 段落中分行填写多条远程引用，并为每一行指定互不重名的 tag 标签即可。如果希望把两家机场的某地区节点合并到一个优选组里，可以直接用统一的正则匹配；如果想分别控制主力与备用顺序，也可以利用 available 策略组把主力地区组排在第一位、备用机场地区组排在第二位实现无缝容灾。"}},{"@type":"Question","name":"filter_local 里新增了一条直连规则，为什么打开 App 后好像没有生效？","acceptedAnswer":{"@type":"Answer","text":"排查时通常从三处入手：第一，检查该 App 之前是否已经建立了长连接缓存，修改规则后需要彻底划掉重开应用甚至短时开关一次 VPN 刷新连接表；第二，打开内置网络活动日志核对 App 实际请求的真实域名，很多应用会用独立的 API 二级域名或直接访问 IP；第三，确认本地规则上方的条目没有提前匹配走其他策略。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/quantumult-x/">Quantumult X</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-QTX2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Quantumult X</span>
+        <span class="mono">CY-CT-QTX2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Quantumult X 订阅导入、节点管理与策略组规则：regex 分组与分流实战</h1>
+      <p class="page-lead">聚焦 Quantumult X 的核心日常工作流，完整拆解机场专用订阅引入、标签去重、static/available/url-latency-benchmark 策略组语法、延迟测试解读与规则分流优先级。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Quantumult X 订阅导入、节点管理与策略组规则：regex 分组与分流实战 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：认准专用订阅格式与 Token 保密</a></li><li><a href="#env">适用环境与多订阅协作定位</a></li><li><a href="#steps">详细操作步骤：导入订阅、编排策略与挂载规则</a></li><li><a href="#example">实际操作示例：地区正则分组与防抖动测速写法</a></li><li><a href="#config-notes">配置说明：测速容差、规则顺序与引用参数细节</a></li><li><a href="#troubleshooting">常见故障解决：空列表、测速绿字却断网与解析器报错</a></li><li><a href="#security">安全注意事项：远程资源与多机场订阅风险隔离</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>围绕 Quantumult X 远程节点订阅接入、正则分组策略与分流匹配秩序展开的进阶操作教程。</dd></div><div><dt>适用前提</dt><dd>支持通过 server_remote 引用远程节点列表，结合 policy 段落的多种策略类型与 server-tag-regex 实现自动地区归类，并经由 filter_local 与 filter_remote 驱动分流。</dd></div><div><dt>核查重点</dt><dd>核实订阅地址确为 Quantumult X 格式、避免随意把鉴权 Token 提交给公共转换站、检查策略组测速参数避免频繁切换抖动。</dd></div><div><dt>整理依据</dt><dd>依据 Quantumult X 官方 sample.conf 配置规范、策略语法结构及日常多节点运维经验整理。</dd></div><div><dt>限制边界</dt><dd>实际可用节点数量、倍率计费规则与晚高峰丢包表现完全取决于用户所接入的服务商线路，客户端仅负责本地编排。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：认准专用订阅格式与 Token 保密</h2>
+          <p>在基础底座跑通后，决定 Quantumult X 日常顺不顺手的核心环节就是节点订阅接入与策略组划分。很多初次使用的朋友直接把电脑端 Clash 软件正在用的链接原样复制进圈 X，结果拉取完毕节点列表空空如也，或者弹出满屏解析警告。根本原因在于各客户端协议语法互不相同：Quantumult X 不能原生读取 Clash 的 YAML 配置文件，也无法直接吞下某些包含私有扩展参数的新格式列表。</p><p>开始操作前，请先登录你的机场用户中心，找到明确标明“Quantumult X”或“圈 X”的专用订阅入口并复制完整链接。如果后台只提供通用 Base64 节点链接而暂未提供专用模板，优先询问客服是否有官方兼容入口，或者在自身完全可控的本地转换环境下处理。切记不要顺手把带有个人鉴权令牌（Token）的真实订阅地址贴进搜索引擎随手找到的公共在线转换网站，一旦链接落入不可信第三方日志，他人不仅能盗刷你的剩余流量，还能借此窥探你的节点入口信息。</p><ul><li>在机场后台确认当前套餐处于有效期内、流量未耗尽，并复制明确的 Quantumult X 订阅 URL。</li><li>留意服务商公告中的协议清单，若包含当前圈 X 尚未原生支持的传输协议（如 TUIC v5），部分节点会被跳过。</li><li>准备好一份可信的精简远程分流规则集（或继续沿用个人维护的 filter_local），提前想好常用业务需要分出的地区组。</li><li>修改订阅与策略前先在配置页留存一份当前可用副本，方便改错正则或标点时随时回退。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>适用环境与多订阅协作定位</h2>
+          <p>无论是只持有单一主力机场的日常用户，还是同时维护两到三家服务商（例如一家主力专线加一家备用按量包）的进阶玩家，Quantumult X 的纯文本 server_remote 引用机制都能干净利落地完成统一汇总。通过在每一行订阅末尾附上清晰的 tag 标签，哪怕两家机场都包含“香港 01”这样重名的节点，也能凭借所属标签与前缀区分来源，避免策略组混乱。</p><p>需要留意的是移动端硬件与网络环境的现实差异。如果单一订阅内塞入了一两百个冷门节点，而你又在多张策略卡片里同时启用高频率自动测速，不仅会拉高手机蜂窝网络下的无效流量消耗，也会让网络扩展在短时间内触发更多并发探测请求。因此，在手机和平板端维护订阅时，适度利用正则排除倍率过高或平时几乎不用的冷门国家节点，体验远比盲目堆满所有节点来得利落。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>策略组类型</th><th>切换与探测逻辑</th><th>适用日常场景</th><th>配置注意点</th></tr></thead><tbody><tr><td>static</td><td>完全由用户手动点选目标节点或子策略组</td><td>需要固定出口 IP 的 AI 工具或办公站点</td><td>配合清晰地区命名，避免频繁误触</td></tr><tr><td>available</td><td>按列表顺序探测，自动选择首个可用节点</td><td>主备双线路容灾切换与高可用保底</td><td>顺序代表优先级，主力节点应放在前位</td></tr><tr><td>url-latency-benchmark</td><td>按设定周期测速并自动优选延迟最低节点</td><td>一般海外网页浏览与流媒体日常加速</td><td>务必设置合理 tolerance，减少临界反复横跳</td></tr><tr><td>round-robin</td><td>在可用节点间轮询分发后续新建连接</td><td>少数需要分散单节点并发的特定场景</td><td>不适合登录态严格绑定出口 IP 的服务</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：导入订阅、编排策略与挂载规则</h2>
+          <p>理解了格式要求和策略组分工之后，整个接入流程可以通过图形界面与纯文本配置两条路径配合完成：图形界面适合快速增删订阅链接和直观预览节点，纯文本编辑则最适合一次性写好正则分组与分流优先级。建议按下面步骤依次推进。</p><ul><li>第一步，添加远程节点引用。轻点右下角风车进入设置，在节点区块中选择引用（订阅），点击右上角加号。把机场专用订阅链接填入资源路径栏，在标签栏输入简明名称（例如“主力专线”），如服务商需要特殊识别头可在下方选项核对，保存后立即看到节点拉取结果。</li><li>第二步，校验节点总数与过滤无用条目。回到设置首页点开节点列表，随机滑看各地区节点名称、协议标记以及是否存在大量“到期时间”“剩余流量”“官网地址”等占位信息节点。记下占位节点的共有关键词，稍后即可在策略正则中将其干净剔除。</li><li>第三步，在配置文件的 policy 段落构建分层策略组。通常推荐两层结构：底层按香港、日本、新加坡、美国等地区建立 url-latency-benchmark 自动优选组，上层再建若干面向业务用途的 static 手动选择组（如默认代理、AI 办公、流媒体），让上层策略引用底层地区组与手动节点，既清爽又便于随时切换。</li><li>第四步，补充 filter_local 与 filter_remote 分流条目。把日常国内直连白名单、需要固定地区的特定域名放在 filter_local 中确保最高优先级，再在 filter_remote 按需要引入精简的常用服务分流列表，并在每一行策略参数中准确指向上一步定义好的策略组名称。</li><li>第五步，在主界面完成延迟验证与规则命中实测。回到首页展开策略卡片，轻点测速图标观察各组响应耗时，随后切换常用海外网站与国内应用验证是否各自落入正确出口。若发现某个策略卡片内显示空列表，大概率是正则关键字与节点真实名称不匹配所致。</li></ul>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：地区正则分组与防抖动测速写法</h2>
+          <p>假设一家名为示例线缆的机场下发了五十多个包含中文地区名、倍率后缀和两条公告占位条目的节点，我们希望自动排除“流量”“到期”“官网”之类的公告项，同时分别把香港节点和日本节点收进带容差防抖动的自动测速组，再由顶层手动组统管。以下示例片段展示了规范的文本写法，复制调整时务必把关键词替换为你真实订阅里看到的命名特征。</p><pre class="code-block"><code>; 示例：Quantumult X 多层策略组与正则过滤配置片段
+
+[server_remote]
+; 主力机场专用订阅，每 24 小时检查更新一次
+https://example.com/qtx-sub?token=demo_token_only, tag=主力专线, update-interval=86400, opt-parser=false, enabled=true
+
+[policy]
+; 顶层业务手动策略组，支持自由切往地区自动组或直连
+static=主力出口, 香港优选, 日本优选, 新加坡手动, direct
+static=AI与办公, 新加坡手动, 日本优选, 美国节点
+static=新加坡手动, server-tag-regex=(新加坡|SG|狮城), excluded-routes=none
+
+; 底层地区自动测速组：用负向零宽断言剔除公告占位，tolerance=50ms 减少反复切换
+url-latency-benchmark=香港优选, server-tag-regex=^(?=.*(香港|HK))(?!.*(流量|到期|官网|倍率)), check-interval=600, tolerance=50
+url-latency-benchmark=日本优选, server-tag-regex=^(?=.*(日本|JP))(?!.*(流量|到期|官网|倍率)), check-interval=600, tolerance=50
+url-latency-benchmark=美国节点, server-tag-regex=^(?=.*(美国|US))(?!.*(流量|到期|官网)), check-interval=900, tolerance=80
+
+[filter_local]
+; 本地自定义高优先级规则，先于 filter_remote 生效
+host-suffix, openai.com, AI与办公
+host-suffix, anthropic.com, AI与办公
+host-suffix, local, direct
+geoip, cn, direct
+final, 主力出口</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：测速容差、规则顺序与引用参数细节</h2>
+          <p>这段示例里有几个值得细读的工程细节。首先是 opt-parser 参数：当机场后台已经输出标准 Quantumult X 原生语法节点时，保持 opt-parser=false 直接原生解析最快也最稳；只有明确确认使用本人核验过的资源解析脚本且链接确实是异构格式时，才考虑按需启用解析器，同时切记不要随手引用陌生网盘来源的解析器地址。</p><p>其次是 url-latency-benchmark 里的 check-interval 与 tolerance 两个参数。很多新手把测速间隔压得很短、容差设为零，结果只要两个香港节点的毫秒数在 35 与 38 之间来回晃动，策略组就会不停更换出口节点，正在进行的 SSH 会话、AI 对话流式输出或视频推流就会瞬间卡顿甚至中断。把间隔放宽到 600 至 900 秒、容差设在 50 至 80 毫秒之间，既能及时避开真正挂掉的节点，又能换来稳定连贯的长连接体感。</p><p>最后要牢记分流规则的执行顺序：Quantumult X 会优先评估 filter_local，再依序评估 filter_remote，最后才落入 final 兜底。而且同一段内的条目同样遵循先命中先退出原则，因此针对个别子域名的直连例外必须写在宽泛泛域名规则或 geoip 规则之前。涉及策略名大小写和中文字符时，filter 行内引用的名字必须与 policy 段落定义完全一字不差。</p>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：空列表、测速绿字却断网与解析器报错</h2>
+          <p>订阅导入阶段最常见的异常是保存后节点数为零或提示解析失败。此时建议把订阅 URL 单独复制出来，先排查是否复制漏了末尾字符、机场套餐是否触发流量封禁，再确认它返回的文本到底是不是 Quantumult X 格式。如果机场返回的是 Clash YAML、网页登录跳转页或者夹带大量不支持的协议头，圈 X 就无法识别有效条目。</p><p>另一种极易让人困惑的情况是：策略组卡片里节点延迟测出来全是几十毫秒的绿色数字，但一打开某些海外服务或 AI 网页就提示地区不支持、人机验证无限循环或直接连接失败。这说明本地到节点的 HTTP 探测通畅，问题出在落地出口 IP 声誉或策略分流错位上：例如 AI 站点虽然走上了代理，却被误分到了香港优选组而非对应支持区域，或者所用节点恰好是多人共享且被目标平台风控的数据中心 IP。此时打开网络活动记录核对命中策略名称，切至洁净度更高的区域手动组通常立竿见影。</p><p>如果配置好 server-tag-regex 后某张地区卡片变成空的，先检查节点真实命名使用的是英文缩写（如 HKG、JPN）还是国旗 emoji 与中文组合，同时用基础正则测试工具验证正负向断言括号是否成对闭合。</p>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：远程资源与多机场订阅风险隔离</h2>
+          <p>订阅链接本身属于高敏感凭据，里面通常嵌入了用于鉴权计费的随机 Token。除了前文强调的拒绝来历不明的在线订阅转换站点外，也不要把包含真实 server_remote 地址的配置文件直接推送到公开代码托管仓库，即便是在私有协作群里求助排错，也应先用脱敏占位符替换掉真实域名和令牌。</p><p>对于 filter_remote 远程规则集和资源解析器，同样要坚持最小可信原则。远程规则集一旦被源站恶意篡改，就可能悄悄把敏感银行或登录域名劫持至第三方代理出口。因此只订阅公开知名、更新透明且可人工审查纯文本内容的规则源，定期清理长期不再维护的死链，并为每一条远程引用设置合理的 update-interval 更新间隔（如 86400 秒或更长），避免高频拉取给第三方托管服务器和自身流量造成无谓负担。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>在 Quantumult X 上管好几十上百个节点的秘诀，在于把“拉取订阅”“筛选归类”与“规则分流”拆分成清晰可控的三层：先用专用链接把节点干净接进 server_remote，再用带排除关键词与合理容差的策略组避免频繁抖动，最后靠有序的 filter_local 与 filter_remote 精准送往对应出口。养成不在陌生转换站提交 Token、不滥用高频自动测速的习惯后，这套纯文本工作流长期运行起来会非常省心。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果策略组里混进了机场的“剩余流量”和“套餐到期”提示节点，怎么快速剔除？</summary>
+              <p class="faq-answer">最省事的方法是在 policy 段落对应的 server-tag-regex 表达式中使用负向零宽断言排除关键字，例如把常见的“流量”“到期”“官网”“套餐”“通知”写进排除集合，这样无论机场以后怎么刷新节点列表，公告占位条目都不会混进日常测速或手动选择列表中，也不会在自动切换时意外选中无效节点导致断网。</p>
+            </details>
+            <details class="faq-item">
+              <summary>url-latency-benchmark 测速间隔是不是设置得越短越好？</summary>
+              <p class="faq-answer">不是。把测速间隔设得过短既增加手机后台唤醒和蜂窝流量消耗，也会让网络波动期间的出口 IP 反复变化，反而打断 AI 对话、远程连接与视频播放等长连接业务。日常移动使用将 check-interval 保持在 600 到 900 秒之间，同时搭配 50 至 80 毫秒左右的 tolerance 容差值，整体连接稳态表现会明显优于零容差高频测速。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Quantumult X 能不能同时添加两家不同机场的订阅链接合并管理？</summary>
+              <p class="faq-answer">完全可以。只需要在 server_remote 段落中分行填写多条远程引用，并为每一行指定互不重名的 tag 标签即可。如果希望把两家机场的某地区节点合并到一个优选组里，可以直接用统一的正则匹配；如果想分别控制主力与备用顺序，也可以利用 available 策略组把主力地区组排在第一位、备用机场地区组排在第二位实现无缝容灾。</p>
+            </details>
+            <details class="faq-item">
+              <summary>filter_local 里新增了一条直连规则，为什么打开 App 后好像没有生效？</summary>
+              <p class="faq-answer">排查时通常从三处入手：第一，检查该 App 之前是否已经建立了长连接缓存，修改规则后需要彻底划掉重开应用甚至短时开关一次 VPN 刷新连接表；第二，打开内置网络活动日志核对 App 实际请求的真实域名，很多应用会用独立的 API 二级域名或直接访问 IP；第三，确认本地规则上方的条目没有提前匹配走其他策略。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/quantumult-x/install-and-initial-profile/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Quantumult X（圈 X）下载安全核验与初始配置指南：非国区购买到基础分流上手</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/quantumult-x/rewrite-mitm-and-script-basics/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Quantumult X 的 rewrite 重写、MITM 证书与 JS 脚本基础：边界、排查与防踩坑</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/quantumult-x/">Quantumult X 档案总览</a><a class="related-chip" href="../../../clients/quantumult-x/install-and-initial-profile/">安装安全核验与初始配置指南</a><a class="related-chip" href="../../../clients/quantumult-x/rewrite-mitm-and-script-basics/">Rewrite 重写与 MITM 调试入门</a><a class="related-chip" href="../../../clients/quantumult-x/protocol-limits-and-dns-setup/">协议边界与 DNS 精细设置</a><a class="related-chip" href="../../../clients/loon/">对比 Loon 客户端档案</a><a class="related-chip" href="../../../clients/surge/">对比 Surge 客户端档案</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/quantumult-x/">← 返回 Quantumult X 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a><a class="btn btn-outline" href="../../../clients/ipados/">iPadOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Quantumult X 订阅导入、节点管理与策略组规则：regex 分组与分流实战 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：认准专用订阅格式与 Token 保密</a></li><li><a href="#env">适用环境与多订阅协作定位</a></li><li><a href="#steps">详细操作步骤：导入订阅、编排策略与挂载规则</a></li><li><a href="#example">实际操作示例：地区正则分组与防抖动测速写法</a></li><li><a href="#config-notes">配置说明：测速容差、规则顺序与引用参数细节</a></li><li><a href="#troubleshooting">常见故障解决：空列表、测速绿字却断网与解析器报错</a></li><li><a href="#security">安全注意事项：远程资源与多机场订阅风险隔离</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

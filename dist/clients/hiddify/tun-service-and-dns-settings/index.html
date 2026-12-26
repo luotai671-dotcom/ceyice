@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hiddify TUN 虚拟网卡与 DNS 设置指南｜服务模式与 Fake DNS 排查｜机场测一测</title>
+  <meta name="description" content="全面拆解 Hiddify 的系统代理、VPN 虚拟网卡与仅代理服务模式，讲解 Windows/macOS 下 Strict Route 与 TUN 堆栈选择，以及远程 DNS、直连解析与 Fake DNS 冲突排查。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/hiddify/tun-service-and-dns-settings/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Hiddify TUN 虚拟网卡与 DNS 设置指南｜服务模式与 Fake DNS 排查｜机场测一测">
+  <meta property="og:description" content="全面拆解 Hiddify 的系统代理、VPN 虚拟网卡与仅代理服务模式，讲解 Windows/macOS 下 Strict Route 与 TUN 堆栈选择，以及远程 DNS、直连解析与 Fake DNS 冲突排查。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/hiddify/tun-service-and-dns-settings/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Hiddify TUN 虚拟网卡与 DNS 设置指南｜服务模式与 Fake DNS 排查｜机场测一测">
+  <meta name="twitter:description" content="全面拆解 Hiddify 的系统代理、VPN 虚拟网卡与仅代理服务模式，讲解 Windows/macOS 下 Strict Route 与 TUN 堆栈选择，以及远程 DNS、直连解析与 Fake DNS 冲突排查。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/hiddify/tun-service-and-dns-settings/#webpage","url":"https://jichangceyice.homes/clients/hiddify/tun-service-and-dns-settings/","name":"Hiddify TUN 虚拟网卡与 DNS 设置指南｜服务模式与 Fake DNS 排查｜机场测一测","description":"全面拆解 Hiddify 的系统代理、VPN 虚拟网卡与仅代理服务模式，讲解 Windows/macOS 下 Strict Route 与 TUN 堆栈选择，以及远程 DNS、直连解析与 Fake DNS 冲突排查。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Hiddify","item":"https://jichangceyice.homes/clients/hiddify/"},{"@type":"ListItem","position":4,"name":"CY-CT-HDD4","item":"https://jichangceyice.homes/clients/hiddify/tun-service-and-dns-settings/"}]},{"@type":"Article","headline":"Hiddify TUN 虚拟网卡与 DNS 设置指南：服务模式选择、严格路由与 Fake DNS 排查","description":"全面拆解 Hiddify 的系统代理、VPN 虚拟网卡与仅代理服务模式，讲解 Windows/macOS 下 Strict Route 与 TUN 堆栈选择，以及远程 DNS、直连解析与 Fake DNS 冲突排查。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/hiddify/tun-service-and-dns-settings/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hiddify 里的 Proxy Only（仅代理）模式适合什么时候用？","acceptedAnswer":{"@type":"Answer","text":"它最适合桌面环境里同时运行多款软件、且你只希望某一个浏览器配置或某段开发脚本走代理的场景。因为 Proxy Only 不会去修改操作系统全局代理注册表，也不会新建虚拟网卡，所以零侵入性、绝不会影响公司内网 VPN 或本地游戏，只需要把目标软件手动指向 Hiddify 显示的本地监听端口即可。"}},{"@type":"Question","name":"开启 Strict Route 严格路由会不会让我的电脑访问不了家里 NAS 或路由器？","acceptedAnswer":{"@type":"Answer","text":"在某些网络环境下确实可能触发副作用。Strict Route 的初衷是尽量防止流量绕过虚拟网卡泄漏，但如果局域网私有网段绕过策略配合不当，访问 192.168 段设备或无线投屏就可能变慢或断开。遇到这类情况只需先关掉 Strict Route 并核验是否允许绕过局域网地址即可快速恢复。"}},{"@type":"Question","name":"如果我看不懂 Fake DNS 和普通远程 DNS，默认怎么留最稳妥？","acceptedAnswer":{"@type":"Answer","text":"纯家庭上网、刷网页和日常办公场景可以先保持客户端默认设置不动，通常开箱就能正常分流。如果一旦发现公司私有内网地址、本地开发域名（如 .local 或 .internal）或路由器后台突然打不开，再优先尝试关闭 Fake DNS 观察是否恢复；千万不要盲目把远程 DNS 改成来历不明的冷门公共 IP。"}},{"@type":"Question","name":"Windows 上 TUN 模式下选 system 堆栈和 gvisor 堆栈有什么直观差别？","acceptedAnswer":{"@type":"Answer","text":"system 堆栈尽量交由操作系统原生协议栈处理数据包，理论开销更小、吞吐上限往往更直观，但容易受到本机安全软件、Hyper-V 或特殊防火墙策略干扰；gvisor 在用户态独自处理协议栈，兼容性与隔离度更稳健，当 system 堆栈无法建链或老是丢包时，切到 gvisor 往往能立刻恢复可用。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/hiddify/">Hiddify</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-HDD4</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Hiddify</span>
+        <span class="mono">CY-CT-HDD4</span>
+        <span>系列第 4 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Hiddify TUN 虚拟网卡与 DNS 设置指南：服务模式选择、严格路由与 Fake DNS 排查</h1>
+      <p class="page-lead">面向需要接管终端命令、开发容器或彻底解决域名解析异常的用户，详析 Hiddify 三大服务模式边界、Windows 与 macOS 虚拟网卡提权机制、严格路由副作用，以及远程 DNS、直连解析与 Fake DNS 三者协同逻辑。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Hiddify TUN 虚拟网卡与 DNS 设置指南：服务模式选择、严格路由与 Fake DNS 排查 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#tun-prep">使用前准备：搞懂为何浏览器能上而终端不行</a></li><li><a href="#service-modes">适用环境：三大服务模式与平台权限差异</a></li><li><a href="#config-steps">详细操作步骤：切换 TUN 模式并理顺 DNS 分工</a></li><li class="toc-sub"><a href="#step-service-switch">步骤一：在桌面端安全切换至 VPN 模式</a></li><li class="toc-sub"><a href="#step-tun-stack">步骤二：按系统表现选择 TUN 堆栈与 Strict Route</a></li><li class="toc-sub"><a href="#step-dns-split">步骤三：理解并设置 DNS 的三项关键分工</a></li><li><a href="#example-dev-wsl">实际操作示例：开发者内网域名与终端代理协同排查</a></li><li><a href="#config-notes">配置说明：Fake DNS 取舍与 DNS 防泄漏验证</a></li><li><a href="#troubleshooting">常见故障解决：虚拟网卡启动失败与局域网失联</a></li><li><a href="#security-notes">安全注意事项：本地监听端口与公用网络暴露风险</a></li><li><a href="#summary">总结：按需求分级选择接管深度</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>阐明 Hiddify 不同流量接管模式（系统代理、TUN、Proxy Only）及 DNS 解析分工的工程配置指南。</dd></div><div><dt>适用前提</dt><dd>桌面端支持系统代理、VPN（TUN）与仅本地代理三种常见模式，Windows 开启 TUN 需管理员权限，macOS 基于 utun 接口；DNS 分区拆分为远程 DNS、直连解析与 Fake DNS。</dd></div><div><dt>核查重点</dt><dd>核对终端或游戏是否真正进入代理链路；排查 Fake DNS 对公司内网域名与路由器后台的影响；留意 Strict Route 对局域网共享设备的限制。</dd></div><div><dt>整理依据</dt><dd>依据 Hiddify 官方关于 Service Mode、TUN Implementation、Strict Route 与 DNS 架构文档整理。</dd></div><div><dt>限制边界</dt><dd>企业级安全软件、虚拟化交换机（如 Hyper-V/WSL2/Docker）及第三方 VPN 会动态修改系统路由表，实际兼容性需按单机网络拓扑验证。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="tun-prep">
+          <h2>使用前准备：搞懂为何浏览器能上而终端不行</h2>
+          <p>很多开发者或办公用户经常遇到一个令人抓狂的怪现象：明明 Hiddify 已经连上，Chrome 打开海外网页飞快，但命令行里执行 git clone、pip install 或某个桌面客户端却一直提示连接超时。根本原因并不是节点坏了，而是你当前使用的服务模式仅修改了操作系统代理设置，浏览器会乖乖听话，而命令行工具、虚拟机和不少原生游戏压根不会主动读取系统代理变量。</p><p>在准备切换至更深层的 VPN（TUN）接管模式或修改 DNS 策略之前，请先做好三项核查：第一，确认你拥有当前电脑的管理员权限（Windows 下需要提权创建虚拟网卡，macOS 下需要密码或触控 ID 确认）；第二，记录公司内网私有域名、NAS 或本地路由器管理地址，方便后续验证是否会被虚拟 DNS 或严格路由误伤；第三，先在常规系统代理下验证当前节点本身是连通的，确保不要把节点故障误诊为虚拟网卡故障。</p><ul><li>先在系统代理模式下确认目标机场节点可用且延迟正常。</li><li>关闭正在同时运行的另一款 VPN 或代理软件的虚拟网卡功能，避免抢占默认路由。</li><li>记录下日常需要直连访问的局域网设备（如公司测试机、打印机或路由器后台）。</li><li>Windows 用户提前确认系统未禁用虚拟网卡驱动或被严苛的终端安全策略拦截。</li></ul>
+        </section>
+        <section class="prose-section" id="service-modes">
+          <h2>适用环境：三大服务模式与平台权限差异</h2>
+          <p>Hiddify 在不同操作系统上提供的服务模式（Service Mode）决定了它把系统网络流量接管到什么深度。选对了模式，既省事又少冲突；选错了模式，哪怕订阅再贵也会天天折腾断网。下表横向梳理了主要服务模式的差异与推荐环境。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>服务模式</th><th>接管机制与覆盖范围</th><th>主要适用平台与场景</th><th>潜在副作用与权限要求</th></tr></thead><tbody><tr><td>System Proxy（系统代理）</td><td>修改 OS HTTP/SOCKS 代理项，覆盖浏览器与合规桌面软件</td><td>Windows/macOS/Linux 日常办公浏览</td><td>权限要求最低，但终端命令与部分游戏会绕开</td></tr><tr><td>VPN Mode（TUN 虚拟网卡）</td><td>建立虚拟网卡（tun/utun），拦截全机 TCP 与 UDP 流量</td><td>需要接管终端、Docker、游戏及 Android 全机</td><td>桌面端需管理员提权，易与企业 VPN 或 WSL2 路由重叠</td></tr><tr><td>Proxy Only（仅本地代理）</td><td>不改动系统设置，仅监听本机 SOCKS5/HTTP 端口</td><td>多工具共存、单独给某个软件或脚本挂代理</td><td>需手动配置客户端端口，未配置的软件全部直连</td></tr><tr><td>Router（路由器/共享模式）</td><td>在支持的 Linux 网关环境内向局域网转发流量</td><td>进阶家庭局域网共享与 Linux 网关</td><td>需留意防火墙规则与局域网内设备 DNS 回环</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="config-steps">
+          <h2>详细操作步骤：切换 TUN 模式并理顺 DNS 分工</h2>
+          <p>如果你想让电脑上的全部开发工具和常规应用都能顺畅分流，同时把 DNS 泄漏与内网冲突降到最低，建议按照以下四步稳妥切换。</p>
+          <div class="prose-sub" id="step-service-switch">
+            <h3>步骤一：在桌面端安全切换至 VPN 模式</h3>
+            <p>先在主界面断开现有连接，随后进入配置选项（Config Options）找到服务模式栏位，从 System Proxy 切换为 VPN。保存后留意系统是否弹出权限请求：在 Windows 上建议先以管理员身份重新打开 Hiddify（避免反复失败或无权限写路由表），再点击主屏大圆钮建立连接；在 macOS 上系统会通过认证框允许创建 utun 虚拟接口。连接成功后可在系统网络接口列表里观察到新增的虚拟网卡状态。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-tun-stack">
+            <h3>步骤二：按系统表现选择 TUN 堆栈与 Strict Route</h3>
+            <p>Hiddify 底层允许在多种虚拟网卡协议栈实现之间切换（常见如偏重内核转发效率的 system，以及纯用户态处理兼容更强的 gvisor）。默认设置正常时无需改动；若你发现开启 TUN 后 Windows 上出现连接无流量、高延迟或与特定安全防火墙打架，可以尝试把堆栈从 system 切换到 gvisor 重连测试。至于 Strict Route（严格路由）开关，它的作用是把路由规则收得更紧，防止流量意外泄漏到物理网卡外面，但若你经常访问同局域网里的打印机、投屏电视或公司内网资源，盲目开启有时会误拦局域网回包，应按实际连通情况开关。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="step-dns-split">
+            <h3>步骤三：理解并设置 DNS 的三项关键分工</h3>
+            <p>打开设置里的 DNS 分区，你会看到核心角色被明确拆分为三块：第一是远程 DNS（Remote DNS），专门用于通过代理隧道解析海外目标域名，常见默认值为 tcp://8.8.8.8 或 1.1.1.1，防止本地运营商返回污染结果；第二是直连解析（Outbound Server Resolver），它不经过代理，负责解析机场服务器入口域名以及走直连规则的站点地址，避免出现代理还没连上却想通过代理去查自己入口 IP 的死循环；第三是 Fake DNS，启用后客户端会先立刻塞给应用一个占位假 IP，把真正的域名解析交给远端节点完成，既加快首包响应又减少本地解析暴露。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="example-dev-wsl">
+          <h2>实际操作示例：开发者内网域名与终端代理协同排查</h2>
+          <p>来看一个非常典型的工程场景：后端开发者陈工在 Windows 11 上同时使用浏览器查阅海外文档、在终端拉取 GitHub 代码，还要访问公司内网的私有测试系统（如 api.corp.internal）。最初他停留在系统代理模式，浏览器一切顺畅，但 Git 命令行始终超时。他于是切到 VPN（TUN）模式并以管理员身份启动 Hiddify，终端命令立刻通畅了。</p><p>紧接着新的小插曲来了：公司内网域名 api.corp.internal 突然打不开了，命令行解析结果返回了一个奇怪的私有段假地址（如 198.18.x.x）。陈工很快反应过来这是 Fake DNS 拦截了未明确列入直连名单的私有域名。他没有慌张重装软件，而是做了两步验证：先关闭 Fake DNS 后重连测试，公司内网域名立刻恢复正常解析；同时为了平时不需要整机接管的时候也能用终端拉代码，他顺手记下了 Hiddify 的本地混合监听端口（可在设置或 Proxy Only 模式下核对），在临时排查脚本里直接指定 HTTP_PROXY 环境变量，彻底分清了哪类流量走隧道、哪类流量留给内网。</p><pre class="code-block"><code># 临时在单个终端会话内配合本地代理端口测试（端口号以 Hiddify 设置内实际显示为准）
+# Windows PowerShell 示例
+$env:HTTP_PROXY=&quot;http://127.0.0.1:12334&quot;
+$env:HTTPS_PROXY=&quot;http://127.0.0.1:12334&quot;
+curl.exe -I https://example.com
+
+# 测试结束后清除当前会话变量
+Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY
+
+# macOS / Linux Bash 或 Zsh 示例
+export https_proxy=http://127.0.0.1:12334 http_proxy=http://127.0.0.1:12334
+curl -I https://example.com</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：Fake DNS 取舍与 DNS 防泄漏验证</h2>
+          <p>很多教程把 Fake DNS 吹成必开神器，也有人因为一次内网断连把它永久拉黑，其实二者各有适用边界。对于没有复杂公司内网、主要用电脑浏览器与流媒体的家庭用户来说，Fake DNS 不仅能省掉一次本地等待远程解析的往返时间，还能在很大程度上避免本机直接对外发出敏感域名的明文 DNS 查询。</p><p>但如果你同时开着虚拟机、软路由旁路调试、局域网 Samba 文件共享或依赖真实 IP 校验的内网客户端，关闭 Fake DNS 改用稳妥的远程加密/TCP DNS 配合直连解析，往往兼容性更好、报错也更容易看懂。调整完 DNS 策略后，可以访问主流公开 DNS 泄漏检测页面做个简单验证：正常情况下，检测结果应当只显现海外公共解析服务器或节点所在地区，而不应大面积暴露你本地宽带运营商的解析 IP。</p><ul><li>不要把 Remote DNS 与直连解析（Outbound Server Resolver）随便填成同一个不可达地址，否则可能瞬间导致全部网站失联。</li><li>如果本地网络屏蔽了普通明文 53 端口 UDP 查询，优先为远程 DNS 保留 TCP 或加密查询协议。</li><li>macOS 升级大版本后如果发现开启 TUN 但域名解析异常，检查系统网络设置里的自定义 DNS 是否与虚拟网卡冲突。</li><li>使用笔记本从公司 Wi-Fi 切换回手机热点时，如果遇到旧解析缓存作怪，断开重连一次 Hiddify 通常即可刷新状态。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：虚拟网卡启动失败与局域网失联</h2>
+          <p>切换服务模式与 DNS 后若出现明显异常，可以直接对照下表症状进行精准回退，不必盲目重装系统或反复删改订阅。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>异常现象</th><th>常见根因</th><th>推荐处理顺序</th></tr></thead><tbody><tr><td>Windows 点击 VPN 模式报错或瞬间断开</td><td>缺少管理员权限，或系统堆栈与杀软/防火墙冲突</td><td>彻底退出后右键以管理员身份运行；若仍报错将 TUN 堆栈切换为 gvisor 测试</td></tr><tr><td>开启 TUN 后公司内网域名解析成 198.18 网段</td><td>Fake DNS 接管了未列入直连的私有内网后缀</td><td>暂时关闭 Fake DNS 或在路由设置里为内网后缀及企业 DNS 补齐直连规则</td></tr><tr><td>开启 VPN 后局域网 NAS 或无线打印机连不上</td><td>Strict Route 严格路由收紧了局域网访问</td><td>关闭 Strict Route 选项并确认已勾选允许或绕过局域网私有网段</td></tr><tr><td>断开软件后 WSL2 或容器突然无法联网</td><td>虚拟网卡异常退出留下陈旧路由表或系统代理残留</td><td>重新打开 Hiddify 切回系统代理再正常断开，必要时重启网卡或系统网络服务</td></tr><tr><td>代理已连接但所有海外网页均提示无法解析域名</td><td>Remote DNS 地址不可达或本地直连解析无法解析节点域名</td><td>将远程与直连 DNS 恢复为客户端默认可靠值，断开后重新发起连接校验</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="security-notes">
+          <h2>安全注意事项：本地监听端口与公用网络暴露风险</h2>
+          <p>无论你使用的是系统代理、VPN 还是 Proxy Only 仅代理模式，都要多留一个心眼查看本地监听地址设定。如果软件提供允许局域网接入（LAN Sharing）开关，在家用信任的路由器环境下临时让平板或电视借用代理很方便，但一旦你把笔记本带到咖啡厅、机场或酒店公共 Wi-Fi 下，继续开放局域网代理监听就等于允许陌生设备白嫖你的流量甚至探测你的本机端口。</p><p>同样重要的是退出习惯：桌面端升级或准备长期停用前，请先手动关闭连接并退出托盘进程，不要直接任务管理器强杀，这样操作系统代理参数与虚拟路由表才能得到干净还原。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结：按需求分级选择接管深度</h2>
+          <p>总结起来，Hiddify 的三大服务模式并非谁淘汰谁的关系，而是面向不同洁净度需求的分级工具：普通网页办公用系统代理省心低冲突；终端命令与游戏需要全流量覆盖再提权开 VPN（TUN）；多软件并存或单脚本调试则用仅本地代理精准隔离。配合厘清远程 DNS、直连解析与 Fake DNS 的分工，内网与外网就能长期和平共处。</p><p>下一篇教程作为本系列的收官篇，将带来一套完整的五层故障日志诊断法，并讲透配置导出备份、安全跨机迁移与版本升级回退流程，让你遇到突发断连时能够自己看懂日志快速恢复。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>Hiddify 里的 Proxy Only（仅代理）模式适合什么时候用？</summary>
+              <p class="faq-answer">它最适合桌面环境里同时运行多款软件、且你只希望某一个浏览器配置或某段开发脚本走代理的场景。因为 Proxy Only 不会去修改操作系统全局代理注册表，也不会新建虚拟网卡，所以零侵入性、绝不会影响公司内网 VPN 或本地游戏，只需要把目标软件手动指向 Hiddify 显示的本地监听端口即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>开启 Strict Route 严格路由会不会让我的电脑访问不了家里 NAS 或路由器？</summary>
+              <p class="faq-answer">在某些网络环境下确实可能触发副作用。Strict Route 的初衷是尽量防止流量绕过虚拟网卡泄漏，但如果局域网私有网段绕过策略配合不当，访问 192.168 段设备或无线投屏就可能变慢或断开。遇到这类情况只需先关掉 Strict Route 并核验是否允许绕过局域网地址即可快速恢复。</p>
+            </details>
+            <details class="faq-item">
+              <summary>如果我看不懂 Fake DNS 和普通远程 DNS，默认怎么留最稳妥？</summary>
+              <p class="faq-answer">纯家庭上网、刷网页和日常办公场景可以先保持客户端默认设置不动，通常开箱就能正常分流。如果一旦发现公司私有内网地址、本地开发域名（如 .local 或 .internal）或路由器后台突然打不开，再优先尝试关闭 Fake DNS 观察是否恢复；千万不要盲目把远程 DNS 改成来历不明的冷门公共 IP。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Windows 上 TUN 模式下选 system 堆栈和 gvisor 堆栈有什么直观差别？</summary>
+              <p class="faq-answer">system 堆栈尽量交由操作系统原生协议栈处理数据包，理论开销更小、吞吐上限往往更直观，但容易受到本机安全软件、Hyper-V 或特殊防火墙策略干扰；gvisor 在用户态独自处理协议栈，兼容性与隔离度更稳健，当 system 堆栈无法建链或老是丢包时，切到 gvisor 往往能立刻恢复可用。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/hiddify/routing-modes-and-fragment-tuning/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Hiddify 分流路由与弱网调优解析：分应用绕过、TLS Fragment、Mux 与 WARP 边界</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/hiddify/connection-diagnostics-and-backup/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Hiddify 连接故障诊断与配置备份迁移：日志关键词定位、升级回退与隐私规范</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/hiddify/">返回 Hiddify 详情页</a><a class="related-chip" href="../../../clients/hiddify/routing-modes-and-fragment-tuning/">上一篇：分流模式与分片调优</a><a class="related-chip" href="../../../clients/hiddify/connection-diagnostics-and-backup/">下一篇：故障日志诊断与备份迁移</a><a class="related-chip" href="../../../clients/linux/">Linux 客户端教程</a><a class="related-chip" href="../../../clients/windows/">Windows 客户端教程</a><a class="related-chip" href="../../../clients/macos/">macOS 客户端教程</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/hiddify/">← 返回 Hiddify 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Hiddify TUN 虚拟网卡与 DNS 设置指南：服务模式选择、严格路由与 Fake DNS 排查 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#tun-prep">使用前准备：搞懂为何浏览器能上而终端不行</a></li><li><a href="#service-modes">适用环境：三大服务模式与平台权限差异</a></li><li><a href="#config-steps">详细操作步骤：切换 TUN 模式并理顺 DNS 分工</a></li><li class="toc-sub"><a href="#step-service-switch">步骤一：在桌面端安全切换至 VPN 模式</a></li><li class="toc-sub"><a href="#step-tun-stack">步骤二：按系统表现选择 TUN 堆栈与 Strict Route</a></li><li class="toc-sub"><a href="#step-dns-split">步骤三：理解并设置 DNS 的三项关键分工</a></li><li><a href="#example-dev-wsl">实际操作示例：开发者内网域名与终端代理协同排查</a></li><li><a href="#config-notes">配置说明：Fake DNS 取舍与 DNS 防泄漏验证</a></li><li><a href="#troubleshooting">常见故障解决：虚拟网卡启动失败与局域网失联</a></li><li><a href="#security-notes">安全注意事项：本地监听端口与公用网络暴露风险</a></li><li><a href="#summary">总结：按需求分级选择接管深度</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

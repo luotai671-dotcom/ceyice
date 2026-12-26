@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNS、DoH与Fake-IP分流机制原理｜机场测一测</title>
+  <meta name="description" content="剖析域名解析接力流程、明文DNS短板、DoH与DoT封装差异及Fake-IP占位机制，掌握兼顾国内就近直连与海外准确分流的配置原则。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/knowledge/dns-doh-fakeip-routing-guide/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="DNS、DoH与Fake-IP分流机制原理｜机场测一测">
+  <meta property="og:description" content="剖析域名解析接力流程、明文DNS短板、DoH与DoT封装差异及Fake-IP占位机制，掌握兼顾国内就近直连与海外准确分流的配置原则。">
+  <meta property="og:url" content="https://jichangceyice.homes/knowledge/dns-doh-fakeip-routing-guide/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DNS、DoH与Fake-IP分流机制原理｜机场测一测">
+  <meta name="twitter:description" content="剖析域名解析接力流程、明文DNS短板、DoH与DoT封装差异及Fake-IP占位机制，掌握兼顾国内就近直连与海外准确分流的配置原则。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/knowledge/dns-doh-fakeip-routing-guide/#webpage","url":"https://jichangceyice.homes/knowledge/dns-doh-fakeip-routing-guide/","name":"DNS、DoH与Fake-IP分流机制原理｜机场测一测","description":"剖析域名解析接力流程、明文DNS短板、DoH与DoT封装差异及Fake-IP占位机制，掌握兼顾国内就近直连与海外准确分流的配置原则。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"网络知识库","item":"https://jichangceyice.homes/knowledge/"},{"@type":"ListItem","position":3,"name":"CY-KB-02","item":"https://jichangceyice.homes/knowledge/dns-doh-fakeip-routing-guide/"}]},{"@type":"Article","headline":"DNS、DoH与Fake-IP分流机制原理：提升国内直连与海外解析准确度","description":"剖析域名解析接力流程、明文DNS短板、DoH与DoT封装差异及Fake-IP占位机制，掌握兼顾国内就近直连与海外准确分流的配置原则。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/knowledge/dns-doh-fakeip-routing-guide/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"开启了客户端的Fake-IP模式后，日志里全是一九八点一八开头的地址，这安全吗？","acceptedAnswer":{"@type":"Answer","text":"完全正常且本身正是规范预留的测试网段，不属于恶意劫持或隐私泄露。代理核心利用这个不会与真实公网冲突的临时地址段作为内部号牌，目的在于让应用先行发起连接，随后再由核心根据内部登记的原始域名去匹配分流规则并完成远端解析。这种方式不会把你的真实浏览记录公然广播给外部网络，反而减少了本地提前发送海外域名查询的概率，也能缩短首屏等待。不过若你正在使用依赖真实地址比对的局域网开发工具或特定办公插件，可以把对应域名加入忽略映射清单，让它们继续拿到真实公网或内网地址。"}},{"@type":"Question","name":"DoH和DoT都是加密解析，平时在桌面或手机上应该优先选哪一种？","acceptedAnswer":{"@type":"Answer","text":"两者在传输加密强度和防沿途篡改能力上处于同一梯队，真正决定取舍的是你所处网络环境的端口放行策略。如果你只在家庭宽带与手机移动流量下使用，而且设备系统自带私人加密解析开关，采用独立853端口的DoT配置简单且资源开销小，也不容易与代理分流插件混淆。若经常往返于校园网、机场酒店或限制严格的企业内网，走443端口混入普通安全网页流量里的DoH通常拥有更强的环境适应性。同时务必确认不要在操作系统、路由器与浏览器三处同时强行指定彼此冲突的上游地址，以免分流逻辑互相架空并引发解析超时。"}},{"@type":"Question","name":"为什么我明明配好了国内直连分流规则，打开国内电商和视频还是觉得绕远了？","acceptedAnswer":{"@type":"Answer","text":"最常见的幕后原因不是连接规则写错了，而是域名问询先走歪了。许多国内大型站点依赖内容分发网络，会根据发起查询那台解析器所处的位置，动态挑选自以为离你最近的边缘节点。如果你开启了全局加密海外解析，国内域名也跟着去海外问路，对方就会把你当成海外访客并给出跨境回流地址，哪怕后续数据包直连发送，也要绕到境外再转回国内。解决思路是把国内域名名单与境内解析服务绑定，确保问询与直连都落在国内近端，并关闭可能干扰判断的浏览器独立安全解析，最后清空本地旧缓存复测解析归属是否回到本省。"}},{"@type":"Question","name":"平时说的DNS泄漏具体指什么，它一定会造成账户风险吗？","acceptedAnswer":{"@type":"Answer","text":"所谓解析泄漏，是指你原本希望通过代理通道访问境外服务，但向境外域名询问真实地址的那一步却意外走回了本地宽带运营商的解析器。这样一来，当地网络就能看见你尝试访问哪些域名，同时境外解析与真实代理出口所在的地区可能完全不匹配，从而影响内容分发就近调度，也可能在某些对地区一致性敏感的海外平台触发额外风控核查。虽然它并不等于账号密码直接被盗，但在重视隐私和区域稳定性的场景下依然值得修复，改动后可通过多点在线检测确认解析来源与出口归属协调一致且未暴露本地运营商信息。"}},{"@type":"Question","name":"为什么刚换了代理软件配置，某些局域网设备或公司内部域名突然访问不到了？","acceptedAnswer":{"@type":"Answer","text":"这通常发生在启用了虚拟占位地址接管且忽略清单不够完善的情况下。公司内网域名、家庭NAS局域网名称以及路由器管理地址并不存在于全球公网解析库里，一旦它们被拦截发给了临时占位池或者转送至外部公共解析器，查询结果必然是找不到或被错误送入外部代理隧道。处理时应把私有后缀域名、本地网段以及办公专用内网域全部写入跳过占位与直连名单，并明确交由局域网路由器或内网专属解析服务器处理。不同客户端的语法字段差异较大，调整前建议参考2026-12-25之后的官方最新公告或配置文档仔细核对后再应用重启。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../knowledge/">网络知识库</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-KB-02</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-KB-02</span>
+            <span class="badge">知识库</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>DNS、DoH与Fake-IP分流机制原理：提升国内直连与海外解析准确度</h1>
+          <p class="page-lead">域名解析好比互联网前台的问询总台，一旦问错方向，再优质的跨境通道也会把流量送往错误的门牌。理解传统明文查询的风险、DoH与DoT加密通道的取舍，以及代理内核中Fake-IP与真实地址回填分流的运转机制，可以帮助使用者同时保住国内内容分发就近加速与海外目标的准确调度。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#dns-resolution-chain">域名解析完整接力：从应用发起请求到拿到IP地址的四次交接</a></li><li><a href="#plain-dns-limitations">传统明文DNS的先天短板：劫持、污染与跨网误导的由来</a></li><li><a href="#doh-and-dot-mechanics">加密解析协议如何工作：DoH与DoT的封装差异与部署取舍</a></li><li class="toc-sub"><a href="#doh-https-camouflage">基于HTTPS通道的查询隐蔽性与复用特性</a></li><li class="toc-sub"><a href="#dot-dedicated-port">独立端口模式的边界特征与环境适配限制</a></li><li><a href="#fakeip-vs-redirhost">Fake-IP与真实地址分流：代理内核为什么需要制造临时占位IP</a></li><li class="toc-sub"><a href="#fakeip-pool-lifecycle">虚拟地址池的分配回收与缓存污染预防</a></li><li class="toc-sub"><a href="#redirhost-compatibility">真实回填机制在局域网与老旧应用上的优势</a></li><li><a href="#domestic-cdn-accuracy">兼顾国内直连与海外解析：分流组策略怎样避免把国内网站绕远</a></li><li><a href="#dns-hygiene-routine">日常防泄漏与准确度核验：改完配置后应完成的五步自检</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>聚焦代理与分流场景下的域名解析原理教程，涵盖明文查询、加密封装协议以及虚拟占位地址分流机制。</dd></div><div><dt>当前公开资料</dt><dd>标准明文DNS通常使用53端口，DoT采用853端口，DoH复用443端口承载HTTPS请求，具体客户端默认策略以官方最新公告为准。</dd></div><div><dt>重点核查项</dt><dd>核查国内域名是否被误送海外解析器、代理规则是否发生域名丢失以及浏览器自带安全解析是否绕过本地核心分流。</dd></div><div><dt>判断依据</dt><dd>依据公开互联网域名系统规范与主流开源代理核心工作模型撰写，核验日期为2026-12-25。</dd></div><div><dt>待核实/未知项</dt><dd>不同公共解析服务商的隐私日志留存周期、局部节点对特定域名的调度策略及客户端未来版本改动需以对应平台披露为准。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="dns-resolution-chain">
+          <h2>域名解析完整接力：从应用发起请求到拿到IP地址的四次交接</h2>
+          <p>浏览器输入的是字母域名，设备通信却只认数字地址。每次点开网页，请求都要先经本地缓存、路由器转发、运营商递归解析，再逐级询问根服务器、顶级域与权威服务器。这套层层问询的秩序既保证了全球命名唯一，也让各地用户有机会就近获取解析结果。</p><p>引入代理客户端后，核心会提前介入分拣：境内站点交给本地解析器找最近节点，境外目标则交由远端隧道解析。若顺序摆错，本该直连的国内网站就会被指去海外机房，白白多绕一圈。理解这一接力链路，后续排查分流漂移与解析缓慢才不会无从下手。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="plain-dns-limitations">
+          <h2>传统明文DNS的先天短板：劫持、污染与跨网误导的由来</h2>
+          <p>早期DNS全程在53端口明文传输，没有校验对端身份，沿途节点一旦抢答或篡改，客户端往往无从分辨，也无法确认对方是否真的代表权威站点。在公共无线或陌生接入网络里，这类裸奔查询尤其容易暴露你的常访站点清单。</p><p>比劫持更常见的是跨网误导。若把全局默认解析全设成海外公共服务，国内影音和电商站点就会误判你身处境外，返回遥远节点导致直连骤慢。对照下表即可看清传统查询与加密解析在保护边界与约束上的区别。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">解析方式</th><th scope="col">承载端口</th><th scope="col">防篡改能力</th><th scope="col">主要部署约束</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>明文DNS</td><td>53端口UDP或TCP</td><td>无加密易遭沿途干扰</td><td>兼容性最广但隐私与可信度弱</td></tr><tr><td>DoT加密</td><td>853端口独立TCP</td><td>完整传输层加密认证</td><td>特征鲜明，部分严格内网拦截</td></tr><tr><td>DoH加密</td><td>443端口HTTPS混流</td><td>与安全网页混流加密</td><td>须警惕浏览器自带开关绕过核心</td></tr><tr><td>远端解析</td><td>随代理隧道封装</td><td>受代理通道协议保护</td><td>必须配套精确分流防拖慢国内</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="doh-and-dot-mechanics">
+          <h2>加密解析协议如何工作：DoH与DoT的封装差异与部署取舍</h2>
+          <p>业界推出了两种加密信封：DoT把查询包进传输层安全连接，DoH则伪装成常规安全网页请求。两者均通过证书验明身份，大幅压缩明文窃听和篡改空间，也能防止沿途设备随意注入虚假地址。</p><p>不过使用加密域名服务前得先知道它自己的数字地址，形成类似鸡生蛋的引导问题。规范配置中需填写引导解析服务器或直接采用纯数字接入端点，避免客户端启动时卡在互相等待的死循环里。</p>
+          
+          
+          
+          <div class="prose-sub" id="doh-https-camouflage">
+            <h3>基于HTTPS通道的查询隐蔽性与复用特性</h3>
+            <p>DoH借用网页常用的443端口，与常规安全访问混杂难分，在限制较严的环境里穿透能力更突出，还支持多条查询复用同一连接。但需留意浏览器自带安全解析开关，若私自绕过本地代理直接外连，客户端里精心编写的域名分流规则就会瞬间失效。</p>
+            
+          </div>
+          <div class="prose-sub" id="dot-dedicated-port">
+            <h3>独立端口模式的边界特征与环境适配限制</h3>
+            <p>DoT依托853独立端口运行，在路由器固件与手机系统的私人域名菜单里配置直观，边界清晰且资源负担较轻。然而校园网或企业管控网络常默认封锁该端口，经常切换办公与公共无线网的用户须预留自动退回或切换机制。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="fakeip-vs-redirhost">
+          <h2>Fake-IP与真实地址分流：代理内核为什么需要制造临时占位IP</h2>
+          <p>日志里看见198.18网段不是木马，而是代理核心发放的临时占位号牌。应用询问域名时，核心不等远端慢慢返回结果，先立即递回占位地址并默默在映射表里记下对应原始域名。</p><p>应用随后携带号牌发起连接，核心查表找回真域名再去比对规则：境内站点转交本地真解析就近直连，境外目标连同原始域名打包送入远端隧道完成解析。这既省下一轮等待，也大幅降低了本地提前泄漏海外域名的风险。</p>
+          
+          
+          
+          <div class="prose-sub" id="fakeip-pool-lifecycle">
+            <h3>虚拟地址池的分配回收与缓存污染预防</h3>
+            <p>占位池容量有限，核心重启或长期运行后会回收并重新分配旧映射。如果操作系统或旧软件仍死记先前的临时号牌，就可能出现打开甲站点却串线连到乙服务的混乱。合理填写忽略名单并在排障时同步清理缓存能预防此类错位。</p>
+            
+          </div>
+          <div class="prose-sub" id="redirhost-compatibility">
+            <h3>真实回填机制在局域网与老旧应用上的优势</h3>
+            <p>真实回填模式必须先查出真实数字地址再交回应用，系统内各程序看到的都是货真价实的网段归属，对依赖地址校验的网管软件与局域网投屏发现协议更友好，代价是多了一步防污染处理与等待耗时。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="domestic-cdn-accuracy">
+          <h2>兼顾国内直连与海外解析：分流组策略怎样避免把国内网站绕远</h2>
+          <p>想同时保住国内就近访问与海外精准调度，关键在于分治和规则前置。不少使用者习惯一股脑往规则集里堆砌上千条冷门条目，却忘了最核心的原则是让每一条问询从源头就分清内外归属。做好以下五项准则即可覆盖多数桌面与移动端日常场景：</p>
+          <ul><li>国内域名名单绑定境内可靠解析，让内容分发网络分配离你最近的边缘节点，减少不必要的跨境回流绕行。</li><li>海外目标尽量交由代理远端解析，避免境外域名在本地被错误指路，也能降低沿途监听查询记录的机会。</li><li>明确排除内网域名、打印机发现域名及时间同步域名，防止误领虚拟占位地址而引发局域网与对时失效。</li><li>关闭与代理核心冲突的浏览器独立安全解析，避免规则感知被旁路架空导致分流结果时好时坏。</li><li>避免把境内外解析器混入无区分并发池随机抢答，保持回退次序清晰可预期，便于出问题后快速定位。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="dns-hygiene-routine">
+          <h2>日常防泄漏与准确度核验：改完配置后应完成的五步自检</h2>
+          <p>改完模板不能只看界面绿灯。解析漂移非常隐蔽，网页或许仍能打开，但图片加载拖沓、服务误判地区或局域网失联都源于此处。对照下表逐项自检可在影响日常体验前及时纠偏，具体软件字段变动请以官方最新公告为准。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">实际异常</th><th scope="col">高概率根源</th><th scope="col">先查设置项</th><th scope="col">修正后重点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>国内影音下载变慢</td><td>国内域名被海外解析抢先返回</td><td>分流策略组与默认上游归属</td><td>确认地址落回本地或国内网段</td></tr><tr><td>海外提示所在地区异常</td><td>查询请求未走代理通道而泄漏</td><td>浏览器独立安全解析与核心接管</td><td>核对检测页解析源与出口一致</td></tr><tr><td>重启后旧网页错乱</td><td>旧的虚拟占位映射缓存仍驻留</td><td>操作系统缓存与忽略域名名单</td><td>清空本地缓存并重新发起查询</td></tr><tr><td>切酒店或办公网断连</td><td>853端口或外部明文查询被阻断</td><td>手机或路由器私人解析协议模式</td><td>改443加密解析或跟随网络适配</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>开启了客户端的Fake-IP模式后，日志里全是一九八点一八开头的地址，这安全吗？</summary>
+            <p class="faq-answer">完全正常且本身正是规范预留的测试网段，不属于恶意劫持或隐私泄露。代理核心利用这个不会与真实公网冲突的临时地址段作为内部号牌，目的在于让应用先行发起连接，随后再由核心根据内部登记的原始域名去匹配分流规则并完成远端解析。这种方式不会把你的真实浏览记录公然广播给外部网络，反而减少了本地提前发送海外域名查询的概率，也能缩短首屏等待。不过若你正在使用依赖真实地址比对的局域网开发工具或特定办公插件，可以把对应域名加入忽略映射清单，让它们继续拿到真实公网或内网地址。</p>
+          </details>
+          <details class="faq-item">
+            <summary>DoH和DoT都是加密解析，平时在桌面或手机上应该优先选哪一种？</summary>
+            <p class="faq-answer">两者在传输加密强度和防沿途篡改能力上处于同一梯队，真正决定取舍的是你所处网络环境的端口放行策略。如果你只在家庭宽带与手机移动流量下使用，而且设备系统自带私人加密解析开关，采用独立853端口的DoT配置简单且资源开销小，也不容易与代理分流插件混淆。若经常往返于校园网、机场酒店或限制严格的企业内网，走443端口混入普通安全网页流量里的DoH通常拥有更强的环境适应性。同时务必确认不要在操作系统、路由器与浏览器三处同时强行指定彼此冲突的上游地址，以免分流逻辑互相架空并引发解析超时。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么我明明配好了国内直连分流规则，打开国内电商和视频还是觉得绕远了？</summary>
+            <p class="faq-answer">最常见的幕后原因不是连接规则写错了，而是域名问询先走歪了。许多国内大型站点依赖内容分发网络，会根据发起查询那台解析器所处的位置，动态挑选自以为离你最近的边缘节点。如果你开启了全局加密海外解析，国内域名也跟着去海外问路，对方就会把你当成海外访客并给出跨境回流地址，哪怕后续数据包直连发送，也要绕到境外再转回国内。解决思路是把国内域名名单与境内解析服务绑定，确保问询与直连都落在国内近端，并关闭可能干扰判断的浏览器独立安全解析，最后清空本地旧缓存复测解析归属是否回到本省。</p>
+          </details>
+          <details class="faq-item">
+            <summary>平时说的DNS泄漏具体指什么，它一定会造成账户风险吗？</summary>
+            <p class="faq-answer">所谓解析泄漏，是指你原本希望通过代理通道访问境外服务，但向境外域名询问真实地址的那一步却意外走回了本地宽带运营商的解析器。这样一来，当地网络就能看见你尝试访问哪些域名，同时境外解析与真实代理出口所在的地区可能完全不匹配，从而影响内容分发就近调度，也可能在某些对地区一致性敏感的海外平台触发额外风控核查。虽然它并不等于账号密码直接被盗，但在重视隐私和区域稳定性的场景下依然值得修复，改动后可通过多点在线检测确认解析来源与出口归属协调一致且未暴露本地运营商信息。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么刚换了代理软件配置，某些局域网设备或公司内部域名突然访问不到了？</summary>
+            <p class="faq-answer">这通常发生在启用了虚拟占位地址接管且忽略清单不够完善的情况下。公司内网域名、家庭NAS局域网名称以及路由器管理地址并不存在于全球公网解析库里，一旦它们被拦截发给了临时占位池或者转送至外部公共解析器，查询结果必然是找不到或被错误送入外部代理隧道。处理时应把私有后缀域名、本地网段以及办公专用内网域全部写入跳过占位与直连名单，并明确交由局域网路由器或内网专属解析服务器处理。不同客户端的语法字段差异较大，调整前建议参考2026-12-25之后的官方最新公告或配置文档仔细核对后再应用重启。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../knowledge/bgp-asn-routing-hops-guide/">BGP、ASN与跨境路由跳数入门</a></li><li><a href="../../knowledge/nat-mtu-tcp-window-basics/">NAT、MTU与TCP窗口基础</a></li><li><a href="../../diagnostics/proxy-vpn-port-conflict-resolution/">代理端口残留与公司VPN冲突治理</a></li><li><a href="../../diagnostics/subscription-tls-error-handbook/">订阅报错、TLS异常与时钟偏移排障</a></li><li><a href="../../ai-tools/">AI工具导航与平台风控排查</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#dns-resolution-chain">域名解析完整接力：从应用发起请求到拿到IP地址的四次交接</a></li><li><a href="#plain-dns-limitations">传统明文DNS的先天短板：劫持、污染与跨网误导的由来</a></li><li><a href="#doh-and-dot-mechanics">加密解析协议如何工作：DoH与DoT的封装差异与部署取舍</a></li><li class="toc-sub"><a href="#doh-https-camouflage">基于HTTPS通道的查询隐蔽性与复用特性</a></li><li class="toc-sub"><a href="#dot-dedicated-port">独立端口模式的边界特征与环境适配限制</a></li><li><a href="#fakeip-vs-redirhost">Fake-IP与真实地址分流：代理内核为什么需要制造临时占位IP</a></li><li class="toc-sub"><a href="#fakeip-pool-lifecycle">虚拟地址池的分配回收与缓存污染预防</a></li><li class="toc-sub"><a href="#redirhost-compatibility">真实回填机制在局域网与老旧应用上的优势</a></li><li><a href="#domestic-cdn-accuracy">兼顾国内直连与海外解析：分流组策略怎样避免把国内网站绕远</a></li><li><a href="#dns-hygiene-routine">日常防泄漏与准确度核验：改完配置后应完成的五步自检</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

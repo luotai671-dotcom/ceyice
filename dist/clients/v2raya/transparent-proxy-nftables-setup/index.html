@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayA nftables 与 TProxy 透明代理配置教程｜Debian 12 网关实战｜机场测一测</title>
+  <meta name="description" content="面向 Debian 12、Fedora 与 modern Linux 的 v2rayA 透明代理手册，比较 redirect 与 tproxy 差异，拆解 nftables 开启、内核转发校验与断网回滚步骤。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2raya/transparent-proxy-nftables-setup/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayA nftables 与 TProxy 透明代理配置教程｜Debian 12 网关实战｜机场测一测">
+  <meta property="og:description" content="面向 Debian 12、Fedora 与 modern Linux 的 v2rayA 透明代理手册，比较 redirect 与 tproxy 差异，拆解 nftables 开启、内核转发校验与断网回滚步骤。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2raya/transparent-proxy-nftables-setup/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayA nftables 与 TProxy 透明代理配置教程｜Debian 12 网关实战｜机场测一测">
+  <meta name="twitter:description" content="面向 Debian 12、Fedora 与 modern Linux 的 v2rayA 透明代理手册，比较 redirect 与 tproxy 差异，拆解 nftables 开启、内核转发校验与断网回滚步骤。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2raya/transparent-proxy-nftables-setup/#webpage","url":"https://jichangceyice.homes/clients/v2raya/transparent-proxy-nftables-setup/","name":"v2rayA nftables 与 TProxy 透明代理配置教程｜Debian 12 网关实战｜机场测一测","description":"面向 Debian 12、Fedora 与 modern Linux 的 v2rayA 透明代理手册，比较 redirect 与 tproxy 差异，拆解 nftables 开启、内核转发校验与断网回滚步骤。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayA","item":"https://jichangceyice.homes/clients/v2raya/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2A3","item":"https://jichangceyice.homes/clients/v2raya/transparent-proxy-nftables-setup/"}]},{"@type":"Article","headline":"v2rayA 透明代理深度指南：nftables 与 iptables 切换及 TProxy / Redirect 实操","description":"面向 Debian 12、Fedora 与 modern Linux 的 v2rayA 透明代理手册，比较 redirect 与 tproxy 差异，拆解 nftables 开启、内核转发校验与断网回滚步骤。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2raya/transparent-proxy-nftables-setup/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么在 Debian 12 宿主机里执行 iptables -L 看到是空的，v2rayA 却依然在生效？","acceptedAnswer":{"@type":"Answer","text":"因为 Debian 12 默认已经转向原生 nftables 防火墙框架，只要开启了 V2RAYA_NFTABLES_SUPPORT=on，v2rayA 就会直接向 nftables 注入规则表，而不会出现在传统 iptables-legacy 列表里。此时应使用 nft list tables 与 nft list ruleset 命令来观察和排查实际生效的拦截与转发规则。"}},{"@type":"Question","name":"作为单机桌面 Linux 用户，有必要强行开 tproxy 透明代理吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。如果你平时只在浏览器、终端工具或少数开发 IDE 中需要代理，通过环境变量或显式指向 20170/20172 端口是最稳定、侵入性最低的选择。只有当你需要接管大量不识别系统代理的桌面软件、游戏或容器构建流量，并且清楚如何处理防火墙回退时，才建议启用本机透明代理。"}},{"@type":"Question","name":"透明代理切换成大陆白名单后，为什么局域网里 NAS 的内网 IP 偶尔打开变慢？","acceptedAnswer":{"@type":"Answer","text":"这种情况常发生在误开回环转发或漏配私有网段直连规则时。请先核实局域网子网 CIDR 与 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 是否都优先走直连，同时检查是否存在 ICMP 重定向导致的非对称路由（去程走旁路由、回程直走主路由），必要时在防火墙或主路由侧调整相应 NAT 规则。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2raya/">v2rayA</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2A3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayA</span>
+        <span class="mono">CY-CT-V2A3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayA 透明代理深度指南：nftables 与 iptables 切换及 TProxy / Redirect 实操</h1>
+      <p class="page-lead">把 Linux 主机升级为免客户端的透明网关：系统核查 nftables 与 TProxy 模块、理清 redirect 与 tproxy 适用场景、处理 Docker 网桥及 WireGuard 共存冲突并备好紧急回滚方案。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayA 透明代理深度指南：nftables 与 iptables 切换及 TProxy / Redirect 实操 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：保底退路与内核能力自检</a></li><li><a href="#environment">适用环境与两种透明接管实现对比</a></li><li><a href="#steps">详细操作步骤：启用 nftables 支持与渐进式切换</a></li><li><a href="#example">实际操作示例：核验 nftables 注入表与策略路由状态</a></li><li class="toc-sub"><a href="#example-rollback">紧急回滚脚本：透明代理锁死网络时如何 10 秒恢复</a></li><li><a href="#config-notes">配置说明：与 Docker 网桥及 VPN 虚拟网卡共存</a></li><li><a href="#troubleshooting">常见故障解决：开启 TProxy 后无法上网</a></li><li><a href="#security">安全注意事项：避免全网广播与权限失控</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导管理员在采用 nftables 防火墙框架的现代 Linux 主机上安全启用 v2rayA 透明代理的技术手册。</dd></div><div><dt>适用前提</dt><dd>Debian 12、Ubuntu 24.04 及较新 Fedora 默认使用 nftables；redirect 通常仅转发 TCP，tproxy 可同时透明接管 TCP 与 UDP 并保留原始目标地址上下文。</dd></div><div><dt>核查重点</dt><dd>核查宿主机是否开启 net.ipv4.ip_forward=1、是否加载 nft_tproxy 或 xt_TPROXY 模块、是否配置 V2RAYA_NFTABLES_SUPPORT=on 以及是否存在 Docker/VPN 路由抢占。</dd></div><div><dt>整理依据</dt><dd>依据 Linux 内核网络子系统规范、nftables/TProxy 工作机制及 v2rayA 官方透明代理文档整理。</dd></div><div><dt>限制边界</dt><dd>不同发行版内核裁剪及自定义防火墙管理软件（如 ufw、firewalld、Fail2ban）的叠加顺序差异较大，实操前需保留本地终端退路。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：保底退路与内核能力自检</h2>
+          <p>只要动到操作系统防火墙与策略路由，任何一处配置失误都可能让正在操作的 SSH 会话瞬间卡死。因此在打开 v2rayA 的透明代理开关之前，必须做好两件基础工作：第一，确认自己拥有物理显示器键盘、IPMI/KVM 带外控制台或随时可插网线直连的退路；第二，事先在显式代理端口 <code>20170</code> 与 <code>20172</code> 上验证所选节点与规则已经完全正常，绝不要带着失效节点直接切透明代理。</p><p>紧接着我们要摸清宿主机的内核底细。随着现代 Linux 发行版全面淘汰传统 <code>iptables-legacy</code> 并迁往 <code>nftables</code>，如果容器或守护服务仍尝试用旧命令下发跳转规则，轻则启动失败，重则与系统自带的防火墙表互相打架。下面的检测命令可以帮助你提前确认 IP 转发、TProxy 内核模块和当前活跃的防火墙后端。</p><pre class="code-block"><code># 1. 确认 IPv4 转发是否开启（网关模式必须为 1）
+sysctl net.ipv4.ip_forward
+
+# 2. 查看内核是否加载或存在 TProxy 相关模块
+lsmod | grep -iE &#39;tproxy|nf_tproxy|xt_tproxy&#39;
+modinfo nft_tproxy 2&gt;/dev/null || modinfo xt_TPROXY 2&gt;/dev/null
+
+# 3. 观察当前防火墙后端与已有表（重点留意 docker/ufw/firewalld 表）
+nft list tables
+iptables --version</code></pre>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与两种透明接管实现对比</h2>
+          <p>本指南针对 Debian 12（Bookworm）、Ubuntu 24.04 LTS、Fedora 等默认启用 <code>nftables</code> 的桌面或网关主机编写，也适用于打算让局域网内的 Apple TV、游戏机或智能电视免装软件共享代理的旁路由架构。</p><p>在 v2rayA 的「透明代理实现方式」选项里，最核心的选择是在 <code>redirect</code> 与 <code>tproxy</code> 之间做决定。两者并不是新旧替代关系那么简单，而是底层数据包截取原理完全不同，直接决定了 UDP 流量能不能正常走代理以及排障复杂度。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>对比项</th><th>redirect 实现</th><th>tproxy 实现</th></tr></thead><tbody><tr><td>TCP 透明接管</td><td>支持（修改目标地址转入本地入站）</td><td>支持（结合 fwmark 与策略路由透传）</td></tr><tr><td>UDP 透明接管</td><td>通常不支持</td><td>原生完整支持（游戏、语音、QUIC、UDP DNS）</td></tr><tr><td>内核模块依赖</td><td>极低（通用 NAT 模块即可）</td><td>需 <code>nft_tproxy</code> 或 <code>xt_TPROXY</code> 与策略路由</td></tr><tr><td>原始目标信息保留</td><td>依赖套接字查询</td><td>直接保留原始目标地址上下文</td></tr><tr><td>推荐适用场景</td><td>精简旧内核、仅需网页 TCP 访问的主机</td><td>现代 Linux 桌面、软路由及全屋网关</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：启用 nftables 支持与渐进式切换</h2>
+          <p>为了避免一次性改动太多变量造成失联，推荐采用“先开启宿主机内核转发 → 显式启用 nftables 后端 → 从白名单分流试跑本机 → 再放行局域网设备指向网关”的四段式上线节奏。</p><ol><li>在宿主机 <code>/etc/sysctl.d/99-v2raya-forward.conf</code> 中写入 <code>net.ipv4.ip_forward=1</code>，执行 <code>sysctl --system</code> 使其在重启后依然生效。</li><li>若宿主机默认使用 <code>nftables</code>，确保启动环境已包含 <code>V2RAYA_NFTABLES_SUPPORT=on</code>（Docker 部署在 <code>environment:</code> 中声明，systemd 部署写入覆盖文件），并重启 v2rayA 服务。</li><li>必要时提前通过 <code>modprobe nft_tproxy</code>（或旧后端 <code>xt_TPROXY</code>）加载模块，避免容器因找不到模块报错；如果主机使用 Docker 透明模式，确认挂载了 <code>/lib/modules:/lib/modules:ro</code>。</li><li>登录 Web 界面进入「设置」，先将「透明代理/系统代理」设为「启用：大陆白名单模式」（或「与规则端口所选模式一致」），将「透明代理实现方式」优先选为 <code>tproxy</code>。</li><li>点击保存并启动主开关后，先不要改全屋路由器 DHCP！在宿主机自身执行网页访问与 UDP 测试，确认没有卡死或解析异常。</li><li>测试稳定后，先单独把一台手机或测试电脑的默认网关与 DNS 手动指向这台 Linux 主机的内网 IP，验证跨设备转发完全正常后再考虑逐步推广。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：核验 nftables 注入表与策略路由状态</h2>
+          <p>假设 Debian 12 网关主机内网地址为 <code>192.168.50.2</code>，主路由器为 <code>192.168.50.1</code>。我们在 v2rayA 开启 <code>nftables</code> 支持并启用 <code>tproxy</code> 透明代理后，如何在终端确认规则确实正确注入、没有落回错误兼容层，并且数据包被精确送往了代理核心的监听端口？</p><p>通过下面几条只读检查命令，可以直观看到 v2rayA 创建的 <code>nft</code> 规则表、<code>ip rule</code> 中的防火墙标记（<code>fwmark</code>）策略路由以及对应的本机流量统计。正常情况下你还能在对应表内看到递增的 <code>packets</code> 计数。</p><pre class="code-block"><code># 1. 启用并持久化宿主机 IP 转发（针对旁路由/网关场景）
+echo &#39;net.ipv4.ip_forward = 1&#39; | sudo tee /etc/sysctl.d/99-v2raya-forward.conf
+sudo sysctl --system
+
+# 2. 开启 v2rayA 透明代理后核验生成的 nftables 表与规则
+sudo nft list tables
+sudo nft list table inet v2raya 2&gt;/dev/null || sudo nft list ruleset | grep -A 25 -i v2raya
+
+# 3. 核验 TProxy 依赖的策略路由规则与路由表
+ip rule show
+ip route show table 100 2&gt;/dev/null || ip route show table all | grep -E &#39;local 0.0.0.0/0&#39;
+
+# 4. 在测试机将网关指向 192.168.50.2 后验证内外网与 UDP 出口
+curl -I --max-time 8 https://www.baidu.com
+curl -s --max-time 8 https://cloudflare.com/cdn-cgi/trace | grep -E &#39;^(ip|loc)=&#39;</code></pre>
+          <div class="prose-sub" id="example-rollback">
+            <h3>紧急回滚脚本：透明代理锁死网络时如何 10 秒恢复</h3>
+            <p>万一误将未就绪的节点设为全局透明代理，或防火墙冲突导致主机彻底连不上任何域名，无需重装系统。只需通过本地终端执行以下回退命令停止守护进程、清除残留 <code>v2raya</code> 规则表，即可让主机瞬间恢复常规直连状态，随后再从容打开日志查错。</p>
+            
+            <pre class="code-block"><code># 停止 v2rayA（Docker 用户替换为 docker stop v2raya）
+sudo systemctl stop v2raya
+
+# 如存在残留 nftables 表，按实际表名删除
+sudo nft list tables
+# 示例：若查看到 inet v2raya 则删除（具体表名以 list tables 输出为准）
+sudo nft delete table inet v2raya 2&gt;/dev/null || true
+
+# 检查是否还有异常 fwmark 策略路由（按实际情况清理）
+ip rule show</code></pre>
+          </div>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：与 Docker 网桥及 VPN 虚拟网卡共存</h2>
+          <p>一台既当代理网关又跑容器或内网组网 VPN 的 Linux 主机，最容易发生的事故就是透明代理规则把原本该走虚拟网卡的流量给“劫持”进了代理节点。理解以下三类常见网段的共存策略，能避免 80% 的莫名断流。</p><ul><li>Docker 容器网桥（常见为 <code>172.17.0.0/16</code> 至 <code>172.31.0.0/16</code>）：透明代理规则与 RoutingA 都应保留 <code>geoip:private</code> 与私有 CIDR 直连放行，防止容器反连宿主机数据库或彼此互访时绕道代理核心。</li><li>WireGuard 或 Tailscale 异地组网（例如 <code>100.64.0.0/10</code> 或自定 <code>10.8.0.0/24</code>）：这些 CGNAT 或隧道网段往往用于内网远程回连，若被默认代理接管就会造成异地失联，务必提前加入直连绕过名单。</li><li>宿主防火墙 <code>ufw</code> 与 <code>firewalld</code>：旁路由环境下流量需在主机内部进行转发（<code>FORWARD</code> 链），若 <code>ufw</code> 默认丢弃转发包，即使 v2rayA 规则正确，同网段其他设备也无法正常出网，需要确认 <code>FORWARD</code> 策略允许来自内网网段的转发报文。</li><li>IPv6 旁路由考量：许多宽带自带动态 IPv6，如果仅给 IPv4 配了透明代理规则而局域网设备优先走 IPv6，就会出现国内快、海外域名被直接干扰或 DNS 泄漏的现象，建议按需在路由器层面规划统一的 IPv6 放行或关闭策略。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：开启 TProxy 后无法上网</h2>
+          <p>透明代理出故障时切忌同时乱改 DNS、防火墙和节点三处开关，最有效的方式是沿数据包路径逐层定位：先停透明代理测显式端口，再查策略路由与模块状态。</p><ul><li>启动报错 <code>Protocol not supported</code> 或 <code>Table does not exist</code>：通常是宿主机为 <code>nftables</code> 后端却漏设 <code>V2RAYA_NFTABLES_SUPPORT=on</code>，或者内核未加载 <code>nft_tproxy</code> 模块；精简内核无法补齐模块时可先切回 <code>redirect</code>。</li><li>宿主机自身上网正常，但局域网其他设备把网关指过来后没网：重点检查 <code>sysctl net.ipv4.ip_forward</code> 是否等于 <code>1</code>，以及主路由器/旁路由是否在同一二层网段触发了非对称路由（ICMP 重定向）或防火墙丢弃 <code>FORWARD</code> 报文。</li><li>能打开纯 IP 或某些网页，但特定 App 语音与 HTTP/3 加载失败：大概率当前仍运行在仅接管 TCP 的 <code>redirect</code> 模式，或者 UDP 端口被上层规则阻断；确认切换至 <code>tproxy</code> 并测试 UDP DNS 查询。</li><li>重启容器后透明代理偶发失效：部分系统在容器比网卡或防火墙服务更早拉起时会出现表覆盖，可排查重启策略或结合 <code>systemctl</code> 依赖顺序延迟拉起。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：避免全网广播与权限失控</h2>
+          <p>开启透明代理意味着这台主机接管了本机乃至整间屋子的明文路由与域名请求，操作上必须严控边界：</p><ul><li>旁路由测试阶段切勿直接修改主路由器 DHCP 全局下发给所有家人或办公终端，必须先用单台测试机验证至少一天稳定无断流后再切换。</li><li>定期备份修改前的 <code>nft list ruleset</code> 输出快照与 <code>/etc/v2raya</code> 目录，确保无论何时都能完整还原基线防火墙规则。</li><li>若启用了 Docker <code>host</code> 网络与高权限能力，务必确保容器镜像来源唯一官方且宿主机防火墙禁止公网访问 <code>2017</code> 与代理入站端口。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>在现代 Linux 发行版上用 v2rayA 跑通原生 <code>nftables</code> 加 <code>tproxy</code> 透明代理，关键不在于背诵一长串复杂指令，而在于按顺序确认好“转发开关、内核模块、防火墙后端变量、私有网段绕过与一键回滚退路”这五个支点。</p><p>网络数据包顺利接管之后，下一个决定日常体验是否丝滑流畅的核心环节就是 DNS 防污染策略。下一篇我们将专门剖析如何化解 <code>53</code> 端口抢占、避免 DNS 解析回环，并实测验证是否存在泄漏。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>为什么在 Debian 12 宿主机里执行 iptables -L 看到是空的，v2rayA 却依然在生效？</summary>
+              <p class="faq-answer">因为 Debian 12 默认已经转向原生 nftables 防火墙框架，只要开启了 V2RAYA_NFTABLES_SUPPORT=on，v2rayA 就会直接向 nftables 注入规则表，而不会出现在传统 iptables-legacy 列表里。此时应使用 nft list tables 与 nft list ruleset 命令来观察和排查实际生效的拦截与转发规则。</p>
+            </details>
+            <details class="faq-item">
+              <summary>作为单机桌面 Linux 用户，有必要强行开 tproxy 透明代理吗？</summary>
+              <p class="faq-answer">不一定。如果你平时只在浏览器、终端工具或少数开发 IDE 中需要代理，通过环境变量或显式指向 20170/20172 端口是最稳定、侵入性最低的选择。只有当你需要接管大量不识别系统代理的桌面软件、游戏或容器构建流量，并且清楚如何处理防火墙回退时，才建议启用本机透明代理。</p>
+            </details>
+            <details class="faq-item">
+              <summary>透明代理切换成大陆白名单后，为什么局域网里 NAS 的内网 IP 偶尔打开变慢？</summary>
+              <p class="faq-answer">这种情况常发生在误开回环转发或漏配私有网段直连规则时。请先核实局域网子网 CIDR 与 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 是否都优先走直连，同时检查是否存在 ICMP 重定向导致的非对称路由（去程走旁路由、回程直走主路由），必要时在防火墙或主路由侧调整相应 NAT 规则。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2raya/subscription-import-and-routinga/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayA 订阅导入、多节点测速与 RoutingA 自定义分流规则实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2raya/dns-anti-pollution-and-modes/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">v2rayA 防止 DNS 污染与多模式解析配置：端口 53 冲突与死循环排查</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2raya/">返回 v2rayA 详情页</a><a class="related-chip" href="../../../clients/v2raya/subscription-import-and-routinga/">上一篇：订阅导入与 RoutingA</a><a class="related-chip" href="../../../clients/v2raya/dns-anti-pollution-and-modes/">下一篇：DNS 防污染与解析模式</a><a class="related-chip" href="../../../clients/sing-box/">对比通用核心 sing-box</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2raya/">← 返回 v2rayA 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/linux/">Linux客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayA 透明代理深度指南：nftables 与 iptables 切换及 TProxy / Redirect 实操 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：保底退路与内核能力自检</a></li><li><a href="#environment">适用环境与两种透明接管实现对比</a></li><li><a href="#steps">详细操作步骤：启用 nftables 支持与渐进式切换</a></li><li><a href="#example">实际操作示例：核验 nftables 注入表与策略路由状态</a></li><li class="toc-sub"><a href="#example-rollback">紧急回滚脚本：透明代理锁死网络时如何 10 秒恢复</a></li><li><a href="#config-notes">配置说明：与 Docker 网桥及 VPN 虚拟网卡共存</a></li><li><a href="#troubleshooting">常见故障解决：开启 TProxy 后无法上网</a></li><li><a href="#security">安全注意事项：避免全网广播与权限失控</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>macOS Clash Verge Rev 与 sing-box 教程｜机场测一测</title>
+  <meta name="description" content="面向 M 系列与 Intel Mac，详解 Clash Verge Rev 与 sing-box 的架构区分、Gatekeeper 放行、网络扩展授权及卸载清理。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/macos/clash-verge-singbox-macos-guide/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="macOS Clash Verge Rev 与 sing-box 教程｜机场测一测">
+  <meta property="og:description" content="面向 M 系列与 Intel Mac，详解 Clash Verge Rev 与 sing-box 的架构区分、Gatekeeper 放行、网络扩展授权及卸载清理。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/macos/clash-verge-singbox-macos-guide/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="macOS Clash Verge Rev 与 sing-box 教程｜机场测一测">
+  <meta name="twitter:description" content="面向 M 系列与 Intel Mac，详解 Clash Verge Rev 与 sing-box 的架构区分、Gatekeeper 放行、网络扩展授权及卸载清理。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/macos/clash-verge-singbox-macos-guide/#webpage","url":"https://jichangceyice.homes/clients/macos/clash-verge-singbox-macos-guide/","name":"macOS Clash Verge Rev 与 sing-box 教程｜机场测一测","description":"面向 M 系列与 Intel Mac，详解 Clash Verge Rev 与 sing-box 的架构区分、Gatekeeper 放行、网络扩展授权及卸载清理。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"macOS教程","item":"https://jichangceyice.homes/clients/macos/"},{"@type":"ListItem","position":3,"name":"CY-CLI-MAC","item":"https://jichangceyice.homes/clients/macos/clash-verge-singbox-macos-guide/"}]},{"@type":"Article","headline":"macOS 代理工具全流程指南：Clash Verge Rev 与 sing-box 在 Apple Silicon 及 Intel 上的配置与排查","description":"面向 M 系列与 Intel Mac，详解 Clash Verge Rev 与 sing-box 的架构区分、Gatekeeper 放行、网络扩展授权及卸载清理。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/clients/macos/clash-verge-singbox-macos-guide/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 Apple Silicon Mac 上误装了 Intel x64 版本会有什么影响？","acceptedAnswer":{"@type":"Answer","text":"装入 x64 版本时，苹果系统会尝试通过 Rosetta 2 转译层运行，部分场景虽能勉强启动，但不仅会带来额外的内存开销与电池消耗，而且在调用系统底层网络扩展、辅助特权工具或虚拟网卡驱动时更容易出现兼容性报错。尤其是 M 系列芯片机型，应当在下载页面明确挑选标注 aarch64 或 arm64 的安装包，或在通用二进制包安装后于访达“显示简介”里确认种类为“应用程序（Apple 芯片）”。更换正确架构前，建议先关闭旧版代理开关再覆盖安装，以防旧进程遗留在后台占用端口。"}},{"@type":"Question","name":"为什么每次升级 macOS 大版本后，代理客户端的网络扩展或辅助服务经常失效？","acceptedAnswer":{"@type":"Answer","text":"macOS 在大版本迭代中经常收紧网络扩展权限模型、后台登录项管理以及系统目录读写策略，导致升级前授予的辅助服务签名或 VPN 描述文件处于失效或未激活状态。遇到这种情况，先不要急着怀疑机场节点故障，应前往“系统设置 > 隐私与安全性”以及“通用 > 登录项与扩展”重新确认对应客户端的授权开关是否被重置。若依然提示启动核心失败，可尝试在客户端设置里先卸载旧服务组件、重启 Mac，再按照最新官方公告重新授权安装兼容当前系统的新版本客户端。"}},{"@type":"Question","name":"使用 Wi-Fi 时代理正常，插上 Type-C 扩展坞走有线网后部分网页却无法打开怎么排查？","acceptedAnswer":{"@type":"Answer","text":"这是因为 macOS 为 Wi-Fi、USB 以太网和雷雳网桥等每一种物理接口分别维护了独立的代理与 DNS 配置。切换至扩展坞有线网卡后，系统会自动提高有线接口的优先级，而某些情况下客户端的系统代理写入或豁免列表未能同步应用到新出现的网口。排查时可在“系统设置 > 网络”中选中对应的有线网卡进入详细信息，核对网页代理与 DNS 地址是否与无线网一致，或直接重新开关一次客户端的系统代理。若平时经常拔插扩展坞，使用支持路由接管的原生扩展模式通常比单纯依赖 HTTP 系统代理切换更省心。"}},{"@type":"Question","name":"Safari 能正常走代理访问目标站点，为什么终端里 curl 或 Homebrew 却报错超时？","acceptedAnswer":{"@type":"Answer","text":"Safari 深度集成于 macOS 网络框架，会自动遵循系统代理开关；但终端 shell 进程默认并不会读取系统设置里的网页代理项，除非你显式配置了代理环境变量，或者客户端启用了虚拟网卡与网络扩展来截获系统全栈流量。解决方式有两种：一是临时在终端导出 HTTP、HTTPS 与 ALL_PROXY 变量指向本地混合端口，适合只对单条开发命令加速；二是在客户端切换为 TUN 或网络扩展接管模式，同时把内网域名与本地回环地址妥善加入排除列表，避免影响本地开发服务调试。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/macos/">macOS教程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CLI-MAC</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-CLI-MAC</span>
+            <span class="badge">macOS</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>macOS 代理工具全流程指南：Clash Verge Rev 与 sing-box 在 Apple Silicon 及 Intel 上的配置与排查</h1>
+          <p class="page-lead">在 macOS 工作站环境中，芯片架构区分、系统完整性保护及网络扩展授权是决定客户端能否平稳运行的关键。本文对比 Clash Verge Rev 桌面图形版与 sing-box macOS 客户端（及 Homebrew 命令行模式）的操作界面，覆盖官方镜像核验、配置导入、菜单栏节点切换、休眠唤醒排障、DNS 治理与库目录残留清理。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#mac-positioning-source">软件定位、架构区分与安全下载提醒</a></li><li><a href="#mac-install-gatekeeper">安装步骤与 Gatekeeper 安全提示处理</a></li><li class="toc-sub"><a href="#mac-install-verge">Clash Verge Rev 拖拽安装与首次放行</a></li><li class="toc-sub"><a href="#mac-install-singbox">sing-box 图形端网络扩展授权与 CLI 部署</a></li><li><a href="#mac-import-update">配置文件导入与订阅更新流程</a></li><li class="toc-sub"><a href="#mac-import-steps">订阅导入与本地文件挂载</a></li><li class="toc-sub"><a href="#mac-update-steps">定期更新与配置校验习惯</a></li><li><a href="#mac-node-and-proxy">节点选择策略与 macOS 系统代理设置</a></li><li class="toc-sub"><a href="#mac-node-pick">菜单栏快速切换与策略组理解</a></li><li class="toc-sub"><a href="#mac-sys-proxy">系统代理、多网卡切换与终端联动</a></li><li><a href="#mac-troubleshoot-dns">常见连接故障、休眠唤醒与 DNS 排查</a></li><li><a href="#mac-security-cleanup">安全注意事项、彻底卸载与配置清理</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向 Apple Silicon（M 系列）与 Intel（x86_64）Mac 的 Clash Verge Rev 与 sing-box macOS 实操手册，涵盖部署、权限授权与排障清理。</dd></div><div><dt>当前公开资料</dt><dd>Clash Verge Rev 为 macOS 提供 aarch64 与 x64 独立 DMG 安装包；sing-box 既可通过苹果生态客户端或官方发布包部署图形界面，也支持命令行核心运行。核验日期 2026-12-25，具体版本要求以官方最新公告为准。</dd></div><div><dt>重点核查项</dt><dd>重点关注芯片架构匹配、Gatekeeper 隔离属性放行、System Settings 中的网络扩展权限、Wi-Fi 与有线网络多服务接口代理同步。</dd></div><div><dt>判断依据</dt><dd>依据 macOS 系统网络框架特性、开源项目文档与日常办公排障实践编写，不包含虚构带宽、延迟或稳定性百分比。</dd></div><div><dt>待核实/未知项</dt><dd>苹果每次大版本系统更新均可能调整网络扩展审批及后台登录项机制，具体兼容性与上架状态以官方最新公告为准（核验日期 2026-12-25）。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="mac-positioning-source">
+          <h2>软件定位、架构区分与安全下载提醒</h2>
+          <p>macOS 用户的代理需求常在“图形易用”与“原生轻巧”之间寻找平衡。Clash Verge Rev 凭借跨平台统一的侧边栏布局与配置管理，适合经常在 Mac 和 Windows 双机之间切换的办公人群；sing-box 则以轻量化内核及原生网络扩展体验著称，既能通过贴合苹果界面风格的独立应用常驻运行，也支持开发者借助终端命令与脚本进行自动化编排。</p><p>下载前先打开苹果菜单进入“关于本机”，确认处理器是 Apple 芯片还是 Intel 架构。安装包只从项目作者维护的 GitHub Releases 或官方认可商店获取，警惕来历不明的网盘镜像或魔改整合包。截至 2026-12-25，各版本的最低系统要求、签名公证状态及商店价格均以官方最新公告为准。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">考量项</th><th scope="col">Clash Verge Rev</th><th scope="col">sing-box macOS / CLI</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>安装包选择</td><td>区分 aarch64 与 x64 的 DMG</td><td>通用图形客户端或 Homebrew 命令行</td></tr><tr><td>系统接管方式</td><td>系统代理开关或辅助服务 TUN</td><td>原生网络扩展或本地入站端口</td></tr><tr><td>交互侧重</td><td>侧栏面板管理订阅与分流策略</td><td>贴合系统外观或 JSON 声明配置</td></tr><tr><td>常见适用者</td><td>双平台通用与规则托管用户</td><td>专注轻量常驻与脚本自动化用户</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="mac-install-gatekeeper">
+          <h2>安装步骤与 Gatekeeper 安全提示处理</h2>
+          <p>在 macOS 上安装未经公证的开源软件，几乎都会遇到系统拦截弹窗。先用终端验证下载镜像的校验和，确认无误后再按照规范步骤放行，切勿为了省事全局关闭系统安全防护。</p>
+          
+          
+          
+          <div class="prose-sub" id="mac-install-verge">
+            <h3>Clash Verge Rev 拖拽安装与首次放行</h3>
+            <p>双击下载完成的 DMG 映像，把应用图标拖进“应用程序”文件夹后及时弹出磁盘映像。首次启动若触发拦截弹窗，先打开“系统设置 &gt; 隐私与安全性”点击“仍要打开”；若依然报错提示文件已损坏，务必先核对下载哈希无误，再于终端仅针对该应用包移除隔离属性并重新启动验证。</p>
+            
+          </div>
+          <div class="prose-sub" id="mac-install-singbox">
+            <h3>sing-box 图形端网络扩展授权与 CLI 部署</h3>
+            <p>选择 sing-box 图形端时，首次连接会触发 macOS 添加 VPN 配置或允许系统网络扩展的弹窗，需输入开机密码或使用触控 ID 确认，并到“系统设置 &gt; 通用 &gt; 登录项与扩展”中检查对应扩展处于启用态。偏好纯命令行体验的用户，可通过官方认可的包管理器安装，并在配置目录存放检查通过后的 JSON 配置文件，确保不会与图形端争抢同一监听端口。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="mac-import-update">
+          <h2>配置文件导入与订阅更新流程</h2>
+          <p>订阅链接应视作敏感凭据。若开启了通用剪贴板跨设备同步，导入完成后及时清空剪贴板，以免凭据被其他无关应用读取。</p>
+          
+          
+          
+          <div class="prose-sub" id="mac-import-steps">
+            <h3>订阅导入与本地文件挂载</h3>
+            <p>在 Clash Verge Rev 左侧点开“订阅”页，将服务商提供的 HTTPS 订阅地址填入顶部输入框点击导入，或在“新建”中选择本地 YAML 配置文件并勾选启用。在 sing-box 图形客户端中，进入“配置”标签点击添加按钮，选择“远程”填入名称、订阅地址与更新周期；若使用本地 JSON，需先在终端执行校验命令排除逗号缺失、括号不匹配或过时字段报错，再导入客户端加载。</p>
+            
+          </div>
+          <div class="prose-sub" id="mac-update-steps">
+            <h3>定期更新与配置校验习惯</h3>
+            <p>订阅更新按钮通常位于配置卡片的操作菜单内。日常办公建议保留一份近期可用且验证稳定的备份配置，更新远程订阅失败或新规则导致异常时，能立即切回备份继续工作。如果公司网络阻断了订阅域名，可以在“通过当前代理更新”与“直连更新”两种策略间切换尝试，切忌在错误弹窗频繁出现时连续疯狂点击刷新，以免触发服务商端的请求限频保护。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="mac-node-and-proxy">
+          <h2>节点选择策略与 macOS 系统代理设置</h2>
+          <p>Mac 笔记本经常在办公室无线网、手机热点与扩展坞有线网卡之间切换，不同网络服务的代理设置是互相独立的，理解这一点能避免不少“明明开了开关却不生效”的困惑。</p>
+          
+          
+          
+          <div class="prose-sub" id="mac-node-pick">
+            <h3>菜单栏快速切换与策略组理解</h3>
+            <p>Clash Verge Rev 支持在右上角菜单栏直接展开出站模式与策略组，无需每次切回主窗口。常规办公保持在“规则”模式即可兼顾国内协作软件直连与海外研发资源访问；如需核查单个落地地区IP，再短暂切换至具体节点。sing-box 客户端同样支持按组查看节点状态及切换路由方案，排查时要记住单次延迟测试只是握手瞬态指标，不能代替实际网页加载与长连接稳定性。</p>
+            
+          </div>
+          <div class="prose-sub" id="mac-sys-proxy">
+            <h3>系统代理、多网卡切换与终端联动</h3>
+            <p>在“系统设置 &gt; 网络”中选中正在使用的 Wi-Fi 或有线以太网服务，即可看到客户端写入的网页代理与安全网页代理参数。由于部分开发终端、Git 及容器工具不会读取系统代理，可以在客户端启用 TUN 模式（或 sing-box 的原生网络扩展），也可以在 shell 配置文件里设置按需调用的代理别名，把环境变量注入与取消动作简化为两个短命令。注意不要同时让两款客户端接管系统网络扩展。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="mac-troubleshoot-dns">
+          <h2>常见连接故障、休眠唤醒与 DNS 排查</h2>
+          <p>Mac 生态下的代理异常，往往出现在系统睡眠唤醒、外接网络变动或本地 DNS 缓存紊乱之后。按以下顺序排查，可以快速定位问题归属。</p>
+          <ul><li>核对网络服务代理状态：外接扩展坞有线网后，部分老版本设置不会自动同步代理到新接口，可在终端查看系统代理摘要确认当前生效接口的端口与豁免列表。</li><li>处理休眠唤醒断流：合盖休眠再打开后若节点全部超时，先查看客户端日志是否有旧套接字报错，尝试关闭再重新开启接管开关，或检查节能设置是否中断了后台网络。</li><li>排查 DNS 缓存与加密解析冲突：如果浏览器无法解析特定域名而 IP 直连正常，可清理系统 DNS 缓存并临时核查“网络 &gt; 详细信息 &gt; DNS”里是否混入了无效地址或企业内网解析器。</li><li>检查时间偏差与 TLS 失败：开启系统设置中的自动设定日期与时间，确保校验 TLS 证书及代理协议时间戳时不会触发拒绝连接。</li><li>区分应用沙盒与安全软件拦截：个别桌面应用或防火墙插件会拦截本地回环端口转发，遇到单个应用联网失败时可对照客户端实时连接面板核查是否捕获到对应请求。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="mac-security-cleanup">
+          <h2>安全注意事项、彻底卸载与配置清理</h2>
+          <p>安全层面避免分享带鉴权参数的截图与配置，公共无线网下关闭“允许局域网连接”，受企业 MDM 监管设备须先核实组织合规要求。</p><p>直接将图标拖入废纸篓并不能清除系统网络代理项与辅助组件。标准卸载步骤是：先在客户端内关闭系统代理与 TUN 开关，并在“系统设置 &gt; 网络”复核代理选项已全部清空；若安装了 Clash Verge Rev 辅助服务或 sing-box 系统扩展，先在应用内卸载服务或前往 VPN 与网络扩展设置页移除描述文件；最后删掉应用程序本体，并检查用户资源库 Application Support、Preferences 与 Caches 中对应文件夹予以清理，命令行版用户则需额外核查 LaunchAgents 目录下的自启动 plist 文件是否已删除并重启电脑。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>在 Apple Silicon Mac 上误装了 Intel x64 版本会有什么影响？</summary>
+            <p class="faq-answer">装入 x64 版本时，苹果系统会尝试通过 Rosetta 2 转译层运行，部分场景虽能勉强启动，但不仅会带来额外的内存开销与电池消耗，而且在调用系统底层网络扩展、辅助特权工具或虚拟网卡驱动时更容易出现兼容性报错。尤其是 M 系列芯片机型，应当在下载页面明确挑选标注 aarch64 或 arm64 的安装包，或在通用二进制包安装后于访达“显示简介”里确认种类为“应用程序（Apple 芯片）”。更换正确架构前，建议先关闭旧版代理开关再覆盖安装，以防旧进程遗留在后台占用端口。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么每次升级 macOS 大版本后，代理客户端的网络扩展或辅助服务经常失效？</summary>
+            <p class="faq-answer">macOS 在大版本迭代中经常收紧网络扩展权限模型、后台登录项管理以及系统目录读写策略，导致升级前授予的辅助服务签名或 VPN 描述文件处于失效或未激活状态。遇到这种情况，先不要急着怀疑机场节点故障，应前往“系统设置 &gt; 隐私与安全性”以及“通用 &gt; 登录项与扩展”重新确认对应客户端的授权开关是否被重置。若依然提示启动核心失败，可尝试在客户端设置里先卸载旧服务组件、重启 Mac，再按照最新官方公告重新授权安装兼容当前系统的新版本客户端。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 Wi-Fi 时代理正常，插上 Type-C 扩展坞走有线网后部分网页却无法打开怎么排查？</summary>
+            <p class="faq-answer">这是因为 macOS 为 Wi-Fi、USB 以太网和雷雳网桥等每一种物理接口分别维护了独立的代理与 DNS 配置。切换至扩展坞有线网卡后，系统会自动提高有线接口的优先级，而某些情况下客户端的系统代理写入或豁免列表未能同步应用到新出现的网口。排查时可在“系统设置 &gt; 网络”中选中对应的有线网卡进入详细信息，核对网页代理与 DNS 地址是否与无线网一致，或直接重新开关一次客户端的系统代理。若平时经常拔插扩展坞，使用支持路由接管的原生扩展模式通常比单纯依赖 HTTP 系统代理切换更省心。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Safari 能正常走代理访问目标站点，为什么终端里 curl 或 Homebrew 却报错超时？</summary>
+            <p class="faq-answer">Safari 深度集成于 macOS 网络框架，会自动遵循系统代理开关；但终端 shell 进程默认并不会读取系统设置里的网页代理项，除非你显式配置了代理环境变量，或者客户端启用了虚拟网卡与网络扩展来截获系统全栈流量。解决方式有两种：一是临时在终端导出 HTTP、HTTPS 与 ALL_PROXY 变量指向本地混合端口，适合只对单条开发命令加速；二是在客户端切换为 TUN 或网络扩展接管模式，同时把内网域名与本地回环地址妥善加入排除列表，避免影响本地开发服务调试。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../clients/">全平台客户端总览</a></li><li><a href="../../../clients/windows/clash-verge-v2rayn-full-guide/">Windows 代理端配置指南</a></li><li><a href="../../../clients/ipados/stash-shadowrocket-ipados-guide/">iPadOS 大屏办公配置</a></li><li><a href="../../../articles/developer-terminal-git-proxy-pitfalls/">开发终端 Git 代理避坑</a></li><li><a href="../../../diagnostics/">网络连通诊断中心</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#mac-positioning-source">软件定位、架构区分与安全下载提醒</a></li><li><a href="#mac-install-gatekeeper">安装步骤与 Gatekeeper 安全提示处理</a></li><li class="toc-sub"><a href="#mac-install-verge">Clash Verge Rev 拖拽安装与首次放行</a></li><li class="toc-sub"><a href="#mac-install-singbox">sing-box 图形端网络扩展授权与 CLI 部署</a></li><li><a href="#mac-import-update">配置文件导入与订阅更新流程</a></li><li class="toc-sub"><a href="#mac-import-steps">订阅导入与本地文件挂载</a></li><li class="toc-sub"><a href="#mac-update-steps">定期更新与配置校验习惯</a></li><li><a href="#mac-node-and-proxy">节点选择策略与 macOS 系统代理设置</a></li><li class="toc-sub"><a href="#mac-node-pick">菜单栏快速切换与策略组理解</a></li><li class="toc-sub"><a href="#mac-sys-proxy">系统代理、多网卡切换与终端联动</a></li><li><a href="#mac-troubleshoot-dns">常见连接故障、休眠唤醒与 DNS 排查</a></li><li><a href="#mac-security-cleanup">安全注意事项、彻底卸载与配置清理</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

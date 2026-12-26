@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stable Diffusion 本地部署与生态指南：SD 3.5 许可、ComfyUI 与 ControlNet｜机场测一测</title>
+  <meta name="description" content="机场测一测整理 Stable Diffusion 完整档案，详解 SD 1.5/SDXL/SD 3.5 演进与 Community License 百万美元门槛、ComfyUI 节点编排、LoRA/ControlNet 精细控制及依赖下载网络避坑。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/stable-diffusion/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Stable Diffusion 本地部署与生态指南：SD 3.5 许可、ComfyUI 与 ControlNet｜机场测一测">
+  <meta property="og:description" content="机场测一测整理 Stable Diffusion 完整档案，详解 SD 1.5/SDXL/SD 3.5 演进与 Community License 百万美元门槛、ComfyUI 节点编排、LoRA/ControlNet 精细控制及依赖下载网络避坑。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/stable-diffusion/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stable Diffusion 本地部署与生态指南：SD 3.5 许可、ComfyUI 与 ControlNet｜机场测一测">
+  <meta name="twitter:description" content="机场测一测整理 Stable Diffusion 完整档案，详解 SD 1.5/SDXL/SD 3.5 演进与 Community License 百万美元门槛、ComfyUI 节点编排、LoRA/ControlNet 精细控制及依赖下载网络避坑。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/stable-diffusion/#webpage","url":"https://jichangceyice.homes/ai-tools/stable-diffusion/","name":"Stable Diffusion 本地部署与生态指南：SD 3.5 许可、ComfyUI 与 ControlNet｜机场测一测","description":"机场测一测整理 Stable Diffusion 完整档案，详解 SD 1.5/SDXL/SD 3.5 演进与 Community License 百万美元门槛、ComfyUI 节点编排、LoRA/ControlNet 精细控制及依赖下载网络避坑。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI图像工具","item":"https://jichangceyice.homes/ai-tools/image/"},{"@type":"ListItem","position":4,"name":"Stable Diffusion","item":"https://jichangceyice.homes/ai-tools/stable-diffusion/"}]},{"@type":"Article","headline":"Stable Diffusion：功能解析、使用教程与常见问题","description":"机场测一测整理 Stable Diffusion 完整档案，详解 SD 1.5/SDXL/SD 3.5 演进与 Community License 百万美元门槛、ComfyUI 节点编排、LoRA/ControlNet 精细控制及依赖下载网络避坑。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/stable-diffusion/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ComfyUI、WebUI Forge 和 AUTOMATIC1111 三者应该先学哪一个？","acceptedAnswer":{"@type":"Answer","text":"如果只是临时体验老一代 SD 1.5 模型且喜欢传统表单界面，Forge 相对轻巧易上手；但若打算长期跟进 SD 3.5、FLUX 以及各类新控制插件，直接学习 ComfyUI 最值得投入。它不仅显存控制更优秀、运行效率更高，而且能把整条工作流连同参数打包成 JSON 或 PNG 文件方便团队精确复现。"}},{"@type":"Question","name":"Stable Diffusion 3.5 可以免费用于商业项目吗？有什么门槛？","acceptedAnswer":{"@type":"Answer","text":"根据 Stability AI 发布的 Community License，SD 3.5（含 Large、Large Turbo 与 Medium）对研究、个人以及年总营收低于 100 万美元的商业组织免费开放，允许商业使用和微调衍生。一旦公司或个人年总营收超过 100 万美元，就必须联系官方购买企业级商业许可，切勿忽略规模门槛。"}},{"@type":"Question","name":"下载社区底模和 LoRA 时为什么大家一再强调认准 safetensors 格式？","acceptedAnswer":{"@type":"Answer","text":"因为旧式 .ckpt 或 .pt 文件基于 Python Pickle 序列化机制，在本地加载的一瞬间就可能被恶意作者夹带并执行任意危险代码，盗取电脑凭据或植入木马。而 .safetensors 格式只安全存储纯粹的张量数值数据，不能嵌入可执行代码，能从根本上规避加载模型时中毒的风险。"}},{"@type":"Question","name":"SD 1.5、SDXL 和 SD 3.5 各自现在还有使用价值吗？","acceptedAnswer":{"@type":"Answer","text":"三者依然各有舒适区。SD 1.5 硬件要求最低且历史沉淀的 ControlNet 与细分二次元、写实插件最全；SDXL 分辨率更高、光影质感均衡，是目前大量商业微调底模和社区 LoRA 的中坚力量；SD 3.5 则在长句语义遵循与文字表现上更进一步，适合配合 FP8 量化在较新显卡上探索。"}},{"@type":"Question","name":"为什么本地运行 Stable Diffusion 能完全断网保证商业秘密不外泄？","acceptedAnswer":{"@type":"Answer","text":"只要初次安装好了 Python 环境、ComfyUI 前端以及所需的模型权重文件，后续全部文生图、图生图、ControlNet 与放大推理都在本机独立显卡显存里离线完成，没有任何客户图纸或提示词会发送到第三方服务器。这种物理级数据主权是涉密工业设计、未发布产品评审最看重的能力。"}},{"@type":"Question","name":"ControlNet 的线稿控制权重是不是拉得越高效果越好？","acceptedAnswer":{"@type":"Answer","text":"并非如此。权重拉得太高虽然能把 CAD 线框或人物骨架死死钉在原位，却常常压缩模型释放光影反射、皮肤质感与空间透视的自由度，导致画面僵硬像填色书。实战中更推荐把控制权重设在中等偏上区间，并合理调整介入结束时机，让前半程锁死结构、后半程自然长出材质细节。"}},{"@type":"Question","name":"升级 ComfyUI 或自定义节点后原本正常的工作流报错怎么处理？","acceptedAnswer":{"@type":"Answer","text":"本地开源生态迭代飞快，节点参数名变动和 Python 依赖冲突很常见。建议养成每次大更新前备份整个环境目录及关键 JSON 工作流的习惯，并使用独立的虚拟环境运行项目；一旦升级后出现红框缺失节点或库版本冲突，先对照终端日志逐一排查，切忌在生产赶稿前夕盲目点一键全量更新。"}},{"@type":"Question","name":"终端里运行 pip install 或 git clone 装扩展总是超时，但浏览器能正常上网？","acceptedAnswer":{"@type":"Answer","text":"这是因为命令行工具默认不会自动继承系统浏览器的代理设置。部署 Stable Diffusion 时，建议把 PyPI、Conda 等基础依赖指向合规加速镜像源；针对必须访问 GitHub 与 Hugging Face 的步骤，则在当前终端明确配置代理环境变量或启用客户端的 TUN 全局网卡接管模式。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/image/">AI图像工具</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Stable Diffusion</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI图像工具</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Stable Diffusion：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">面向深度控形需求、隐私离线部署、二次元及工业设计定制化流水线的开源图像生成底座。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Stable Diffusion 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>Stable Diffusion 是由 Stability AI 发起并推动的开放扩散模型家族及周边开源工具生态，允许用户在个人显卡或私有服务器上本地部署运行。</dd></div><div><dt>公开核验事实</dt><dd>官网为 stability.ai，许可证说明位于 stability.ai/license；核心主线覆盖历史积淀最深的 SD 1.5、高分辨率主力 SDXL 与架构更新的 SD 3.5（Large、Large Turbo、Medium）；SD 3.5 采用 Stability AI Community License，对研究、个人及年总营收低于 100 万美元的商业主体免费授权，超过该门槛需购买企业许可。</dd></div><div><dt>重点核查项</dt><dd>核对所使用的底模及第三方社区衍生权重各自的许可限制（部分微调模型禁商用或要求署名）；确认本地独立显卡显存容量与 Python/PyTorch 环境匹配度；严格筛选来路不明的 Pickle 格式模型防止安全风险。</dd></div><div><dt>整理依据</dt><dd>基于 stability.ai 官网、stability.ai/license 许可条款及 ComfyUI 官方发布文档整理。</dd></div><div><dt>待确认与边界</dt><dd>社区微调底模与自定义节点数量极其庞大，稳定性、安全性与版本兼容状态因作者维护意愿而异，升级节点库前请务必核查仓库状态并做好工作流备份。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Stable Diffusion</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/image/">AI图像工具</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://stability.ai" target="_blank" rel="noopener noreferrer nofollow">https://stability.ai</a></dd></div>
+          <div><dt>支持平台</dt><dd>跨平台开源本地运行（Windows、Linux、macOS），常见前端包括 ComfyUI、WebUI Forge 与 AUTOMATIC1111；亦支持 Stability AI 官方 API 及第三方云端 GPU 平台。</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>面向深度控形需求、隐私离线部署、二次元及工业设计定制化流水线的开源图像生成底座。</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>完全支持本地离线推理，数据与客户保密素材无需上传任何第三方云端；庞大成熟的社区衍生模型生态（SD 1.5、SDXL、SD 3.5 与大量垂直微调底模）；ControlNet 多维度几何约束（线稿、姿态骨骼、深度图、边缘检测、平铺重绘）；LoRA / IP-Adapter 低成本微调与风格、角色、IP 材质特征挂载；ComfyUI 节点式工作流可导出 JSON 复现，支持批处理与 API 化服务封装；Stability AI Community License 对中小团队及年营收低于 100 万美元商业用途免费开放</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>游戏原画与技术美术、建筑与室内效果图设计师、注重数据绝对隔离的研发机构、AI 爱好者及需要自研定制生图工具的团队。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>建筑草图与白模转写实效果图、精确控制人物动作姿态的连环画分镜、涉密工业外观设计内部评审、以及基于企业私有画风训练专用 LoRA。</dd></div>
+        </dl>
+        <p>谈及 AI 图像的极致控制权和本地化自由度，Stable Diffusion 至今仍是不可替代的基石生态。哪怕云端大模型在单句提示词直出美感上进步神速，一旦工作任务涉及“这张室内草图每一根窗框都必须严丝合缝”、“客户未发布硬件外壳绝不能传出公司内网”或者“我们要把同一位原创 IP 角色在五十种动作下画出来”，大多数设计师和美术团队最终还是会回到本地部署的 Stable Diffusion 工作流里。</p><p>它的强大不仅在于 Stability AI 发布的官方基础模型，更在于围绕 SD 1.5、SDXL 与 SD 3.5 长出的整套社区工业零件：ComfyUI 提供了可复现、低显存开销的节点式编排引擎；ControlNet 把线稿、深度、法线与人体骨骼变成硬性几何约束；LoRA 则让普通创作者也能用几十张素材低成本训练专属风格或产品模型。许可证方面，SD 3.5 启用了更友好的 Stability AI Community License，个人与年总营收低于 100 万美元的小微商业主体可免费使用和微调，但超出规模的企业仍需办理商业授权。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>本地完全离线运行与数据主权保障</h3>
+                      <p>全部推理过程都在本机显卡或公司私有服务器内完成，模型权重就位后甚至可以拔掉网线出图。对于汽车原型草图、医疗示意图、未公开影视概念与政企内部视觉物料，这种零外部上传的物理隔离特性是绝大多数纯云端订阅服务无论如何宣传隐私协议都难以彻底替代的。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>ControlNet 与 IP-Adapter 硬核精密控形</h3>
+                      <p>如果把单纯的文生图比作蒙眼描述作画，ControlNet 就是把建筑 CAD 线框、3D 白模深度图或人体骨架直接垫在画纸下方描边。无论是将手绘草图严丝合缝转为材质逼真的室内效果图，还是强制保持多人物复杂互动肢体位置不乱飞，ControlNet 配合 IP-Adapter 图像特征注入都能把随机性压到极低水平。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>ComfyUI 节点编排与工作流版本化</h3>
+                      <p>相较于早期界面繁杂的 WebUI，ComfyUI 已成为当下本地生态的事实标准前端。它把模型加载、提示词编码、采样器、局部重绘与高清放大拆解为直观的有向连线节点，不仅显著降低了高分辨率出图时的显存峰值，还能把整套复杂管线连同元数据打包保存为一张 PNG 或 JSON 文件。团队成员拖入同一张样图即可完全复现参数链路。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>safetensors 安全规范与微调生态</h3>
+                      <p>庞大的开源社区沉淀了海量的垂直底模与 LoRA 资产，涵盖二次元插画、写实胶片、国风工笔、建筑渲染与电商材质等细分方向。出于本地安全考量，下载和使用任何模型文件时务必认准 .safetensors 安全张量格式，远离可能夹带恶意反序列化代码的旧式 .ckpt/.pt Pickle 文件，并对第三方自定义 Python 节点保持最基本的来源审计习惯。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>新手若追求界面直观可先试用整合包或 WebUI Forge，但想要长期追踪 SD 3.5 与新生态控制插件，建议直接学习并投入 ComfyUI。部署时先准备独立显卡（推荐 NVIDIA CUDA 环境）并安装对应版本 PyTorch，下载 safetensors 底模放入 checkpoints 目录，然后从官方示例工作流出发，再逐步叠加 ControlNet、LoRA 与放大修复节点。</p>
+        <h3>实际应用场景</h3><p>在建筑与景观设计院，设计师常从 Rhino、SketchUp 导出粗略白模与线稿通道图，在本地 ComfyUI 中挂载 Lineart 与 Depth 双重 ControlNet，几十秒内即可渲染出晴天、黄昏、雨雾等不同气候光照方案供甲方快速挑选方向。在游戏研发领域，技术美术会用自有原画训练角色与道具 LoRA，在保密内网里快速批量补充次要图标与背景贴图草稿。</p>
+        <h3>功能限制与边界</h3><p>Stable Diffusion 的高自由度伴随着高昂的学习与运维成本。Python 依赖冲突、CUDA 版本不匹配、自定义节点升级后报错以及显存溢出是家常便饭；其次，官方原生 SD 3.5 在复杂多语种排版和单句零调试直出美感方面，与顶尖闭源云端方案仍有差距，常常需要仔细匹配文本编码器、量化精度和社区工作流模板；此外，苹果核显或老旧低显存笔记本本地跑大图耗时极长，硬件门槛不容忽视。</p>
+        <h3>与同类工具的区别</h3><p>与 Midjourney 和 Adobe Firefly 等云端产品相比，Stable Diffusion 的优势在于离线隐私、零单张计费与无可比拟的几何控形插件生态，劣势是上手门槛陡峭且依赖自有 GPU 算力；与 FLUX 同属开放权重阵营相比，FLUX 在单模型直出画质与英文排版上更省心，但 Stable Diffusion（特别是 SD 1.5/SDXL 沉淀下来的生态）拥有更轻巧的硬件开销、更全面的 ControlNet 家族和更清晰的百万美元商业门槛社区许可。</p>
+        <h3>适合哪些用户</h3><p>适合拥有合适独立显卡、愿意投入时间掌握工作流编排的技术美术、建筑与工业设计师、独立游戏开发者、科研与政企内网用户，以及需要把图像生成深度嵌入自有业务管道的工程团队。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>下面五步围绕 ComfyUI 搭建一套安全、可复现、支持线稿控形的本地 Stable Diffusion 标准工作流，尽量避开常见环境踩坑。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>盘点显卡显存与明确版本及授权路径</h3>
+                      <p>先确认本机独立显卡型号与可用显存：入门显存可优先从 SD 1.5 或轻量化 Turbo 型号起步，主流中高显存则可流畅驾驭 SDXL 或经过 FP8 量化的 SD 3.5 Large。同时在 stability.ai/license 核对目标模型的社区许可门槛，确保团队年营收与使用场景完全合规。</p>
+                    </li>
+                    <li>
+                      <h3>部署干净隔离的 ComfyUI 运行环境</h3>
+                      <p>通过官方便携包或独立的 Conda/venv 虚拟环境安装 ComfyUI，避免污染系统全局 Python 包。首次启动前先在本地确认 PyTorch 与 CUDA 驱动识别正常，并安装节点管理辅助工具前先核对其官方仓库地址，尽量只安装确实需要且持续维护的扩展节点。</p>
+                    </li>
+                    <li>
+                      <h3>规范下载 safetensors 底模与配套编码器</h3>
+                      <p>从 Hugging Face 官方仓库或信誉良好的模型社区下载 .safetensors 格式权重文件，按分类放入 models/checkpoints、models/text_encoders、models/vae 等对应子目录。运行 SD 3.5 时需特别留意匹配对应的 T5 与 CLIP 文本编码器，显存紧张的用户应选用 FP8 量化版编码器以防爆显存。</p>
+                    </li>
+                    <li>
+                      <h3>导入基础工作流并验证首次出图与线稿控制</h3>
+                      <p>把官方提供的标准示例工作流拖入 ComfyUI 画布，先以默认分辨率跑通一次文生图确认链路无报错。随后在管线中串联 Load Image、线稿预处理器与 ControlNet 应用节点，导入一张黑白建筑或产品草图测试骨架贴合度，通过微调权重强度在尊重草图结构与释放光影细节间寻找平衡点。</p>
+                    </li>
+                    <li>
+                      <h3>固化可复用工作流 JSON 并做好资产备份</h3>
+                      <p>将调试满意的采样步数、引导系数（CFG）、放大倍数与模型组合导出为带清晰命名的 JSON 工作流文件纳入团队共享盘，同时记录各第三方节点的版本号快照。日常更新前养成备份习惯，以免某一个节点破坏性升级导致整个项目历史工作流无法打开。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>虽然出图推理完全本地离线，但初次搭建 ComfyUI 环境时仍需从 GitHub、PyPI 与 Hugging Face 拉取依赖包和数 GB 乃至数十 GB 的模型权重。配置网络时请遵循分流原则：PyPI/Conda 依赖优先走国内合规镜像源加速，GitHub 克隆与 Hugging Face 官方权重拉取则使用支持大文件断点续传的 1x 倍率稳定节点，并在终端正确设置代理环境变量（如 HTTP_PROXY/HTTPS_PROXY），防止浏览器已开代理而命令行 pip 或 git 始终连接超时。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          同分类关联 3 篇
+        </span>
+      </div>
+      
+      <h3 class="ai-sub-group-title">同分类关联深度教程（AI图像工具）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/image/web-generation-and-layout-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-IMG1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">AI 图像网页创作全流程：提示词架构、参考图锚定、局部精修与商用边界</h3>
+            <p class="q-summary">网页端 AI 图像生成早已跨过“输入几个形容词碰运气”的阶段。想在专栏封面、海报配图与电商概念稿中稳定交付，既要按环节给不同平台分配工位，也要掌握分层提示词设计、参考图锚定和局部修改操作步骤，同时看清免费与付费档位的真实差异以及不可逾越的商用版权红线。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/image/client-cdn-loading-and-multiplier-control/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-IMG2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">AI 图像客户端实务：导出分辨率规范、CDN 防裂图排障与 1x 倍率控流案例</h3>
+            <p class="q-summary">把图像创作搬到桌面客户端、移动端修图应用或混合云工作台后，核心烦恼很快从“怎么写提示词”变成“导出糊了或色偏”“画廊缩略图总裂图”“流量套餐几天见底”以及“第三方壳吞密钥”。本文梳理规范化导出标准、CDN 分流排障步骤、贴合日常的 1x 倍率控流案例与账号隐私底线。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/image/reference-control-inpainting-and-export-spec/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-IMG3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">参考图控形、局部重绘与多端导出规范：把 AI 底图打磨成可交付物料</h3>
+            <p class="q-summary">随机生成一张抢眼的样图并不难，真正拉开商业交付差距的是能不能按客户要求改掉局部瑕疵、稳住构图比例，并在网页与印刷两端交出清晰不失真的成品文件。本文围绕参考图控形、遮罩重绘、画幅扩边、格式导出规范与版权边界展开教学，助你摆脱反复重抽的消耗。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：室内设计白模线稿本地批量出图与氛围比稿</h2>
+        <p><strong>任务背景：</strong>某小型室内设计工作室承接涉密办公空间翻新，严禁将平面户型与三维白模上传至任何公有云 AI 服务，需要在一台配备独立显卡的工作站上快速产出三套不同材质氛围的效果提案图。</p>
+        <h3>执行步骤</h3>
+               <ol><li>从 SketchUp 导出视角统一的室内大厅黑白线稿图与深度通道图，提前整理分辨率保持宽高均为 64 的倍数以便模型采样稳定。</li><li>在完全离线状态下的 ComfyUI 中加载社区开源合规的写实底模，搭建 Lineart 与 Depth 双重 ControlNet 串联节点，将线稿控制权重设为中高档以锁死梁柱、吊顶灯带与玻璃隔断位置。</li><li>固定随机种子（Seed），分别准备原木暖白极简、深灰岩石轻奢与水磨石活力办公三组材质提示词，利用队列批处理自动连续渲染并保存对应参数记录。</li><li>挑选出透视最严谨的方案送入局部放大修复工作流提升木纹与金属质感，同时导出完整工作流 JSON 归档供后续其他会议室视角直接套用。</li></ol>
+        <p><strong>结果验收：</strong>将生成成品叠加 50% 透明度回压到原始白模线稿上核验，确认门窗开间、桌椅相对尺寸及吊顶结构线无偏移变形，并确认全程未触发外网请求上传客户图纸。</p>
+        <p><strong>规避的常见误区：</strong>避免随意下载来路不明的 .ckpt 格式打包权重导致本地恶意脚本风险；避免一次性拉满高分辨率跳过分阶段放大导致显存爆掉；避免不固定随机种子与控制权重盲目抽卡导致三套氛围提案无法对齐构图对比。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>ComfyUI、WebUI Forge 和 AUTOMATIC1111 三者应该先学哪一个？</summary>
+            <p class="faq-answer">如果只是临时体验老一代 SD 1.5 模型且喜欢传统表单界面，Forge 相对轻巧易上手；但若打算长期跟进 SD 3.5、FLUX 以及各类新控制插件，直接学习 ComfyUI 最值得投入。它不仅显存控制更优秀、运行效率更高，而且能把整条工作流连同参数打包成 JSON 或 PNG 文件方便团队精确复现。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Stable Diffusion 3.5 可以免费用于商业项目吗？有什么门槛？</summary>
+            <p class="faq-answer">根据 Stability AI 发布的 Community License，SD 3.5（含 Large、Large Turbo 与 Medium）对研究、个人以及年总营收低于 100 万美元的商业组织免费开放，允许商业使用和微调衍生。一旦公司或个人年总营收超过 100 万美元，就必须联系官方购买企业级商业许可，切勿忽略规模门槛。</p>
+          </details>
+          <details class="faq-item">
+            <summary>下载社区底模和 LoRA 时为什么大家一再强调认准 safetensors 格式？</summary>
+            <p class="faq-answer">因为旧式 .ckpt 或 .pt 文件基于 Python Pickle 序列化机制，在本地加载的一瞬间就可能被恶意作者夹带并执行任意危险代码，盗取电脑凭据或植入木马。而 .safetensors 格式只安全存储纯粹的张量数值数据，不能嵌入可执行代码，能从根本上规避加载模型时中毒的风险。</p>
+          </details>
+          <details class="faq-item">
+            <summary>SD 1.5、SDXL 和 SD 3.5 各自现在还有使用价值吗？</summary>
+            <p class="faq-answer">三者依然各有舒适区。SD 1.5 硬件要求最低且历史沉淀的 ControlNet 与细分二次元、写实插件最全；SDXL 分辨率更高、光影质感均衡，是目前大量商业微调底模和社区 LoRA 的中坚力量；SD 3.5 则在长句语义遵循与文字表现上更进一步，适合配合 FP8 量化在较新显卡上探索。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么本地运行 Stable Diffusion 能完全断网保证商业秘密不外泄？</summary>
+            <p class="faq-answer">只要初次安装好了 Python 环境、ComfyUI 前端以及所需的模型权重文件，后续全部文生图、图生图、ControlNet 与放大推理都在本机独立显卡显存里离线完成，没有任何客户图纸或提示词会发送到第三方服务器。这种物理级数据主权是涉密工业设计、未发布产品评审最看重的能力。</p>
+          </details>
+          <details class="faq-item">
+            <summary>ControlNet 的线稿控制权重是不是拉得越高效果越好？</summary>
+            <p class="faq-answer">并非如此。权重拉得太高虽然能把 CAD 线框或人物骨架死死钉在原位，却常常压缩模型释放光影反射、皮肤质感与空间透视的自由度，导致画面僵硬像填色书。实战中更推荐把控制权重设在中等偏上区间，并合理调整介入结束时机，让前半程锁死结构、后半程自然长出材质细节。</p>
+          </details>
+          <details class="faq-item">
+            <summary>升级 ComfyUI 或自定义节点后原本正常的工作流报错怎么处理？</summary>
+            <p class="faq-answer">本地开源生态迭代飞快，节点参数名变动和 Python 依赖冲突很常见。建议养成每次大更新前备份整个环境目录及关键 JSON 工作流的习惯，并使用独立的虚拟环境运行项目；一旦升级后出现红框缺失节点或库版本冲突，先对照终端日志逐一排查，切忌在生产赶稿前夕盲目点一键全量更新。</p>
+          </details>
+          <details class="faq-item">
+            <summary>终端里运行 pip install 或 git clone 装扩展总是超时，但浏览器能正常上网？</summary>
+            <p class="faq-answer">这是因为命令行工具默认不会自动继承系统浏览器的代理设置。部署 Stable Diffusion 时，建议把 PyPI、Conda 等基础依赖指向合规加速镜像源；针对必须访问 GitHub 与 Hugging Face 的步骤，则在当前终端明确配置代理环境变量或启用客户端的 TUN 全局网卡接管模式。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/image/">浏览 AI图像工具 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/flux/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">FLUX</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI图像工具</div>
+              <p class="ai-brand-card-desc">由 Black Forest Labs 打造的顶尖图像模型家族，兼具逼真细节、准确英文排版、上下文编辑与开源权重/商业 API 双轨生态。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/midjourney/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Midjourney</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI图像工具</div>
+              <p class="ai-brand-card-desc">以强美学表现力、构图质感与网页端编辑器见长的文生图平台，支持参考图风格迁移、主体一致性控制及 Discord 协作出图。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/leonardo-ai/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Leonardo AI</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI图像工具</div>
+              <p class="ai-brand-card-desc">被 Canva 收购后仍独立运营的多功能视觉资产工作台，整合 Phoenix 基础模型、Realtime Canvas 涂鸦实时渲染、Flow State 发散及移动双端同步。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/recraft/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Recraft</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI图像工具</div>
+              <p class="ai-brand-card-desc">主打品牌风格一致性与原生可编辑 SVG 矢量图直出的设计级 AI 画布，支持自定义品牌色板、成套图标插画生成与精确文本布局。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://stability.ai" target="_blank" rel="noopener noreferrer nofollow">Stability AI 官方网站</a> — Stable Diffusion 系列模型动态、研发说明与企业合作入口。</li><li><a href="https://stability.ai/license" target="_blank" rel="noopener noreferrer nofollow">Stability AI 官方许可证说明</a> — 核查 Community License 百万美元年营收商用边界与企业授权细则。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/image/">返回「AI图像工具」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Stable Diffusion 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

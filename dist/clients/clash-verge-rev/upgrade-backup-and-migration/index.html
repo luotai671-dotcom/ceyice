@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clash Verge Rev升级、备份和配置迁移｜机场测一测</title>
+  <meta name="description" content="完整讲解 Clash Verge Rev 安全升级流程、核心切换（verge-mihomo 与 alpha）、本地配置目录打包备份、WebDAV 跨设备同步，以及从旧版 Clash 软件平滑迁移方案。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/clash-verge-rev/upgrade-backup-and-migration/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Clash Verge Rev升级、备份和配置迁移｜机场测一测">
+  <meta property="og:description" content="完整讲解 Clash Verge Rev 安全升级流程、核心切换（verge-mihomo 与 alpha）、本地配置目录打包备份、WebDAV 跨设备同步，以及从旧版 Clash 软件平滑迁移方案。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/clash-verge-rev/upgrade-backup-and-migration/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Clash Verge Rev升级、备份和配置迁移｜机场测一测">
+  <meta name="twitter:description" content="完整讲解 Clash Verge Rev 安全升级流程、核心切换（verge-mihomo 与 alpha）、本地配置目录打包备份、WebDAV 跨设备同步，以及从旧版 Clash 软件平滑迁移方案。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/clash-verge-rev/upgrade-backup-and-migration/#webpage","url":"https://jichangceyice.homes/clients/clash-verge-rev/upgrade-backup-and-migration/","name":"Clash Verge Rev升级、备份和配置迁移｜机场测一测","description":"完整讲解 Clash Verge Rev 安全升级流程、核心切换（verge-mihomo 与 alpha）、本地配置目录打包备份、WebDAV 跨设备同步，以及从旧版 Clash 软件平滑迁移方案。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Clash Verge Rev","item":"https://jichangceyice.homes/clients/clash-verge-rev/"},{"@type":"ListItem","position":4,"name":"CY-CT-CVR8","item":"https://jichangceyice.homes/clients/clash-verge-rev/upgrade-backup-and-migration/"}]},{"@type":"Article","headline":"Clash Verge Rev升级、备份和配置迁移","description":"完整讲解 Clash Verge Rev 安全升级流程、核心切换（verge-mihomo 与 alpha）、本地配置目录打包备份、WebDAV 跨设备同步，以及从旧版 Clash 软件平滑迁移方案。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/clash-verge-rev/upgrade-backup-and-migration/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"直接卸载旧版 Clash Verge Rev 会把我导入的订阅和自定义脚本全删掉吗？","acceptedAnswer":{"@type":"Answer","text":"通常情况下，常规卸载程序只会移除安装目录中的主程序文件，而存放在用户配置目录 io.github.clash-verge-rev.clash-verge-rev 中的 verge.yaml 与 profiles 文件夹会被保留下来。不过部分卸载向导或第三方清理软件可能会附带勾选清除用户数据的选项，因此执行卸载或跨大版本覆盖之前，提前花十秒手动备份这两个关键条目依然是最稳妥的做法。"}},{"@type":"Question","name":"Clash Verge Rev 的内置内核什么时候适合切换到 Alpha 测试版？","acceptedAnswer":{"@type":"Answer","text":"日常追求稳定的普通用户建议始终留在默认稳定版 verge-mihomo。只有当你所使用的机场刚刚上线了新版 mihomo 才支持的新传输协议参数、或者遇到了某项官方发行说明确认已在 Alpha 分支修复的已知问题时，才需要短时切至 verge-mihomo-alpha 验证。若切换后反而出现异常闪退或丢包，立刻切回稳定版即可。"}},{"@type":"Question","name":"我可以在两台不同系统（Windows 和 macOS）之间直接共享同一份 WebDAV 备份吗？","acceptedAnswer":{"@type":"Answer","text":"基础的订阅清单、大多数通用 Merge 规则和域名筛选脚本是可以复用的，但并不建议无脑覆盖所有平台级设置。因为 Windows 和 macOS 在混合端口监听之外，诸如物理网卡名 interface-name、进程匹配规则后缀（.exe 与无后缀应用名）、字体与窗口缩放以及默认系统服务参数均有差异，恢复后花半分钟复核一次相关字段更为稳妥。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/clash-verge-rev/">Clash Verge Rev</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-CVR8</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Clash Verge Rev</span>
+        <span class="mono">CY-CT-CVR8</span>
+        <span>系列第 8 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Clash Verge Rev升级、备份和配置迁移</h1>
+      <p class="page-lead">帮你建立零丢失的版本演进与多机同步习惯：拆解 Windows、macOS 与 Linux 跨平台配置目录结构、升级前 Service 服务处理、WebDAV 应用专用密码配置、从停更 Clash 软件平滑迁移要点以及跨大版本升级后的快速回滚与核验方案。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Clash Verge Rev升级、备份和配置迁移 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#mig-prep">使用前准备：养成升级前先留退路的好习惯</a></li><li><a href="#mig-env">适用环境：两种备份通道与三类迁移来源对比</a></li><li><a href="#mig-steps">详细操作步骤：备份、安全升级、切换核心与换机恢复</a></li><li class="toc-sub"><a href="#mig-step-backup">第一步：本地目录备份与 WebDAV 云端同步配置</a></li><li class="toc-sub"><a href="#mig-step-upgrade">第二步：执行客户端版本的安全覆盖升级</a></li><li class="toc-sub"><a href="#mig-step-core">第三步：在稳定版与 Alpha 核心间安全切换</a></li><li class="toc-sub"><a href="#mig-step-restore">第四步：在新电脑上恢复配置与核验差异</a></li><li><a href="#mig-example">实际操作示例：用命令行快速打包不含敏感冗余日志的干净备份</a></li><li><a href="#mig-config-details">从旧版 Clash 系工具平滑迁移的关键映射说明</a></li><li><a href="#mig-troubleshooting">常见升级、WebDAV 同步与迁移故障解决</a></li><li><a href="#mig-security">备份与跨设备迁移阶段的安全注意事项</a></li><li><a href="#mig-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 Clash Verge Rev 用户的日常升级维护、内置核心切换、本地/云端备份与跨客户端平滑迁移指南。</dd></div><div><dt>适用前提</dt><dd>Clash Verge Rev 默认将用户数据存放在独立应用目录 io.github.clash-verge-rev.clash-verge-rev 中，内置稳定版 verge-mihomo 与测试版 verge-mihomo-alpha 内核，并支持 WebDAV 备份同步。</dd></div><div><dt>核查重点</dt><dd>升级前务必先备份配置并关闭 TUN 与系统代理、留意跨大版本覆写字段变化、配置 WebDAV 时必须使用 HTTPS 与应用专用密码，从停更软件迁移时只迁移逻辑数据不拷旧目录。</dd></div><div><dt>整理依据</dt><dd>依据 clashverge.dev 数据目录与更新文档、WebDAV 安全实践以及桌面端跨客户端迁移经验整理。</dd></div><div><dt>限制边界</dt><dd>不同第三方 WebDAV 网盘服务商对单个文件大小、请求频率与目录路径前缀存在限制，同步报错时需对照对应网盘接口文档确认。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="mig-prep">
+          <h2>使用前准备：养成升级前先留退路的好习惯</h2>
+          <p>开源代理客户端为了跟进新协议、修复安全漏洞以及适配新版操作系统，版本迭代往往比较活跃。大多数常规小版本升级非常顺滑，但一旦遇到跨大版本更新（比如底层界面框架跃迁、Service 服务校验收紧或者合并覆写规则调整），贸然在赶着开会或写代码的当口直接点击覆盖升级，一旦撞上兼容问题就会手忙脚乱。</p><p>因此在准备执行升级、切换内核或者更换新电脑之前，花两分钟把现有配置做一次离线备份或云端同步，就能让你随时拥有一键退回可用状态的安全垫。尤其当你自己辛辛苦苦调优过好几段扩展脚本、DNS 策略和内网直连规则时，这份备份比安装包本身珍贵得多。</p><ul><li>准备一个只有你自己能访问的私密备份位置（加密硬盘目录、个人移动存储或支持 HTTPS 的私有 WebDAV 空间）。</li><li>核对官方 GitHub Releases 页面的版本更新日志，重点扫一眼 Breaking Changes（破坏性变更）以及与 DNS、Merge、Service 相关的提示。</li><li>确认手里仍保存着能够登录机场官网控制台的账号凭证，万一旧订阅地址过期或需重置，也能随时重新拿到最新链接。</li></ul>
+        </section>
+        <section class="prose-section" id="mig-env">
+          <h2>适用环境：两种备份通道与三类迁移来源对比</h2>
+          <p>无论你是打算定期留存防灾快照、在公司台式机和家用笔记本之间保持同一套分流体验，还是打算告别早已停止维护的旧软件，先选对对应的备份与迁移策略可以大幅减少返工。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>维护或迁移场景</th><th>推荐方案</th><th>实际需要迁移的核心内容</th><th>必须规避的风险做法</th></tr></thead><tbody><tr><td>单机日常防灾备份</td><td>打包本地配置目录关键文件</td><td>verge.yaml、profiles 目录及自建脚本文件</td><td>连同旧版可执行程序、logs 和临时缓存整盘照搬</td></tr><tr><td>多台电脑配置同步</td><td>内置 WebDAV 加密通道同步</td><td>软件偏好、订阅元信息、Merge 与 JS 扩展</td><td>使用 HTTP 明文地址或直接填写网盘主登录密码</td></tr><tr><td>从原版 Clash for Windows 迁移</td><td>重建订阅并手工移植规则逻辑</td><td>最新机场 YAML 订阅、自定义前置直连规则</td><td>直接把旧版 CFW 目录覆盖塞入新目录导致报错</td></tr><tr><td>从旧版 Clash Verge 升级迁移</td><td>先备份再重装官方新版及服务</td><td>原 profiles 里的自建覆写文件与订阅链接</td><td>保留旧版未卸载的后台服务进程与新版混跑</td></tr><tr><td>更换至 Clash Party 或 FlClash</td><td>以订阅源与核心规则逻辑跨端同步</td><td>机场 HTTPS 订阅、常用直连域名与策略习惯</td><td>期待两个不同界面客户端的 UI 设置文件完全互通</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="mig-steps">
+          <h2>详细操作步骤：备份、安全升级、切换核心与换机恢复</h2>
+          <p>按照下面四组顺序明确的动作执行维护，即使遇到跨大版本调整也能从容应对，最大限度保证网络不中断。</p>
+          <div class="prose-sub" id="mig-step-backup">
+            <h3>第一步：本地目录备份与 WebDAV 云端同步配置</h3>
+            <p>离线备份最直观：打开 Clash Verge Rev 设置页面，点击打开配置目录按钮，系统资源管理器会直接跳转到 io.github.clash-verge-rev.clash-verge-rev 文件夹。先完全退出客户端，然后把该目录下的 verge.yaml 与 profiles 文件夹完整复制并打包压缩，存进私人备份文件夹并标注日期与版本号。</p><p>如果你有两台以上常用电脑，客户端内置的 WebDAV 备份会更省心：先在支持 WebDAV 的个人网盘或自建存储服务中新建一个专用子目录，并单独生成一份应用专用密码；随后在软件设置的备份与同步栏中填入 WebDAV 服务器地址（必须为 https）、账号与应用密码，先执行一次连接测试确认无误，再点击创建并上传备份。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="mig-step-upgrade">
+            <h3>第二步：执行客户端版本的安全覆盖升级</h3>
+            <p>升级前不要图省事直接顶着 TUN 开关去点安装器。稳妥的流程是：先回到首页关闭 TUN 与系统代理开关，在设置页检查如果本次是大版本更新，建议顺手先卸载一次旧版 Clash Verge Service，然后彻底退出主程序托盘进程。接着从官方 GitHub Releases 下载与你当前系统架构匹配的正式版安装包完成覆盖安装。启动新版软件后，如需使用 TUN 再重新安装一遍对应版本的新服务并确认绿灯运行。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="mig-step-core">
+            <h3>第三步：在稳定版与 Alpha 核心间安全切换</h3>
+            <p>Clash Verge Rev 同时内置了稳定分支 verge-mihomo 与测试分支 verge-mihomo-alpha。绝大多数日常用户应当长期停留在稳定版核心；只有当你使用的机场刚上线了某个全新传输协议参数、而稳定版暂时报错不兼容，或者官方 Issue 明确提示某项故障已在 Alpha 中修复时，才在设置页的内核选择栏里切换至 Alpha 核心测试。切换后观察日志页确认正常重载，如遇新 bug 随时切回稳定版即可。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="mig-step-restore">
+            <h3>第四步：在新电脑上恢复配置与核验差异</h3>
+            <p>在新设备上先按照本系列第一篇指引从官方渠道干净安装好同版本或较新版本的 Clash Verge Rev，首次打开确认内核与端口正常后，再填入刚才配置好的 WebDAV 凭据下载最新备份包恢复，或者退出程序把本地备份压缩包里的 verge.yaml 和 profiles 解压覆盖回同名配置目录。重新启动后务必依次核对：订阅卡片能否正常更新、自建扩展脚本是否处于启用状态、当前混合端口与局域网监听开关是否符合新设备环境。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="mig-example">
+          <h2>实际操作示例：用命令行快速打包不含敏感冗余日志的干净备份</h2>
+          <p>手工在文件夹里点复制容易不小心把几十兆的 logs、service-logs 和旧临时缓存一起塞进备份包，甚至可能漏掉隐藏文件。下面提供 Windows PowerShell 以及 macOS/Linux 终端的一行式干净备份参考命令，只归档核心配置与扩展文件，并自动附上当日日期标签。</p><ul><li>生成的备份归档内包含你的机场订阅链接、节点配置以及可能填入的 WebDAV 信息，务必移至私密离线盘或加密压缩后再长期保存，切勿留在公用电脑桌面。</li><li>如果新电脑上已装有其他版本的规则或只想取回某一段扩展脚本，解压后只需单独把 profiles 中对应的脚本文件复制出来导入即可，不必整包强行覆盖。</li><li>从停更的 Clash for Windows 迁移时，不要复制旧软件文件夹，只需把你过去手写的 parsers 或规则片段改写进 Clash Verge Rev 的 JS 扩展脚本与 Merge 配置即可。</li></ul><pre class="code-block"><code># Windows PowerShell：仅备份 verge.yaml 与 profiles 到桌面带日期归档（执行前先退出软件）
+$src = &quot;$env:APPDATA\io.github.clash-verge-rev.clash-verge-rev&quot;
+$dst = &quot;$env:USERPROFILE\Desktop\cvr-backup-$(Get-Date -Format &#39;yyyyMMdd&#39;).zip&quot;
+Compress-Archive -Path &quot;$src\verge.yaml&quot;, &quot;$src\profiles&quot; -DestinationPath $dst -Force
+
+# macOS 终端：打包核心配置文件（执行前先退出软件）
+CVR_DIR=&quot;$HOME/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev&quot;
+tar -czf &quot;$HOME/Desktop/cvr-backup-$(date +%Y%m%d).tar.gz&quot; -C &quot;$CVR_DIR&quot; verge.yaml profiles
+
+# Linux 终端：打包 XDG 数据目录下的核心配置文件
+CVR_LINUX=&quot;${XDG_DATA_HOME:-$HOME/.local/share}/io.github.clash-verge-rev.clash-verge-rev&quot;
+tar -czf &quot;$HOME/cvr-backup-$(date +%Y%m%d).tar.gz&quot; -C &quot;$CVR_LINUX&quot; verge.yaml profiles</code></pre>
+        </section>
+        <section class="prose-section" id="mig-config-details">
+          <h2>从旧版 Clash 系工具平滑迁移的关键映射说明</h2>
+          <p>仍然停留在原版 Clash for Windows 或早期 Clash Verge 的用户，在切换到 Clash Verge Rev 时经常疑惑以前惯用的概念搬到哪里去了。下面这张对照表能帮你一次完成概念对齐。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>旧版 Clash for Windows 概念</th><th>Clash Verge Rev 对应能力</th><th>迁移时要注意的写法变化</th></tr></thead><tbody><tr><td>Parsers 预处理配置</td><td>全局或单订阅 Merge / Script 覆写</td><td>JS 脚本入口统一使用 main(config, profileName) 函数返回对象</td></tr><tr><td>Mixin 混入功能</td><td>Merge 扩展配置与内置 DNS 覆写</td><td>新版 Merge 中显式 dns/hosts 块会整体替换原配置而非逐条合并</td></tr><tr><td>Service Mode 服务模式</td><td>设置页内的 Clash Verge Service</td><td>安装路径建议保持默认，跨大版本升级后宜重装一次服务</td></tr><tr><td>TAP 虚拟网卡模式</td><td>基于 WinTun 的 TUN 模式</td><td>无需再手工安装老旧 TAP 网卡驱动，配合 Service 直接启停</td></tr><tr><td>Profiles 文件夹订阅</td><td>独立 profiles 子目录与 YAML 管理</td><td>建议重新从机场导入最新 mihomo 规范链接以获完整新协议支持</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="mig-troubleshooting">
+          <h2>常见升级、WebDAV 同步与迁移故障解决</h2>
+          <p>如果在升级新版本或跨设备恢复后发现原本流畅的环境突然报出异常，可以对照以下常见原因逐项核验并迅速回滚恢复。</p><ul><li>WebDAV 上传或恢复报 401/403/405 错误：检查是否误用了网盘主登录口令而非专用应用密码；部分网盘要求在 URL 末尾先手工建好目标子文件夹再执行同步，或需要检查斜杠路径是否多写少写。</li><li>升级客户端后原有自定义 Merge 或脚本报解析失败：首先阅读新版更新日志确认是否存在配置字段调整；临时在订阅页关闭对应扩展项，先让裸订阅恢复正常上网，再按报错行号修正脚本或回退至上一备份稳定版安装包。</li><li>覆盖升级时提示文件被占用无法写入：说明后台仍残留 verge-mihomo 或旧版 clash-verge-service 正在运行。先打开软件彻底退出，必要时在任务管理器或系统服务里停止相关进程后再继续安装。</li><li>更换至另一台不同操作系统电脑（如 Windows 迁往 macOS）后部分规则失效：重点核查脚本里是否存在系统强相关字段，例如 PROCESS-NAME 中的 .exe 后缀或 interface-name 中写的中文网卡名称（macOS 通常为 en0）。</li></ul>
+        </section>
+        <section class="prose-section" id="mig-security">
+          <h2>备份与跨设备迁移阶段的安全注意事项</h2>
+          <p>记住一个核心安全判断：一份包含 verge.yaml 和 profiles 的备份压缩包，其敏感程度等同于你全部机场账户密码与个人上网规则清单的明文合集。绝对不要把这类备份包上传到公开网盘分享链接、团队协作云文档或者通过未加密的聊天群中转。</p><p>配置 WebDAV 同步时，除了必须使用 HTTPS 传输和独立应用密码外，如果你打算把一台旧笔记本出借、报废或交还给公司 IT 回收，务必第一时间在软件内清除 WebDAV 凭据、卸载后台服务、删除 io.github.clash-verge-rev.clash-verge-rev 整个配置目录，并在机场后台按需重置一次订阅链接，做到彻底断舍离。</p>
+        </section>
+        <section class="prose-section" id="mig-summary">
+          <h2>总结</h2>
+          <p>至此，你已经完整走过了 Clash Verge Rev 从安全下载、订阅管理、分流规则、TUN 权限、DNS 调优、策略组编排、日志排障直到升级备份迁移的全生命周期。真正稳健的长期使用体验，从来不是靠频繁折腾奇技淫巧堆出来的，而是靠干净的官方来源、清晰的覆写分离以及随时可回滚的定期备份维持的。若未来需要对比跨平台四端同步的 FlClash 或内置 Sub-Store 的 Clash Party，也可通过下方相关链接继续查阅对比档案。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>直接卸载旧版 Clash Verge Rev 会把我导入的订阅和自定义脚本全删掉吗？</summary>
+              <p class="faq-answer">通常情况下，常规卸载程序只会移除安装目录中的主程序文件，而存放在用户配置目录 io.github.clash-verge-rev.clash-verge-rev 中的 verge.yaml 与 profiles 文件夹会被保留下来。不过部分卸载向导或第三方清理软件可能会附带勾选清除用户数据的选项，因此执行卸载或跨大版本覆盖之前，提前花十秒手动备份这两个关键条目依然是最稳妥的做法。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Clash Verge Rev 的内置内核什么时候适合切换到 Alpha 测试版？</summary>
+              <p class="faq-answer">日常追求稳定的普通用户建议始终留在默认稳定版 verge-mihomo。只有当你所使用的机场刚刚上线了新版 mihomo 才支持的新传输协议参数、或者遇到了某项官方发行说明确认已在 Alpha 分支修复的已知问题时，才需要短时切至 verge-mihomo-alpha 验证。若切换后反而出现异常闪退或丢包，立刻切回稳定版即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>我可以在两台不同系统（Windows 和 macOS）之间直接共享同一份 WebDAV 备份吗？</summary>
+              <p class="faq-answer">基础的订阅清单、大多数通用 Merge 规则和域名筛选脚本是可以复用的，但并不建议无脑覆盖所有平台级设置。因为 Windows 和 macOS 在混合端口监听之外，诸如物理网卡名 interface-name、进程匹配规则后缀（.exe 与无后缀应用名）、字体与窗口缩放以及默认系统服务参数均有差异，恢复后花半分钟复核一次相关字段更为稳妥。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/clash-verge-rev/logs-and-no-internet-fixes/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Clash Verge Rev日志分析及无法联网解决方案</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/clash-verge-rev/">Clash Verge Rev 详情页</a><a class="related-chip" href="../../../clients/clash-verge-rev/logs-and-no-internet-fixes/">上一篇：日志分析及无法联网解决方案</a><a class="related-chip" href="../../../clients/clash-verge-rev/install-first-launch/">回到第 1 篇：下载安装与首次启动</a><a class="related-chip" href="../../../clients/mihomo-party/">对比同核客户端：Clash Party</a><a class="related-chip" href="../../../clients/flclash/">对比四端客户端：FlClash</a><a class="related-chip" href="../../../clients/">返回全部客户端教程</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/clash-verge-rev/">← 返回 Clash Verge Rev 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Clash Verge Rev升级、备份和配置迁移 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#mig-prep">使用前准备：养成升级前先留退路的好习惯</a></li><li><a href="#mig-env">适用环境：两种备份通道与三类迁移来源对比</a></li><li><a href="#mig-steps">详细操作步骤：备份、安全升级、切换核心与换机恢复</a></li><li class="toc-sub"><a href="#mig-step-backup">第一步：本地目录备份与 WebDAV 云端同步配置</a></li><li class="toc-sub"><a href="#mig-step-upgrade">第二步：执行客户端版本的安全覆盖升级</a></li><li class="toc-sub"><a href="#mig-step-core">第三步：在稳定版与 Alpha 核心间安全切换</a></li><li class="toc-sub"><a href="#mig-step-restore">第四步：在新电脑上恢复配置与核验差异</a></li><li><a href="#mig-example">实际操作示例：用命令行快速打包不含敏感冗余日志的干净备份</a></li><li><a href="#mig-config-details">从旧版 Clash 系工具平滑迁移的关键映射说明</a></li><li><a href="#mig-troubleshooting">常见升级、WebDAV 同步与迁移故障解决</a></li><li><a href="#mig-security">备份与跨设备迁移阶段的安全注意事项</a></li><li><a href="#mig-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surge iCloud 同步、备份策略与故障排查清单｜机场测一测</title>
+  <meta name="description" content="整理 Surge 在 Mac、iPhone 与 iPad 间的 iCloud Drive 同步最佳实践、大版本升级前备份与 Git 管理策略，以及覆盖权限、DNS、协议、模块与 Ponte 的六步故障收敛清单。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/surge/icloud-sync-backup-and-fixes/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Surge iCloud 同步、备份策略与故障排查清单｜机场测一测">
+  <meta property="og:description" content="整理 Surge 在 Mac、iPhone 与 iPad 间的 iCloud Drive 同步最佳实践、大版本升级前备份与 Git 管理策略，以及覆盖权限、DNS、协议、模块与 Ponte 的六步故障收敛清单。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/surge/icloud-sync-backup-and-fixes/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Surge iCloud 同步、备份策略与故障排查清单｜机场测一测">
+  <meta name="twitter:description" content="整理 Surge 在 Mac、iPhone 与 iPad 间的 iCloud Drive 同步最佳实践、大版本升级前备份与 Git 管理策略，以及覆盖权限、DNS、协议、模块与 Ponte 的六步故障收敛清单。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/surge/icloud-sync-backup-and-fixes/#webpage","url":"https://jichangceyice.homes/clients/surge/icloud-sync-backup-and-fixes/","name":"Surge iCloud 同步、备份策略与故障排查清单｜机场测一测","description":"整理 Surge 在 Mac、iPhone 与 iPad 间的 iCloud Drive 同步最佳实践、大版本升级前备份与 Git 管理策略，以及覆盖权限、DNS、协议、模块与 Ponte 的六步故障收敛清单。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Surge","item":"https://jichangceyice.homes/clients/surge/"},{"@type":"ListItem","position":4,"name":"CY-CT-SRG5","item":"https://jichangceyice.homes/clients/surge/icloud-sync-backup-and-fixes/"}]},{"@type":"Article","headline":"Surge 多端 iCloud 同步、版本更新备份与高频故障六步排查清单","description":"整理 Surge 在 Mac、iPhone 与 iPad 间的 iCloud Drive 同步最佳实践、大版本升级前备份与 Git 管理策略，以及覆盖权限、DNS、协议、模块与 Ponte 的六步故障收敛清单。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/surge/icloud-sync-backup-and-fixes/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果多台苹果设备只用来连同一家机场，还有必要开启 iCloud 配置同步吗？","acceptedAnswer":{"@type":"Answer","text":"如果只是日常使用机场现成的托管配置，各端分别粘贴远程订阅 URL 自动更新通常比开启文件同步更省心，还能避免两端覆盖冲突。只有当你自己编写了多个自定义 .sgmodule 模块、专属 [Host] 内网映射或 JavaScript 调试脚本，并且希望 Mac 和 iPhone 实时共用时，才最推荐启用 iCloud Drive 同步这些自建资产。"}},{"@type":"Question","name":"把 Surge Mac 卸载掉之后，浏览器提示代理服务器连接失败怎么恢复？","acceptedAnswer":{"@type":"Answer","text":"这多半是因为退出或删除程序前没有先关闭“设置为系统代理”选项，导致 macOS 网络偏好中仍残留指向本地失效端口的代理地址。只需打开系统设置里的网络菜单，进入当前连接的 Wi-Fi 或以太网详细信息，切换至代理标签并手动关闭网页代理、安全网页代理与 SOCKS 代理，保存应用后即可立即恢复正常上网。"}},{"@type":"Question","name":"旧 Mac 换新 Mac 时，原来的 Surge Mac 授权席位怎么转移过去？","acceptedAnswer":{"@type":"Answer","text":"无需重复购买新授权。登录 Surge 官方网站的授权管理门户（使用当初购买时绑定的电子邮箱验证身份），在已激活设备列表中找到退役或即将重装的旧 Mac 记录并执行解绑释放席位，随后在新 Mac 上从官网下载正版安装包并用原邮箱与授权信息完成激活即可。"}},{"@type":"Question","name":"遇到排查不出的怪问题，向别人求助时最该隐藏哪些配置内容？","acceptedAnswer":{"@type":"Answer","text":"必须重点遮挡四类敏感信息：第一是托管配置首行和 policy-path 里的完整订阅 URL（内含你的个人鉴权 Token）；第二是 [Proxy] 段里每条节点的服务器密码、UUID 或私钥；第三是自建家庭网络的真实公网 IP 与公司内部私有域名；第四是任何与 MITM CA 证书私钥相关的数据文件。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/surge/">Surge</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SRG5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Surge</span>
+        <span class="mono">CY-CT-SRG5</span>
+        <span>系列第 5 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Surge 多端 iCloud 同步、版本更新备份与高频故障六步排查清单</h1>
+      <p class="page-lead">本系列收官实战篇：详解如何规避 Mac、iPhone 与 iPad 多端 iCloud Drive 同步冲突、利用私有 Git 妥善备份自建模块与配置快照、理性评估 Surge Mac 维护更新续费，并附上按层拆解的高频故障排查手册。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Surge 多端 iCloud 同步、版本更新备份与高频故障六步排查清单 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">一、使用前准备：盘点哪些资产真正值得同步与备份</a></li><li><a href="#env">二、适用环境与维护更新决策思路</a></li><li><a href="#steps">三、详细操作步骤：建立防冲突同步与升级备份流程</a></li><li><a href="#example">四、实际操作示例：用私有 Git 与脱敏模板管理个人规则</a></li><li><a href="#config">五、配置说明：高频故障六步收敛排查表</a></li><li><a href="#troubleshooting">六、常见故障解决：同步冲突与卸载残留处理</a></li><li><a href="#security">七、安全注意事项：收紧备份与退网边界</a></li><li><a href="#summary">八、总结：构建长期省心的苹果网络工具箱</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向长期使用 Surge 多端生态用户的配置同步治理、更新备份习惯与系统化排障收官手册。</dd></div><div><dt>适用前提</dt><dd>Surge 原生支持借助 iCloud Drive 同步本地配置、模块与脚本；Surge Mac 授权永久有效，到期不续费仍可继续运行维护期内最后发布的版本。</dd></div><div><dt>核查重点</dt><dd>区分需同步的自建资产与无需手工同步的远程托管配置；严防 CA 私钥与含 Token 的链接进入公开仓库；按接管层至权限层逐级定位故障。</dd></div><div><dt>整理依据</dt><dd>依据 Surge 官方使用手册（manual.nssurge.com）及官方维护说明（nssurge.com）综合整理，核验日期 2026-12-26。</dd></div><div><dt>限制边界</dt><dd>iCloud Drive 同步延迟受苹果云端服务节点与设备省电策略影响，离线状态下多端并发修改仍可能触发副本冲突。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>一、使用前准备：盘点哪些资产真正值得同步与备份</h2>
+          <p>使用 Surge 超过半年后，许多老玩家最头疼的往往不再是“怎么连上网”，而是手机改了一行规则、Mac 上却还是旧的，或者一次大版本更新后忘记某个自建模块放在哪里。想要彻底理顺多端维护，第一步是分清“易变托管数据”和“个人核心资产”。</p><p>由机场提供的托管配置（MANAGED-CONFIG）本身保存在远端服务器，每台设备按周期自动刷新即可，根本没必要塞进网盘反复手工备份。真正值得纳入 iCloud Drive 或私有版本库长期守护的，是你自己精心整理的本地 Profile、.sgmodule 增量模块、自定义 [Host] 映射、排查脚本以及个人排除网段清单。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>资产类别</th><th>推荐存放方式</th><th>敏感级别</th><th>是否适合跨端同步</th></tr></thead><tbody><tr><td>机场托管配置 (.conf)</td><td>各端独立填入远程 URL 自动拉取</td><td>高（内含个人鉴权 Token）</td><td>不建议复制文件覆盖，各端独立拉取</td></tr><tr><td>自建 .sgmodule 模块</td><td>iCloud Drive 专属目录或私有 Git</td><td>中（可能含内网域名）</td><td>强烈推荐，方便 Mac 与 iPhone 一致维护</td></tr><tr><td>本地自定义脚本 (.js)</td><td>与模块同目录集中归档</td><td>中低（视业务而定）</td><td>推荐，需留意桌面端与移动端 API 差异</td></tr><tr><td>MITM CA 证书私钥</td><td>仅保留本机或加密离线性备份</td><td>极高（可解密加密流量）</td><td>严禁明文同步至公开云盘或 Git 仓库</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>二、适用环境与维护更新决策思路</h2>
+          <p>多端同步场景主要面向同时持有 Surge Mac 与 Surge iOS（iPhone/iPad）的苹果生态用户，要求各台设备登录同一个 iCloud 账户并在系统设置里允许 Surge 访问 iCloud Drive。若你手头只有单台 Mac 或单台手机，也建议定期把自建配置目录复制一份本地快照。</p><p>关于版本升级，Surge Mac 的维护机制非常透明：购买后含一年免费更新维护期，期满后即便不续费，软件依然能够永久运行已获得的大版本。因此每年临近维护期截止时，可以对照官网发行日志核查自己是否刚需新增特性（例如新的传输协议支持、新版 macOS 系统兼容修复或 Smart 策略组演进），按实际需求决定是否续费或暂留当前稳定版本。</p>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>三、详细操作步骤：建立防冲突同步与升级备份流程</h2>
+          <p>为了避免 iCloud Drive 偶尔出现的“旧缓存覆盖新修改”，推荐遵循“单点编辑、单向分发、重大变更前快照”的运维纪律。</p><ol><li>确定唯一主编辑设备：平时尽量只在主力 Mac 上修改本地 .conf 骨架和自建 .sgmodule 模块，移动端主要负责切换策略组、开启调试开关与验证真机体验，从源头杜绝双端同时写冲突。</li><li>核验 iCloud Drive 容器权限：在 Mac 系统设置的 Apple 账户 iCloud 面板以及 iPhone 的 iCloud 设置中，确认 iCloud Drive 总开关与 Surge 专属云盘权限均已启用，且本地剩余存储空间充足以免触发自动卸载云端副本。</li><li>把敏感与通用配置拆离：将包含桌面端独有 PROCESS-NAME 或局域网网关指令的设置单独存为 mac-only.sgmodule；跨端共用的直连域名、加密 DNS 或调试补丁放在通用模块中，减少 iPhone 导入后出现冗余警告。</li><li>升级大版本前保留离线快照：在点击 Surge Mac 更新按钮或升级 macOS 大版本前，先导出当前运行正常的所有本地配置文件与自建模块至桌面备份文件夹（或提交至私有 Git 仓库打上日期标签）。</li><li>更新后执行三项快速回归测试：升级重启完成后，依次检查增强模式系统扩展状态是否正常、国内外基础站点分流是否符合预期，以及是否出现新版本废弃参数警告提示。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>四、实际操作示例：用私有 Git 与脱敏模板管理个人规则</h2>
+          <p>如果你既想享受版本回滚的踏实感，又担心误把机场订阅令牌或证书私钥写进版本历史，可以在 Mac 本地给自建模块目录建立一份极简的忽略规则（.gitignore）并定期备份。下面这段终端操作演示了标准的目录结构与自检思路（不含任何真实私钥或凭据）。</p><ul><li>将 *managed*.conf 与 *.p12、*.key 写入忽略名单，即便日后不小心把文件拖进文件夹，也不容易意外提交到仓库历史。</li><li>在每次系统大版本升级或 Surge 客户端更新前打上带日期的 tag，一旦发现新规则引起异常，随时可以用 git diff 对照到底改了哪一行。</li><li>若该仓库需要托管至云端代码平台，务必设置为 Private 私有仓库并开启账户双重认证，切勿设为公开。</li></ul><pre class="code-block"><code># 示例目录结构：集中管理可公开审计的自建模块，彻底隔离私钥与托管文件
+# ~/Surge-Backup/
+#   modules/
+#     company-direct.sgmodule
+#     dev-dns-tweaks.sgmodule
+#   scripts/
+#     health-check.js
+#   .gitignore
+
+# .gitignore 内容示例：坚决屏蔽敏感资产
+*.p12
+*.pem
+*.key
+*managed*.conf
+*secret*
+.DS_Store
+
+# 升级前快速检查备份仓库状态并打快照标签
+cd ~/Surge-Backup
+git status
+git add modules/ scripts/ .gitignore
+git commit -m &quot;chore: snapshot surge modules before macOS upgrade&quot;
+git tag -a backup-2026-12 -m &quot;verified stable modules&quot;</code></pre>
+        </section>
+        <section class="prose-section" id="config">
+          <h2>五、配置说明：高频故障六步收敛排查表</h2>
+          <p>当 Surge 突然无法访问网页、部分 App 卡顿或终端失联时，胡乱反复切换节点往往事倍功半。建议对照下表从底层接管模式开始逐层排除，通常两分钟内就能精准锁定根因。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>排查步骤</th><th>重点检查对象</th><th>常见异常表象</th><th>对应快速修复动作</th></tr></thead><tbody><tr><td>第 1 步：接管模式</td><td>系统代理 / 增强模式 / VPN 开关</td><td>浏览器能通但终端与命令行不通</td><td>Mac 端开启增强模式；退出前先关闭接管防止残留代理</td></tr><tr><td>第 2 步：配置语法</td><td>日志警告与托管配置返回格式</td><td>刷新后节点为空或报错无法启动</td><td>核实机场返回文本非 HTML 登录页或 Clash YAML</td></tr><tr><td>第 3 步：DNS 与排除</td><td>always-real-ip、skip-proxy、tun-excluded-routes</td><td>路由器、NAS 或公司内网打不开</td><td>检查是否拿到 198.18 虚拟 IP 并补入真实解析与排除项</td></tr><tr><td>第 4 步：策略与协议</td><td>真连接测试、系统时间与版本兼容</td><td>全部节点超时或新协议无法握手</td><td>校准系统时钟、确认当前版本是否支持 VLESS/REALITY 等参数</td></tr><tr><td>第 5 步：模块与 MITM</td><td>近期新增 .sgmodule 与 hostname</td><td>银行或社交 App 报 SSL 错误或白屏</td><td>二分法逐个关闭新增模块，移除敏感域名解密项</td></tr><tr><td>第 6 步：权限与互联</td><td>系统网络扩展授权、iCloud 与 UDP</td><td>大更新后增强模式灰显、Ponte 断连</td><td>重新放行网络扩展；核验家中 Mac 未休眠且中转支持 udp-relay</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>六、常见故障解决：同步冲突与卸载残留处理</h2>
+          <p>除了常规连通性故障，iCloud 同步与设备迁移期间也经常出现一些令人迷惑的边角问题，处理起来其实并不复杂。</p><ul><li>iPhone 上迟迟看不到 Mac 新建的模块：先确认两端 iCloud Drive 网络畅通且剩余空间充足，在手机 Surge 配置页下拉刷新或切换至“文件”App 浏览 Surge 专属目录主动触发下载，若仍无反应可在 Mac 上对文件做一次微小重命名再改回以唤醒云端索引。</li><li>同一份配置文件突然冒出带“2”或“副本”后缀的冲突文件：这说明两台设备曾先后在未同步完成的状态下保存了文件。切勿盲目删除任意一份，先用对比工具查看两份文本差异，合并保留最新改动后删去多余副本。</li><li>准备卸载或更换 Surge Mac 后电脑完全断网：通常是软件异常崩溃或强制退出导致 macOS 网络偏好里的系统代理设置仍指向已关闭的本地端口。打开系统设置里的网络界面，找到当前 Wi-Fi 或以太网详情中的代理选项，手动关闭 HTTP/HTTPS/SOCKS 代理即可立刻恢复直连。</li><li>从旧版升级到新大版本后出现“协议或参数未知”：查看软件内变更提示，确认机场配置是否超前于本机维护期版本，或清理早已废弃的旧字段（如增强模式旧式 vif-mode 参数）。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>七、安全注意事项：收紧备份与退网边界</h2>
+          <p>配置备份与故障求助是整个使用周期中最容易发生隐私泄漏的两个时刻。养成以下习惯可以帮你避开绝大多数无谓损失。</p><ul><li>在社区、工单或聊天群粘贴报错截图及配置文本求助前，务必先隐去订阅 URL 鉴权令牌、服务器密码、真实家庭公网 IP 以及公司内部私有域名。</li><li>退役或出售旧 Mac 与旧 iPhone 前，记得先在 Surge 官网授权门户解绑旧 Mac 激活席位，并在设备上注销 iCloud、移除已安装的 MITM 根证书以及清空本地缓存配置。</li><li>如果确实怀疑某份配置文件连同机场订阅链接不慎流出，最彻底的止损方法不是改客户端，而是立刻登录机场服务商后台执行“重置订阅链接”。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>八、总结：构建长期省心的苹果网络工具箱</h2>
+          <p>回顾整个五篇 Surge 系列教程，我们从双端独立授权与首份最小配置起步，依次搭建了双层策略组与无泄漏分流骨架、打通了加密 DNS 与 Surge Ponte 跨公网直连、掌握了模块增量补丁与精准受控的 HTTPS MITM 抓包联调，最后落脚在可防冲突的 iCloud 同步、私有版本备份与六步故障收敛体系。</p><p>真正成熟的 Surge 用法，绝不是追求炫耀上千条脚本或不断堆叠复杂插件，而是保持结构干净、职责分离、权限克制、随时能在一分钟内定位异常。当你把它磨合成自己工作流中安静可靠的基础设施后，无论是跨平台研发、远程办公还是家庭网络互联，都能长期省心运转。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果多台苹果设备只用来连同一家机场，还有必要开启 iCloud 配置同步吗？</summary>
+              <p class="faq-answer">如果只是日常使用机场现成的托管配置，各端分别粘贴远程订阅 URL 自动更新通常比开启文件同步更省心，还能避免两端覆盖冲突。只有当你自己编写了多个自定义 .sgmodule 模块、专属 [Host] 内网映射或 JavaScript 调试脚本，并且希望 Mac 和 iPhone 实时共用时，才最推荐启用 iCloud Drive 同步这些自建资产。</p>
+            </details>
+            <details class="faq-item">
+              <summary>把 Surge Mac 卸载掉之后，浏览器提示代理服务器连接失败怎么恢复？</summary>
+              <p class="faq-answer">这多半是因为退出或删除程序前没有先关闭“设置为系统代理”选项，导致 macOS 网络偏好中仍残留指向本地失效端口的代理地址。只需打开系统设置里的网络菜单，进入当前连接的 Wi-Fi 或以太网详细信息，切换至代理标签并手动关闭网页代理、安全网页代理与 SOCKS 代理，保存应用后即可立即恢复正常上网。</p>
+            </details>
+            <details class="faq-item">
+              <summary>旧 Mac 换新 Mac 时，原来的 Surge Mac 授权席位怎么转移过去？</summary>
+              <p class="faq-answer">无需重复购买新授权。登录 Surge 官方网站的授权管理门户（使用当初购买时绑定的电子邮箱验证身份），在已激活设备列表中找到退役或即将重装的旧 Mac 记录并执行解绑释放席位，随后在新 Mac 上从官网下载正版安装包并用原邮箱与授权信息完成激活即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>遇到排查不出的怪问题，向别人求助时最该隐藏哪些配置内容？</summary>
+              <p class="faq-answer">必须重点遮挡四类敏感信息：第一是托管配置首行和 policy-path 里的完整订阅 URL（内含你的个人鉴权 Token）；第二是 [Proxy] 段里每条节点的服务器密码、UUID 或私钥；第三是自建家庭网络的真实公网 IP 与公司内部私有域名；第四是任何与 MITM CA 证书私钥相关的数据文件。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/surge/modules-mitm-and-debugging/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Surge Modules 模块化补丁、HTTPS MITM 解密与接口联调抓包实战</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/surge/">返回 Surge 客户端详情页</a><a class="related-chip" href="../../../clients/surge/modules-mitm-and-debugging/">上一篇：Modules 模块、MITM 与调试</a><a class="related-chip" href="../../../clients/surge/install-license-and-first-profile/">重温第 1 篇：安装授权与首份配置</a><a class="related-chip" href="../../../clients/macos/">macOS 客户端总览</a><a class="related-chip" href="../../../clients/ios/">iOS 客户端总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/surge/">← 返回 Surge 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Surge 多端 iCloud 同步、版本更新备份与高频故障六步排查清单 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">一、使用前准备：盘点哪些资产真正值得同步与备份</a></li><li><a href="#env">二、适用环境与维护更新决策思路</a></li><li><a href="#steps">三、详细操作步骤：建立防冲突同步与升级备份流程</a></li><li><a href="#example">四、实际操作示例：用私有 Git 与脱敏模板管理个人规则</a></li><li><a href="#config">五、配置说明：高频故障六步收敛排查表</a></li><li><a href="#troubleshooting">六、常见故障解决：同步冲突与卸载残留处理</a></li><li><a href="#security">七、安全注意事项：收紧备份与退网边界</a></li><li><a href="#summary">八、总结：构建长期省心的苹果网络工具箱</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

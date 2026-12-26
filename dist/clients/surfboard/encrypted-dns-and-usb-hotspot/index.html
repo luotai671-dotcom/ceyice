@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surfboard 加密 DNS 与 USB 热点共享代理配置｜机场测一测</title>
+  <meta name="description" content="详解 Surfboard 的 dns-server 与 encrypted-dns-server 协同、DoH/DoT 选型、Host 静态映射，以及通过 USB 共享网络给笔记本提供代理的步骤。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/surfboard/encrypted-dns-and-usb-hotspot/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Surfboard 加密 DNS 与 USB 热点共享代理配置｜机场测一测">
+  <meta property="og:description" content="详解 Surfboard 的 dns-server 与 encrypted-dns-server 协同、DoH/DoT 选型、Host 静态映射，以及通过 USB 共享网络给笔记本提供代理的步骤。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/surfboard/encrypted-dns-and-usb-hotspot/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Surfboard 加密 DNS 与 USB 热点共享代理配置｜机场测一测">
+  <meta name="twitter:description" content="详解 Surfboard 的 dns-server 与 encrypted-dns-server 协同、DoH/DoT 选型、Host 静态映射，以及通过 USB 共享网络给笔记本提供代理的步骤。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/surfboard/encrypted-dns-and-usb-hotspot/#webpage","url":"https://jichangceyice.homes/clients/surfboard/encrypted-dns-and-usb-hotspot/","name":"Surfboard 加密 DNS 与 USB 热点共享代理配置｜机场测一测","description":"详解 Surfboard 的 dns-server 与 encrypted-dns-server 协同、DoH/DoT 选型、Host 静态映射，以及通过 USB 共享网络给笔记本提供代理的步骤。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Surfboard","item":"https://jichangceyice.homes/clients/surfboard/"},{"@type":"ListItem","position":4,"name":"CY-CT-SFB3","item":"https://jichangceyice.homes/clients/surfboard/encrypted-dns-and-usb-hotspot/"}]},{"@type":"Article","headline":"Surfboard 加密 DNS 配置与 USB 共享热点代理实操","description":"详解 Surfboard 的 dns-server 与 encrypted-dns-server 协同、DoH/DoT 选型、Host 静态映射，以及通过 USB 共享网络给笔记本提供代理的步骤。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/surfboard/encrypted-dns-and-usb-hotspot/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"同时在配置文件写了 doh-server 和 encrypted-dns-server 会冲突吗？","acceptedAnswer":{"@type":"Answer","text":"根据 Surfboard 官方解析说明，旧版本遗留的 doh-server 写法在载入时会被自动归并映射到 encrypted-dns-server 字段中。为防止不同上游地址混杂难以排查，建议清理旧的 doh-server 行，统一全部写在 encrypted-dns-server 中，并按优先级或协议类型清晰列出 1 至 2 个可达的可靠端点即可。"}},{"@type":"Question","name":"开启 Surfboard 的加密 DNS 后，还要打开安卓系统自带的私人 DNS 吗？","acceptedAnswer":{"@type":"Answer","text":"通常不建议同时手动指定互相冲突的第三方私人 DNS。Surfboard 开启后会通过 VpnService 接管大部分应用流量并按自身策略决定本地或远端解析，如果系统层又强制绑定了某个国内无法直连或与分流冲突的 DoT 地址，反而可能导致连接抖动、部分域名解析超时以及认证页面失灵，一般保持系统默认自动即可。"}},{"@type":"Question","name":"笔记本连接手机 USB 共享时，需要同时设置 HTTP 和 SOCKS5 两个端口吗？","acceptedAnswer":{"@type":"Answer","text":"不需要全部填入，按电脑端软件支持的协议择一配置即可。Windows 和 macOS 的系统代理通常填写 HTTP 端口（如对应 http-listen 设置的端口号）兼容性最广泛；而部分开发终端工具、浏览器扩展或 SSH 转发命令则更偏好 SOCKS5 端口。只要两端协议类型与端口号严格一致，就能正常转发流量。"}},{"@type":"Question","name":"为什么我连上手机热点并设好代理后，电脑依然不能走 Surfboard？","acceptedAnswer":{"@type":"Answer","text":"常见原因有三项：一是没有把监听地址改为 0.0.0.0 或修改配置后忘记断开重连；二是电脑端填错了手机热点或 USB 共享网卡当前的动态网关地址，或者电脑防火墙拦截了该出站连接；三是少数安卓品牌定制系统对热点子网与 VPN 服务之间做了严格路由隔离，遇到此类底层限制时需查看请求日志核实数据包是否抵达手机。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/surfboard/">Surfboard</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SFB3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Surfboard</span>
+        <span class="mono">CY-CT-SFB3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Surfboard 加密 DNS 配置与 USB 共享热点代理实操</h1>
+      <p class="page-lead">聚焦出差办公与公共 Wi-Fi 防劫持场景：拆解 Surfboard 中引导 DNS 与加密 DNS 的职责分工，说明旧式 doh-server 兼容性与静态 Host 映射用法，并完整演示手机经 USB 共享带动办公本上网时的端口监听与防火墙安全配置。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Surfboard 加密 DNS 配置与 USB 共享热点代理实操 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备与场景痛点识别</a></li><li><a href="#environment">适用环境与 ROM 差异说明</a></li><li><a href="#steps">配置加密 DNS 与启用 USB 共享代理的详细步骤</a></li><li><a href="#example">实际操作示例：酒店办公场景 USB 共享安全模板</a></li><li><a href="#config-notes">配置说明：监听地址差异与加密 DNS 优先级</a></li><li><a href="#troubleshooting">常见故障解决：热点连不上、认证弹窗消失与 DNS 超时</a></li><li><a href="#security">安全注意事项：防范局域网裸开端口风险</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 Surfboard 用户的加密域名解析与多设备共享网络操作指南，覆盖酒店弱网防劫持及移动办公 USB 代理共享。</dd></div><div><dt>适用前提</dt><dd>Surfboard 官方手册在 General 区块提供 dns-server、encrypted-dns-server（支持 DoH、DoH3、DoQ、DoT）、doh-server（解析时自动归并）、always-real-ip、http-listen 与 socks5-listen 参数，并支持 Host 静态映射区块。</dd></div><div><dt>核查重点</dt><dd>区分引导明文 DNS 与加密上游 DNS 的分工、关闭或协调 Android 系统私人 DNS 避免冲突、共享网络时仅在可信环境下绑定监听端口并及时关闭。</dd></div><div><dt>整理依据</dt><dd>依据 manual.getsurfboard.com General 与 Host 文档规范以及常见 Android USB 网络共享路由特征整理。</dd></div><div><dt>限制边界</dt><dd>不同品牌手机定制 ROM 对 USB 共享子网隔离与防火墙放行策略存在差异，笔记本侧需结合系统网关地址实测核验连通性。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备与场景痛点识别</h2>
+          <p>经常在机场候机厅、高铁车厢或连锁酒店办公的用户，常常会碰到两类恼人问题：第一类是接入公共无线网后，部分技术文档站点虽然延迟绿字正常，却频频出现证书报错或跳转到陌生认证页，背后往往是传统明文 53 端口域名查询遭到劫持或抢答；第二类则是手头笔记本没有独立安装代理工具，或者公司办公本受限于管理策略无法随意部署桌面客户端，只想临时借用安卓手机的网络共享完成海外资料检索。</p><p>Surfboard 在配置层正好针对这两类需求预留了清晰入口。一方面，可以通过加密 DNS 协议把域名查询包裹在 TLS 或 HTTPS 通道中发往可信上游；另一方面，可以在配置文件内显式打开本地 HTTP 与 SOCKS5 代理监听端口，配合手机的 USB 共享网络或个人热点，让副设备通过指定代理地址协同出站。</p><p>在正式改写参数前，请准备一根支持数据传输的优质 USB 线缆（劣质充电线无法建立共享网卡），确认笔记本管理员或普通账户拥有调整系统代理设置的权限，同时提前排查手机系统设置里是否已经开启了安卓自带的“私人 DNS”功能，以免出现双重加密解析相互卡死的尴尬局面。</p><ul><li>确认准备的是支持数据通信的 USB 线缆，而非仅通电的纯充电线。</li><li>先记下手机当前处于可信家庭网络下还是公共开放热点环境，决定监听端口开关时机。</li><li>核对安卓系统网络设置中的私人 DNS 状态，调试阶段建议先改为自动或关闭以便观察日志。</li><li>记录下你需要固定本地解析的内网域名（例如测试机或家用 NAS 域名），便于写入 Host 区块。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与 ROM 差异说明</h2>
+          <p>加密 DNS 部分适用于所有运行 Android 7.0 及以上系统的设备，无论连接蜂窝数据还是家庭宽带均能明显减少域名抢答风险。但在国内主流运营商网络下，挑选海外加密解析端点时要考量物理可达性：某些国外 DoH 服务在未走代理直连时丢包率极高，若盲目填入且没有搭配可靠引导地址，反而会导致所有网页首开等待好几秒。</p><p>USB 共享与热点代理部分则与终端系统环境高度相关。手机与电脑通过 USB 建立共享网络时，电脑侧通常会被分配一个私有网段地址，手机作为该网段的默认网关运行。相较纯 Wi-Fi 热点，USB 共享抗干扰更强、耗电相对较低且能一边给手机充电一边办公，是差旅途中最实用的连接方案。</p><p>需要如实指出的是，部分手机厂商为了加强安全隔离，在定制系统内核中限制了热点客户端直接访问手机本机 VPN 虚拟网卡或特定监听端口。Surfboard 在近年的移动版更新中已专门强化过 USB 热点服务保活逻辑，但具体到每台设备能否零阻碍握手，仍需配合笔记本防火墙放行与 Surfboard 请求日志实机验证。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>解析方式</th><th>协议前缀示例</th><th>传输特征与适用考量</th></tr></thead><tbody><tr><td>系统/明文引导</td><td>system 或传统 IP</td><td>主要用于解析加密 DNS 服务器自身域名与必要回退</td></tr><tr><td>DoH</td><td>https://.../dns-query</td><td>走标准 443 端口 HTTPS 隧道，穿透酒店与办公网防火墙能力强</td></tr><tr><td>DoT</td><td>tls://...:853</td><td>独立 853 端口加密连接，部分严格公共 Wi-Fi 可能封禁该端口</td></tr><tr><td>DoH3 / DoQ</td><td>h3:// 或 quic://</td><td>基于 QUIC 传输降低握手开销，前提是当前网络不限制 UDP 流量</td></tr><tr><td>静态 Host</td><td>域名 = IP</td><td>直接跳过网络查询返回固定地址，适合局域网服务与排障锁定</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>配置加密 DNS 与启用 USB 共享代理的详细步骤</h2>
+          <p>第一步先处理域名解析策略。打开你正在维护的 Surfboard 文本配置，定位到 General 区块，保留 dns-server = system 以及一至两个本地区域可达的可靠传统地址作为引导解析器。记住，明文引导地址并非多余：当你在 encrypted-dns-server 中填写的是带域名的 HTTPS 地址时，客户端启动瞬间必须先通过引导 DNS 把该加密服务器本身的域名解析成 IP，才能建立后续加密查询。</p><p>第二步填写 encrypted-dns-server。如果不确定所在酒店无线网是否放行 UDP 或 853 端口，首选走 443 端口的 DoH 地址，因为它与普通加密网页流量特征高度一致，成功率最为稳定。早期教程中常见单独的 doh-server 字段，Surfboard 解析引擎现已能在读取阶段将其自动归并到 encrypted-dns-server，但新写配置时推荐直接使用现代统一字段以免产生重复歧义。</p><p>第三步则是配置副设备共享监听端口。在 General 区块加入 http-listen 与 socks5-listen 参数，绑定地址写为 0.0.0.0 加高位自定义端口（例如 10808 与 10809），这样来自 USB 共享网卡接口的请求才能抵达 Surfboard。保存配置并重新连接后，用数据线连接手机与笔记本，在手机系统网络设置中打开 USB 共享网络，随后查看笔记本获得的默认网关 IP，把该网关地址与对应端口填入笔记本浏览器或系统代理设置中即可。</p><ul><li>在 General 区块保留 system 与可信本地引导 DNS，确保加密服务器域名能够顺利启动解析。</li><li>优先填写走 443 端口的 DoH 加密上游地址，弱网或严格防火墙环境下兼容性最稳。</li><li>如遇游戏联机、语音通话或特殊客户端对虚拟映射 IP 敏感，将其域名列入 always-real-ip。</li><li>需要给电脑共享时，在 General 添加 http-listen 与 socks5-listen 并选用非默认高位端口。</li><li>连接数据线开启手机 USB 网络共享，在笔记本执行 ipconfig 或 ip route 查看默认网关地址。</li><li>将笔记本系统 HTTP/SOCKS 代理指向手机网关 IP 和刚才设定的端口，测试访问国内外目标站点。</li></ul>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：酒店办公场景 USB 共享安全模板</h2>
+          <p>设想一次典型的出差情景：你在酒店房间连接无线网，但发现酒店路由器对常见域名做了劫持弹窗，而手上的办公笔记本不允许私自安装第三方代理核心。此时只需在备用安卓机上启用如下脱敏配置，手机负责接入酒店网络、完成认证并建立加密 DNS 分流，再通过一根 USB 数据线把办公本挂到手机网关下。</p><p>配置里同时展示了几个极其实用的协同细节：对本地测试机与路由器后台域名直接通过 Host 区块静态钉死地址，防止反复查询浪费时间；将部分需要真实 IP 建链的联机检测域名放进 always-real-ip；并在出差结束后提醒自己注释掉 0.0.0.0 监听行，还原为日常仅本机使用的干净状态。</p><pre class="code-block"><code>[General]
+loglevel = notify
+ipv6 = false
+
+# 传统/系统引导 DNS（仅用于解析加密服务器自身主机名及必要兜底）
+dns-server = system, 223.5.5.5
+
+# 加密上游 DNS（支持 DoH / DoT / DoQ / DoH3，可按可达性逗号分隔）
+encrypted-dns-server = https://9.9.9.9/dns-query, tls://1.1.1.1:853
+
+# 遇到依赖真实 IP 建链的联机或验证域名时保持真实解析
+always-real-ip = *.srv.nintendo.net, *.stun.playstation.net, xbox.*.microsoft.com
+
+# 本地局域网直连放行
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 172.16.0.0/12, 10.0.0.0/8, localhost, *.local
+
+# 临时共享给 USB 网卡或可信热点设备（办公结束建议注释或改为 127.0.0.1）
+http-listen = 0.0.0.0:10808
+socks5-listen = 0.0.0.0:10809
+
+[Host]
+nas.home.example = 192.168.1.50
+dev-box.example = 10.10.2.15</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：监听地址差异与加密 DNS 优先级</h2>
+          <p>在填写 http-listen 和 socks5-listen 时，前面的 IP 地址决定了安全边界。如果只填 127.0.0.1，那么只有手机本机内部的应用能够连接该端口，USB 共享另一端的笔记本会被直接拒之门外；填写 0.0.0.0 则表示监听手机当前所有网络接口，包括 USB 共享网卡、Wi-Fi 热点网段以及手机本身连入的外部无线局域网。这也解释了为什么日常不共享时绝不能图省事长期保留 0.0.0.0。</p><p>针对加密 DNS 的排错，还要弄清“本地解析”与“规则远端解析”的边界。在 Surfboard 中，当某条域名规则被配置为走代理且带有 force-remote-dns 时，客户端不会先问本地或上游 DoH 要 IP，而是直接把域名交给远端节点去解析，这对于需要海外 CDN 正确调度或防止 DNS 泄漏尤为关键。encrypted-dns-server 则负责保护那些确实需要在本地发起解析的域名请求，避免在明文 53 端口上被链路中间设备窃听或篡改。</p><p>另一方面，如果设备本身连的是需要网页认证的公共 Wi-Fi，打开加密 DNS 前务必先完成 Captive Portal 弹窗认证。很多酒店的认证页面域名只存在于其内部明文 DNS 中，若提前强锁外部加密解析，手机反而解析不到登录页地址导致连 Wi-Fi 显示无互联网。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>参数项</th><th>推荐取值方向</th><th>典型风险或常见误解</th></tr></thead><tbody><tr><td>dns-server</td><td>system 加本地快速引导地址</td><td>若删空且加密 DNS 填写的是域名，会出现启动解析死锁</td></tr><tr><td>encrypted-dns-server</td><td>优先填写可达的 https:// DoH</td><td>填写境外高丢包端点反而拖慢国内网站首屏打开速度</td></tr><tr><td>always-real-ip</td><td>按需收录游戏或 STUN 域名</td><td>滥加所有域名会削弱虚拟映射与规则精确匹配能力</td></tr><tr><td>http-listen</td><td>临时共享时用 0.0.0.0:高位端口</td><td>在开放公共 Wi-Fi 常驻开启可能遭同网段设备扫描蹭用</td></tr><tr><td>[Host]</td><td>仅放稳定不变的内网或调试映射</td><td>把经常变动 IP 的公网 CDN 域名写死会导致后续断流</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：热点连不上、认证弹窗消失与 DNS 超时</h2>
+          <p>笔记本填好了手机网关 IP 和端口却依旧打不开任何网页，最容易漏查的是电脑端与手机端的网段对齐。注意不要照抄别人教程里的 192.168.42.129，安卓各版本每次开启 USB 共享分配的随机网关并不相同，必须实时查看电脑当前 USB 网卡的默认网关。同时检查笔记本自带防火墙或安全软件是否把未知网络标记为公用网络并拦截了出站端口。</p><p>如果电脑能访问代理地址但 Surfboard 日志里压根没有出现来自电脑的请求，通常有两种可能：一是手机系统将 USB 共享接口与代理端口做了隔离，可以尝试先打开手机飞行模式开关或切换一次 USB 共享与 Wi-Fi 热点对比测试；二是配置文件修改后忘记在 Surfboard 首页断开重连，导致新的监听端口根本尚未绑定生效。</p><p>遇到所有网页转圈超时但节点本身测速绿字正常时，第一时间排查 DNS 层。先检查是否误在安卓系统设置了无法连通的第三方私人 DNS，再把 encrypted-dns-server 临时换回单一可直连地址或系统默认测试对比。如果刚连上酒店 Wi-Fi 弹出不了登录页，先暂停 Surfboard，完成网页认证后再恢复开启即可。</p><ul><li>笔记本代理报错连接被拒绝：核对电脑获取的真实默认网关 IP 是否填错，确认 Surfboard 已重载监听配置。</li><li>公共 Wi-Fi 无法弹出认证页：先关闭代理与加密 DNS，完成网页登录后再重新启用连接。</li><li>部分国内 App 解析变慢：检查 encrypted-dns-server 是否只填了高延迟境外地址，并合理利用 force-remote-dns 分离国内外解析。</li><li>USB 共享中途无故断流：检查手机是否开启了省电休眠限制或数据线接触不良导致网卡掉线重连。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：防范局域网裸开端口风险</h2>
+          <p>把 http-listen 或 socks5-listen 绑定到 0.0.0.0 是一个具有明确风险边界的临时功能。当你身处咖啡馆、机场或公司共享无线网时，同一二层广播域里的其他陌生终端只要扫到你手机开放的高位端口，就能直接借用你的节点流量访问任何站点，既消耗套餐配额，也可能让你的节点账号承担他人访问行为带来的连带风险。</p><p>因此请养成两条铁律：一是只要结束给笔记本共享网络，立刻把监听配置行注释掉或改回 127.0.0.1 并重连生效；二是在酒店和公共网络下始终优先使用点对点的 USB 有线共享，尽量避免用开放或弱口令 Wi-Fi 热点长期承载代理转发。同时不要把未加密且未经核实的第三方公共 DNS 随意写入配置，谨防恶意解析重定向。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>合理搭配 dns-server 引导层、encrypted-dns-server 加密通道以及 force-remote-dns 规则选项，能让 Surfboard 在复杂公共网络中兼顾隐私保护与解析速度。而在差旅应急办公时，USB 共享网络配合临时开放的本地代理监听端口，更是免去电脑端部署繁琐步骤的实用方案。</p><p>记住安全使用这类能力的底线：按需开启、用完即关，并配合接下来要讲解的分应用绕过与后台保活机制，让手机既当好日常主力终端，也能在关键时刻稳稳充当移动网关。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>同时在配置文件写了 doh-server 和 encrypted-dns-server 会冲突吗？</summary>
+              <p class="faq-answer">根据 Surfboard 官方解析说明，旧版本遗留的 doh-server 写法在载入时会被自动归并映射到 encrypted-dns-server 字段中。为防止不同上游地址混杂难以排查，建议清理旧的 doh-server 行，统一全部写在 encrypted-dns-server 中，并按优先级或协议类型清晰列出 1 至 2 个可达的可靠端点即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>开启 Surfboard 的加密 DNS 后，还要打开安卓系统自带的私人 DNS 吗？</summary>
+              <p class="faq-answer">通常不建议同时手动指定互相冲突的第三方私人 DNS。Surfboard 开启后会通过 VpnService 接管大部分应用流量并按自身策略决定本地或远端解析，如果系统层又强制绑定了某个国内无法直连或与分流冲突的 DoT 地址，反而可能导致连接抖动、部分域名解析超时以及认证页面失灵，一般保持系统默认自动即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>笔记本连接手机 USB 共享时，需要同时设置 HTTP 和 SOCKS5 两个端口吗？</summary>
+              <p class="faq-answer">不需要全部填入，按电脑端软件支持的协议择一配置即可。Windows 和 macOS 的系统代理通常填写 HTTP 端口（如对应 http-listen 设置的端口号）兼容性最广泛；而部分开发终端工具、浏览器扩展或 SSH 转发命令则更偏好 SOCKS5 端口。只要两端协议类型与端口号严格一致，就能正常转发流量。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我连上手机热点并设好代理后，电脑依然不能走 Surfboard？</summary>
+              <p class="faq-answer">常见原因有三项：一是没有把监听地址改为 0.0.0.0 或修改配置后忘记断开重连；二是电脑端填错了手机热点或 USB 共享网卡当前的动态网关地址，或者电脑防火墙拦截了该出站连接；三是少数安卓品牌定制系统对热点子网与 VPN 服务之间做了严格路由隔离，遇到此类底层限制时需查看请求日志核实数据包是否抵达手机。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/surfboard/policy-groups-and-split-rules/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Surfboard 策略组编排与 Rule-Set / Domain-Set 分流实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/surfboard/per-app-bypass-and-keepalive/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Surfboard 分应用绕过 JSON 配置与安卓后台保活技巧</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/surfboard/policy-groups-and-split-rules/">策略组与分流规则进阶</a><a class="related-chip" href="../../../clients/surfboard/per-app-bypass-and-keepalive/">分应用绕过与后台保活</a><a class="related-chip" href="../../../clients/surfboard/profile-backup-and-error-fixes/">配置文件备份与报错排查</a><a class="related-chip" href="../../../clients/surfboard/">Surfboard 客户端档案</a><a class="related-chip" href="../../../clients/android/">Android 客户端总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/surfboard/">← 返回 Surfboard 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/android/">Android客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Surfboard 加密 DNS 配置与 USB 共享热点代理实操 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备与场景痛点识别</a></li><li><a href="#environment">适用环境与 ROM 差异说明</a></li><li><a href="#steps">配置加密 DNS 与启用 USB 共享代理的详细步骤</a></li><li><a href="#example">实际操作示例：酒店办公场景 USB 共享安全模板</a></li><li><a href="#config-notes">配置说明：监听地址差异与加密 DNS 优先级</a></li><li><a href="#troubleshooting">常见故障解决：热点连不上、认证弹窗消失与 DNS 超时</a></li><li><a href="#security">安全注意事项：防范局域网裸开端口风险</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

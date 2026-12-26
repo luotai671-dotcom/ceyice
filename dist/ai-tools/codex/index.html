@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenAI Codex 指南：软件工程云端代理、Codex CLI 安装与权限边界｜机场测一测</title>
+  <meta name="description" content="解析 OpenAI Codex 软件工程智能体与开源终端工具 Codex CLI 的核心区别、沙箱审批机制、AGENTS.md 规范配置及网络环境排障实务。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/codex/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="OpenAI Codex 指南：软件工程云端代理、Codex CLI 安装与权限边界｜机场测一测">
+  <meta property="og:description" content="解析 OpenAI Codex 软件工程智能体与开源终端工具 Codex CLI 的核心区别、沙箱审批机制、AGENTS.md 规范配置及网络环境排障实务。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/codex/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="OpenAI Codex 指南：软件工程云端代理、Codex CLI 安装与权限边界｜机场测一测">
+  <meta name="twitter:description" content="解析 OpenAI Codex 软件工程智能体与开源终端工具 Codex CLI 的核心区别、沙箱审批机制、AGENTS.md 规范配置及网络环境排障实务。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/codex/#webpage","url":"https://jichangceyice.homes/ai-tools/codex/","name":"OpenAI Codex 指南：软件工程云端代理、Codex CLI 安装与权限边界｜机场测一测","description":"解析 OpenAI Codex 软件工程智能体与开源终端工具 Codex CLI 的核心区别、沙箱审批机制、AGENTS.md 规范配置及网络环境排障实务。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程","item":"https://jichangceyice.homes/ai-tools/ai-coding/"},{"@type":"ListItem","position":4,"name":"Codex","item":"https://jichangceyice.homes/ai-tools/codex/"}]},{"@type":"Article","headline":"Codex：功能解析、使用教程与常见问题","description":"解析 OpenAI Codex 软件工程智能体与开源终端工具 Codex CLI 的核心区别、沙箱审批机制、AGENTS.md 规范配置及网络环境排障实务。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/codex/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"现在的 OpenAI Codex 和早年那个代码补全 API 模型是同一个东西吗？","acceptedAnswer":{"@type":"Answer","text":"不是，这一点特别容易让查阅老文章的开发者混淆。早年 2021 年发布的代码补全模型早已弃用下线；如今的 OpenAI Codex 指的是面向现代软件工程任务重构的智能体产品体系，主要包括可运行在本地终端的开源 Codex CLI 工具，以及在网页端隔离云端容器里异步跑任务的工程代理。查阅配置命令或模型参数时，一定要认准现行官方文档与仓库说明。"}},{"@type":"Question","name":"本地 Codex CLI 和网页端云端代理分别适合处理哪类开发任务？","acceptedAnswer":{"@type":"Answer","text":"当你正在当前工作区调试棘手报错、需要即时查看终端日志并和本地数据库或私有依赖交互时，使用本地 Codex CLI 最直接顺手；而当你手头有几项互相独立、验证标准明确、且不急着打断主力分支开发的任务（例如补齐辅助模块单测、排查孤立慢函数或批量整理文档注释）时，丢给网页端云端沙箱并行异步跑完再统一审阅差异会更省心。"}},{"@type":"Question","name":"如何在仓库中写好 AGENTS.md 让 Codex 稳定遵守项目规范？","acceptedAnswer":{"@type":"Answer","text":"把 AGENTS.md 放在仓库根目录，用直白简洁的语言列出项目目录分工、安装与测试命令、禁止修改的自动生成文件以及代码风格底线。如果是一个包含前端、后端和脚本工具的多包仓库，还可以在子目录放置局部 AGENTS.md 做精细补充。记得随代码变动同步维护它，因为过时的测试命令会误导代理在验证环节反复报错绕圈。"}},{"@type":"Question","name":"使用 Codex CLI 执行命令时怎样防止误删文件或破坏本地环境？","acceptedAnswer":{"@type":"Answer","text":"关键在于严守默认沙箱与人工审批边界。初次使用或处理重要仓库时，保持默认的目录写入限制和危险命令手动确认模式，不要为了省事盲目开启全自动无确认执行。涉及数据库迁移、删除历史资源或发布脚本的任务，务必先在干净的 Git 分支甚至一次性测试容器里试跑；每轮操作结束后养成执行 git status 和 git diff 通读变更的习惯。"}},{"@type":"Question","name":"Codex CLI 在 Windows 系统上该如何安装和避免路径兼容问题？","acceptedAnswer":{"@type":"Answer","text":"Windows 用户可以借助 Node.js 环境通过 npm 全局安装，或按官方指引使用 PowerShell 脚本，但工程实践中最稳妥的方式往往是在 WSL2 的 Linux 发行版里部署和运行。这样不仅能顺滑兼容大多数针对类 Unix 编写的测试与构建命令，也更容易统一 shell 环境变量、文件权限和代理配置，减少因为 Windows 反斜杠路径引起的奇怪工具报错。"}},{"@type":"Question","name":"为什么我在浏览器能正常打开 ChatGPT，但终端里的 Codex CLI 却请求超时？","acceptedAnswer":{"@type":"Answer","text":"几乎所有纯终端工具都不会自动继承浏览器的代理扩展或图形界面系统代理。遇到连接超时或认证回调失败，需先在当前命令行窗口显式设置 HTTP_PROXY 和 HTTPS_PROXY 环境变量指向本地代理端口，或者开启代理客户端的 TUN 虚拟网卡全局接管模式。同时记得将 localhost、127.0.0.1 及公司内网 Git 域名写进 NO_PROXY 列表防止误伤本地服务。"}},{"@type":"Question","name":"Codex 能否替代编辑器里的 Tab 实时补全插件？","acceptedAnswer":{"@type":"Answer","text":"不能，两者的设计分工完全不同。Codex 擅长接收一个完整或中等粒度的工程指令，自己读文件、改代码、跑命令测试并交付可审查的差异报告；它并不是在你每敲几个字母时提供毫秒级行内预测的工具。日常最顺手的组合方式是在 VS Code、JetBrains 或 Neovim 里继续保留轻量的常规补全，需要跨文件排查与重构时再唤起终端里的 Codex CLI 协作。"}},{"@type":"Question","name":"在无浏览器图形界面的远程 Linux 服务器上怎样完成 Codex CLI 登录与使用？","acceptedAnswer":{"@type":"Answer","text":"远程服务器通常无法直接弹出本地浏览器窗口完成 OAuth 回调。此时可以根据官方支持的方式改用环境变量注入受控限额的官方 API Key，或者在支持端口转发的 SSH 会话里完成本地授权再同步凭证。无论选择哪种方案，都严禁把明文 API Key 直接硬编码进项目源码、Docker 镜像层或多人共享的 shell 历史记录里。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/ai-coding/">AI编程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Codex</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI编程</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Codex：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">受控云端异步软件工程代理与本地终端编程 Agent</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Codex 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>当前 OpenAI Codex 指的是 OpenAI 面向软件工程打造的智能体产品家族，涵盖云端并行任务代理和运行在本地终端的开源 Codex CLI。</dd></div><div><dt>公开核验事实</dt><dd>官方入口为 openai.com/codex/，开源 CLI 仓库位于 github.com/openai/codex（Apache-2.0 许可），网页端任务入口衔接 chatgpt.com/codex。</dd></div><div><dt>重点核查项</dt><dd>区分本地 Codex CLI 与云端沙箱的网络及凭据边界，正确配置审批模式、AGENTS.md 规范以及避免误将同名历史旧版 Codex 模型文档当成现行工具。</dd></div><div><dt>整理依据</dt><dd>基于 OpenAI Codex 官方产品页、GitHub 开源仓库说明及公开文档核验。</dd></div><div><dt>待确认与边界</dt><dd>不同 ChatGPT 订阅方案包含的并发任务数、最新默认推理模型型号及 API 计费单价随官方发布周期动态调整，请以 OpenAI 官网说明为准。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Codex</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/ai-coding/">AI编程</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer nofollow">https://openai.com/codex/</a></dd></div>
+          <div><dt>支持平台</dt><dd>macOS（CLI / 网页）、Linux（CLI / 网页）、Windows（CLI / PowerShell / WSL，及网页）</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>受控云端异步软件工程代理与本地终端编程 Agent</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>开源 Codex CLI（Apache-2.0），直接在终端读写仓库并运行命令；支持云端隔离沙箱异步执行多项编码与测试任务；内置多级沙箱权限与审批策略，约束文件写入与联网动作；兼容 AGENTS.md 仓库规范文件，沉淀架构与测试约定；支持与 ChatGPT 账户登录或官方 API Key 双轨对接；输出结构化 diff 变更记录，便于衔接 Git 审查流程</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>熟悉命令行与 Git 的后端、基础设施与开源维护工程师，以及希望把独立任务委派给云端沙箱并行处理的开发者。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>批量代码重构与脚本迁移、复杂报错根因排查、并行委派多条测试补全任务、服务器无 GUI 环境下的维护调试。</dd></div>
+        </dl>
+        <p>谈到 Codex，中文开发者首先需要厘清一个常见误解：它早已不是 2021 年那个仅提供代码补全的旧版 API 模型，而是 OpenAI 围绕现代软件工程重新打造的智能体体系，目前最核心的两个使用面是开源本地终端工具 Codex CLI 以及运行在云端隔离容器中的异步网页代理。</p><p>与重度改造界面的图形编辑器不同，Codex 刻意避开与 VS Code 或 JetBrains 争抢快捷键，而是把工作重心放在“给出明确任务 → 在受控沙箱中读仓、修改、跑测试 → 产出可审阅 diff”这条工程闭环里。无论你偏好 Vim、Neovim、JetBrains 还是远程 SSH 会话，都能直接在终端唤起它协作。</p><p>正因为 Codex 天然具备执行 shell 命令和修改多文件的能力，使用它比使用普通聊天框更讲究边界治理。合理的沙箱限制、清晰的 AGENTS.md 仓库指南以及先审查后合并的 Git 纪律，是使用该类工具不翻车的前提。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>开源轻量的本地 Codex CLI</h3>
+                      <p>Codex CLI 通过 npm、Homebrew 或官方安装脚本即可部署在 macOS、Linux 与 Windows 环境中，无需依赖庞大的图形界面。它直接在当前 Git 仓库根目录启动，读取源码结构、提出修改计划并在本地执行编译与单测，特别适合喜欢纯键盘流或需要在 WSL 与远程开发机上操作的工程师。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>云端隔离沙箱异步任务</h3>
+                      <p>在网页端连接代码仓库后，开发者可以同时派发多个互相独立的任务，例如让一个云端容器排查分页查询慢 SQL、让另一个容器补齐接口文档与边界单测。每个任务运行在独立预置环境中，完成后返回改动对比与终端日志，不必占用本机 CPU 或打断当前分支开发。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>分层审批与沙箱安全模型</h3>
+                      <p>为防止智能体失控误删文件或外泄敏感信息，Codex 提供了明确的权限与审批层级。默认策略通常将文件写入约束在当前工作目录并拦截高风险外部网络访问，遇到越界命令或关键修改前暂停等待人工确认；只有在一次性隔离容器内才建议评估更宽松的自动放行模式。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>以 AGENTS.md 为核心的工程约束</h3>
+                      <p>Codex 优先识别仓库中的 AGENTS.md 文件（支持按目录层级覆盖），团队可在其中写明构建命令、目录约定、代码风格和不可触碰的遗留模块。相比每次都在对话窗口重复粘贴长篇背景提示，把规范随代码一同纳入版本控制能让多次任务保持稳定输出。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>日常在本地写核心功能或调试棘手报错时优先用 Codex CLI 实时互动；而面对边界清楚、验证标准明确且不想占用当前分支的支线任务（例如补齐测试、升级某个局部依赖、重构辅助脚本），则适合丢给网页端云端代理并行执行，再统一审查合并。</p>
+        <h3>实际应用场景</h3><p>尤其适合维护开源库时批量复现与修复小型 Issue、在无桌面环境的 Linux 服务器或 Docker 开发容器内定位构建异常、将老旧脚本迁移为带完整类型和单测的现代模块，以及并行推进多个互不冲突的子模块整理。</p>
+        <h3>功能限制与边界</h3><p>首先，Codex 不承担传统编辑器里毫秒级的 Tab 敲击补全职责，日常手写代码仍需搭配编辑器自带补全或其他插件；其次，云端沙箱受限于环境配置脚本和外部网络隔离策略，如果项目依赖未公开的内网私有源或复杂本地硬件，前期环境准备会颇费周折；最后，使用高强度推理任务时会消耗相对可观的配额或 API 费用。</p>
+        <h3>与同类工具的区别</h3><p>与 Cursor、Windsurf 等原生 AI IDE 相比，Codex 走的是编辑器无关的终端与云端代理路线，不改变个人既有编辑习惯；与开源插件 Cline、Continue 相比，它深度绑定 OpenAI 账号体系与官方云端异步容器；与同属终端智能体路线的 Claude Code 和 Aider 相比，三者在命令行体验与 Git 协同上颇为相近，实际选型往往取决于你主力偏好的模型家族、订阅方式以及对开源可控性的要求。</p>
+        <h3>适合哪些用户</h3><p>适合熟练掌握 Git 分支与终端命令、重视可复现沙箱执行过程，并希望把零碎开发任务并行化、异步化的工程师与技术负责人。纯新手或尚未熟悉命令行排错的用户，建议先从图形化 IDE 入手再逐步尝试 CLI。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>在真实仓库中使用 Codex CLI，建议先完成独立安装和登录测试，再逐步把仓库规范文件与审批红线固化下来。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>通过官方推荐渠道安装 Codex CLI</h3>
+                      <p>根据系统环境选择合适方式：跨平台用户可通过 Node.js 环境执行 npm install -g @openai/codex，macOS 用户亦可使用 Homebrew 或官方 Shell 安装脚本；Windows 环境建议优先在 PowerShell 或 WSL2 中部署并核对 PATH 是否生效。安装后运行版本查询命令确认二进制可正常唤起。</p>
+                    </li>
+                    <li>
+                      <h3>配置认证方式与账户权限</h3>
+                      <p>首次运行 codex 命令时可选择通过 ChatGPT 账号完成浏览器 OAuth 登录，或者在终端环境变量中注入官方 API Key。若使用团队服务器或无浏览器环境，需留意登录回调地址转发方式，并避免把明文 API Key 写进项目代码仓库或共享脚本。</p>
+                    </li>
+                    <li>
+                      <h3>在仓库根目录创建精炼的 AGENTS.md</h3>
+                      <p>新建 AGENTS.md 写清楚本项目如何安装依赖、如何运行 lint 与单测、哪些目录属于自动生成代码禁止手改，以及提交信息或代码注释的语言要求。若仓库是包含前后端的 Monorepo，还可以在子目录补充局部 AGENTS.md 以细化边界。</p>
+                    </li>
+                    <li>
+                      <h3>用只读分析任务校验沙箱与审批行为</h3>
+                      <p>切勿在刚装好时就授权全自动修改整个仓库。先启动交互会话并提出只读问题，例如让 Codex 梳理某个认证中间件的调用链路并指出缺失的边界测试；确认它能准确读取文件并遵守忽略范围后，再放开局部文件修改并保留关键命令人工确认。</p>
+                    </li>
+                    <li>
+                      <h3>结合 git diff 完成审查与回滚验收</h3>
+                      <p>任务结束后逐项查看终端输出的测试结果与 git status、git diff 变更详情。若发现模型为绕过报错临时注释掉了关键断言或引入了多余依赖，直接在交互里退回并修正约束指令，验证全部测试通过后再执行提交。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>Codex CLI 作为纯终端进程，在 Windows PowerShell、macOS zsh 或 Linux bash 中通常不会自动继承图形界面的系统代理，必须在当前终端显式导出 HTTP_PROXY 与 HTTPS_PROXY（注意区分大小写及协议前缀），或者在代理客户端中开启 TUN 虚拟网卡全局接管。同时强烈建议配置 NO_PROXY 涵盖 localhost、127.0.0.1 与私有内网镜像地址，防止本地开发服务器或内网包仓库请求误走海外出口导致超时与流量浪费。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          专属 3 篇 · 同分类关联 3 篇
+        </span>
+      </div>
+      <h3 class="ai-sub-group-title">Codex 专属深度教程（共 3 篇）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/codex/cloud-task-review-and-patch-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CDX1</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Codex 云端异步任务与补丁审查流：环境预置、完整案例与回归验收</h3>
+            <p class="q-summary">云端异步编程代理改变了工程师与工具协同的节奏：你不再紧盯光标等待逐字输出，而是在隔离容器里委派多件边界清晰的任务，待其跑完测试并生成候选补丁后集中验收。要让这套机制真正稳妥落地，关键在于环境可复现、案例派单无歧义、补丁审阅不放水，并且看清订阅档位与运行限制。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CDX2</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Codex CLI 本地部署与终端穿透实操：安装沙箱、代理鉴权与 IDE 联动</h3>
+            <p class="q-summary">把具备执行能力的 AI 编程代理请进本地终端，意味着它不仅能改写源码，还能调用编译器、排查日志与跑通脚本。想让这个利器既听话又连得稳，必须把安装与沙箱边界锁紧、让终端代理与鉴权顺利穿透、理顺它与主力编辑器的分工，并掌握流式中断时的定位动作。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/codex/sandbox-tasks-and-verification/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CDX3</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Codex 沙箱任务拆分与自动验证闭环：权限边界控制与大补丁审阅清单</h3>
+            <p class="q-summary">让编码代理在隔离沙箱里替你干重活，最大的陷阱不是“它写不出来”，而是“它一口气改了几十个文件却没人敢合入”。本文聚焦如何把复杂需求切分成互不冲突的沙箱子任务、划清网络与文件权限边界、打造防造假的自动验证闭环，并附上一份针对大规模补丁的人工审阅核对清单。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      <h3 class="ai-sub-group-title">同分类延伸阅读教程</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/ai-coding/ide-vs-plugin-selection-guide/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">原生 AI IDE 还是生态插件：Cursor、Windsurf、GitHub Copilot、Cline 与 Continue 选型对照</h3>
+            <p class="q-summary">选 AI 编程工具时最容易陷入“看演示哪个炫就换哪个”的误区，忽略了切换主编辑器的肌肉记忆成本、团队审计合规要求以及本机硬件和代理环境的适配差异。本文把原生 AI IDE 与主流生态插件拉到同一张评估表里，帮个人开发者与技术团队做出不折腾的决定。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/ai-coding/cline-and-continue-custom-models/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Cline 与 Continue 自定义模型实战：BYOK、本地推理、命令审批与 Token 预算控制</h3>
+            <p class="q-summary">不想把代码绑定进闭源包月编辑器，开源插件 Cline 与 Continue 是最常被拿来搭配的两把钥匙。但真正自己接 API（BYOK）或跑本地模型后，大家很快就会撞上三大现实难题：命令乱跑风险、上下文膨胀吞钱、以及本地小模型“听不懂复杂工程”。本文给出一套可直接落地的配置纪律与预算控制方案。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Windsurf Cascade 与 Replit 云端全栈原型实战：从演示草稿到生产上线前核查</h3>
+            <p class="q-summary">从零拼出一个能点、能演示的原型，如今可能只需半个下午；但把一份“跑通在演示环境里”的原型直接丢给真实用户，往往会在密钥泄漏、数据库误覆盖和鉴权缺漏上摔跟头。本文拆解 Windsurf Cascade 与 Replit 云端沙箱两种快速交付路径，并给出一份上线前的硬核排查清单。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：使用 Codex CLI 将遗留 Python 备份脚本改造为带测试的可配置工具</h2>
+        <p><strong>任务背景：</strong>运维仓库里有一份超过四百行的历史 Python 备份脚本，路径与参数全靠硬编码，既无参数校验也无单元测试，团队计划将其拆分为清晰模块并补齐 dry-run 演练模式与自动化测试。</p>
+        <h3>执行步骤</h3>
+               <ol><li>在仓库建立独立分支 refactor/backup-cli 并编写简短 AGENTS.md，声明必须兼容现有 Python 运行版本、不得引入重型第三方依赖，且默认测试严禁访问真实生产存储桶。</li><li>在本地终端唤起 Codex CLI 并先下达只读拆解指令，让它识别原脚本中的所有副作用点（删除旧文件、环境变量读取、外部 tar 调用）并输出重构方案。</li><li>审阅方案确认保留了原有退出码规范后，让 Codex 按模块拆分代码、加入 argparse 参数与 dry-run 标志，同时基于 pytest 的 tmp_path 编写覆盖正常备份与异常回滚的用例。</li><li>在审批确认后执行 pytest 与语法检查，手工使用临时测试目录触发一次 dry-run 命令，核对日志输出完全未触碰真实目录后再提交变更。</li></ol>
+        <p><strong>结果验收：</strong>确认新增 pytest 用例全部通过，检查 dry-run 模式下文件列表打印准确且磁盘无意外写入，并对比原脚本确认关键归档命名格式保持向后兼容。</p>
+        <p><strong>规避的常见误区：</strong>借助沙箱权限限制和明确的“禁触真实存储”约束，避免了 Agent 在调试运行阶段直接执行真实删除命令或修改线上配置文件的严重事故。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>现在的 OpenAI Codex 和早年那个代码补全 API 模型是同一个东西吗？</summary>
+            <p class="faq-answer">不是，这一点特别容易让查阅老文章的开发者混淆。早年 2021 年发布的代码补全模型早已弃用下线；如今的 OpenAI Codex 指的是面向现代软件工程任务重构的智能体产品体系，主要包括可运行在本地终端的开源 Codex CLI 工具，以及在网页端隔离云端容器里异步跑任务的工程代理。查阅配置命令或模型参数时，一定要认准现行官方文档与仓库说明。</p>
+          </details>
+          <details class="faq-item">
+            <summary>本地 Codex CLI 和网页端云端代理分别适合处理哪类开发任务？</summary>
+            <p class="faq-answer">当你正在当前工作区调试棘手报错、需要即时查看终端日志并和本地数据库或私有依赖交互时，使用本地 Codex CLI 最直接顺手；而当你手头有几项互相独立、验证标准明确、且不急着打断主力分支开发的任务（例如补齐辅助模块单测、排查孤立慢函数或批量整理文档注释）时，丢给网页端云端沙箱并行异步跑完再统一审阅差异会更省心。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如何在仓库中写好 AGENTS.md 让 Codex 稳定遵守项目规范？</summary>
+            <p class="faq-answer">把 AGENTS.md 放在仓库根目录，用直白简洁的语言列出项目目录分工、安装与测试命令、禁止修改的自动生成文件以及代码风格底线。如果是一个包含前端、后端和脚本工具的多包仓库，还可以在子目录放置局部 AGENTS.md 做精细补充。记得随代码变动同步维护它，因为过时的测试命令会误导代理在验证环节反复报错绕圈。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 Codex CLI 执行命令时怎样防止误删文件或破坏本地环境？</summary>
+            <p class="faq-answer">关键在于严守默认沙箱与人工审批边界。初次使用或处理重要仓库时，保持默认的目录写入限制和危险命令手动确认模式，不要为了省事盲目开启全自动无确认执行。涉及数据库迁移、删除历史资源或发布脚本的任务，务必先在干净的 Git 分支甚至一次性测试容器里试跑；每轮操作结束后养成执行 git status 和 git diff 通读变更的习惯。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Codex CLI 在 Windows 系统上该如何安装和避免路径兼容问题？</summary>
+            <p class="faq-answer">Windows 用户可以借助 Node.js 环境通过 npm 全局安装，或按官方指引使用 PowerShell 脚本，但工程实践中最稳妥的方式往往是在 WSL2 的 Linux 发行版里部署和运行。这样不仅能顺滑兼容大多数针对类 Unix 编写的测试与构建命令，也更容易统一 shell 环境变量、文件权限和代理配置，减少因为 Windows 反斜杠路径引起的奇怪工具报错。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么我在浏览器能正常打开 ChatGPT，但终端里的 Codex CLI 却请求超时？</summary>
+            <p class="faq-answer">几乎所有纯终端工具都不会自动继承浏览器的代理扩展或图形界面系统代理。遇到连接超时或认证回调失败，需先在当前命令行窗口显式设置 HTTP_PROXY 和 HTTPS_PROXY 环境变量指向本地代理端口，或者开启代理客户端的 TUN 虚拟网卡全局接管模式。同时记得将 localhost、127.0.0.1 及公司内网 Git 域名写进 NO_PROXY 列表防止误伤本地服务。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Codex 能否替代编辑器里的 Tab 实时补全插件？</summary>
+            <p class="faq-answer">不能，两者的设计分工完全不同。Codex 擅长接收一个完整或中等粒度的工程指令，自己读文件、改代码、跑命令测试并交付可审查的差异报告；它并不是在你每敲几个字母时提供毫秒级行内预测的工具。日常最顺手的组合方式是在 VS Code、JetBrains 或 Neovim 里继续保留轻量的常规补全，需要跨文件排查与重构时再唤起终端里的 Codex CLI 协作。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在无浏览器图形界面的远程 Linux 服务器上怎样完成 Codex CLI 登录与使用？</summary>
+            <p class="faq-answer">远程服务器通常无法直接弹出本地浏览器窗口完成 OAuth 回调。此时可以根据官方支持的方式改用环境变量注入受控限额的官方 API Key，或者在支持端口转发的 SSH 会话里完成本地授权再同步凭证。无论选择哪种方案，都严禁把明文 API Key 直接硬编码进项目源码、Docker 镜像层或多人共享的 shell 历史记录里。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/ai-coding/">浏览 AI编程 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/claude-code/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Claude Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">Anthropic 推出的原生终端编程智能体，直接在 Shell 中理解大型代码库、联动 Git 与测试，并依靠 CLAUDE.md、权限模式、确定性 Hooks 与 MCP 构筑可控工程护栏。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/github-copilot/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">GitHub Copilot</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">背靠 GitHub 生态的跨 IDE AI 编程平台，兼顾代码补全、本地与云端 Agent 任务、自动化 Pull Request 审查以及组织级合规管控。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/aider/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Aider</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">完全开源的终端 AI 结对编程工具，直接运行在本地 Git 仓库中，依靠 Tree-sitter 仓库地图、Architect 双模型分工与原子提交/一键撤销实现高可控修改。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/openhands/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">OpenHands</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营（已宣布被 micro1 收购）</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">前身为 OpenDevin 的开源自主软件工程智能体平台，在隔离 Docker 沙箱内赋予 AI 终端、编辑器与浏览器权限；2026 年 12 月已宣布被 micro1 收购，开源主干继续维持运营。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer nofollow">OpenAI Codex 官方主页</a> — 软件工程智能体产品定位、云端任务与入口说明</li><li><a href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer nofollow">GitHub openai/codex 开源仓库</a> — Codex CLI 安装命令、沙箱审批策略与 AGENTS.md 配置文档</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/ai-coding/">返回「AI编程」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Codex 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

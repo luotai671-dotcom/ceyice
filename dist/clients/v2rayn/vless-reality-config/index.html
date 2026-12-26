@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayN VLESS配置完整教程：Reality参数含义、uTLS指纹与排错｜机场测一测</title>
+  <meta name="description" content="系统拆解v2rayN手动与导入配置VLESS协议的全部核心字段，重点说明XTLS-Vision流控、Reality公钥与ShortId、SNI伪装域名、uTLS指纹及Xray与sing-box双核切换。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2rayn/vless-reality-config/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayN VLESS配置完整教程：Reality参数含义、uTLS指纹与排错｜机场测一测">
+  <meta property="og:description" content="系统拆解v2rayN手动与导入配置VLESS协议的全部核心字段，重点说明XTLS-Vision流控、Reality公钥与ShortId、SNI伪装域名、uTLS指纹及Xray与sing-box双核切换。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2rayn/vless-reality-config/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayN VLESS配置完整教程：Reality参数含义、uTLS指纹与排错｜机场测一测">
+  <meta name="twitter:description" content="系统拆解v2rayN手动与导入配置VLESS协议的全部核心字段，重点说明XTLS-Vision流控、Reality公钥与ShortId、SNI伪装域名、uTLS指纹及Xray与sing-box双核切换。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2rayn/vless-reality-config/#webpage","url":"https://jichangceyice.homes/clients/v2rayn/vless-reality-config/","name":"v2rayN VLESS配置完整教程：Reality参数含义、uTLS指纹与排错｜机场测一测","description":"系统拆解v2rayN手动与导入配置VLESS协议的全部核心字段，重点说明XTLS-Vision流控、Reality公钥与ShortId、SNI伪装域名、uTLS指纹及Xray与sing-box双核切换。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayN","item":"https://jichangceyice.homes/clients/v2rayn/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2N3","item":"https://jichangceyice.homes/clients/v2rayn/vless-reality-config/"}]},{"@type":"Article","headline":"v2rayN VLESS配置完整教程：XTLS-Vision、Reality握手参数与双核切换详解","description":"系统拆解v2rayN手动与导入配置VLESS协议的全部核心字段，重点说明XTLS-Vision流控、Reality公钥与ShortId、SNI伪装域名、uTLS指纹及Xray与sing-box双核切换。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2rayn/vless-reality-config/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在v2rayN中把VLESS节点的encryption改成auto或aes-128-gcm会更安全吗？","acceptedAnswer":{"@type":"Answer","text":"不会，反而会直接导致连接失败。VLESS协议的原生设计就是取消协议层重复加密，标准客户端与服务端默认都约定 encryption 为 none，真正的机密性和完整性完全由外层TLS或Reality负责保护。强行把该字段改成VMess里常见的加密算法名称会导致核心校验报错或协议解析失败。"}},{"@type":"Question","name":"使用VLESS + Reality时，需要自己买域名并申请SSL证书吗？","acceptedAnswer":{"@type":"Answer","text":"不需要自己购买域名或部署Let’s Encrypt证书。Reality机制的核心特征之一就是借用合法可信的目标外部站点完成TLS 1.3握手伪装，只需在客户端准确填写服务端指定的SNI、公钥和短ID即可。如果是机场订阅用户，这些参数都已经由服务商自动生成，导入后直接测试即可使用。"}},{"@type":"Question","name":"为什么同一条VLESS节点用Xray-core能连通，切到sing-box却提示失败？","acceptedAnswer":{"@type":"Answer","text":"不同核心对新兴传输参数和字段默认值的跟进速度并不完全同步。例如部分最新的XHTTP参数、特定uTLS指纹或非标准查询串组合，在Xray-core中原生支持，而旧版本sing-box可能忽略或拒绝识别。排查时可以先对比binConfigs下生成的临时JSON，确认是核心版本过旧还是传输类型暂不兼容。"}},{"@type":"Question","name":"Reality里的fingerprint（uTLS指纹）选chrome和randomized有什么区别？","acceptedAnswer":{"@type":"Answer","text":"选chrome会稳定模拟Chrome浏览器的TLS ClientHello握手特征，兼容性最好且符合大多数桌面用户的真实流量画像；选randomized会随机生成指纹特征，理论上增加变化但极少数严格站点可能对非主流组合敏感。日常在Windows桌面端使用，优先保持为chrome或firefox通常最为稳妥。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2rayn/">v2rayN</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2N3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayN</span>
+        <span class="mono">CY-CT-V2N3</span>
+        <span>系列第 3 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayN VLESS配置完整教程：XTLS-Vision、Reality握手参数与双核切换详解</h1>
+      <p class="page-lead">VLESS叠加Reality已成为当前主流轻量化传输组合。本文深入v2rayN的VLESS编辑界面，逐项解释encryption、flow、publicKey、shortId、fingerprint与传输层的填写规则，对比Xray-core与sing-box支持差异，并提供标准脱敏示例与握手排错指南。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayN VLESS配置完整教程：XTLS-Vision、Reality握手参数与双核切换详解 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#vless-prep">使用前准备：理清VLESS依赖边界与获取完整参数</a></li><li><a href="#vless-env">适用环境：何时选Xray-core，何时尝试sing-box</a></li><li><a href="#vless-steps">详细操作步骤：手工录入与编辑器核对全流程</a></li><li><a href="#vless-example">实际操作示例：脱敏URI到客户端表单的一一映射</a></li><li><a href="#vless-fields">配置说明：易错字段边界与传输组合约束</a></li><li><a href="#vless-fix">常见故障解决：Reality握手失败、超时与核心报错</a></li><li><a href="#vless-security">安全注意事项：严控私钥边界与明文节点风险</a></li><li><a href="#vless-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向v2rayN用户的VLESS协议与Reality/TLS传输层参数精讲与排错手册。</dd></div><div><dt>适用前提</dt><dd>VLESS本身不自带载荷加密，通常配合TLS或Reality提供机密性与抗主动探测；Xray-core对该生态参数（如Vision、XHTTP）保持原生同步，sing-box亦支持常规VLESS+Reality组合。</dd></div><div><dt>核查重点</dt><dd>核对UUID、encryption固定为none、flow流控匹配、Reality的pbk/sid/sni严格一致以及系统时钟误差。</dd></div><div><dt>整理依据</dt><dd>依据Xray-core与sing-box公开协议规范及v2rayN节点编辑表单字段结构整理。</dd></div><div><dt>限制边界</dt><dd>不同服务商可能采用差异化目标SNI回落策略与传输层封装（TCP/Vision、gRPC或XHTTP），参数须与服务端保持严格对应。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="vless-prep">
+          <h2>使用前准备：理清VLESS依赖边界与获取完整参数</h2>
+          <p>相比早期的VMess协议，VLESS去掉了冗余的内层对称加密和复杂时间校验机制，把传输安全完全交给外层TLS或Reality通道承担，从而减少双重加解密带来的CPU开销。也正因为这个设计，单独裸奔的VLESS不具备保密性，在实际部署中必须搭配TLS证书或XTLS-Reality才能安全工作。</p><p>在打开v2rayN编辑器前，请确保手里拿到了服务端给出的完整参数清单，哪怕漏掉一个短ID字符或混淆了流控大小写都会直接导致握手中断。同时提前检查核心目录里的Xray-core是否处于较新版本，老旧核心可能无法识别新的传输模式（例如XHTTP）或新版uTLS指纹标识。</p><ul><li>基础身份项：服务器地址、端口（常见443）、用户ID（标准UUID格式）。</li><li>安全传输项：TLS或Reality开关、SNI（目标伪装域名）、uTLS浏览器指纹（fingerprint）。</li><li>Reality专属项：公钥（publicKey / pbk）、短ID（shortId / sid）以及可选蜘蛛路径（spiderX / spx）。</li><li>传输协议项：tcp、grpc、ws、xhttp 等具体类型及对应路径或服务名，Vision模式下流控通常为 xtls-rprx-vision。</li></ul>
+        </section>
+        <section class="prose-section" id="vless-env">
+          <h2>适用环境：何时选Xray-core，何时尝试sing-box</h2>
+          <p>在v2rayN里配置VLESS节点前，先弄清后端核心分工非常关键。项目默认对VLESS优先映射Xray-core，因为XTLS-Reality、xtls-rprx-vision流控以及XHTTP等传输特性本身源自Xray生态，字段更新最及时且兼容性最稳妥。</p><p>如果你在同一节点池里混用Hysteria2和TUIC，或者希望利用sing-box的全局路由与TUN堆栈统一接管，可以在核心类型设置里按协议分别指派：让VLESS继续交由Xray-core驱动，而把QUIC类新协议交给sing-box；也可以在特定排错时临时将VLESS切换至sing-box做对照测试，验证问题是否出在单核心实现差异上。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>特性或参数</th><th>Xray-core</th><th>sing-box</th><th>配置建议</th></tr></thead><tbody><tr><td>VLESS + TCP + Reality + Vision</td><td>原生首发支持</td><td>良好支持</td><td>日常主力推荐绑定Xray-core</td></tr><tr><td>VLESS + gRPC / WebSocket + TLS</td><td>完全支持</td><td>完全支持</td><td>两核均稳健，注意path与serviceName写法</td></tr><tr><td>VLESS + XHTTP 新型传输</td><td>原生持续迭代</td><td>视版本支持范围</td><td>优先使用新版Xray-core运行</td></tr><tr><td>uTLS 指纹（chrome/firefox/safari）</td><td>完整支持</td><td>完整支持</td><td>建议选用常规主流浏览器指纹如chrome</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="vless-steps">
+          <h2>详细操作步骤：手工录入与编辑器核对全流程</h2>
+          <p>尽管大多数时候我们可以直接粘贴服务商提供的vless://分享链接，但在自建测试或某一项字段解析出错时，必须掌握在v2rayN表单中逐项核对和手工填写的方法。</p><ol><li>打开v2rayN主界面，点击顶部菜单“服务器”并选择“添加[VLESS]服务器”，弹出节点参数编辑窗口。</li><li>依次填入别名备注、服务器地址（域名或IP）、端口号以及完整的UUID，确保字符串首尾没有多出空格或不可见换行符。</li><li>确认加密方式（encryption）保持为 none（若服务端未启用其他实验加密选项，不要随便改动此项），并在流控（flow）下拉框中选择与服务端一致的值：TCP叠加Reality或TLS的常见推荐配置为 xtls-rprx-vision，而WebSocket或gRPC传输则必须留空。</li><li>切换传输协议（network）：直连Vision场景选 tcp，伪装类型保持 none；CDN或反代场景按服务端选择 ws、grpc 或 xhttp，并严格补齐对应的伪装域名（host）与路径（path或serviceName）。</li><li>设置传输层安全（TLS）：选择 reality（若为传统自有证书站点则选 tls）。在SNI栏填入服务端指定的伪装域名，在Fingerprint栏选择常见浏览器指纹（如 chrome 或 firefox），避免盲目填入随机未知字符串。</li><li>若安全层为 reality，继续填写 publicKey（即分享链接里的pbk参数，注意是公钥而非服务端私钥）、shortId（即sid参数，若服务端为空则留空），保存后先对该单节点执行真连接延迟探测，观察底部日志确认无握手报错。</li></ol>
+        </section>
+        <section class="prose-section" id="vless-example">
+          <h2>实际操作示例：脱敏URI到客户端表单的一一映射</h2>
+          <p>下面给出一份完整的脱敏VLESS + Reality + Vision分享链接，以及它在v2rayN生成的核心配置片段中的大致映射逻辑。通过对照这组样本，你可以立刻判断任何一条导入链接是否缺失关键参数，也可以直接用于排错核对。</p><pre class="code-block"><code># 脱敏 VLESS + Reality + Vision 分享链接示例
+vless://11111111-2222-4333-8444-555555555555@example-edge.invalid:443?encryption=none&amp;flow=xtls-rprx-vision&amp;security=reality&amp;sni=www.example.com&amp;fp=chrome&amp;pbk=DEMO_PUBLIC_KEY_BASE64URL_STRING&amp;sid=a1b2c3d4&amp;type=tcp#Reality-Sample
+
+# 关键字段对应关系：
+# id (UUID)      -&gt; 11111111-2222-4333-8444-555555555555
+# encryption     -&gt; none
+# flow           -&gt; xtls-rprx-vision（仅限 tcp + tls/reality）
+# network (type) -&gt; tcp
+# security       -&gt; reality
+# sni            -&gt; www.example.com（必须与服务端 dest 匹配的域名）
+# fingerprint    -&gt; chrome（uTLS 客户端握手指纹）
+# publicKey(pbk) -&gt; DEMO_PUBLIC_KEY_BASE64URL_STRING（公钥，严禁填私钥）
+# shortId (sid)  -&gt; a1b2c3d4（十六进制短ID）</code></pre>
+        </section>
+        <section class="prose-section" id="vless-fields">
+          <h2>配置说明：易错字段边界与传输组合约束</h2>
+          <p>VLESS节点之所以容易出现“参数看起来都填了却死活连不上”，很大程度上是因为部分选项之间存在严格的互斥关系，或者老旧客户端不支持新引入的字段组合。</p><ul><li>allowInsecure 跳过证书校验：在使用Reality时该选项没有意义且应保持false；使用传统TLS自有证书时也应尽量修复域名证书链，而不是长期打开跳过校验降低抗中间人攻击能力。</li><li>flow 与传输层互斥：xtls-rprx-vision 只适用于裸TCP叠加TLS或Reality的组合。如果你在WebSocket、gRPC或者Hysteria类节点上强行填写了Vision流控，核心启动时会直接报错拒绝运行。</li><li>Mux 多路复用开关：在启用了 xtls-rprx-vision 流控的VLESS节点上，不要同时强行开启传统Mux多路复用，二者机制冲突会引发断流或吞吐骤降。</li><li>ALPN 设置：Reality模式通常由目标伪装站自动协商，常规留空即可；传统TLS搭配gRPC时往往需要h2，而WebSocket则常见http/1.1或留空自动协商。</li><li>传输层附加参数对照：使用WebSocket时必须核对host请求头与path斜杠开头格式；使用gRPC时须区分serviceName与多路复用模式；使用XHTTP时应与服务端保持mode（如auto、stream-one或packet-up）一致，避免出现静默超时。</li><li>spiderX 路径边界：部分Reality分享链接附带spx=/之类参数，它主要用于控制未通过校验时的爬虫探测行为路径，常规客户端填入服务端给出的默认值或保留默认斜杠即可，不必自行杜撰长路径。</li></ul>
+        </section>
+        <section class="prose-section" id="vless-fix">
+          <h2>常见故障解决：Reality握手失败、超时与核心报错</h2>
+          <p>遇到VLESS节点真连接测试返回-1时，打开v2rayN底部的日志信息面板（必要时临时把日志级别调至warning或info），根据关键词就能迅速锁定根因。切记一次只改动一个字段后重新测试，避免同时调整flow、核心版本和SNI反而掩盖真正的报错原因。</p><ul><li>日志提示 invalid publicKey 或 base64 解码错误：通常是复制分享链接时截断了pbk参数，或者误将带等号填充的标准Base64与Base64URL混填，甚至误填了服务端私钥。</li><li>TCP端口通畅但TLS握手立刻被重置或超时：重点核查SNI域名拼写、shortId是否与服务端列表完全匹配，以及目标伪装站点本身在服务端网络上是否仍支持TLS 1.3和正常响应。</li><li>核心报错不支持 xhttp 或 unknown field：说明当前bin\xray目录下的Xray-core版本过旧，通过客户端内置更新功能升级对应核心后再重新测试即可。</li><li>间歇性出现 authentication failed 或握手拒绝：检查Windows本机系统时钟偏差是否过大；即便VLESS弱化了时间窗口依赖，外层TLS与部分配套认证仍要求时间处于合理范围。</li></ul>
+        </section>
+        <section class="prose-section" id="vless-security">
+          <h2>安全注意事项：严控私钥边界与明文节点风险</h2>
+          <p>配置自建VLESS节点时，绝对要区分公钥与私钥的存放位置：客户端的v2rayN表单永远只填公钥（publicKey），服务端配置文件里的privateKey绝不能下发给终端或写入分享链接。同时，切勿为了排查方便就把 security 改为 none 去明文传输流量，那样不仅失去所有加密保护，还会令通信特征彻底暴露。</p><p>使用公共或机场提供的Reality节点时，也不要盲目追求所谓“冷门小站SNI”而随意自行篡改SNI参数，因为客户端的SNI必须与服务端白名单严格一致，擅自修改不仅无法正常握手，还会引发额外的异常探测风险。</p>
+        </section>
+        <section class="prose-section" id="vless-summary">
+          <h2>总结</h2>
+          <p>掌握VLESS与Reality在v2rayN中的配置逻辑，关键在于看懂四组核心关系：加密与TLS解耦、flow与TCP传输绑定、pbk/sid/sni与服务端严格对齐，以及按协议灵活指派Xray-core与sing-box核心。养成先核对字段互斥再做真连接探测、遇到失败直接查日志关键词的习惯，就能高效排查绝大多数协议握手故障。接下来可继续学习v2rayN路由规则与分流设置，让国内外流量各行其道。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>在v2rayN中把VLESS节点的encryption改成auto或aes-128-gcm会更安全吗？</summary>
+              <p class="faq-answer">不会，反而会直接导致连接失败。VLESS协议的原生设计就是取消协议层重复加密，标准客户端与服务端默认都约定 encryption 为 none，真正的机密性和完整性完全由外层TLS或Reality负责保护。强行把该字段改成VMess里常见的加密算法名称会导致核心校验报错或协议解析失败。</p>
+            </details>
+            <details class="faq-item">
+              <summary>使用VLESS + Reality时，需要自己买域名并申请SSL证书吗？</summary>
+              <p class="faq-answer">不需要自己购买域名或部署Let’s Encrypt证书。Reality机制的核心特征之一就是借用合法可信的目标外部站点完成TLS 1.3握手伪装，只需在客户端准确填写服务端指定的SNI、公钥和短ID即可。如果是机场订阅用户，这些参数都已经由服务商自动生成，导入后直接测试即可使用。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么同一条VLESS节点用Xray-core能连通，切到sing-box却提示失败？</summary>
+              <p class="faq-answer">不同核心对新兴传输参数和字段默认值的跟进速度并不完全同步。例如部分最新的XHTTP参数、特定uTLS指纹或非标准查询串组合，在Xray-core中原生支持，而旧版本sing-box可能忽略或拒绝识别。排查时可以先对比binConfigs下生成的临时JSON，确认是核心版本过旧还是传输类型暂不兼容。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Reality里的fingerprint（uTLS指纹）选chrome和randomized有什么区别？</summary>
+              <p class="faq-answer">选chrome会稳定模拟Chrome浏览器的TLS ClientHello握手特征，兼容性最好且符合大多数桌面用户的真实流量画像；选randomized会随机生成指纹特征，理论上增加变化但极少数严格站点可能对非主流组合敏感。日常在Windows桌面端使用，优先保持为chrome或firefox通常最为稳妥。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2rayn/servers-and-subscriptions/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">v2rayN服务器节点添加与订阅管理：单链接导入、分组维护与真连接筛选技巧</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2rayn/routing-rules-and-split/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">v2rayN路由规则与分流设置：绕过大陆、自定义域名IP与Geo数据更新实操</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2rayn/">返回 v2rayN 详情页</a><a class="related-chip" href="../../../clients/v2rayn/servers-and-subscriptions/">上一篇：节点添加与订阅管理</a><a class="related-chip" href="../../../clients/v2rayn/routing-rules-and-split/">下一篇：路由规则与分流设置</a><a class="related-chip" href="../../../clients/v2rayn/connection-timeout-and-dns/">连接失败、超时和DNS排错</a><a class="related-chip" href="../../../clients/sing-box/">了解通用核心 sing-box</a><a class="related-chip" href="../../../clients/windows/">Windows 客户端总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2rayn/">← 返回 v2rayN 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayN VLESS配置完整教程：XTLS-Vision、Reality握手参数与双核切换详解 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#vless-prep">使用前准备：理清VLESS依赖边界与获取完整参数</a></li><li><a href="#vless-env">适用环境：何时选Xray-core，何时尝试sing-box</a></li><li><a href="#vless-steps">详细操作步骤：手工录入与编辑器核对全流程</a></li><li><a href="#vless-example">实际操作示例：脱敏URI到客户端表单的一一映射</a></li><li><a href="#vless-fields">配置说明：易错字段边界与传输组合约束</a></li><li><a href="#vless-fix">常见故障解决：Reality握手失败、超时与核心报错</a></li><li><a href="#vless-security">安全注意事项：严控私钥边界与明文节点风险</a></li><li><a href="#vless-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

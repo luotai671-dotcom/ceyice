@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursor 评测与使用指南：Tab 补全、Agent 重构、项目规则与 VS Code 差异｜机场测一测</title>
+  <meta name="description" content="机场测一测整理 Cursor 独立档案，详解其基于 VS Code 分支的 Tab 预测补全、代码库语义索引、Agent 多文件修改、.cursor/rules 规范配置及跨网代理排障要点。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/cursor/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Cursor 评测与使用指南：Tab 补全、Agent 重构、项目规则与 VS Code 差异｜机场测一测">
+  <meta property="og:description" content="机场测一测整理 Cursor 独立档案，详解其基于 VS Code 分支的 Tab 预测补全、代码库语义索引、Agent 多文件修改、.cursor/rules 规范配置及跨网代理排障要点。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/cursor/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cursor 评测与使用指南：Tab 补全、Agent 重构、项目规则与 VS Code 差异｜机场测一测">
+  <meta name="twitter:description" content="机场测一测整理 Cursor 独立档案，详解其基于 VS Code 分支的 Tab 预测补全、代码库语义索引、Agent 多文件修改、.cursor/rules 规范配置及跨网代理排障要点。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/cursor/#webpage","url":"https://jichangceyice.homes/ai-tools/cursor/","name":"Cursor 评测与使用指南：Tab 补全、Agent 重构、项目规则与 VS Code 差异｜机场测一测","description":"机场测一测整理 Cursor 独立档案，详解其基于 VS Code 分支的 Tab 预测补全、代码库语义索引、Agent 多文件修改、.cursor/rules 规范配置及跨网代理排障要点。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程","item":"https://jichangceyice.homes/ai-tools/ai-coding/"},{"@type":"ListItem","position":4,"name":"Cursor","item":"https://jichangceyice.homes/ai-tools/cursor/"}]},{"@type":"Article","headline":"Cursor：功能解析、使用教程与常见问题","description":"机场测一测整理 Cursor 独立档案，详解其基于 VS Code 分支的 Tab 预测补全、代码库语义索引、Agent 多文件修改、.cursor/rules 规范配置及跨网代理排障要点。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/cursor/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cursor 如何导入已有项目并迁移 VS Code 插件与快捷键？","acceptedAnswer":{"@type":"Answer","text":"首次启动 Cursor 时，引导界面会主动询问是否一键导入本机 Visual Studio Code 的扩展、主题、用户设置与快捷键映射，通常一两分钟即可完成迁移。若是之后才想补迁，也可在命令面板里搜索迁移选项或直接打开已有项目根目录。唯一要注意的是导入后立刻停用旧有的同类 AI 补全插件（例如重复的幽灵文本工具），防止两套建议同时抢占 Tab 键或额外拖慢编辑器响应。"}},{"@type":"Question","name":"Cursor 真的能理解整个代码库吗，大型仓库该如何提高上下文命中率？","acceptedAnswer":{"@type":"Answer","text":"Cursor 通过对项目建立语义索引并结合文件引用来检索关联代码，但这并不意味着每次提问都会把几十万行源码一字不差地塞进模型窗口。面对大型仓库时，想提高回答准确度不能只靠盲搜：首先要在 .cursorignore 中排除构建产物、依赖包和日志等噪声文件；其次在提问或执行 Agent 任务时，尽量用 @ 符号显式指定核心入口、类型定义与相关测试文件，把检索半径主动缩小到真正有关的模块。"}},{"@type":"Question","name":"Cursor 修改代码出错后如何快速恢复到修改前的安全状态？","acceptedAnswer":{"@type":"Answer","text":"若单轮改动或 Agent 执行把文件改乱，千万别在同一条已经跑偏的对话里不停追问打补丁，越改往往越容易引入新错误。最稳妥的恢复方式有两层：一是直接点击对应消息气泡附近的检查点恢复入口（Restore Checkpoint），让 Cursor 把相关文件撤回该轮修改前并清理错乱状态；二是依赖你预先准备好的 Git 分支与提交记录，随时通过 git diff 排查异常或用 git checkout 彻底复位到干净基线。"}},{"@type":"Question","name":"如何在 Cursor 中配置项目规则让 AI 遵守团队规范？","acceptedAnswer":{"@type":"Answer","text":"推荐在项目根目录建立 .cursor/rules 文件夹，将规则按职责拆分成多个简短文件，取代早年容易臃肿失控的单一根目录 .cursorrules 文本。你可以写一条始终生效的全局规则约束包管理器名称、代码注释语言和禁改接口契约，再配合路径通配符让特定规范仅在编辑前端组件、后端路由或测试文件时自动加载。把每条规则写成具体可检验的动作要求，比写空洞的“写好代码”有效得多。"}},{"@type":"Question","name":"Cursor 和原生 Visual Studio Code 到底有什么本质区别，能否并行使用？","acceptedAnswer":{"@type":"Answer","text":"VS Code 是微软维护的通用代码编辑器，AI 能力主要通过插件接口外挂接入；Cursor 则是基于 VS Code 源码分支独立改造的 AI 原生编辑器，因此能更深入地接管光标跳转预测、多行 diff 呈现与跨文件 Agent 流程。两款软件在电脑上互不冲突，完全可以并行安装。唯一需留意的是极少数依赖微软闭源专有扩展或远程开发组件的特性，在分支版上可能偶有适配差距。"}},{"@type":"Question","name":"Cursor 的 Tab 补全、行内编辑和 Agent 模式分别适合什么任务？","acceptedAnswer":{"@type":"Answer","text":"按改动影响范围分层调用效率最高：敲代码时顺手补完几行逻辑、跟随字段增删同步调整调用点，交给 Tab 预测补全最省心；只想重构光标选中的某个函数、补一段注释或转换数据格式，用 Ctrl/Cmd+K 行内编辑最快；需要跨多个文件新建路由、同步类型定义并自动运行单元测试，再切换到 Agent 模式并先要求列出修改清单供人工确认。"}},{"@type":"Question","name":"使用 Cursor 时怎样防止敏感密钥和环境变量被上传到云端索引？","acceptedAnswer":{"@type":"Answer","text":"第一步是在客户端设置中核查并开启隐私模式（Privacy Mode），确保符合所在团队或客户的保密协议。第二步是在打开任何新仓库前，立刻检查并完善项目根目录的 .cursorignore 文件，把 .env、证书私钥、本地数据库文件、导出表格以及含凭据的测试脚本全部排除在外。对于严格涉密的项目，建议干脆不要开启云端代码库索引，仅靠手动引用脱敏片段辅助思考。"}},{"@type":"Question","name":"Linux 系统运行 Cursor 桌面端有哪些注意事项，终端代理为什么常不生效？","acceptedAnswer":{"@type":"Answer","text":"Linux 用户如果下载的是官方 AppImage 格式安装包，需先执行 chmod +x 赋予运行权限；部分精简发行版缺少 libfuse2 或在特定 Wayland 环境下遭遇沙箱启动报错时，要按官方文档补齐依赖或排查启动参数。至于内置终端不走代理，通常是因为终端不会自动继承桌面图形界面的设置，需要手动导出 HTTP_PROXY 和 HTTPS_PROXY，并把 localhost 与内网仓库写进 NO_PROXY。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/ai-coding/">AI编程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Cursor</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI编程</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Cursor：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">AI 原生桌面端集成开发环境（VS Code 生态分支）</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Cursor 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>Cursor 是一款基于 Visual Studio Code 源码分支深度改造的 AI 原生代码编辑器，由 Anysphere 团队维护，将代码预测、对话理解与多文件修改直接写入编辑器核心。</dd></div><div><dt>公开核验事实</dt><dd>官网为 cursor.com；兼容绝大多数 VS Code 扩展、主题与键位方案；提供 Windows、macOS 与 Linux 客户端，Linux 常见分发形态包含 AppImage。</dd></div><div><dt>重点核查项</dt><dd>重点核查代码库索引忽略清单（.cursorignore）、隐私模式（Privacy Mode）开关、扩展市场同步兼容性以及 Agent 自动执行终端命令时的审批边界。</dd></div><div><dt>整理依据</dt><dd>基于 Cursor 官方文档、发行说明、社区公开技术资料与实际桌面端工程工作流核验。</dd></div><div><dt>待确认与边界</dt><dd>不同订阅档位的快速请求配额、具体可用第三方前沿模型列表及企业合规条款随官方版本迭代频繁调整，需在官网定价与文档页复核。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Cursor</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/ai-coding/">AI编程</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://www.cursor.com" target="_blank" rel="noopener noreferrer nofollow">https://www.cursor.com</a></dd></div>
+          <div><dt>支持平台</dt><dd>Windows、macOS、Linux（AppImage 及主流发行版包）</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>AI 原生桌面端集成开发环境（VS Code 生态分支）</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>Tab 多行预测补全与光标跳转建议；本地触发的代码库语义索引与上下文引用；行内指令编辑（Ctrl/Cmd+K）与对话侧栏；跨文件自主 Agent 模式与终端命令联动；基于 .cursor/rules 目录的粒度化项目规则；兼容 VS Code 插件、主题与快捷键迁移</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>前后端工程师、全栈开发者、需要频繁阅读和重构存量仓库的个人与研发团队。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>大型存量代码库梳理、跨文件接口迁移、单元测试补齐、报错堆栈定位与日常业务代码高频编写。</dd></div>
+        </dl>
+        <p>Cursor 并不是传统意义上装进编辑器的侧边栏聊天插件，而是直接以 Visual Studio Code 为底层分支重构的独立桌面编辑器。正因掌控了编辑器核心渲染与文本缓冲区，它得以打破插件 API 的权限约束，把光标跳转预测、多行 diff 预览、代码库语义索引以及终端错误回读串成连贯的编码体验。</p><p>对于已经习惯 VS Code 的开发者来说，迁移成本通常很低，导入原有扩展、主题与快捷键后即可开始工作。但真正决定 Cursor 使用质量的，并不是一次性抛出模糊需求让它自由发挥，而是先建立干净的 Git 工作区、维护精确的项目忽略清单，并用分目录规则把架构约定清楚地传达给模型。</p><p>在团队或日常工程实践中，建议把 Cursor 视为一位阅读速度快、善于机械改写却缺乏业务兜底意识的结对伙伴：让它承担样板生成、跨文件同步和报错分析，而把数据库变更、鉴权逻辑、安全边界以及最终代码审查牢牢掌握在工程师手里。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>Tab 多行预测补全与跳转</h3>
+                      <p>与只能向后补全单个函数的传统插件不同，Cursor 的 Tab 能力会结合你刚才的编辑轨迹、打开的关联文件和命名变化，提前给出跨多行的修改建议，甚至把光标直接带到下一处需要同步改动的行号。例如在 TypeScript 中给接口增加一个可选字段后，继续敲击 Tab 往往能顺势跳到调用方补全参数与默认分支，大幅减少机械复制粘贴。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>代码库索引与精确上下文引用</h3>
+                      <p>开启代码库索引后，Cursor 会对项目文件建立向量嵌入以支持语义查找，用户还可以在对话或 Agent 任务中用 @ 语法显式锁定某个文件、目录、Git diff 或官方文档链接。工程上最容易犯的错误是让模型盲目搜索整个大仓库，导致无关历史文件挤占上下文窗口；先排除构建产物、依赖目录与敏感文件，再手动圈定核心模块，回答准确率会高出许多。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>Agent 跨文件编辑与终端闭环</h3>
+                      <p>在 Agent 模式下，Cursor 不仅能同时规划并写入多个文件，还可以调用本地终端运行类型检查、构建脚本或单元测试，根据真实报错日志继续修正代码。这类闭环最适合目标清晰、具备自动校验手段的任务；但涉及删除目录、批量安装依赖或访问生产环境脚本时，应保留人工审批开关，避免模型在循环试错中把环境改乱。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>项目规则与忽略文件体系</h3>
+                      <p>Cursor 支持通过根目录的 .cursor/rules 目录存放模块化规则文件，并结合通配符匹配限定某些规范仅对前端组件、后端路由或测试文件生效，相比早年单一庞大的 .cursorrules 文本更易维护且节省提示词开销。配合 .cursorignore 文件排除环境变量、私钥证书与大体积静态资源，既能保护隐私，也能降低无关内容干扰。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>日常编码建议按改动半径分层选用三种交互入口：局部小改与光标附近补充直接使用 Tab 与行内 Ctrl/Cmd+K；阅读陌生逻辑或排查设计疑问使用侧栏问答并显式 @ 相关文件；跨三四个文件的完整功能拆分与测试补全则切到 Agent 模式，并在新开的 Git 分支上执行。</p>
+        <h3>实际应用场景</h3><p>特别适合接手遗留中后台项目时快速梳理路由与数据流、为既有纯 JavaScript 模块渐进迁移 TypeScript 类型、批量替换旧版 UI 组件属性，以及在复现特定报错后直接附上控制台堆栈让编辑器定位根因并生成回归测试。</p>
+        <h3>功能限制与边界</h3><p>首先，由于是 VS Code 的独立分支，极少数依赖微软闭源 Remote SSH、特定专有扩展或官方最新实验特性的场景可能存在适配差异；其次，在超大型单体仓库中如果不精细配置忽略列表，索引更新和长上下文检索会明显变慢且容易引入旧实现幻觉；最后，多轮 Agent 自动修正若缺少测试约束，偶尔会出现为了凑过类型检查而放宽类型或删减断言的取巧行为。</p>
+        <h3>与同类工具的区别</h3><p>与 GitHub Copilot 相比，Cursor 的优势在于编辑器级交互流畅度和多行编辑预测深度，而 Copilot 胜在兼容 JetBrains/VS Code 原生版及 GitHub PR 企业生态；与 Windsurf（原 Codeium）同属 AI 原生 IDE 路线，但 Cursor 的社区规则模板与快捷键习惯沉淀更久；与 Cline、Continue 等开源扩展相比，Cursor 开箱即用体验更统一，但在模型协议透明度和完全离线私有化方面不如开源插件灵活。</p>
+        <h3>适合哪些用户</h3><p>适合主力使用 VS Code 技术栈（前端、Node.js、Python、Go 等）、愿意投入少量时间整理项目规则与忽略清单，并希望把 AI 深度融入日常敲代码节奏的个人开发者与中小研发团队。若团队强依赖 JetBrains 全家桶深度重构或严禁源码出境内网，则应优先考察其他路线。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>从零开始把 Cursor 稳定融入真实项目，关键在于迁移配置时避免扩展冲突，并在第一次开启 Agent 之前就把安全护栏搭好。以下五步按实际研发顺序展开。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>安装客户端并选择性导入 VS Code 配置</h3>
+                      <p>前往官网获取对应操作系统的安装包。Windows 与 macOS 按常规向导完成安装；Linux 用户若下载 AppImage 需先执行 chmod +x 赋予可执行权限，并在缺少 FUSE 支持的发行版上按官方文档补齐依赖。首次启动时可一键导入原有 VS Code 的扩展、键位与主题，但建议先停用功能重叠的旧版 AI 补全插件，防止两套幽灵文本同时抢占 Tab 键。</p>
+                    </li>
+                    <li>
+                      <h3>登录账号并核查隐私模式与忽略清单</h3>
+                      <p>完成账号登录后立即进入设置界面检查 Privacy Mode 开关，确认是否符合公司或客户的数据保密条款。随后在待打开的仓库根目录新建或补充 .cursorignore 文件，明确排除 .env、证书私钥、数据库转储文件、node_modules 与编译输出目录，再允许客户端启动代码库索引，避免敏感凭据进入检索向量。</p>
+                    </li>
+                    <li>
+                      <h3>创建模块化的 .cursor/rules 项目规范</h3>
+                      <p>在项目根目录建立 .cursor/rules 文件夹，按技术域拆出若干精简的规则文件。例如用全局规则写明包管理器名称、代码注释语言和严禁擅自修改接口契约的底线；再用路径匹配规则约束前端组件库用法或后端错误处理结构。每条规则保持具体可验证，避免写入“写出高质量代码”这类空泛口号。</p>
+                    </li>
+                    <li>
+                      <h3>用干净分支试跑行内修改与 Agent 任务</h3>
+                      <p>在动手让 AI 重构前，先通过 Git 确认工作区干净或新建功能分支。初次尝试时建议用行内指令改写单个函数，熟悉 diff 接受与拒绝快捷键；确认模型理解风格正确后，再切到 Agent 模式提出分步目标，例如先列修改清单与受影响文件，人工确认后再执行写入和运行单测。</p>
+                    </li>
+                    <li>
+                      <h3>建立出错回滚与人工复核习惯</h3>
+                      <p>如果某轮 Agent 改写偏离预期，切勿在同一条混乱对话里反复追问打补丁，正确做法是先利用会话内的恢复检查点（Restore Checkpoint）或 Git 命令把工作区退回干净状态，再缩小需求粒度并补充报错上下文重新发起任务。合并前务必通读完整 git diff 并核对边界条件。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>Cursor 属于独立桌面应用且内部频繁发起 HTTP/2 流式长连接与模型补全请求，往往不会自动复用浏览器插件里的代理设置。若跨境访问出现流式输出卡死、补全超时或登录跳转失败，建议在代理客户端中将 Cursor 进程或相关域名归入同一条低抖动节点策略组，并在需要时测试关闭极端分片或改用稳定的 HTTP/1.1 兼容模式；同时配置好 NO_PROXY 绕过 localhost、公司内网 Git 仓库和私有镜像源，以免拉取依赖受阻。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          专属 8 篇 · 同分类关联 3 篇
+        </span>
+      </div>
+      <h3 class="ai-sub-group-title">Cursor 专属深度教程（共 8 篇）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/cursor/install-and-project-init/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CSR4</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 安全安装与首个项目初始化：迁移 VS Code 扩展、登录回调与冲突清理</h3>
+            <p class="q-summary">不少人切换到 Cursor 的第一天不是卡在提示词，而是栽在来源不明的安装包、一次导入几十个旧插件造成的快捷键抢占以及登录授权跳回失败上。本文围绕安全安装核验、精简迁移清单、账号首启配置、首个真实工作区初始化演练与冲突清理步骤展开，帮助团队与个人开发者稳妥迈出第一步。截至 2026-12-26 整理，具体安装包形态与版本菜单请以官网当前页面为准。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/codebase-indexing-and-rules/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CSR5</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 代码库索引与分层规则设计：忽略清单护密、MDC 规范与权重调优</h3>
+            <p class="q-summary">让 AI 准确理解一座持续演进的代码仓库，靠的不是每次提问都疯狂复制粘贴，而是给索引器画清安全边界并把隐性约定写成可触发的规则文件。本文拆解语义索引的工作方式、密钥防护忽略清单配置、.mdc 分层规则字段含义以及一个多包 TypeScript 仓库的落地范例。内容核验至 2026-12-26，菜单项变动请对照当前客户端。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/ai-code-generation-practices/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CSR6</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 高质量代码生成实战：Tab 预测、行内编辑、精准引用与去幻觉技巧</h3>
+            <p class="q-summary">敲下一句含糊的需求后收获八十行排版漂亮却调用了不存在工具函数的代码，往往比手写更耗费调试精力。本文拆解 Tab 预测跳转、行内编辑选区锁定、四类精准上下文引用技巧以及去幻觉硬约束，并用带重试机制的 HTTP 封装演练展示高质量生成的完整思路。资料核验至 2026-12-26，具体快捷键请以客户端绑定为准。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/agent-autonomous-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CSR7</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor Agent 多文件任务拆解与安全审校：命令审批、测试驱动与回滚闭环</h3>
+            <p class="q-summary">让 Agent 自主检索文件、改写代码并调用终端测试听起来令人振奋，可一旦缺乏审批护栏与验证锚点，失控的命令或漫天扩散的补丁同样能瞬间毁掉一下午的工作。本文系统建立 Agent 放权判断表、多文件分批拆解法、命令审批安全清单、游标分页迁移演练及 Checkpoints 与 Git 双保险回滚流程。内容核验至 2026-12-26。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/project-management-and-fixes/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CSR8</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 中大型项目协作与疑难排障：多人规则同步、HTTP/2 卡死与私服绕过</h3>
+            <p class="q-summary">个人写 Demo 顺畅的编辑器，一进十几个人的企业办公网就容易撞上规则各玩各的、流式对话半路卡死以及终端拉不到内网私有包的三连击。本文梳理中大型仓库的多人规则同步与评审规范，拆解 HTTP/2 Connection stalled 的定位与回退方案，并给出代理环境变量与内网私服绕过配置表及真实排障案例。资料核验至 2026-12-26。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/repo-indexing-and-agent-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CUR1</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 仓库索引与 Agent 协作实操：Tab/Chat/Agent 分工与审查闭环</h3>
+            <p class="q-summary">把 AI 编程从零碎补全推进到可靠的多文件协同，关键不在堆砌神奇提示词，而在于做好安装导入、索引降噪、规则落盘、模式分工和差异验收。本文以工程实践视角走通 Cursor 全流程操作，覆盖版本差异与高频误改检查要点。截至 2026-12-25 核验，有关套餐资费及配额变更请自行查看 Cursor 官方定价页。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/ide-proxy-http2-and-privacy-settings/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CUR2</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 客户端网络调优：安装设置、HTTP/2 兼容与隐私模式核查</h3>
+            <p class="q-summary">Cursor 桌面端依赖长连接与多路复用流式传输，遇到代理链路抖动、企业 SSL 解密网关或远程主机隔离时，容易出现对话中途断开、补全无响应或登录跳转失败。本文梳理安装设置、HTTP/2 回退排查、隐私开关与远程开发避坑清单。全文资料核对至 2026-12-25，涉及后端策略或账户权益更新时请查阅当期官方说明。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/cursor/project-import-refactoring-and-git-rollback/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CUR3</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Cursor 现有项目导入、跨文件重构与 Git 安全回滚完整操作手册</h3>
+            <p class="q-summary">把 AI 编辑器接入一个已经上线运行的真实工程，和用它从零写一个几十行 Demo 完全是两码事：一旦上下文范围失控或没有留好回滚退路，一次“顺手重构”就能改乱十几个文件。本文按标准开发流完整走一遍安装导入、索引瘦身与忽略规则、项目规则文件配置、跨文件重构案例、Diff 逐行把关、测试校验与 Git 分支兜底撤回；产品菜单与配额边界按 2026 年 12 月 25 日公开信息核对，最新计费政策及调用额度请参照 Cursor 官方发布。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      <h3 class="ai-sub-group-title">同分类延伸阅读教程</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/ai-coding/ide-vs-plugin-selection-guide/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">原生 AI IDE 还是生态插件：Cursor、Windsurf、GitHub Copilot、Cline 与 Continue 选型对照</h3>
+            <p class="q-summary">选 AI 编程工具时最容易陷入“看演示哪个炫就换哪个”的误区，忽略了切换主编辑器的肌肉记忆成本、团队审计合规要求以及本机硬件和代理环境的适配差异。本文把原生 AI IDE 与主流生态插件拉到同一张评估表里，帮个人开发者与技术团队做出不折腾的决定。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/ai-coding/cline-and-continue-custom-models/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Cline 与 Continue 自定义模型实战：BYOK、本地推理、命令审批与 Token 预算控制</h3>
+            <p class="q-summary">不想把代码绑定进闭源包月编辑器，开源插件 Cline 与 Continue 是最常被拿来搭配的两把钥匙。但真正自己接 API（BYOK）或跑本地模型后，大家很快就会撞上三大现实难题：命令乱跑风险、上下文膨胀吞钱、以及本地小模型“听不懂复杂工程”。本文给出一套可直接落地的配置纪律与预算控制方案。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-AC3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">Windsurf Cascade 与 Replit 云端全栈原型实战：从演示草稿到生产上线前核查</h3>
+            <p class="q-summary">从零拼出一个能点、能演示的原型，如今可能只需半个下午；但把一份“跑通在演示环境里”的原型直接丢给真实用户，往往会在密钥泄漏、数据库误覆盖和鉴权缺漏上摔跟头。本文拆解 Windsurf Cascade 与 Replit 云端沙箱两种快速交付路径，并给出一份上线前的硬核排查清单。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：在不破坏线上契约前提下为存量 REST 接口补齐参数校验与单测</h2>
+        <p><strong>任务背景：</strong>一个使用 TypeScript 编写的中后台订单服务存在十余个早期路由，入参直接从 req.body 读取且缺乏运行时校验，团队希望在保留现有字段兼容性的前提下统一引入 Zod 校验并补齐单元测试。</p>
+        <h3>执行步骤</h3>
+               <ol><li>先在本地新建分支 feat/order-validation 并运行既有构建脚本，确认初始基线无报错，随后在 .cursor/rules 中新增一条规则：仅允许改动目标路由与测试文件，不得更改成功响应的 JSON 字段名。</li><li>打开侧栏对话并用 @ 引用两个典型路由文件及现有错误处理中间件，先让 Cursor 仅输出需要校验的字段清单与边界情况（空字符串、负数金额、非法枚举），不直接改写磁盘文件。</li><li>人工核对清单无误后切换到 Agent 模式，指定先在订单创建路由中示范性落地 Zod 校验 schema 并编写正反两类单测，同时自动执行单测命令验证结果。</li><li>审查首个路由的 diff 与测试覆盖情况，确认未误删原有业务埋点后，再让 Cursor 依照同一套 schema 模板分批处理剩余路由，每批处理完即做一次 Git 提交。</li></ol>
+        <p><strong>结果验收：</strong>运行完整类型检查、ESLint 与单元测试套件，同时使用本地测试请求验证缺少必填字段或传入非法数值时是否准确返回预期错误码，以及合法旧版请求结构是否仍能正常通过。</p>
+        <p><strong>规避的常见误区：</strong>通过规则锁死响应契约并分批提交，避免了 Agent 一口气改动全部文件时把旧字段名重命名、误删容错分支或用 any 绕过类型报错等隐蔽回归问题。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Cursor 如何导入已有项目并迁移 VS Code 插件与快捷键？</summary>
+            <p class="faq-answer">首次启动 Cursor 时，引导界面会主动询问是否一键导入本机 Visual Studio Code 的扩展、主题、用户设置与快捷键映射，通常一两分钟即可完成迁移。若是之后才想补迁，也可在命令面板里搜索迁移选项或直接打开已有项目根目录。唯一要注意的是导入后立刻停用旧有的同类 AI 补全插件（例如重复的幽灵文本工具），防止两套建议同时抢占 Tab 键或额外拖慢编辑器响应。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Cursor 真的能理解整个代码库吗，大型仓库该如何提高上下文命中率？</summary>
+            <p class="faq-answer">Cursor 通过对项目建立语义索引并结合文件引用来检索关联代码，但这并不意味着每次提问都会把几十万行源码一字不差地塞进模型窗口。面对大型仓库时，想提高回答准确度不能只靠盲搜：首先要在 .cursorignore 中排除构建产物、依赖包和日志等噪声文件；其次在提问或执行 Agent 任务时，尽量用 @ 符号显式指定核心入口、类型定义与相关测试文件，把检索半径主动缩小到真正有关的模块。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Cursor 修改代码出错后如何快速恢复到修改前的安全状态？</summary>
+            <p class="faq-answer">若单轮改动或 Agent 执行把文件改乱，千万别在同一条已经跑偏的对话里不停追问打补丁，越改往往越容易引入新错误。最稳妥的恢复方式有两层：一是直接点击对应消息气泡附近的检查点恢复入口（Restore Checkpoint），让 Cursor 把相关文件撤回该轮修改前并清理错乱状态；二是依赖你预先准备好的 Git 分支与提交记录，随时通过 git diff 排查异常或用 git checkout 彻底复位到干净基线。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如何在 Cursor 中配置项目规则让 AI 遵守团队规范？</summary>
+            <p class="faq-answer">推荐在项目根目录建立 .cursor/rules 文件夹，将规则按职责拆分成多个简短文件，取代早年容易臃肿失控的单一根目录 .cursorrules 文本。你可以写一条始终生效的全局规则约束包管理器名称、代码注释语言和禁改接口契约，再配合路径通配符让特定规范仅在编辑前端组件、后端路由或测试文件时自动加载。把每条规则写成具体可检验的动作要求，比写空洞的“写好代码”有效得多。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Cursor 和原生 Visual Studio Code 到底有什么本质区别，能否并行使用？</summary>
+            <p class="faq-answer">VS Code 是微软维护的通用代码编辑器，AI 能力主要通过插件接口外挂接入；Cursor 则是基于 VS Code 源码分支独立改造的 AI 原生编辑器，因此能更深入地接管光标跳转预测、多行 diff 呈现与跨文件 Agent 流程。两款软件在电脑上互不冲突，完全可以并行安装。唯一需留意的是极少数依赖微软闭源专有扩展或远程开发组件的特性，在分支版上可能偶有适配差距。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Cursor 的 Tab 补全、行内编辑和 Agent 模式分别适合什么任务？</summary>
+            <p class="faq-answer">按改动影响范围分层调用效率最高：敲代码时顺手补完几行逻辑、跟随字段增删同步调整调用点，交给 Tab 预测补全最省心；只想重构光标选中的某个函数、补一段注释或转换数据格式，用 Ctrl/Cmd+K 行内编辑最快；需要跨多个文件新建路由、同步类型定义并自动运行单元测试，再切换到 Agent 模式并先要求列出修改清单供人工确认。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 Cursor 时怎样防止敏感密钥和环境变量被上传到云端索引？</summary>
+            <p class="faq-answer">第一步是在客户端设置中核查并开启隐私模式（Privacy Mode），确保符合所在团队或客户的保密协议。第二步是在打开任何新仓库前，立刻检查并完善项目根目录的 .cursorignore 文件，把 .env、证书私钥、本地数据库文件、导出表格以及含凭据的测试脚本全部排除在外。对于严格涉密的项目，建议干脆不要开启云端代码库索引，仅靠手动引用脱敏片段辅助思考。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Linux 系统运行 Cursor 桌面端有哪些注意事项，终端代理为什么常不生效？</summary>
+            <p class="faq-answer">Linux 用户如果下载的是官方 AppImage 格式安装包，需先执行 chmod +x 赋予运行权限；部分精简发行版缺少 libfuse2 或在特定 Wayland 环境下遭遇沙箱启动报错时，要按官方文档补齐依赖或排查启动参数。至于内置终端不走代理，通常是因为终端不会自动继承桌面图形界面的设置，需要手动导出 HTTP_PROXY 和 HTTPS_PROXY，并把 localhost 与内网仓库写进 NO_PROXY。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/ai-coding/">浏览 AI编程 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/windsurf/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Windsurf</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">由 Codeium 更名而来的代理式 AI 编辑器，以 Cascade 上下文流工作流和多端插件生态著称，现已纳入 Cognition（Devin）体系持续整合。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/github-copilot/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">GitHub Copilot</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">背靠 GitHub 生态的跨 IDE AI 编程平台，兼顾代码补全、本地与云端 Agent 任务、自动化 Pull Request 审查以及组织级合规管控。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/vscode/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Visual Studio Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">微软推出的可扩展跨平台代码编辑器，既是 GitHub Copilot Agent 模式与 MCP 生态的主场，也是托管 Cline、Continue 等第三方 AI 扩展最成熟的通用底座。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/claude-code/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Claude Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">Anthropic 推出的原生终端编程智能体，直接在 Shell 中理解大型代码库、联动 Git 与测试，并依靠 CLAUDE.md、权限模式、确定性 Hooks 与 MCP 构筑可控工程护栏。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://www.cursor.com" target="_blank" rel="noopener noreferrer nofollow">Cursor 官方网站</a> — 客户端下载、隐私政策说明与最新订阅档位入口</li><li><a href="https://docs.cursor.com" target="_blank" rel="noopener noreferrer nofollow">Cursor 官方文档中心</a> — Tab、Agent、代码库索引、.cursor/rules 与忽略文件配置参考</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/ai-coding/">返回「AI编程」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Cursor 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

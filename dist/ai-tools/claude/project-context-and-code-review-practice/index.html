@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Projects 上下文组织与逐文件代码审查实操｜机场测一测</title>
+  <meta name="description" content="详解如何搭建 Claude Projects 知识库、分层整理超长技术文档、编写项目指令、开展逐文件代码审查并排查边界缺陷、安全隐患与性能陷阱。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/claude/project-context-and-code-review-practice/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Claude Projects 上下文组织与逐文件代码审查实操｜机场测一测">
+  <meta property="og:description" content="详解如何搭建 Claude Projects 知识库、分层整理超长技术文档、编写项目指令、开展逐文件代码审查并排查边界缺陷、安全隐患与性能陷阱。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/claude/project-context-and-code-review-practice/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Claude Projects 上下文组织与逐文件代码审查实操｜机场测一测">
+  <meta name="twitter:description" content="详解如何搭建 Claude Projects 知识库、分层整理超长技术文档、编写项目指令、开展逐文件代码审查并排查边界缺陷、安全隐患与性能陷阱。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/claude/project-context-and-code-review-practice/#webpage","url":"https://jichangceyice.homes/ai-tools/claude/project-context-and-code-review-practice/","name":"Claude Projects 上下文组织与逐文件代码审查实操｜机场测一测","description":"详解如何搭建 Claude Projects 知识库、分层整理超长技术文档、编写项目指令、开展逐文件代码审查并排查边界缺陷、安全隐患与性能陷阱。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"Claude","item":"https://jichangceyice.homes/ai-tools/claude/"},{"@type":"ListItem","position":4,"name":"CY-AI-CLD3","item":"https://jichangceyice.homes/ai-tools/claude/project-context-and-code-review-practice/"}]},{"@type":"Article","headline":"Claude Projects 知识库与逐文件代码审查：超长文档上下文管理实操","description":"详解如何搭建 Claude Projects 知识库、分层整理超长技术文档、编写项目指令、开展逐文件代码审查并排查边界缺陷、安全隐患与性能陷阱。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/claude/project-context-and-code-review-practice/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"把整个代码仓库压缩包一次性丢进 Projects 会比逐文件更好吗？","acceptedAnswer":{"@type":"Answer","text":"通常效果更差。仓库中往往混杂构建产物、锁文件、测试桩和无关演示目录，噪声极大且容易耗尽可用上下文。建议只精选架构规范、关键接口定义与本次相关的源码模块上传，其余无关目录一律排除。"}},{"@type":"Question","name":"知识库里同时放了新旧两版接口文档，会有什么实际影响？","acceptedAnswer":{"@type":"Answer","text":"模型在检索时可能将旧版字段名、过期状态码或已弃用的认证头混入新方案中，且语气依然非常笃定。每次发布新版本文档后，应当直接删除或移出旧文件，确保知识库内同一主题只有一份现行有效版本。"}},{"@type":"Question","name":"逐文件审查时发现模型没找到真实存在的竞态条件怎么办？","acceptedAnswer":{"@type":"Answer","text":"模型单次通读未必覆盖所有并发交错路径。你可以在提问时显式点名并发场景，例如询问“两个请求同时通过余额校验后再扣款会发生什么”，并附上事务隔离级别配置，往往能激发更有针对性的路径推演。"}},{"@type":"Question","name":"没有团队版权限，个人开发者应该如何防范私有代码外泄？","acceptedAnswer":{"@type":"Answer","text":"首先剔除密钥、证书、真实数据库地址与客户数据；其次尽量只截取需要分析的脱敏逻辑片段或抽象后的接口结构；最后检查账号隐私偏好设置，确认未开启非必要的公开分享链接，并遵循所属公司的数据出境与保密要求。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/claude/">Claude</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-CLD3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-CLD3</span>
+            <span class="badge">项目与代码审查</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>Claude Projects 知识库与逐文件代码审查：超长文档上下文管理实操</h1>
+          <p class="page-lead">把零散的架构说明书和几十个源码文件每次手动粘贴进聊天框，既耗费时间又容易丢失模块间的约束关系。本文以真实工程协作场景为主线，示范如何创建 Claude Projects、分层归档参考资料、撰写紧凑的系统指令、按风险顺序逐文件开展代码审查，并说明工作模式切换、配额边界与人工核验方法；文中界面描述基于 2026 年 12 月 25 日公开资料核对，具体资费与容量限制请以 Anthropic 官方发布为准。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#creating-and-structuring-projects">创建 Claude Projects：先划清项目边界再塞资料</a></li><li><a href="#long-technical-docs-handling">处理超长技术文档：瘦身预处理比硬塞更有效</a></li><li><a href="#system-instructions-and-context">编写项目系统指令与组织上下文对话节奏</a></li><li><a href="#file-by-file-code-review">逐文件代码审查实战：定位边界缺陷、安全与性能陷阱</a></li><li class="toc-sub"><a href="#review-output-format">可落地的三列式缺陷审查记录法</a></li><li class="toc-sub"><a href="#diff-vs-full-file">什么时候传完整文件，什么时候只传变更补丁</a></li><li><a href="#mode-switching-and-collaboration">不同工作模式与交互视角的切换技巧</a></li><li><a href="#tier-limits-and-verification">免费与付费使用边界、误判核验与常见故障</a></li><li><a href="#closing-summary">独立总结：让长上下文真正服务于工程判断</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>围绕 Claude 网页端及桌面端 Projects 功能展开的技术文档管理与代码审查实务教程，侧重长上下文组织与风险定位。</dd></div><div><dt>当前公开资料</dt><dd>在 2026 年 12 月 25 日公开可见的产品结构中，Projects 支持将参考文件与定制说明集中存放在独立工作空间，供多条子对话共享检索；不同订阅计划在上下文容量、项目创建权限及消息频次上存在梯度差异。</dd></div><div><dt>重点核查项</dt><dd>重点关注资料分层是否清晰、系统指令是否约束了审查输出格式、模型指出的代码缺陷能否在本地复现验证，以及企业私有密钥和未授权仓库是否提前剔除。</dd></div><div><dt>判断依据</dt><dd>汇总自开源仓库日常代码走查、大型接口文档拆解与长文本上下文衰减观察，未编造未经公开证实的跑分数值或精确额度门槛。</dd></div><div><dt>待核实/未知项</dt><dd>不同账号地区及组织版本可调用的模型版本与扩展工具不尽相同，内部缓存复用与限流窗口的具体算法并未对外披露。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="creating-and-structuring-projects">
+          <h2>创建 Claude Projects：先划清项目边界再塞资料</h2>
+          <p>不少人刚接触 Projects 时，喜欢建一个名叫“工作资料库”的大杂烩空间，把前端规范、后端接口、市场文案甚至个人读书笔记全倒进去。这么做短期看起来省事，实际开启对话时，不相关的旧术语会持续占用注意力预算，甚至让模型在审查支付模块时参考到另一套早已废弃的原型草稿。</p><p>正确的第一步是点击左侧导航中的 Projects 入口，选择新建项目，为每个独立仓库或产品子系统单独建档。命名直接体现服务边界与维护周期，例如“订单结算服务-代码走查”或“移动网关协议-规范审阅”。创建完成后先别急着一次性上传几十个文件，而是在脑中把资料分成三层：核心规则层（架构图文字版、编码规范、术语词典）、活跃参考层（本次迭代涉及的数据表结构、鉴权流程、关键依赖版本）以及历史档案层（仅供偶发对照的旧版变更记录）。</p><p>原则上只把核心规则层和活跃参考层放进项目知识区；历史档案层宁可留在本地目录，等哪天确实需要比对旧逻辑时，再临时附着到单条子对话里，既保住信噪比也避免无意义触发上下文上限。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">资料层级</th><th scope="col">典型文档内容</th><th scope="col">存放位置建议</th><th scope="col">维护更新频率</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>核心规则层</td><td>编码约定、错误处理标准、安全红线、术语表</td><td>常驻 Project 知识库</td><td>架构或规范变更时同步替换</td></tr><tr><td>活跃参考层</td><td>数据库字段定义、核心接口契约、依赖清单</td><td>按模块精简为 Markdown 放入</td><td>每个迭代周期结束清理旧版</td></tr><tr><td>单次审查对象</td><td>当前提交的 Diff、待排查的源码文件、测试日志</td><td>附着于具体子对话而非全局库</td><td>审查完毕随会话归档不混存</td></tr><tr><td>高敏禁传项</td><td>线上密钥、客户证件、生产环境变量、内网拓扑</td><td>严禁上传，仅保留本地脱敏占位</td><td>每次上传前固定执行关键字扫描</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="long-technical-docs-handling">
+          <h2>处理超长技术文档：瘦身预处理比硬塞更有效</h2>
+          <p>就算 Claude 以长上下文理解见长，把一份导出自网页控制台、夹杂了大量 HTML 标签、页眉重复版权行与调试输出日志的巨型文件原封不动上传，依然会明显拉低检索精度。真正高效的做法是在上传前花三分钟做一次结构化瘦身：把冗长 Word 或 PDF 转成层级分明的纯文本 Markdown，保留清晰的一级至三级标题，删除重复的页码脚标、目录点线和纯装饰性表格边框。</p><p>遇到超过数百页的协议规范或大型 SDK 手册，不要指望一条对话吃下全部细节后精准回答冷门边缘字段。更稳的做法是在知识库中单独放一份精简“总览索引文件”，用一两千字列出各章节职责、关键枚举值分布与模块依赖箭头；同时把原文档按业务域拆成若干独立文件命名，比如“01-鉴权握手.md”“02-重试与超时.md”“03-错误码字典.md”。每次提问时显式点名让它先依据索引定位目标文件，再精读对应章节给出原话锚点。</p><p>此外，每次更新规范版本时务必顺手删掉旧版附件，或者至少在文件名上标清生效日期并注明“作废”字样。因为知识库里如果同时躺着新旧两版同名接口文档，模型在多轮讨论中偶尔会混用旧参数名，带来极具迷惑性的隐蔽误导。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="system-instructions-and-context">
+          <h2>编写项目系统指令与组织上下文对话节奏</h2>
+          <p>点击项目右上角的自定义指令区域，这里相当于整个项目的长期工单守则。切忌贴入“你是世界顶级架构大师，请做到极致完美”这类没有约束力的空话，而要明确写清四类可验证规则：第一是技术栈与运行环境底线，例如后端采用何种语言版本、数据库隔离级别、严禁引入未经审批的第三方包；第二是输出结构要求，例如涉及审查必须按严重程度分级列出文件行号、触发条件、危害说明与最小修复片段；第三是反猜测护栏，规定凡是当前知识库没有给出的调用方实现，必须先列为待核实假设而不能擅自编造；第四是语言习惯，要求直给结论并省去冗长客套开场。</p><p>在同一项目下开具体子对话时，也建议按任务切分：“会话一专做接口契约一致性检查”“会话二专审鉴权中间件”“会话三用于撰写回归测试清单”。每次开启新议题，先用两句话复述本次涉及的目标文件与变更意图，而不是接着上一条已经聊了几十轮的调试记录继续追问，这样既能保持思路干净，也更容易在回看历史记录时迅速定位结论来源。</p>
+          <ul><li>在项目指令里声明运行时版本与禁用写法，避免给出过时语法或兼容冲突的补丁。</li><li>强制要求引用知识库条款时写明具体文件名和小节标题，便于人工秒级回查。</li><li>把“先确认调用上下文再提重构建议”写成默认规则，抑制模型凭空猜测外部行为。</li><li>定期清理超过一个月无实质进展的旧子对话，核心结论回写到项目总览文档中。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="file-by-file-code-review">
+          <h2>逐文件代码审查实战：定位边界缺陷、安全与性能陷阱</h2>
+          <p>很多人喜欢把十几个修改过的文件一股脑打包让模型“帮忙 review 一遍”，结果往往只得到几条痛痒无关的命名风格建议，真正致命的空指针、越权访问和慢查询全漏了。更靠谱的做法是模拟资深工程师做代码走查的顺序，按依赖由底层到上层、由高风险到低风险逐文件推进。</p><p>以一个常见的文件上传与订单回调模块为例，先上传变更后的单文件与它的直接类型定义或接口契约，随后分别发起三轮聚焦排查，而不是笼统要求“找所有问题”。第一轮专盯边界缺陷：空数组、超长字符串、零值除数、并发重复提交、时区跨日以及异常分支是否漏掉了事务回滚或资源句柄关闭。第二轮专盯安全隐患：外部输入是否直接拼接查询语句或命令字符串、文件路径解析有没有穿越风险、回调签名验证是否采用恒定时间比较、日志输出会不会意外打印令牌或用户隐私。第三轮专盯性能陷阱：循环内部是否偷偷嵌套了数据库查询或远程请求、大集合是否缺少分页或流式处理、正则表达式有没有回溯灾难、热点路径上是否存在无必要的深拷贝或频繁锁竞争。</p><p>每一轮结束都让它输出最小复现场景和对应的单元测试草稿，而不是直接让你全量覆盖整段函数。因为小步审查配合可执行的断言测试，远比大段重写代码更容易看清修改副作用。</p>
+          
+          
+          
+          <div class="prose-sub" id="review-output-format">
+            <h3>可落地的三列式缺陷审查记录法</h3>
+            <p>为了防止审查结论沦为散文随笔，可以固定要求输出三段内容：位置与置信度（明确写出函数名、关键代码行以及属于“确定缺陷”还是“需结合调用方确认”）；失效路径推演（给出一个具体的边界输入值，逐步走一遍程序如何崩溃或算错）；最小修补方案（只改动出问题的那几行，并注明是否会影响现有接口返回值）。这样即便你在赶发布进度，也能一眼区分必须拦停修复的硬伤和可以排期优化的建议。</p>
+            
+          </div>
+          <div class="prose-sub" id="diff-vs-full-file">
+            <h3>什么时候传完整文件，什么时候只传变更补丁</h3>
+            <p>审查变量作用域、锁释放配对、状态机流转或异常吞吐时，尽量附带完整单文件或至少涵盖相关类的全部方法，否则仅看几行 Git 变更补丁容易出现误判。而做发布前快速扫尾、确认某次热修复有没有顺手改动无关配置项时，直接贴入 Diff 补丁反而更聚焦，能避免模型被文件中早已存在且暂不打算触碰的历史遗留代码分散注意力。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="mode-switching-and-collaboration">
+          <h2>不同工作模式与交互视角的切换技巧</h2>
+          <p>在 Claude 中推进研发任务时，灵活切换思考强度与展示载体能省去不少反复返工。梳理架构取舍、权衡异步队列与同步事务的利弊时，适合先在普通对话中要求列出至少两种候选方案及各自最坏失效情景，避免它过早附和你的第一直觉。等到方案敲定、需要起草可运行的示例脚本、流程图或交互式原型预览时，再善用侧边工件展示区域（Artifacts）把代码或文档独立呈现，方便你边看结构边做局部迭代，同时保留左侧对话区继续追问测试覆盖。</p><p>若某个难题卡在连环报错里，可以把角色视角临时切换为“只允许提出排查假设的测试工程师”：明确禁止它立刻改代码，要求先根据错误栈列出三个最可能的根因假设，并给出你能在本地终端执行的一行诊断命令。把真实输出贴回去后再放行修改，这种先证伪后动刀的节奏能把盲目试错的次数压到最低。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="tier-limits-and-verification">
+          <h2>免费与付费使用边界、误判核验与常见故障</h2>
+          <p>结合 2026 年 12 月 25 日公开可见的产品说明，免费用户一般可以体验基础长文本对话与有限频次的文件审阅，但高强度使用 Projects 知识库、连续上传大型源码包以及在高峰期维持长对话时，往往会较快遇到窗口冷却或项目功能受限提示。付费个人与团队档位通常会放宽消息额度、项目容量以及扩展协作能力，具体包含哪些模型版本、团队权限与月费标准可能随官方更新而变化，采购前请务必直接查看 Anthropic 官方网站核实。</p><p>在人工核验层面，切忌把 Claude 的“语气克制且条理清楚”误当成“结论百分之百准确”。代码审查中最常见的幻觉有两种：一种是虚构标准库或第三方框架根本不存在的配置参数与方法重载，另一种是漏看你在另一个未上传文件中已实现的校验逻辑，从而报出假阳性漏洞。每一条拟采纳的安全警告或性能重构，都必须在本地运行编译器检查、静态分析器及自动化测试套件，并亲自阅读上下游调用链确认无回归风险。</p><p>若是遇到网页会话频繁断连、长输出半路停止或账号提示地区受限，可先检查代理出口是否固定在同一受支持区域、客户端有没有针对认证域名和静态资源域名采取不同分流策略，以及本地浏览器插件是否干扰了流式响应传输。同时谨记：未经公司法务与安全团队批准，切勿将闭源核心仓库完整打包上传到个人云端账号。</p>
+          <ul><li>疑似调用不存在的 API 时，立即在本地 IDE 跳转定义或翻阅当前依赖版本的官方文档。</li><li>遇到跨文件误报，先补传调用方入口函数再复审，不要仓促增加冗余防御代码。</li><li>所有采纳的缺陷修复都应单独提交测试分支，配合单元测试与压测基线验证收益。</li><li>处理流式回答中断时，先核查浏览器无痕窗口与代理出口连续性，避免频繁切节点。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="closing-summary">
+          <h2>独立总结：让长上下文真正服务于工程判断</h2>
+          <p>Claude Projects 的价值并不在于把一个文件夹无限塞满，而在于帮工程团队把原本分散在聊天记录里的规范、契约与审查口径沉淀为清晰可控的上下文底座。只要坚持“独立建项、分层上传、定期淘汰旧文档、逐文件三轮审查、本地测试兜底”这套节奏，无论是摸清一份陌生的超长协议，还是上线前排查隐患重重的核心模块，都能在保证安全边界的前提下显著提升走查深度。真正可靠的上线质量，依然掌握在跑完测试并亲手核实每一行变更的开发者手里。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>把整个代码仓库压缩包一次性丢进 Projects 会比逐文件更好吗？</summary>
+            <p class="faq-answer">通常效果更差。仓库中往往混杂构建产物、锁文件、测试桩和无关演示目录，噪声极大且容易耗尽可用上下文。建议只精选架构规范、关键接口定义与本次相关的源码模块上传，其余无关目录一律排除。</p>
+          </details>
+          <details class="faq-item">
+            <summary>知识库里同时放了新旧两版接口文档，会有什么实际影响？</summary>
+            <p class="faq-answer">模型在检索时可能将旧版字段名、过期状态码或已弃用的认证头混入新方案中，且语气依然非常笃定。每次发布新版本文档后，应当直接删除或移出旧文件，确保知识库内同一主题只有一份现行有效版本。</p>
+          </details>
+          <details class="faq-item">
+            <summary>逐文件审查时发现模型没找到真实存在的竞态条件怎么办？</summary>
+            <p class="faq-answer">模型单次通读未必覆盖所有并发交错路径。你可以在提问时显式点名并发场景，例如询问“两个请求同时通过余额校验后再扣款会发生什么”，并附上事务隔离级别配置，往往能激发更有针对性的路径推演。</p>
+          </details>
+          <details class="faq-item">
+            <summary>没有团队版权限，个人开发者应该如何防范私有代码外泄？</summary>
+            <p class="faq-answer">首先剔除密钥、证书、真实数据库地址与客户数据；其次尽量只截取需要分析的脱敏逻辑片段或抽象后的接口结构；最后检查账号隐私偏好设置，确认未开启非必要的公开分享链接，并遵循所属公司的数据出境与保密要求。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/claude/">返回 Claude 工具专题</a></li><li><a href="../../../ai-tools/coding/">AI 编程工具协同指南</a></li><li><a href="../../../ai-tools/cursor/project-import-refactoring-and-git-rollback/">Cursor 重构与 Git 回滚教程</a></li><li><a href="../../../articles/developer-terminal-git-proxy-pitfalls/">开发者终端与 Git 代理避坑</a></li><li><a href="../../../articles/ai-account-region-mismatch-diagnosis/">AI 账号地区风控与排查</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#creating-and-structuring-projects">创建 Claude Projects：先划清项目边界再塞资料</a></li><li><a href="#long-technical-docs-handling">处理超长技术文档：瘦身预处理比硬塞更有效</a></li><li><a href="#system-instructions-and-context">编写项目系统指令与组织上下文对话节奏</a></li><li><a href="#file-by-file-code-review">逐文件代码审查实战：定位边界缺陷、安全与性能陷阱</a></li><li class="toc-sub"><a href="#review-output-format">可落地的三列式缺陷审查记录法</a></li><li class="toc-sub"><a href="#diff-vs-full-file">什么时候传完整文件，什么时候只传变更补丁</a></li><li><a href="#mode-switching-and-collaboration">不同工作模式与交互视角的切换技巧</a></li><li><a href="#tier-limits-and-verification">免费与付费使用边界、误判核验与常见故障</a></li><li><a href="#closing-summary">独立总结：让长上下文真正服务于工程判断</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

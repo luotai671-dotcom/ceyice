@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlClash WebDAV 同步与本地 zip 备份恢复教程（坚果云/Nextcloud）｜机场测一测</title>
+  <meta name="description" content="手把手教学 FlClash 的本地 zip 离线归档与 WebDAV 云端同步，详解应用专用密码设置、兼容与覆盖恢复策略，避免桌面参数误覆手机端配置。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/flclash/webdav-sync-and-backup/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="FlClash WebDAV 同步与本地 zip 备份恢复教程（坚果云/Nextcloud）｜机场测一测">
+  <meta property="og:description" content="手把手教学 FlClash 的本地 zip 离线归档与 WebDAV 云端同步，详解应用专用密码设置、兼容与覆盖恢复策略，避免桌面参数误覆手机端配置。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/flclash/webdav-sync-and-backup/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FlClash WebDAV 同步与本地 zip 备份恢复教程（坚果云/Nextcloud）｜机场测一测">
+  <meta name="twitter:description" content="手把手教学 FlClash 的本地 zip 离线归档与 WebDAV 云端同步，详解应用专用密码设置、兼容与覆盖恢复策略，避免桌面参数误覆手机端配置。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/flclash/webdav-sync-and-backup/#webpage","url":"https://jichangceyice.homes/clients/flclash/webdav-sync-and-backup/","name":"FlClash WebDAV 同步与本地 zip 备份恢复教程（坚果云/Nextcloud）｜机场测一测","description":"手把手教学 FlClash 的本地 zip 离线归档与 WebDAV 云端同步，详解应用专用密码设置、兼容与覆盖恢复策略，避免桌面参数误覆手机端配置。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"FlClash","item":"https://jichangceyice.homes/clients/flclash/"},{"@type":"ListItem","position":4,"name":"CY-CT-FLC4","item":"https://jichangceyice.homes/clients/flclash/webdav-sync-and-backup/"}]},{"@type":"Article","headline":"FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战","description":"手把手教学 FlClash 的本地 zip 离线归档与 WebDAV 云端同步，详解应用专用密码设置、兼容与覆盖恢复策略，避免桌面参数误覆手机端配置。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/flclash/webdav-sync-and-backup/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果不想依赖任何第三方网盘，能不能只用本地备份迁移 FlClash 配置？","acceptedAnswer":{"@type":"Answer","text":"完全可以。在「工具」→「备份与恢复」中选择本地备份即可把整套数据导出为一个 `.zip` 压缩包，之后通过数据线、加密 U 盘或可信局域网工具传到目标设备再执行本地恢复即可。对于不经常变动订阅、或对云端存放订阅 Token 格外谨慎的用户，离线本地归档反而是暴露面最小且零配额限制的方案。"}},{"@type":"Question","name":"坚果云绑定 FlClash 时为什么一直提示账号或密码错误？","acceptedAnswer":{"@type":"Answer","text":"坚果云出于安全隔离要求，不允许外部 WebDAV 客户端使用你的账户主登录密码进行验证。必须先登录坚果云网页版，在账户信息的安全选项里找到“第三方应用管理”，单独添加应用并生成一串专用随机密码，把那串密码填进 FlClash 才能正常认证。同时核对服务器地址填写为标准的 `https://dav.jianguoyun.com/dav/`。"}},{"@type":"Question","name":"两台设备同时开启并修改了配置，使用兼容模式恢复会不会把新改动吞掉？","acceptedAnswer":{"@type":"Answer","text":"兼容模式会保留本地不冲突的条目并更新与备份中同名的记录，因此如果两台设备同时改动了同一份覆写脚本或同一条订阅配置，后执行的拉取恢复仍会以备份包里的那份版本为准覆盖同名项。所以最稳妥的习惯始终是只在一台“主编辑端”修改配置并及时上传备份，其他设备只做单向恢复拉取。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/flclash/">FlClash</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-FLC4</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">FlClash</span>
+        <span class="mono">CY-CT-FLC4</span>
+        <span>系列第 4 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战</h1>
+      <p class="page-lead">在三四台设备上同时维护机场订阅、自定义脚本与分流偏好很容易漏同步或误覆盖。本文完整拆解 FlClash 的「备份与恢复」功能，覆盖本地 zip 快照与 WebDAV 配置流程、兼容/覆盖与粒度选择矩阵、跨平台同步实操案例，以及凭据泄露与误恢复防护底线。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep-backup-strategy">使用前准备：明确哪些数据适合跨设备同步</a></li><li><a href="#restore-matrix">适用环境与恢复模式对照：兼容模式、覆盖模式与粒度选择</a></li><li><a href="#step-by-step-webdav">详细操作步骤：配置 WebDAV 连接并完成首次云端备份</a></li><li><a href="#worked-example-multi-device">实际操作示例：台式机、出差本与安卓平板三端无痛协同</a></li><li><a href="#config-details-hygiene">配置说明：备份包里到底有什么，为什么跨端同步要慎用全量恢复</a></li><li><a href="#troubleshooting-webdav">常见故障解决：401 鉴权失败、404 路径错误与同步冲突</a></li><li><a href="#security-webdav">安全注意事项：把 WebDAV 当作高敏感钥匙串对待</a></li><li><a href="#summary-backup">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>专门介绍 FlClash 跨平台配置备份、WebDAV 云端同步与安全恢复策略的实操教程。</dd></div><div><dt>适用前提</dt><dd>FlClash 在「工具」→「备份与恢复」模块原生支持本地 zip 压缩包归档及 WebDAV 协议同步，恢复时区分兼容模式与覆盖模式，以及仅恢复配置文件与恢复所有数据两种粒度。</dd></div><div><dt>核查重点</dt><dd>重点核查 WebDAV 服务端 HTTPS 地址与独立应用专用密码、跨平台恢复时应优先选用仅恢复配置文件以避免系统差异参数冲突，并防范含 Token 备份包外泄。</dd></div><div><dt>整理依据</dt><dd>依据 FlClash 公开备份与恢复功能结构、WebDAV 服务通用安全规范及多端跨系统迁移经验整理。</dd></div><div><dt>限制边界</dt><dd>不同第三方 WebDAV 网盘的免费频率限制、目录路径前缀与第三方应用密码开启位置有所差异，需对照所选服务商后台文档确认。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep-backup-strategy">
+          <h2>使用前准备：明确哪些数据适合跨设备同步</h2>
+          <p>不少人一看到客户端支持 WebDAV，第一反应就是把所有设备全部一键同步成一模一样的状态。其实在多平台混用场景里，配置文件和运行环境参数并不是一回事：机场订阅 URL、自定义 JavaScript 覆写脚本以及个人分组偏好非常值得跨端共享；但桌面端的监听端口、开机自启策略、窗口缩放以及 Android 端的分应用访问控制列表，在不同操作系统之间往往各不相同，贸然“恢复所有数据”反而容易把原来调好的手机或电脑设置冲乱。</p><p>动手配置前，先选定一个可靠的存储后端并做好主从分工：明确哪一台设备是你的“主编辑端”（通常推荐在打字更方便的电脑上统一维护订阅和覆写脚本），其余设备作为消费端只做按需拉取恢复。同时准备好一份支持 HTTPS 协议的 WebDAV 服务（例如坚果云、Nextcloud 或自建私有 WebDAV 容器），并确认能够为 FlClash 单独生成第三方应用专用密码。</p><ul><li>绝不要使用网盘的主账号登录密码直接填入 FlClash，务必先在服务商安全设置里创建可随时撤销的应用专用密码。</li><li>确认目标 WebDAV 地址以 <code>https://</code> 开头，拒绝在不加密的明文 <code>http://</code> 公网地址上传输订阅备份包。</li><li>在第一次尝试云端覆盖恢复之前，先在各台设备上分别导出一份本地 <code>.zip</code> 离线快照，作为零成本后悔药。</li><li>规划好唯一的“主编辑端”习惯，避免同时在手机和电脑两边各改一半配置导致互相覆盖丢内容。</li></ul>
+        </section>
+        <section class="prose-section" id="restore-matrix">
+          <h2>适用环境与恢复模式对照：兼容模式、覆盖模式与粒度选择</h2>
+          <p>FlClash 在「工具」→「备份与恢复」中贴心地拆开了两个维度：策略维度（兼容模式 vs 覆盖模式）与范围维度（仅恢复配置文件 vs 恢复所有数据）。很多用户的翻车事故，都是没有看清这两项组合直接点了全量覆盖。下面这张表可以帮助你在动手前一眼选对组合。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>迁移或同步场景</th><th>推荐策略</th><th>推荐范围</th><th>预期效果与风险说明</th></tr></thead><tbody><tr><td>电脑向手机同步新增订阅与脚本</td><td>兼容模式</td><td>仅恢复配置文件</td><td>合并新增订阅并保留手机原有访问控制与系统开关</td></tr><tr><td>同系统重装或换新手机完整还原</td><td>覆盖模式</td><td>恢复所有数据</td><td>一次性还原订阅、覆写与偏好，需核对权限与端口</td></tr><tr><td>把某台设备错误配置彻底推倒重来</td><td>覆盖模式</td><td>仅恢复配置文件</td><td>用干净云端订阅集替换坏掉的本地配置文件</td></tr><tr><td>大改覆写脚本前留存回滚保险</td><td>本地 <code>.zip</code> 备份</td><td>完整打包存档</td><td>脱离网络也能秒级恢复，不依赖第三方网盘配额</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="step-by-step-webdav">
+          <h2>详细操作步骤：配置 WebDAV 连接并完成首次云端备份</h2>
+          <p>无论你选择第三方云盘还是自建 Nextcloud，接入流程在 FlClash 里都非常直观。以常见的坚果云或标准 HTTPS WebDAV 目录为例，按以下顺序逐项完成即可。</p><ol><li>登录所选 WebDAV 服务商后台，在账户安全或第三方应用授权区域新增一个名为“FlClash 同步”的专用凭证，复制生成的随机应用密码；同时建议单独建一个私有子目录（例如 <code>FlClashBackup</code>）专用于存放备份文件。</li><li>打开 FlClash 主编辑端，进入「工具」→「备份与恢复」，点击 WebDAV 配置入口。</li><li>依次填入服务端完整 HTTPS 地址（如服务商要求的根路径格式）、登录账号以及刚刚生成的第三方应用专用密码，保存后观察连接测试指示是否变为正常连通状态。</li><li>连接验证通过后，先点击一次「备份」将当前配置打包上传至 WebDAV；随后在本地备份选项也导出一份 <code>.zip</code> 压缩包妥善存入个人加密目录或离线硬盘。</li><li>切到第二台设备（例如 Android 平板或另一台笔记本），填写完全相同的 WebDAV 信息，验证连通后点击「恢复」，根据是否跨操作系统准确挑选「仅恢复配置文件」与「兼容模式」。</li></ol>
+        </section>
+        <section class="prose-section" id="worked-example-multi-device">
+          <h2>实际操作示例：台式机、出差本与安卓平板三端无痛协同</h2>
+          <p>郑先生平时在家用 Windows 台式机，出差带一台 macOS 笔记本，随身包里还有一台 Android 平板看文档。某次他更换了一家备用机场订阅，同时重写了 JavaScript 覆写脚本里的公司内网直连域名。以前他得用聊天软件“文件传输助手”把订阅链接和代码发来发去，不仅繁琐，还把敏感链接长期留在了云端聊天记录里。</p><p>搭建 WebDAV 同步后，他的日常维护变成了一条清爽的单向流水线：他在 Windows 主编辑端导入新订阅并测试覆写脚本无误，进入「工具」→「备份与恢复」点击上传至坚果云的私有 WebDAV 目录；随后打开 macOS 笔记本，选择「兼容模式 + 仅恢复配置文件」拉取更新，原先在 Mac 上调好的快捷键、系统代理偏好和开机自启状态丝毫没受干扰；最后拿起 Android 平板做同样操作，平板端先前精心勾选的访问控制白名单完好无损，新订阅与内网直连规则却已经自动就位。整个过程没有再通过第三方聊天软件传输过任何一条订阅 Token。</p><pre class="code-block"><code># 自建或常见第三方 WebDAV 接入路径对照（仅作格式示意，勿填主登录密码）
+坚果云根路径示例：https://dav.jianguoyun.com/dav/
+Nextcloud 路径示例：https://cloud.example.com/remote.php/dav/files/你的用户名/FlClash/
+
+# 填写要点
+# 1. 始终核对协议为 https:// 且证书有效
+# 2. 坚果云等服务要求使用后台单独创建的“应用密码”
+# 3. 尽量指向独立子目录，避免与其他应用备份文件混放</code></pre>
+        </section>
+        <section class="prose-section" id="config-details-hygiene">
+          <h2>配置说明：备份包里到底有什么，为什么跨端同步要慎用全量恢复</h2>
+          <p>本地导出的 <code>.zip</code> 归档与上传到 WebDAV 的同步包本质上是一样的：里面不仅记录了所有机场订阅 URL、订阅名称、自动更新周期与本地覆写脚本，还涵盖 FlClash 应用层的数据库记录与偏好开关。这带来了一个很实际的工程约束——当你在桌面端关闭了某项适合电脑的设置、或者在 Android 上自定义过与电脑不同的 VPN 地址段与分应用列表时，如果在目标设备盲目选择「恢复所有数据 + 覆盖模式」，就相当于拿源设备的环境习惯硬套目标设备。</p><p>同时留意备份频率与网盘配额：不少免费 WebDAV 服务会对每半小时或每月的 HTTP 请求次数设置上限，完全没必要每次切换节点就手动上传一次；只在新增机场、改动覆写脚本、更换重要偏好或升级大版本前各执行一次备份，既省请求额度又方便保持清晰的备份节奏。</p>
+        </section>
+        <section class="prose-section" id="troubleshooting-webdav">
+          <h2>常见故障解决：401 鉴权失败、404 路径错误与同步冲突</h2>
+          <p>WebDAV 接入报错通常可以用标准的 HTTP 状态码快速判断原因，对照下面四条排错方向即可在几分钟内修复。</p><ul><li>提示 401 Unauthorized 认证失败：九成以上是因为误填了网盘主登录密码而非应用专用密码，或者粘贴应用密码时末尾多带了一个空格；另外检查服务商后台是否已经启用了 WebDAV 接口开关。</li><li>提示 404 Not Found 或目录不存在：检查 URL 路径拼写与末尾斜杠 <code>/</code> 是否符合服务商文档要求，确保预先指定或手动创建了对应的私有同步子目录。</li><li>提示 403 Forbidden 或访问受限：部分免费网盘在高频请求触发风控或子目录权限配置错误时会返回 403，可暂停操作等待冷却周期结束，并确认该应用密码具备读写目标目录的权限。</li><li>恢复后桌面或手机反而无法连网：若不慎跨平台选择了「恢复所有数据」，立即检查本地混合端口是否被冲突占用、TUN 开关或 Android 访问控制是否被重置；切回之前导出的本地 <code>.zip</code> 快照重新按「仅恢复配置文件」还原即可修复。</li></ul>
+        </section>
+        <section class="prose-section" id="security-webdav">
+          <h2>安全注意事项：把 WebDAV 当作高敏感钥匙串对待</h2>
+          <p>请清醒认识一个事实：谁拿到了你 WebDAV 里的 FlClash 备份压缩包，谁就同时拿到了你所有机场账号的订阅 URL、鉴权 Token 以及你的内网域名清单。因此，绝对不能把备份文件放进带公开分享链接的网盘文件夹，也不要把包含备份的目录提交到任何公开 Git 仓库。</p><p>如果某台已经配置过 WebDAV 的笔记本或手机不慎遗失、或者离职交接公司电脑，应急处置包含三个联动动作：第一，立刻登录网盘后台删除或吊销对应的应用专用密码，切断该设备继续读写备份的能力；第二，检查云端目录确认未遭篡改；第三，前往各家机场控制台执行“重置订阅链接”，让旧备份包里的全部 Token 瞬间作废。</p>
+        </section>
+        <section class="prose-section" id="summary-backup">
+          <h2>总结</h2>
+          <p>用好 FlClash 的本地 <code>.zip</code> 快照与 WebDAV 同步，能让多设备维护从“重复搬运”变成“一处修改、按需拉取”。只要守住“HTTPS 加密地址 + 独立应用专用密码、固定单台主编辑端、跨操作系统优先仅恢复配置文件与兼容模式、公用设备绝不留存同步凭据”这四条实用底线，你的跨端代理配置既安全又省心。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果不想依赖任何第三方网盘，能不能只用本地备份迁移 FlClash 配置？</summary>
+              <p class="faq-answer">完全可以。在「工具」→「备份与恢复」中选择本地备份即可把整套数据导出为一个 <code>.zip</code> 压缩包，之后通过数据线、加密 U 盘或可信局域网工具传到目标设备再执行本地恢复即可。对于不经常变动订阅、或对云端存放订阅 Token 格外谨慎的用户，离线本地归档反而是暴露面最小且零配额限制的方案。</p>
+            </details>
+            <details class="faq-item">
+              <summary>坚果云绑定 FlClash 时为什么一直提示账号或密码错误？</summary>
+              <p class="faq-answer">坚果云出于安全隔离要求，不允许外部 WebDAV 客户端使用你的账户主登录密码进行验证。必须先登录坚果云网页版，在账户信息的安全选项里找到“第三方应用管理”，单独添加应用并生成一串专用随机密码，把那串密码填进 FlClash 才能正常认证。同时核对服务器地址填写为标准的 <code>https://dav.jianguoyun.com/dav/</code>。</p>
+            </details>
+            <details class="faq-item">
+              <summary>两台设备同时开启并修改了配置，使用兼容模式恢复会不会把新改动吞掉？</summary>
+              <p class="faq-answer">兼容模式会保留本地不冲突的条目并更新与备份中同名的记录，因此如果两台设备同时改动了同一份覆写脚本或同一条订阅配置，后执行的拉取恢复仍会以备份包里的那份版本为准覆盖同名项。所以最稳妥的习惯始终是只在一台“主编辑端”修改配置并及时上传备份，其他设备只做单向恢复拉取。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/flclash/tun-and-android-per-app/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">FlClash 桌面 TUN 虚拟网卡与 Android 分应用访问控制：流量接管、快捷磁贴与息屏保活</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/flclash/dns-and-connection-fixes/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">FlClash DNS 解析调优与常见连接故障排查：Fake-IP 内网排除、斜杠陷阱与断网恢复</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/flclash/">FlClash 客户端完整档案</a><a class="related-chip" href="../../../clients/flclash/tun-and-android-per-app/">上一篇：TUN 与 Android 分应用控制</a><a class="related-chip" href="../../../clients/flclash/dns-and-connection-fixes/">下一篇：DNS 解析与连接故障排查</a><a class="related-chip" href="../../../clients/flclash/subscription-and-override-rules/">订阅导入与覆写脚本实战</a><a class="related-chip" href="../../../clients/mihomo-party/">Mihomo Party（Clash Party）对比</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/flclash/">← 返回 FlClash 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="FlClash WebDAV 多设备同步与本地备份恢复：应用专用密码、恢复粒度与防覆盖实战 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep-backup-strategy">使用前准备：明确哪些数据适合跨设备同步</a></li><li><a href="#restore-matrix">适用环境与恢复模式对照：兼容模式、覆盖模式与粒度选择</a></li><li><a href="#step-by-step-webdav">详细操作步骤：配置 WebDAV 连接并完成首次云端备份</a></li><li><a href="#worked-example-multi-device">实际操作示例：台式机、出差本与安卓平板三端无痛协同</a></li><li><a href="#config-details-hygiene">配置说明：备份包里到底有什么，为什么跨端同步要慎用全量恢复</a></li><li><a href="#troubleshooting-webdav">常见故障解决：401 鉴权失败、404 路径错误与同步冲突</a></li><li><a href="#security-webdav">安全注意事项：把 WebDAV 当作高敏感钥匙串对待</a></li><li><a href="#summary-backup">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

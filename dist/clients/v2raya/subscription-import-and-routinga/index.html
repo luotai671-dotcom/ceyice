@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>v2rayA 订阅导入与 RoutingA 分流语法实战教程｜多设备出口规划｜机场测一测</title>
+  <meta name="description" content="详述 v2rayA 通用订阅与单节点分享链接导入边界，解析 Ping 与 HTTP 真延迟测速差异，并用工作室多设备案例手写可落地的 RoutingA 分流规则脚本。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/v2raya/subscription-import-and-routinga/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="v2rayA 订阅导入与 RoutingA 分流语法实战教程｜多设备出口规划｜机场测一测">
+  <meta property="og:description" content="详述 v2rayA 通用订阅与单节点分享链接导入边界，解析 Ping 与 HTTP 真延迟测速差异，并用工作室多设备案例手写可落地的 RoutingA 分流规则脚本。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/v2raya/subscription-import-and-routinga/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="v2rayA 订阅导入与 RoutingA 分流语法实战教程｜多设备出口规划｜机场测一测">
+  <meta name="twitter:description" content="详述 v2rayA 通用订阅与单节点分享链接导入边界，解析 Ping 与 HTTP 真延迟测速差异，并用工作室多设备案例手写可落地的 RoutingA 分流规则脚本。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/v2raya/subscription-import-and-routinga/#webpage","url":"https://jichangceyice.homes/clients/v2raya/subscription-import-and-routinga/","name":"v2rayA 订阅导入与 RoutingA 分流语法实战教程｜多设备出口规划｜机场测一测","description":"详述 v2rayA 通用订阅与单节点分享链接导入边界，解析 Ping 与 HTTP 真延迟测速差异，并用工作室多设备案例手写可落地的 RoutingA 分流规则脚本。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"v2rayA","item":"https://jichangceyice.homes/clients/v2raya/"},{"@type":"ListItem","position":4,"name":"CY-CT-V2A2","item":"https://jichangceyice.homes/clients/v2raya/subscription-import-and-routinga/"}]},{"@type":"Article","headline":"v2rayA 订阅导入、多节点测速与 RoutingA 自定义分流规则实战","description":"详述 v2rayA 通用订阅与单节点分享链接导入边界，解析 Ping 与 HTTP 真延迟测速差异，并用工作室多设备案例手写可落地的 RoutingA 分流规则脚本。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/v2raya/subscription-import-and-routinga/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 v2rayA 里同时勾选多个节点启动时，流量会怎么分配？","acceptedAnswer":{"@type":"Answer","text":"当你勾选多个可用节点并开启服务后，v2rayA 会把这些节点编组交由底层核心进行基础策略调度（具体取决于所选的透明代理或端口分流设置及负载均衡模式）。如果发现访问某个对出口 IP 一致性敏感的 AI 或网银平台频繁跳验证，建议改回只勾选单个稳定节点，避免同一会话在多个国家或出口之间切换。"}},{"@type":"Question","name":"RoutingA 里的 default 应该写成 proxy 还是 direct 更安全？","acceptedAnswer":{"@type":"Answer","text":"这取决于你的分流思路。如果采用白名单逻辑（把私有网段、大陆域名和大陆 IP 都明确写成 direct，其余未知境外站点自动走代理），那么 default: proxy 最省心；如果只希望极少数指定海外域名走代理，其余全部维持原网络环境直连，则更适合写成 default: direct 并单独列出代理域名列表。"}},{"@type":"Question","name":"更新订阅后原来在列表里选中的主力节点突然失效或取消勾选怎么办？","acceptedAnswer":{"@type":"Answer","text":"订阅每次拉取都会按机场最新下发的列表覆盖节点元数据。若服务商调整了节点域名、端口或修改了备注名称，旧选中引用可能被判定变更。建议更新后先做一次批量 HTTP 测速，重新勾选健康节点并点击启动；如果发现某个机场订阅频繁改动节点命名，也可以手动把常用的几条稳妥 URI 复制为固定单节点备份。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/v2raya/">v2rayA</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-V2A2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">v2rayA</span>
+        <span class="mono">CY-CT-V2A2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>v2rayA 订阅导入、多节点测速与 RoutingA 自定义分流规则实战</h1>
+      <p class="page-lead">系统梳理 v2rayA 兼容与不兼容的机场订阅格式，演示节点批量 HTTP 真连接测速、多选负载均衡调度及 RoutingA 自定义分流规则语法，结合工作室真实局域网分工示例实现开发机、电视盒子与下载机按来源地址与域名精准分流。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="v2rayA 订阅导入、多节点测速与 RoutingA 自定义分流规则实战 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：认清订阅格式与核心数据文件</a></li><li><a href="#environment">适用环境与 RoutingA 的真实优势边界</a></li><li><a href="#steps">详细操作步骤：导入、验真测速与启用自定义规则</a></li><li><a href="#example">实际操作示例：小型工作室局域网多设备分流脚本</a></li><li class="toc-sub"><a href="#example-multi-outbound">进阶提示：为特定域名绑定独立前置或备用出口</a></li><li><a href="#config-notes">配置说明：RoutingA 常用匹配器与优先级原则</a></li><li><a href="#troubleshooting">常见故障解决：规则不生效与订阅更新异常</a></li><li><a href="#security">安全注意事项：保护订阅 Token 与防止误放行</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>帮助用户在 v2rayA 网页控制台高效导入节点订阅并编写 RoutingA 自定义分流脚本的技术指南。</dd></div><div><dt>适用前提</dt><dd>v2rayA 支持标准 URI 分享链接与 Base64 通用订阅，不直接原样解析 Clash YAML；RoutingA 规则按自上而下顺序编译为底层核心路由 JSON。</dd></div><div><dt>核查重点</dt><dd>确认机场提供 Xray/V2Ray 兼容订阅而非纯 Clash YAML，区分普通 Ping 与 HTTP 测速口径，并在 RoutingA 中为内网网段保留直连优先条目。</dd></div><div><dt>整理依据</dt><dd>依据 v2rayA 官方 RoutingA 文档语法规范、Xray-core 路由编译规则及典型局域网分流实践整理。</dd></div><div><dt>限制边界</dt><dd>实际可用节点质量与域名命中准确度取决于订阅服务商节点稳定度及本地 geosite/geoip 数据库更新时效。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：认清订阅格式与核心数据文件</h2>
+          <p>登录 v2rayA 管理界面后，许多刚从 Clash 系桌面客户端转过来的用户遇到的第一道门槛，就是把 Clash 订阅链接原封不动粘贴进去后提示解析失败。根源在于两套生态的配置语法完全不同：Clash 使用包含策略组和正则规则的 YAML 文档，而 v2rayA 围绕 Xray-core 与 v2ray-core 构建，主要接收标准节点 URI（如 <code>vless://</code>、<code>vmess://</code>、<code>trojan://</code>、<code>ss://</code>）以及由它们汇聚而成的 Base64 通用订阅。</p><p>在导入之前，先登录你的机场用户后台查找明确标注为通用订阅、V2Ray 或 Xray 兼容的链接；同时切记不要贪图方便，随意把携带私密鉴权 Token 的真实订阅地址提交给搜索引擎找来的公共在线转换网站。除此之外，若计划使用按地区域名或大陆 IP 分类的规则预设，也应确保宿主机上的 <code>geosite.dat</code> 与 <code>geoip.dat</code> 文件存在且能够联网更新。</p><ul><li>确认 v2rayA 已正常运行并完成管理员账号初始化，且当前所用底层核心版本足够新以兼容 <code>VLESS</code>/<code>Reality</code> 参数。</li><li>准备一份有效的通用 Base64 订阅 URL，或者若干条用于单点验证的标准节点分享链接。</li><li>提前记录局域网内需要差异化分流设备的固定 IP 地址（例如在主路由器 DHCP 静态租约中固定）。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境与 RoutingA 的真实优势边界</h2>
+          <p>这一工作流适用于所有基于 Linux、Docker 或 OpenWrt 运行 v2rayA 的主机环境，无论是仅开放显式分流端口 <code>20172</code>，还是已经开启局域网透明代理。相比死板地在全局代理和大陆白名单之间二选一，v2rayA 内置的 RoutingA 语言就像一层轻量级可读 DSL，用寥寥十几行文本就能替代上百行容易写错括号的原生 JSON 路由配置。</p><p>不过也需要客观认识它的适用边界：RoutingA 擅长表达域名、IP、来源主机、端口与传输协议维度的静态分流，它并不能像 Clash 那样直接内嵌 JavaScript 脚本或自动根据外部接口动态重写规则集，也不适合原样照搬机场下发的复杂多级策略组嵌套。如果业务高度依赖数十个外部 Rule Provider 热更新，单独部署 Mihomo 或 sing-box 核心往往更贴合。</p>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：导入、验真测速与启用自定义规则</h2>
+          <p>为了避免把失效节点误选为默认出口，同时保证规则切换时随时能退回已知可用状态，建议按照“先导入测速、再验证预设、最后接入 RoutingA”的节奏推进。</p><ol><li>点击界面右侧的「导入」按钮，将机场提供的通用订阅地址粘贴进输入框并确认；导入成功后会在节点列表上方出现独立的订阅标签页，方便与手动添加的单节点区分。</li><li>在订阅页可设置定期自动更新间隔（例如每日更新或按服务商推荐频率），同时检查是否误拉入了提示流量剩余天数或官网公告的虚假信息节点。</li><li>勾选拟测试的节点条目，先点击工具栏中的「HTTP 测试」获取真实端到端可用延迟，尽量忽略仅反映端口 TCP 握手速度的普通 Ping 结果。</li><li>选中 1 个或多个状态健康的主力节点（多选时可配合透明代理或端口分流形成基础负载分配），随后点击左上角「就绪」或启动开关使服务生效。</li><li>进入右上角「设置」，将「规则端口的分流模式」切换为「RoutingA」并点击其旁边的「配置」入口，粘贴编写好的规则文本保存。</li><li>如配置中引用了自定义出站节点名或新入站监听端口，保存后重启一次代理开关并查阅左上角日志面板，确认没有出现语法解析报错或出站引用缺失。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：小型工作室局域网多设备分流脚本</h2>
+          <p>假设一间远程协作工作室的内网网段为 <code>192.168.10.0/24</code>，旁路由主机运行 v2rayA，内网里有三类截然不同的终端设备：<code>192.168.10.12</code> 是需要稳定访问海外代码托管与 AI 平台的开发工作站，<code>192.168.10.35</code> 是主要用于观看国内流媒体的客厅电视盒子，<code>192.168.10.50</code> 是常年挂机拉取 PT/同步备份文件的下载机。我们希望内网互访与国内流量全部直连、广告统计或恶意跟踪域名阻断、开发机默认走代理，而电视盒子与下载机全部绕过代理避免白白消耗机场流量。</p><p>下面这份 RoutingA 脚本展示了如何通过 <code>default</code>、<code>source</code>、<code>domain</code>、<code>ip</code> 与 <code>inbound</code> 组合干净利落地完成上述诉求。注意脚本里的自定义本地入站端口可以单独供某款终端软件指定使用，而无需改动全屋默认网关。</p><pre class="code-block"><code># ===== 1. 定义默认出站方向 =====
+default: proxy
+
+# ===== 2. 可选：单独开一个强制直连的本地调试入站 =====
+# inbound: direct_socks = socks(address: 127.0.0.1, port: 20180, udp: true)
+# inbound(direct_socks) -&gt; direct
+
+# ===== 3. 最高优先级：内网与私有网段一律直连 =====
+ip(geoip:private) -&gt; direct
+ip(192.168.10.0/24) -&gt; direct
+domain(suffix:local) -&gt; direct
+domain(suffix:lan) -&gt; direct
+
+# ===== 4. 业务与设备精细分流 =====
+# 下载机与客厅电视盒子：全部直连，保护机场月流量额度
+source(192.168.10.35) -&gt; direct
+source(192.168.10.50) -&gt; direct
+
+# 公司内部系统或特定域名直连，避免触发异地风控
+domain(suffix:internal.example.com) -&gt; direct
+domain(keyword:alipay) -&gt; direct
+
+# 常用开发与 AI 工具域名明确走代理
+domain(geosite:github) -&gt; proxy
+domain(geosite:openai) -&gt; proxy
+domain(full:dns.google) -&gt; proxy
+
+# ===== 5. 大陆主流域名与 IP 白名单直连 =====
+domain(geosite:cn) -&gt; direct
+ip(geoip:cn) -&gt; direct
+
+# ===== 6. 可选：显式阻断某些无用或异常端口 =====
+port(443) &amp;&amp; network(udp) &amp;&amp; domain(geosite:cn) -&gt; direct</code></pre>
+          <div class="prose-sub" id="example-multi-outbound">
+            <h3>进阶提示：为特定域名绑定独立前置或备用出口</h3>
+            <p>RoutingA 除了内置的 <code>proxy</code>、<code>direct</code> 与 <code>block</code> 三个保留标签外，也支持借助 <code>outbound:</code> 关键字声明外部标准 SOCKS 或 HTTP 代理目标，随后再把特定域名的流量精准交给这个外部出站。比如某台开发机同时跑着公司自建的内网跳板 SOCKS 代理 <code>127.0.0.1:1088</code>，就可以在脚本顶部定义它，仅让公司域名走这条隧道而不干扰其他海外站点。</p>
+            
+            <pre class="code-block"><code># 声明外部公司跳板出站并绑定内网专属域名
+outbound: corp_socks = socks(address: 127.0.0.1, port: 1088)
+domain(suffix:corp-private.net) -&gt; corp_socks</code></pre>
+          </div>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>配置说明：RoutingA 常用匹配器与优先级原则</h2>
+          <p>v2rayA 在启动底层核心前，会把 RoutingA 文本按书写顺序从上到下逐条编译成 Xray-core 的路由规则数组。这意味着规则匹配遵循“先命中先执行”原则：越具体的例外放行（如内网网段、指定设备 IP、公司域名）越必须放在最前面，而范围最宽泛的 <code>geosite:cn</code> 或 <code>geoip:cn</code> 兜底规则则应靠近尾部。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>匹配器写法</th><th>匹配维度</th><th>典型应用场景</th></tr></thead><tbody><tr><td><code>domain(suffix:example.com)</code></td><td>域名后缀匹配</td><td>放行某个主域名及其全部子域名</td></tr><tr><td><code>domain(full:api.example.com)</code></td><td>完整域名精确匹配</td><td>精准控制单一 API 或 DNS 主机名</td></tr><tr><td><code>domain(keyword:stripe)</code></td><td>关键词模糊匹配</td><td>快速覆盖同系列服务域名，注意防误伤</td></tr><tr><td><code>domain(geosite:cn)</code></td><td>内置域名库分类</td><td>批量覆盖主流国内网站与服务</td></tr><tr><td><code>ip(geoip:private)</code> / <code>ip(CIDR)</code></td><td>目标 IP 或网段</td><td>确保路由器、NAS 与容器内网直连</td></tr><tr><td><code>source(192.168.10.35)</code></td><td>来源设备 IP</td><td>在透明代理下区分电视盒子与开发机</td></tr><tr><td><code>port(22)</code> / <code>network(udp)</code></td><td>目标端口与传输层协议</td><td>单独放行 SSH 或处理 QUIC/UDP 流量</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：规则不生效与订阅更新异常</h2>
+          <p>编辑完自定义脚本却发现流量没有按照设想走动，通常并非浏览器缓存，而是规则顺序、拼写语法或底层数据库缺失造成的。逐条核对下面四个高发问题能够省下大量抓包时间。</p><ul><li>导入订阅返回空列表或报错：核实链接是否为 Base64 通用订阅而非 Clash YAML；若域名在宿主机上被污染或无法直连，先在终端用 <code>curl -v</code> 测试下载响应头。</li><li>电视盒子直连规则没有生效：检查 <code>source(...)</code> 规则是否被错放到了宽泛代理规则后面，以及路由器是否给电视盒子重新分配了新的 DHCP 动态 IP。</li><li>保存 RoutingA 时报错提示未知标签：常见原因是在规则右侧写了自定义出站名却忘记先用 <code>outbound:</code> 声明，或者把 <code>direct</code> 误拼成了 <code>DIRECT</code>（需留意大小写敏感性）。</li><li>HTTP 测速全部显示超时但单独换台手机能用：首先校验 Linux 宿主机系统时间是否偏差超过数十秒（Reality/VMess/TLS 握手对时钟敏感），其次确认 Xray-core 版本是否过老。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：保护订阅 Token 与防止误放行</h2>
+          <p>订阅链接本质上相当于一段无需二次登录即可拉取节点密钥的访问凭证。在管理与编写规则的过程中，应保持最小暴露原则，避免无意间把个人账号暴露给第三方平台或放宽内网安全边界。</p><ul><li>不要随意使用不知运营方的公开在线订阅转换站点把 Clash 链接转成 v2rayA 格式，优先向机场索要官方原生通用订阅。</li><li>在多设备共享网关中谨慎使用 <code>keyword:</code> 模糊关键词做大面积 <code>direct</code> 或 <code>proxy</code>，以免支付接口或企业认证域名被错误分流导致账号异地风控。</li><li>将包含私密节点或公司内网域名列表的 RoutingA 文本备份至私有仓库或本地加密盘，不要带真实 IP 原样张贴到公开论坛求助。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>掌握通用订阅核验、HTTP 真连接测速以及 RoutingA 分流脚本，就已经抓住了 v2rayA 日常调度能力的精髓。与盲目堆积庞大第三方规则集相比，一份逻辑清晰、优先放行私有网段、按来源 IP 精准划清业务边界的短小脚本，在稳定性和可维护性上反而更有优势。</p><p>当显式端口 <code>20172</code> 下的规则验证完全符合预期后，下一篇我们可以把这套规则平滑拓展到基于现代 <code>nftables</code> 与 <code>TProxy</code> 的透明代理层，让局域网所有设备免装软件即可自动享受分流。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>在 v2rayA 里同时勾选多个节点启动时，流量会怎么分配？</summary>
+              <p class="faq-answer">当你勾选多个可用节点并开启服务后，v2rayA 会把这些节点编组交由底层核心进行基础策略调度（具体取决于所选的透明代理或端口分流设置及负载均衡模式）。如果发现访问某个对出口 IP 一致性敏感的 AI 或网银平台频繁跳验证，建议改回只勾选单个稳定节点，避免同一会话在多个国家或出口之间切换。</p>
+            </details>
+            <details class="faq-item">
+              <summary>RoutingA 里的 default 应该写成 proxy 还是 direct 更安全？</summary>
+              <p class="faq-answer">这取决于你的分流思路。如果采用白名单逻辑（把私有网段、大陆域名和大陆 IP 都明确写成 direct，其余未知境外站点自动走代理），那么 default: proxy 最省心；如果只希望极少数指定海外域名走代理，其余全部维持原网络环境直连，则更适合写成 default: direct 并单独列出代理域名列表。</p>
+            </details>
+            <details class="faq-item">
+              <summary>更新订阅后原来在列表里选中的主力节点突然失效或取消勾选怎么办？</summary>
+              <p class="faq-answer">订阅每次拉取都会按机场最新下发的列表覆盖节点元数据。若服务商调整了节点域名、端口或修改了备注名称，旧选中引用可能被判定变更。建议更新后先做一次批量 HTTP 测速，重新勾选健康节点并点击启动；如果发现某个机场订阅频繁改动节点命名，也可以手动把常用的几条稳妥 URI 复制为固定单节点备份。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/v2raya/linux-docker-install-and-webui/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Linux 与 Docker 部署 v2rayA 全流程：宿主机准备、容器参数与 Web UI 初始化</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/v2raya/transparent-proxy-nftables-setup/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">v2rayA 透明代理深度指南：nftables 与 iptables 切换及 TProxy / Redirect 实操</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/v2raya/">返回 v2rayA 详情页</a><a class="related-chip" href="../../../clients/v2raya/linux-docker-install-and-webui/">上一篇：Linux 与 Docker 部署</a><a class="related-chip" href="../../../clients/v2raya/transparent-proxy-nftables-setup/">下一篇：nftables 与 TProxy 透明代理</a><a class="related-chip" href="../../../clients/v2rayn/">Windows 端 Xray 搭档 v2rayN</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/v2raya/">← 返回 v2rayA 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/linux/">Linux客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="v2rayA 订阅导入、多节点测速与 RoutingA 自定义分流规则实战 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：认清订阅格式与核心数据文件</a></li><li><a href="#environment">适用环境与 RoutingA 的真实优势边界</a></li><li><a href="#steps">详细操作步骤：导入、验真测速与启用自定义规则</a></li><li><a href="#example">实际操作示例：小型工作室局域网多设备分流脚本</a></li><li class="toc-sub"><a href="#example-multi-outbound">进阶提示：为特定域名绑定独立前置或备用出口</a></li><li><a href="#config-notes">配置说明：RoutingA 常用匹配器与优先级原则</a></li><li><a href="#troubleshooting">常见故障解决：规则不生效与订阅更新异常</a></li><li><a href="#security">安全注意事项：保护订阅 Token 与防止误放行</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

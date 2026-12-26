@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex CLI 沙箱权限与终端代理配置｜机场测一测</title>
+  <meta name="description" content="详解 Codex CLI 安装体检、沙箱权限与审批档位、终端代理环境变量穿透、无头登录鉴权、与 IDE 配合及常见报错排查。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Codex CLI 沙箱权限与终端代理配置｜机场测一测">
+  <meta property="og:description" content="详解 Codex CLI 安装体检、沙箱权限与审批档位、终端代理环境变量穿透、无头登录鉴权、与 IDE 配合及常见报错排查。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Codex CLI 沙箱权限与终端代理配置｜机场测一测">
+  <meta name="twitter:description" content="详解 Codex CLI 安装体检、沙箱权限与审批档位、终端代理环境变量穿透、无头登录鉴权、与 IDE 配合及常见报错排查。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/#webpage","url":"https://jichangceyice.homes/ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/","name":"Codex CLI 沙箱权限与终端代理配置｜机场测一测","description":"详解 Codex CLI 安装体检、沙箱权限与审批档位、终端代理环境变量穿透、无头登录鉴权、与 IDE 配合及常见报错排查。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"Codex","item":"https://jichangceyice.homes/ai-tools/codex/"},{"@type":"ListItem","position":4,"name":"CY-AI-CDX2","item":"https://jichangceyice.homes/ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/"}]},{"@type":"Article","headline":"Codex CLI 本地部署与终端穿透实操：安装沙箱、代理鉴权与 IDE 联动","description":"详解 Codex CLI 安装体检、沙箱权限与审批档位、终端代理环境变量穿透、无头登录鉴权、与 IDE 配合及常见报错排查。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/codex/cli-agent-sandbox-and-terminal-proxy/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 macOS 或 Linux 修改了 Shell 配置后，为什么新开的终端窗口有时认代理有时不认？","acceptedAnswer":{"@type":"Answer","text":"多半源于登录外壳与交互式外壳读取启动文件的顺序差异，以及图形界面启动的编辑器未能继承命令行里临时导出的环境变量。建议先确认默认 Shell 类型，把显式的代理开关函数放进会被稳定加载的配置文件中，在需要走代理的会话按需开启，用完即关，避免常驻环境变量误伤平时直接走内网的构建和部署任务。"}},{"@type":"Question","name":"同一条线路在浏览器看网页很流畅，跑 Codex CLI 却总在思考等待期掉线？","acceptedAnswer":{"@type":"Answer","text":"普通网页加载大多是短请求，偶发丢包会被浏览器悄悄重传。而 CLI 的多步流式交互常伴随数秒甚至更久的静默推理窗口，若底层链路存在丢包、代理端设置了过短的空闲断连超时，或者本地路由器 NAT 表快速回收空闲会话，连接就会在静默期被悄然掐断。切换稳定性更高的线路并关闭激进的自动换节点策略，通常能显著缓解该问题。"}},{"@type":"Question","name":"把 CLI 放进项目根目录后，是否应该直接跳过所有审批提示追求极致速度？","acceptedAnswer":{"@type":"Answer","text":"非常不推荐在主力开发机或连接真实内网的终端里这么做。即使没有恶意提示注入，模型在误判目录结构、读取陈旧脚本或拼接异常路径时，依然可能发出不可逆的删除或覆盖指令。把改动隔离在干净分支或临时容器中，先保持人工确认把住破坏性动作关口，远比事后恢复误删数据划算得多。"}},{"@type":"Question","name":"如何在不破坏公司内网访问的前提下让 WSL2 里的 Codex CLI 正常联网？","acceptedAnswer":{"@type":"Answer","text":"首先确认宿主机代理端仅面向受信任虚拟网卡开放对应端口，不要在公共网络下盲目对所有局域网设备放行。随后视 Windows 版本选择启用镜像网络模式或动态获取宿主机网关地址，并务必将公司私网网段与内部后缀写入直连例外。验证时分别用最小请求测试公网目标与内部镜像站，确认两边各自走对出口且互不冲突。"}},{"@type":"Question","name":"CLI 报错显示额度受限或需要重新验证，该如何判断是否与账号层级有关？","acceptedAnswer":{"@type":"Answer","text":"先区分是短时频率触发的冷却还是周期性总配额用尽，并核对当前命令行使用的究竟是订阅登录态还是按量计费的 API 密钥。两者额度池、超额计费规则和报错响应码往往彼此独立。由于各档位授权细则与价格会不定期更新，遇到持续限制时直接对照官网账户中心与当期公告核实余额状态最为准确。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/codex/">Codex</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-CDX2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-CDX2</span>
+            <span class="badge">客户端与网络</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>Codex CLI 本地部署与终端穿透实操：安装沙箱、代理鉴权与 IDE 联动</h1>
+          <p class="page-lead">把具备执行能力的 AI 编程代理请进本地终端，意味着它不仅能改写源码，还能调用编译器、排查日志与跑通脚本。想让这个利器既听话又连得稳，必须把安装与沙箱边界锁紧、让终端代理与鉴权顺利穿透、理顺它与主力编辑器的分工，并掌握流式中断时的定位动作。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#install-and-first-check">安装验证与沙箱实操：启动前先画好安全围栏</a></li><li><a href="#terminal-proxy-inheritance">终端代理穿透实操：打破“桌面已开、命令行超时”怪圈</a></li><li class="toc-sub"><a href="#socks-vs-http">优先以回环 HTTP 端口做基准对照</a></li><li class="toc-sub"><a href="#no-proxy-hygiene">准确维护直连例外，避免内网服务绕远</a></li><li class="toc-sub"><a href="#wsl-and-windows">PowerShell 与 WSL2 跨层隔离的打通方法</a></li><li><a href="#auth-flows">鉴权回调、无头环境登录与密钥卫生</a></li><li><a href="#ide-collaboration">与 VS Code、Cursor 和 JetBrains 高效配合的日常姿势</a></li><li><a href="#common-errors-troubleshooting">常见报错排查清单：按失败阶段快速锁定病灶</a></li><li class="toc-sub"><a href="#avoid-node-flapping">锁定稳定出口，防止任务中途漂移触发风控</a></li><li class="toc-sub"><a href="#stop-retry-loops">及时刹住死循环调用，保护额度与工作区</a></li><li><a href="#summary-and-checklist">结语：先跑通安全与网络体检，再让 CLI 进驻主力开发流</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向终端用户的 Codex CLI 客户端实操指南，涵盖安装验证、权限隔离、环境变量代理、IDE 联动及常见排错。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026-12-25，Codex CLI 支持在本地命令行中协同读写代码并借由沙箱与人工审批控制风险，具体授权与配额规则按官方说明更新。</dd></div><div><dt>重点核查项</dt><dd>重点排查可执行文件版本与架构、沙箱拦截范围、代理变量大小写继承、本地回环例外及长流式响应中断原因。</dd></div><div><dt>判断依据</dt><dd>依据桌面与类 Unix 终端网络模型、进程隔离机制及代理环境排障经验整理，不虚构吞吐率或未公开的参数限制。</dd></div><div><dt>待核实/未知项</dt><dd>不同操作系统对原生沙箱技术的支持细则以及 CLI 命令行参数演进较快，执行前请对照本机帮助输出与当期发行说明。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="install-and-first-check">
+          <h2>安装验证与沙箱实操：启动前先画好安全围栏</h2>
+          <p>拿到一台新开发机后，安装 Codex CLI 切忌从不明转发站点下载二手二进制包，应通过官方公布的包管理器渠道或受信任发行源获取。安装完成后第一件事是执行版本查询与帮助输出，确认二进制架构与当前系统匹配、子命令参数名未随迭代调整。</p><p>紧接着要做的是沙箱与审批策略演练：千万不要图一时省心，在主力工作机上直接放开无审批全盘读写和无限制外网访问。哪怕没有任何恶意输入，一条误判路径的清理命令也足以抹掉未提交的草稿或误改家目录全局配置。本文所述终端策略整理自 2026-12-25 公开资料，相关产品功能与使用额度后续变动请以官方渠道核实。</p>
+          <ul><li>首次验证步骤：在一个空测试目录里先用只读模式询问目录内容，确认不会擅自新建隐藏文件。</li><li>越界拦截演练：刻意请求代理修改工作区外的一个临时测试文件，观察沙箱与审批提示是否如期弹起并阻断。</li><li>升级维护习惯：更新 CLI 版本后重新核对帮助菜单，防止旧别名或废弃配置项在自动化脚本里静默失效。</li></ul>
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">作业阶段</th><th scope="col">推荐沙箱边界</th><th scope="col">推荐审批档位</th><th scope="col">必做辅助动作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>熟悉陌生项目结构</td><td>仅限当前工作区只读</td><td>拦截落盘写入与外部联网指令</td><td>让代理先输出模块调用关系摘要</td></tr><tr><td>日常分支缺陷修复</td><td>仅允许写入当前仓库目录</td><td>外网调用及高危操作前人工拍板</td><td>启动前确认工作区干净且已切独立分支</td></tr><tr><td>临时容器回归测试</td><td>限制在容器文件系统范围</td><td>白名单放行构建与测试命令</td><td>拒绝挂载宿主机敏感凭证目录</td></tr><tr><td>批量脚本规范整理</td><td>限定工作区且关闭非必要外网</td><td>分批审阅命令变更后再确认执行</td><td>每完成一小步即留存版本检查点</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="terminal-proxy-inheritance">
+          <h2>终端代理穿透实操：打破“桌面已开、命令行超时”怪圈</h2>
+          <p>图形代理客户端开启系统代理后，往往只改变了浏览器走线，并不会自动把代理环境变量注入已经开启或新开的终端窗口。作为独立命令行进程，Codex CLI 要么依赖标准代理变量转发，要么依赖底层 TUN 虚拟网卡做全局规则接管。</p><p>如果采用局部端口模式，建议在当前终端同时导出大小写对应的代理变量并做好验证。很多同学排查半天连不上，最后发现只是用了某个子进程不兼容的 SOCKS 前缀，或者忘记将本机回环和公司私网域名写入直连例外清单。</p>
+          
+          
+          
+          <div class="prose-sub" id="socks-vs-http">
+            <h3>优先以回环 HTTP 端口做基准对照</h3>
+            <p>不同底层运行库对代理协议前缀的处理存在细微差异，遇到握手报错时先切回本机回环 HTTP 代理端口做最小对照测试，确保大小写变量值保持一致，再用简短的 HTTPS 请求确认状态码与证书链正常，最后才启动 CLI。</p>
+            
+          </div>
+          <div class="prose-sub" id="no-proxy-hygiene">
+            <h3>准确维护直连例外，避免内网服务绕远</h3>
+            <p>务必将本地回环名、本机回环地址、公司内网域名后缀与常见私有网段列入直连例外。如果漏配这一步，CLI 调起的本地测试服务或授权回传端口都会被错误送去外部节点，最终引发莫名其妙的网关错误或连接超时。</p>
+            
+          </div>
+          <div class="prose-sub" id="wsl-and-windows">
+            <h3>PowerShell 与 WSL2 跨层隔离的打通方法</h3>
+            <p>在 Windows 上开着代理软件，却在 WSL2 子系统里运行 CLI 报拒绝连接，核心原因在于默认 NAT 模式下两边的回环地址各自独立。解决办法要么在系统条件允许时切换镜像网络模式让双方共享本地语义，要么在代理软件中谨慎开启仅面向虚拟网卡的桥接监听，并把 WSL2 内的代理目标指向实际宿主机网关地址，同时通过防火墙限制来源范围。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="auth-flows">
+          <h2>鉴权回调、无头环境登录与密钥卫生</h2>
+          <p>在带桌面的个人笔记本上首次运行登录流程时，CLI 通常会唤起系统浏览器完成账号授权，并通过临时监听的本地回环端口接收回调令牌。只要浏览器与命令行走的是同一条稳定出口且防火墙未阻拦本地回环通信，整个过程很快便能闭环。</p><p>但如果在无图形界面的远程 Linux 服务器、跳板机或容器内工作，自动弹窗就会失效。此时应改用官方支持的设备码授权或在受控终端通过环境变量注入 API 密钥，切忌把长期凭证硬编码进仓库配置、明文脚本或随手粘贴到多人共享的工单日志里。</p>
+          <ul><li>若采用 API 密钥方式鉴权，请将凭证放在仅本人可读的本地密钥存储中，并按季度执行轮换检查。</li><li>多人共用的研发编译机严禁持久化写入个人订阅登录态，以免造成配额混用和审计追责困难。</li><li>结束临时云主机排查任务前，务必主动运行登出命令并清理当前会话残留的敏感环境变量。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="ide-collaboration">
+          <h2>与 VS Code、Cursor 和 JetBrains 高效配合的日常姿势</h2>
+          <p>很多开发者纠结有了图形编辑器以后还需要终端代理做什么，其实两者天然互补：编辑器长于视觉定位、符号跳转、细粒度语法补全和并排查看差异；终端 CLI 则长于连续调用测试、翻查海量运行日志、批量跑通迁移脚本与复现 CI 故障。</p><p>一套顺手的配合方式是让编辑器保持打开源码差异视图，同时在独立分屏终端或内置集成终端里运行 Codex CLI。开工前先用编辑器确认没有无关未保存缓冲文件；CLI 执行修改期间，切回编辑器的源代码管理面板实时刷新每一处文件增删，不满意就立即针对单个代码 hunk 回滚，而不必整段对话推倒重来。</p><p>同时要留意一个高频陷阱：从桌面图标直接启动的 IDE，往往没有加载你在 Shell 配置文件里手写的临时代理函数，导致独立终端里 CLI 能流畅连通，放进 IDE 内置终端就报网络超时。排查时可在集成终端里直接打印关键代理变量与 PATH 内容，确保两者继承了相同的运行环境。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="common-errors-troubleshooting">
+          <h2>常见报错排查清单：按失败阶段快速锁定病灶</h2>
+          <p>命令行代理在长程多步任务里需要维持流式传输和密集往返请求，比普通浏览网页更挑剔线路抖动与空闲保持时间。遭遇报错时别盲目重跑十遍，先按下列现象定位到确切层再出手处理。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">报错或卡死阶段</th><th scope="col">典型表面特征</th><th scope="col">最常见根因</th><th scope="col">推荐处理动作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>连接建立前失败</td><td>立即提示拒绝连接或解析失败</td><td>代理端口未起、环境变量漏传或 DNS 异常</td><td>用最小 HTTPS 请求核验端口与变量继承</td></tr><tr><td>授权回调超时</td><td>浏览器显示成功但终端一直等待</td><td>回环端口被占用、防火墙拦截或直连例外缺失</td><td>检查本地回环豁免或改用设备码方式登录</td></tr><tr><td>推理静默期断开</td><td>停顿片刻后流式输出突然中断</td><td>节点丢包、NAT 空闲回收过短或出口频繁飘移</td><td>锁定单一稳定节点并适当延长保活周期</td></tr><tr><td>连续工具调用报限流</td><td>短时间反复出现重试与冷却提示</td><td>触发频率限制或当前账户周期配额接近上限</td><td>暂停几分钟降频重试，并拆小单次任务步数</td></tr><tr><td>命令执行被拒退出</td><td>提示无权写入路径或找不到解释器</td><td>沙箱限制过紧或内置终端缺少版本工具路径</td><td>核查当前目录权限并显式补齐工具绝对路径</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+          <div class="prose-sub" id="avoid-node-flapping">
+            <h3>锁定稳定出口，防止任务中途漂移触发风控</h3>
+            <p>把代理工具调成高频自动测速切换看似聪明，但在 CLI 多轮调用过程中频繁变更出口 IP 区域，不仅容易把尚未结束的长流式通道撕断，还可能招致额外的安全核验弹窗。为相关域名指定一条低丢包稳定线路并保留人工备用选项，体验远比自动乱跳踏实。</p>
+            
+          </div>
+          <div class="prose-sub" id="stop-retry-loops">
+            <h3>及时刹住死循环调用，保护额度与工作区</h3>
+            <p>当 CLI 连续三次用几乎相同的参数重复触发同一条报错命令时，说明它已经陷入局部思维盲区。果断按下中断键止损，自己花两分钟读完真实报错第一行再给出更精确的约束提示，既省下调用配额也能防止工作区被反复覆盖。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="summary-and-checklist">
+          <h2>结语：先跑通安全与网络体检，再让 CLI 进驻主力开发流</h2>
+          <p>把 Codex CLI 用顺的关键不在背诵花哨提示词，而在建立一套可重复的环境纪律：安装来源可靠、沙箱与人工审批档位清晰、代理变量与直连豁免准确无误、无头鉴权不留明文凭证，并且在日常使用中借由 IDE 差异视图牢牢把住代码审阅关口。</p><p>每当更换新电脑、升级操作系统大版本或切换网络客户端后，花几分钟重走一遍“验证版本、最小请求测试代理、只读问答验证流式保活、触发一次越界审批确认沙箱生效”四步体检，就能把绝大多数突发故障提前拦在开工之前。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>在 macOS 或 Linux 修改了 Shell 配置后，为什么新开的终端窗口有时认代理有时不认？</summary>
+            <p class="faq-answer">多半源于登录外壳与交互式外壳读取启动文件的顺序差异，以及图形界面启动的编辑器未能继承命令行里临时导出的环境变量。建议先确认默认 Shell 类型，把显式的代理开关函数放进会被稳定加载的配置文件中，在需要走代理的会话按需开启，用完即关，避免常驻环境变量误伤平时直接走内网的构建和部署任务。</p>
+          </details>
+          <details class="faq-item">
+            <summary>同一条线路在浏览器看网页很流畅，跑 Codex CLI 却总在思考等待期掉线？</summary>
+            <p class="faq-answer">普通网页加载大多是短请求，偶发丢包会被浏览器悄悄重传。而 CLI 的多步流式交互常伴随数秒甚至更久的静默推理窗口，若底层链路存在丢包、代理端设置了过短的空闲断连超时，或者本地路由器 NAT 表快速回收空闲会话，连接就会在静默期被悄然掐断。切换稳定性更高的线路并关闭激进的自动换节点策略，通常能显著缓解该问题。</p>
+          </details>
+          <details class="faq-item">
+            <summary>把 CLI 放进项目根目录后，是否应该直接跳过所有审批提示追求极致速度？</summary>
+            <p class="faq-answer">非常不推荐在主力开发机或连接真实内网的终端里这么做。即使没有恶意提示注入，模型在误判目录结构、读取陈旧脚本或拼接异常路径时，依然可能发出不可逆的删除或覆盖指令。把改动隔离在干净分支或临时容器中，先保持人工确认把住破坏性动作关口，远比事后恢复误删数据划算得多。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如何在不破坏公司内网访问的前提下让 WSL2 里的 Codex CLI 正常联网？</summary>
+            <p class="faq-answer">首先确认宿主机代理端仅面向受信任虚拟网卡开放对应端口，不要在公共网络下盲目对所有局域网设备放行。随后视 Windows 版本选择启用镜像网络模式或动态获取宿主机网关地址，并务必将公司私网网段与内部后缀写入直连例外。验证时分别用最小请求测试公网目标与内部镜像站，确认两边各自走对出口且互不冲突。</p>
+          </details>
+          <details class="faq-item">
+            <summary>CLI 报错显示额度受限或需要重新验证，该如何判断是否与账号层级有关？</summary>
+            <p class="faq-answer">先区分是短时频率触发的冷却还是周期性总配额用尽，并核对当前命令行使用的究竟是订阅登录态还是按量计费的 API 密钥。两者额度池、超额计费规则和报错响应码往往彼此独立。由于各档位授权细则与价格会不定期更新，遇到持续限制时直接对照官网账户中心与当期公告核实余额状态最为准确。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/codex/cloud-task-review-and-patch-workflow/">Codex 云端任务与补丁审查工作流</a></li><li><a href="../../../ai-tools/coding/docker-wsl2-mcp-network-routing/">Docker、WSL2 与 MCP 网络路由实战</a></li><li><a href="../../../articles/developer-terminal-git-proxy-pitfalls/">开发者终端与 Git 代理常见陷阱</a></li><li><a href="../../../ai-tools/github-copilot/vscode-jetbrains-proxy-and-ssh/">VS Code、JetBrains 代理与 SSH 穿透配置</a></li><li><a href="../../../clients/windows/">Windows 代理客户端配置总览</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#install-and-first-check">安装验证与沙箱实操：启动前先画好安全围栏</a></li><li><a href="#terminal-proxy-inheritance">终端代理穿透实操：打破“桌面已开、命令行超时”怪圈</a></li><li class="toc-sub"><a href="#socks-vs-http">优先以回环 HTTP 端口做基准对照</a></li><li class="toc-sub"><a href="#no-proxy-hygiene">准确维护直连例外，避免内网服务绕远</a></li><li class="toc-sub"><a href="#wsl-and-windows">PowerShell 与 WSL2 跨层隔离的打通方法</a></li><li><a href="#auth-flows">鉴权回调、无头环境登录与密钥卫生</a></li><li><a href="#ide-collaboration">与 VS Code、Cursor 和 JetBrains 高效配合的日常姿势</a></li><li><a href="#common-errors-troubleshooting">常见报错排查清单：按失败阶段快速锁定病灶</a></li><li class="toc-sub"><a href="#avoid-node-flapping">锁定稳定出口，防止任务中途漂移触发风控</a></li><li class="toc-sub"><a href="#stop-retry-loops">及时刹住死循环调用，保护额度与工作区</a></li><li><a href="#summary-and-checklist">结语：先跑通安全与网络体检，再让 CLI 进驻主力开发流</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

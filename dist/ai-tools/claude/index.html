@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude 深度档案与实战指南：长文档精读、Projects 空间与代码审查｜机场测一测</title>
+  <meta name="description" content="客观梳理 Anthropic Claude 的核心优势、适合处理的长文档类型、Claude Projects 资料管理、代码审查流、Artifacts 预览及上下文管理技巧。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/claude/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Claude 深度档案与实战指南：长文档精读、Projects 空间与代码审查｜机场测一测">
+  <meta property="og:description" content="客观梳理 Anthropic Claude 的核心优势、适合处理的长文档类型、Claude Projects 资料管理、代码审查流、Artifacts 预览及上下文管理技巧。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/claude/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Claude 深度档案与实战指南：长文档精读、Projects 空间与代码审查｜机场测一测">
+  <meta name="twitter:description" content="客观梳理 Anthropic Claude 的核心优势、适合处理的长文档类型、Claude Projects 资料管理、代码审查流、Artifacts 预览及上下文管理技巧。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/claude/#webpage","url":"https://jichangceyice.homes/ai-tools/claude/","name":"Claude 深度档案与实战指南：长文档精读、Projects 空间与代码审查｜机场测一测","description":"客观梳理 Anthropic Claude 的核心优势、适合处理的长文档类型、Claude Projects 资料管理、代码审查流、Artifacts 预览及上下文管理技巧。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"通用AI对话","item":"https://jichangceyice.homes/ai-tools/general-chat/"},{"@type":"ListItem","position":4,"name":"Claude","item":"https://jichangceyice.homes/ai-tools/claude/"}]},{"@type":"Article","headline":"Claude：功能解析、使用教程与常见问题","description":"客观梳理 Anthropic Claude 的核心优势、适合处理的长文档类型、Claude Projects 资料管理、代码审查流、Artifacts 预览及上下文管理技巧。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/claude/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude 最适合用来处理哪些类型的长文档？","acceptedAnswer":{"@type":"Answer","text":"Claude 在处理结构完整、文字层清晰的严肃长文档时表现尤为突出，例如数十页的产品需求文档、软件架构设计说明、公开行业白皮书、长篇英文学术论文以及多版本修订的合同草案。它擅长跨段落核对前后表述是否自相矛盾、归纳隐含限制条件并保持引述克制准确。不过若是画质模糊的纯扫描件、满是合并单元格的复杂财报或超多手写批注的文件，仍需配合 OCR 预处理并人工复查关键数字。"}},{"@type":"Question","name":"Claude Projects 功能应该如何使用才更高效？","acceptedAnswer":{"@type":"Answer","text":"Claude Projects 本质上是带专属背景知识的独立工作空间。使用时先为每个长期课题单独建项目（例如“技术博客润色”或“某系统后端评审”），在自定义指令里写明角色立场、输出格式与禁止行为，再把该项目每次都会用到的静态规范文档上传到项目资料区。此后只要在该项目内开启新对话，模型都会自动继承这套上下文，不必反复粘贴冗长提示词，大幅降低团队和个人长期协作的摩擦。"}},{"@type":"Question","name":"如何在 Claude Projects 中科学管理项目资料？","acceptedAnswer":{"@type":"Answer","text":"管理项目资料的核心原则是“宁精勿杂、定期瘦身”。因为挂载到项目里的所有文件都会参与后续每次对话的上下文占用，如果一股脑塞进十几份旧版草稿、重复导出报告和无关聊天记录，不仅会飞快消耗单周期消息配额，还会干扰模型聚焦最新版本。建议只保留精简提纯的 Markdown 或纯文本核心规范，命名加上清晰版本号，项目阶段结束或旧文档废弃时立刻移除替换。"}},{"@type":"Question","name":"在代码审查场景中怎样向 Claude 提问最有用？","acceptedAnswer":{"@type":"Answer","text":"直接扔一整个大文件夹让它“帮忙找 Bug”效果往往泛泛而谈。更好的做法是只贴入本次 Pull Request 的 Git diff、相关核心接口签名以及一段简短业务目标说明，同时在指令里明确审查维度：例如优先排查并发竞态、空指针边界、鉴权绕过和异常吞噬，并要求按“高危缺陷—潜在隐患—可维护性建议”三级清单输出。拿到建议后再用本地单元测试验证复现，切勿盲目照搬补丁。"}},{"@type":"Question","name":"使用 Claude 提示上下文不足或额度耗尽时怎么处理？","acceptedAnswer":{"@type":"Answer","text":"长对话滚雪球是触发上下文上限与消息配额提前告急的头号元凶，因为你每发一句追问都会把前面所有附件和历史回答重新计算一遍。一旦发现对话超过十几轮或出现上限提示，立刻让它输出一份两三百字的“交接摘要”（仅保留已定结论、关键约束、未解决分歧和下一步任务），然后新开干净会话粘贴这份摘要继续工作。必要时也可把超长文档拆成章节分批审阅。"}},{"@type":"Question","name":"Claude 的 Artifacts 交互预览栏适合做什么？","acceptedAnswer":{"@type":"Answer","text":"Artifacts 会把结构化产物从聊天文本流里独立抽到右侧栏实时渲染，特别适合快速预览流程图、架构示意图、SVG 图标、数据对比看板以及单文件 HTML/React 交互小工具。你可以直接在预览窗点击按钮检查逻辑和排版溢出，再针对具体视觉细节发出短指令反复微调。满意后把源码导出放到本地项目仓库继续工程化完善，省去了频繁复制新建本地预览文件的麻烦。"}},{"@type":"Question","name":"Claude 的中文写作风格和 ChatGPT 有什么明显区别？","acceptedAnswer":{"@type":"Answer","text":"不少重度写作者的直观体感是，Claude 在克制“模板腔”方面表现自然，少用夸张排比和千篇一律的“总而言之”，改写技术说明、评论和邮件时语感更接近认真编辑的同事；同时它对复杂负向约束（如不要使用某类措辞、严格控制字数区间）的遵循度往往较稳。而 ChatGPT 在结合联网检索汇总、内置表格沙箱绘图与语音多模态联动上则更加全能，两者搭配互补效果很好。"}},{"@type":"Question","name":"为什么 Claude 账号容易触发风控，使用 Linux 怎么访问？","acceptedAnswer":{"@type":"Answer","text":"Anthropic 对注册邮箱来源、短信验证号段以及登录出口 IP 的信誉度审核非常严格，新号若挂在多人共享的高污染节点、使用虚拟接码或在多国之间频繁跳区登录，极易遭遇二次验证或直接封停。建议绑定长期可控的常规邮箱并固定单一受支持地区低拥塞节点。平台方面官方支持 Web 及 Windows、macOS、iOS、Android、iPadOS，暂无官方原生 Linux 桌面图形应用，Linux 用户直接使用现代浏览器登录网页端即可。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/general-chat/">通用AI对话</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Claude</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">通用AI对话</span>
+        <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Claude：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">聚焦深度文本分析、严肃写作与工程代码审查的理性型对话平台，强调指令遵循准确度与上下文一致性。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Claude 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>Claude 是 Anthropic 开发的通用大型语言模型对话平台，以长文档精读、代码协作、Projects 项目空间和 Artifacts 实时预览功能著称。</dd></div><div><dt>公开核验事实</dt><dd>官方入口为 claude.ai；支持网页版以及 Windows、macOS、iOS、Android 和 iPadOS 官方客户端；暂无官方原生 Linux 桌面图形应用；面向个人与团队提供免费版及多档付费订阅。</dd></div><div><dt>重点核查项</dt><dd>核查重点包括长对话窗口触发消息配额的速度、Projects 上传资料的格式与大小边界、账号注册与出口 IP 的地区合规风控。</dd></div><div><dt>整理依据</dt><dd>依据 Anthropic 官方帮助中心、产品更新公告及桌面端安装指南整理。</dd></div><div><dt>待确认与边界</dt><dd>不同订阅档位的动态滚动配额规则、单次高峰期降速阈值以及部分区域风控判定机制由官方动态调整，无永久固定数值。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Claude</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/general-chat/">通用AI对话</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--active">正常运营</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://claude.ai" target="_blank" rel="noopener noreferrer nofollow">https://claude.ai</a></dd></div>
+          <div><dt>支持平台</dt><dd>Web、Windows、macOS、iOS、Android、iPadOS</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>聚焦深度文本分析、严肃写作与工程代码审查的理性型对话平台，强调指令遵循准确度与上下文一致性。</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>擅长长篇中文与英文文档的细节提炼、条款对比与结构梳理；Claude Projects 支持为特定主题挂载固定参考资料与定制指令；Artifacts 侧边栏可即时渲染 HTML、SVG、图表与交互式前端原型；在代码审查、重构建议与逻辑边界推导中表现克制且条理清晰；提供简洁克制的长文本润色风格，模板腔与堆砌感相对较低；支持桌面客户端与浏览器多端同步会话及多档订阅配额</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>软件工程师、技术文档写作者、法务与咨询分析员、深度阅读研究者以及追求自然行文质感的内容创作者。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>数十页技术规范与白皮书研读、多文件代码审查与 diff 风险评估、交互式小工具原型预览、学术与商业报告润色。</dd></div>
+        </dl>
+        <p>在大量同时使用多款对话工具的写作者和开发者眼里，Claude 最鲜明的标签是“克制、清晰、少废话”。相比一上来就堆砌排比句和小标题的浮夸回复，它在长篇规范理解、多条件指令遵循以及自然语调改写上往往更贴近专业同事的协作口吻。无论是审阅一篇结构复杂的架构设计文档，还是逐行排查一段边界条件隐晦的代码，它都能给出条理分明且不轻易跑题的分析。</p><p>围绕持续协作场景，Anthropic 推出的 Projects（项目空间）与 Artifacts（交互产物区）把“一次性聊天”升级成了有上下文沉淀的轻量工作台。不过需要如实提示的是，Claude 在账号风控与免费版配额管理上非常严格，超长会话也容易提前耗尽单周期额度；此外官方目前仅提供网页端与 Windows、macOS、iOS、Android、iPadOS 客户端，Linux 用户需继续使用浏览器登录网页端。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>长文档精读与跨段落一致性</h3>
+                      <p>面对数十页的行业研报、产品需求文档或技术标准草案，Claude 在识别前后矛盾条款、提取隐含前提条件和保持引述准确性方面口碑突出。使用时建议让它先建立章节索引，再针对具体问题要求标注原文对应章节位置或关键词，这样即便文档篇幅很长，也能快速回到原文件复核真伪。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>Projects 项目空间与资料沉淀</h3>
+                      <p>Projects 允许用户把同一课题下常用的背景说明、术语表、代码规范或样本稿件统一上传到项目知识库，并搭配专属自定义指令。此后在该项目内新开的每一次对话都会自动携带这些背景，无需反复粘贴长篇规则，非常适合连载写作、长期产品运营和团队内部统一评审口径。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>Artifacts 实时可视化与微型原型</h3>
+                      <p>当对话涉及流程图、数据可视化看板、简单计算器或前端组件代码时，Artifacts 会把生成的产物从正文聊天区剥离到右侧独立预览栏直接运行。用户可以在预览状态里交互测试，再基于具体视觉细节提出局部微调要求，省去了频繁复制到本地新建 HTML 文件刷新预览的麻烦。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>严肃代码审查与风险定位</h3>
+                      <p>在代码审查场景下，Claude 不仅关注语法错误，更擅长发现竞态条件、空指针边界、权限校验缺失以及不必要的复杂度。把 Git diff 连同简短的业务目标贴给它，并限定按“高危缺陷—逻辑隐患—可维护性建议”三级清单输出，能迅速提高 Pull Request 自检效率。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>用好 Claude 的核心技巧是“善用结构化标签与分拆会话”。可以在提示词里用清晰的分节或 XML 风格标签把背景资料、任务要求和输出格式分开，减少指令与正文混淆。对于周期超过一周的长期任务，务必把静态参考文档放入 Projects，而把阶段性任务拆分成多条短对话推进，每完成一个里程碑就沉淀一份精简交接摘要，既省额度又能保持回答锐利。</p>
+        <h3>实际应用场景</h3><p>软件工程团队经常在发起 PR 前把核心改动模块交给 Claude 做第二双眼睛审查，尤其适合梳理遗留系统的状态流转和补充边界测试用例。内容编辑和翻译人员喜欢用它去“AI 腔”，把生硬的直译稿调整为符合中文专业读者阅读习惯的流畅表述。咨询顾问和法务助理则常借用 Projects 保存公司内部模板，快速比对多份客户文档的差异条款。</p>
+        <h3>功能限制与边界</h3><p>第一，Claude 对注册来源和登录 IP 的风控比多数同类平台更敏感，新号在共享高风险出口或频繁切换地区后极易触发二次验证甚至封禁。第二，免费版及部分订阅档位在长文本多轮对话时配额消耗很快，动辄提示需等待数小时恢复。第三，单次对话如果无限叠加超大附件，响应速度与细节聚焦度会下滑。第四，官方没有推出原生 Linux 桌面图形客户端。</p>
+        <h3>与同类工具的区别</h3><p>相对于 ChatGPT，Claude 的行文自然度、指令精准遵循和代码审查沉稳度往往更讨好重度写作者与工程师，但它在实时语音互动、内置图片生成等泛娱乐多模态能力上相对收敛。相对于 Gemini，它在长文本逻辑严谨度和 Artifacts 前端预览交互方面体验更纯粹，而不绑定 Google 云盘体系。相对于国内大模型平台，它仍需稳定的受支持境外节点环境且对英文学术/技术语境掌握扎实。</p>
+        <h3>适合哪些用户</h3><p>最适合把文字质量、逻辑严密性与代码可读性放在首位的群体，例如前后端研发工程师、技术作者、产品经理、学术研究人员与长期维护知识库项目的自由职业者。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>为了让 Claude 长期稳定服役且避免浪费宝贵的长上下文配额，建议按以下五个步骤完成账号安全设置、桌面端部署、Projects 搭建及会话控量。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>第一步：合规注册与稳定环境准备</h3>
+                      <p>手动访问 claude.ai 完成登录，确保所用电子邮箱长期可用且当前网络节点位于 Anthropic 官方支持的国家或地区。首次登录前务必停止一切频繁切换地区的测速插件；遇到手机短信验证环节时如实填写合规号码，切勿尝试来源不明的虚拟接码平台，避免后续付费或正常使用时触发账号异常锁定。</p>
+                    </li>
+                    <li>
+                      <h3>第二步：配置官方客户端与终端互补</h3>
+                      <p>Windows 与 macOS 用户可从官网获取对应系统的原生桌面安装器，iOS、iPadOS 与 Android 用户则通过正规商店安装官方 App。若你在 Linux 工作站上开发，请直接用现代浏览器打开网页端；需要深度操作本地仓库与命令行自动化任务的开发者，可单独了解本站收录的 Claude Code 终端工具档案。</p>
+                    </li>
+                    <li>
+                      <h3>第三步：创建首个 Claude Project 空间</h3>
+                      <p>进入 Projects 面板新建独立空间，先填写简洁明确的项目说明（目标受众、写作风格禁忌、输出结构要求），再上传精简提纯后的参考文档或术语表。记得剔除重复页眉页脚和无关旧版本草稿，因为项目内所有已挂载文件都会参与上下文计算，资料越干净、回答越精准。</p>
+                    </li>
+                    <li>
+                      <h3>第四步：利用 Artifacts 完成可视化交付</h3>
+                      <p>当你需要输出流程图、数据对比页或交互式表单原型时，在提示词中明确说明希望生成可预览的 Artifact。右侧渲染栏出现后，逐项测试按钮交互与布局溢出，通过简短追问迭代样式；确认满意后可导出对应源码并归档到自己的本地仓库或设计工具里做最终精修。</p>
+                    </li>
+                    <li>
+                      <h3>第五步：执行“摘要接力”管理长会话</h3>
+                      <p>当某条长对话来回超过十几轮且附件体量较大时，主动发一条指令让 Claude 总结“已确认结论、未解决分歧、关键约束与下一步待办”。新开一条干净窗口后只贴入这份摘要继续推进，既能立刻释放上下文负担，又可以大幅减少长对话对滚动消息配额的无谓消耗。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>Claude 网页端与桌面客户端对出口节点声誉极为挑剔，强烈建议长期绑定同一受支持地区的低污染静态或低拥塞 1x 节点，不要把 Anthropic 域名放入多国自动轮询组。若在桌面端或浏览器里频繁遭遇人机验证弹窗、会话意外断流或登录状态失效，首先核查是否开启了跨洲分流、IPv6 泄露或浏览器指纹异常扩展；排查完成后保持网络稳定再重新发起请求。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          专属 8 篇 · 同分类关联 3 篇
+        </span>
+      </div>
+      <h3 class="ai-sub-group-title">Claude 专属深度教程（共 8 篇）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/claude/web-projects-and-long-doc-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD1</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude 网页版深度用法：Projects 知识库、Artifacts 预览与长文档精读</h3>
+            <p class="q-summary">Claude 网页版擅长深度阅读、严谨写作与长文档条款比对。本文梳理免费与付费档位差异、账号隐私与安全设置、Projects 建库减法、Artifacts 原型导出实操及常见事实误区核验，并说明网页端地区敏感度与风控预防。全部条目参照 2026-12-25 公开文档与编辑经验编写，实际收费和配额请核查官方后台。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/desktop-code-client-and-network-rules/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD2</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude 桌面端与 CLI 工具链：MCP 扩展、终端代理与网络分流规则</h3>
+            <p class="q-summary">除浏览器外，Claude 还提供桌面原生应用和面向代码仓库的终端 CLI 工具链，并可通过 MCP 等扩展连接本地工具与资料源。本文全面梳理安装步骤、多工作模式切换、最小权限治理、与网页端的核心差异、终端代理变量配置及密钥安全防护。内容按 2026-12-25 公开开发者指南脉络整理。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/project-context-and-code-review-practice/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD3</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude Projects 知识库与逐文件代码审查：超长文档上下文管理实操</h3>
+            <p class="q-summary">把零散的架构说明书和几十个源码文件每次手动粘贴进聊天框，既耗费时间又容易丢失模块间的约束关系。本文以真实工程协作场景为主线，示范如何创建 Claude Projects、分层归档参考资料、撰写紧凑的系统指令、按风险顺序逐文件开展代码审查，并说明工作模式切换、配额边界与人工核验方法；文中界面描述基于 2026 年 12 月 25 日公开资料核对，具体资费与容量限制请以 Anthropic 官方发布为准。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/onboarding-and-workspace-setup/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD4</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude 新手入门与工作区搭建：地区核查、浏览器隔离档与隐私偏好配置</h3>
+            <p class="q-summary">不少人初次打开 Claude 就被地区拦截、会话串号或混乱输出打断节奏。本文按先环境、再隔离、后偏好的顺序，拆解注册前合规自检、浏览器独立配置档搭建、个人指令模板、隐私安全清理及二十分钟落地演练，并说明平台常见限制。操作脉络依 2026-12-26 公开文档核对，实际资费与开放范围以官方为准。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/long-document-reading-playbook/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD5</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude 长文档精读实战：超长合同、标书与研报的跨章节冲突排查指南</h3>
+            <p class="q-summary">把百页合同、招标书或研报整份丢给 AI 总结，极易漏掉附件例外、时间冲突和单位误差。本文给出可验收的精读方法：涵盖上传前去噪与编号保留、四遍式拆解、跨章节冲突检查、结构化摘要矩阵及原文短引复核，并附采购标书排雷案例。内容参照 2026-12-26 公开资料与实务经验编写。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/projects-knowledge-base-guide/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD6</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude Projects 知识库治理：资料分层、自定义指令与跨会话协作手册</h3>
+            <p class="q-summary">把周报、旧 SOP 和截图全塞进同一个 Project，常导致回答越用越偏。本文面向通用业务团队拆解知识库治理：四层资料结构与命名规则、可执行项目指令、术语口径维护、过期文件淘汰与跨会话协作卡，并附五人团队瘦身案例。说明依据 2026-12-26 公开文档整理。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/structured-writing-and-editing/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD7</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude 结构化写作与编辑工作流：去模板腔改写、技术手册润色与审稿批注</h3>
+            <p class="q-summary">不少人用 Claude 写长文觉得“通顺但空洞”，核心原因在于跳过素材提纲直接喊它扩写，以及放任它替你全文重写抹掉个人语感。本文梳理长文结构化起草五步法、高频模板腔识别与改写对照表、技术手册可读性润色规则、只提批注不动原文的审稿协作流，以及多篇系列稿件的风格卡维护方案，并附一篇产品迁移说明稿的前后改写复盘。内容参照 2026-12-26 公开经验整理。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/claude/context-budget-and-troubleshooting/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-CLD8</span>
+              <span class="q-cat">专属教程</span>
+            </div>
+            <h3 class="q-title">Claude 上下文预算与异常排障：会话分叉、交接摘要及断流风控排查手册</h3>
+            <p class="q-summary">长对话越聊越慢、回答写到一半突然断流、上传文档报错或冷不防跳出地区受限弹窗，是重度使用 Claude 最耗精力的四类故障。本文把上下文窗口拆成直观的“桌面预算”，给出四块配额分配建议、会话分叉时机与五段式交接摘要模板，并系统梳理流式断连、超时、风控与附件解析异常的排查矩阵及无损迁移案例。操作逻辑参照 2026-12-26 公开文档与跨境网络排障经验整理。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      <h3 class="ai-sub-group-title">同分类延伸阅读教程</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/general-chat/domestic-vs-global-models-guide/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-GC1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">国内外通用 AI 对话双轨选型：DeepSeek、千问、Kimi 与 ChatGPT、Claude、Gemini 真实分工</h3>
+            <p class="q-summary">把所有提问都塞给同一个对话窗口，既浪费订阅预算又容易在弱项场景里反复踩坑。本文横跨国内外十一类主流通用对话产品，从中文语境密度、长文精读、复杂逻辑、生态联动、联网时效与数据合规六个现实维度拆解差异，帮你搭出一套不囤工具、直连与跨境互补的双轨选型方案。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/general-chat/reasoning-models-workflow/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-GC2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">慢思考推理模型与快速对话怎么配合：何时切 Thinking、何时防过度思考</h3>
+            <p class="q-summary">自从各大平台普遍把慢思考推理模型和快速对话模型并排摆在下拉菜单里，很多人顺手就把默认档锁死在“最强推理”上，结果简单润色等半分钟、改封邮件变得死板生硬，额度还烧得飞快。本文从机制差异、提问方式反转、三段式接力案例到推理日志核验，讲透两类模型的真实分工。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/general-chat/privacy-and-memory-governance/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-GC3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">通用 AI 对话隐私隔离与记忆清理：临时会话边界、脱敏模板与企业红线</h3>
+            <p class="q-summary">顺手把一段报错日志、一份供应商合同或一页客户明细拖进聊天窗口，前后不过两秒钟，却可能让敏感信息静默留在会话历史、长期记忆甚至模型优化样本里。本文逐层拆解消费级对话的隐私盲区、临时会话到底管不管用、定期清理记忆的操作节奏，并附上一套可直接套用的脱敏模板与企业合规红线。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：借助 Claude Projects 审查多模块后端 PR 的潜在风险</h2>
+        <p><strong>任务背景：</strong>一名后端工程师准备合并一次涉及订单超时取消与库存回滚的改动，涉及三个核心代码文件及一份旧版状态机说明，需要快速排查并发重复回滚与日志脱敏遗漏。</p>
+        <h3>执行步骤</h3>
+               <ol><li>新建名为“订单服务评审”的 Project，在自定义指令中写入团队规范（幂等要求、日志禁打敏感字段、输出必须按风险等级排序），并上传精简版状态机说明文档。</li><li>在该项目内开启新对话，仅粘贴本次 PR 的 Git diff 以及必要的接口调用方片段，要求模型逐条对照状态机说明检查非法状态跳转。</li><li>针对模型标出的“可能存在重复解锁库存”疑点，进一步追问触发时序，并在同一个对话里要求它给出一条可复现该竞态条件的单元测试思路。</li><li>审查收尾时让模型把所有确认有效的问题整理成简明 CheckList，随后在本地 IDE 逐条修复并运行完整自动化测试套件验证。</li></ol>
+        <p><strong>结果验收：</strong>不要直接照搬模型给出的补丁代码，而是在本地分支运行它提示的竞态测试用例，确认修复前测试必现失败、修复后测试稳定通过，同时人工核对所有数据库事务边界与回滚范围。</p>
+        <p><strong>规避的常见误区：</strong>避免了把整个无关大仓库一股脑上传导致配额瞬间耗尽；借助 Projects 固定规则消除了每次重复解释业务背景的成本；也防止了未跑测试就盲目合入重构建议引发新的生产缺陷。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Claude 最适合用来处理哪些类型的长文档？</summary>
+            <p class="faq-answer">Claude 在处理结构完整、文字层清晰的严肃长文档时表现尤为突出，例如数十页的产品需求文档、软件架构设计说明、公开行业白皮书、长篇英文学术论文以及多版本修订的合同草案。它擅长跨段落核对前后表述是否自相矛盾、归纳隐含限制条件并保持引述克制准确。不过若是画质模糊的纯扫描件、满是合并单元格的复杂财报或超多手写批注的文件，仍需配合 OCR 预处理并人工复查关键数字。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Claude Projects 功能应该如何使用才更高效？</summary>
+            <p class="faq-answer">Claude Projects 本质上是带专属背景知识的独立工作空间。使用时先为每个长期课题单独建项目（例如“技术博客润色”或“某系统后端评审”），在自定义指令里写明角色立场、输出格式与禁止行为，再把该项目每次都会用到的静态规范文档上传到项目资料区。此后只要在该项目内开启新对话，模型都会自动继承这套上下文，不必反复粘贴冗长提示词，大幅降低团队和个人长期协作的摩擦。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如何在 Claude Projects 中科学管理项目资料？</summary>
+            <p class="faq-answer">管理项目资料的核心原则是“宁精勿杂、定期瘦身”。因为挂载到项目里的所有文件都会参与后续每次对话的上下文占用，如果一股脑塞进十几份旧版草稿、重复导出报告和无关聊天记录，不仅会飞快消耗单周期消息配额，还会干扰模型聚焦最新版本。建议只保留精简提纯的 Markdown 或纯文本核心规范，命名加上清晰版本号，项目阶段结束或旧文档废弃时立刻移除替换。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在代码审查场景中怎样向 Claude 提问最有用？</summary>
+            <p class="faq-answer">直接扔一整个大文件夹让它“帮忙找 Bug”效果往往泛泛而谈。更好的做法是只贴入本次 Pull Request 的 Git diff、相关核心接口签名以及一段简短业务目标说明，同时在指令里明确审查维度：例如优先排查并发竞态、空指针边界、鉴权绕过和异常吞噬，并要求按“高危缺陷—潜在隐患—可维护性建议”三级清单输出。拿到建议后再用本地单元测试验证复现，切勿盲目照搬补丁。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 Claude 提示上下文不足或额度耗尽时怎么处理？</summary>
+            <p class="faq-answer">长对话滚雪球是触发上下文上限与消息配额提前告急的头号元凶，因为你每发一句追问都会把前面所有附件和历史回答重新计算一遍。一旦发现对话超过十几轮或出现上限提示，立刻让它输出一份两三百字的“交接摘要”（仅保留已定结论、关键约束、未解决分歧和下一步任务），然后新开干净会话粘贴这份摘要继续工作。必要时也可把超长文档拆成章节分批审阅。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Claude 的 Artifacts 交互预览栏适合做什么？</summary>
+            <p class="faq-answer">Artifacts 会把结构化产物从聊天文本流里独立抽到右侧栏实时渲染，特别适合快速预览流程图、架构示意图、SVG 图标、数据对比看板以及单文件 HTML/React 交互小工具。你可以直接在预览窗点击按钮检查逻辑和排版溢出，再针对具体视觉细节发出短指令反复微调。满意后把源码导出放到本地项目仓库继续工程化完善，省去了频繁复制新建本地预览文件的麻烦。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Claude 的中文写作风格和 ChatGPT 有什么明显区别？</summary>
+            <p class="faq-answer">不少重度写作者的直观体感是，Claude 在克制“模板腔”方面表现自然，少用夸张排比和千篇一律的“总而言之”，改写技术说明、评论和邮件时语感更接近认真编辑的同事；同时它对复杂负向约束（如不要使用某类措辞、严格控制字数区间）的遵循度往往较稳。而 ChatGPT 在结合联网检索汇总、内置表格沙箱绘图与语音多模态联动上则更加全能，两者搭配互补效果很好。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么 Claude 账号容易触发风控，使用 Linux 怎么访问？</summary>
+            <p class="faq-answer">Anthropic 对注册邮箱来源、短信验证号段以及登录出口 IP 的信誉度审核非常严格，新号若挂在多人共享的高污染节点、使用虚拟接码或在多国之间频繁跳区登录，极易遭遇二次验证或直接封停。建议绑定长期可控的常规邮箱并固定单一受支持地区低拥塞节点。平台方面官方支持 Web 及 Windows、macOS、iOS、Android、iPadOS，暂无官方原生 Linux 桌面图形应用，Linux 用户直接使用现代浏览器登录网页端即可。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/general-chat/">浏览 通用AI对话 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/chatgpt/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">ChatGPT</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">通用AI对话</div>
+              <p class="ai-brand-card-desc">OpenAI 推出的多模态通用对话平台，兼顾联网检索、推理分析、文档表格处理、图像生成与低延迟语音交互。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/claude-code/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Claude Code</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程工具与开发环境</div>
+              <p class="ai-brand-card-desc">Anthropic 推出的原生终端编程智能体，直接在 Shell 中理解大型代码库、联动 Git 与测试，并依靠 CLAUDE.md、权限模式、确定性 Hooks 与 MCP 构筑可控工程护栏。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/cursor/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Cursor</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI编程</div>
+              <p class="ai-brand-card-desc">基于 VS Code 分支构建的 AI 原生代码编辑器，深度集成多行 Tab 预测、代码库索引、行内指令修改与自主 Agent 工作流。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/notion-ai/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Notion AI</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运行</span>
+              </div>
+              <div class="ai-brand-card-cat">AI办公工具</div>
+              <p class="ai-brand-card-desc">深度嵌入块级文档与关系型数据库的知识库助手，提供工作区语义问答、Notion Agent 多步执行、属性自动填充与免第三方机器人会议转写。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://claude.ai" target="_blank" rel="noopener noreferrer nofollow">Claude 官方网站</a> — Web 端主入口、Projects 空间与 Artifacts 协作界面。</li><li><a href="https://support.anthropic.com" target="_blank" rel="noopener noreferrer nofollow">Anthropic 支持中心</a> — 官方客户端下载说明、配额策略、账号安全与隐私FAQ。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/general-chat/">返回「通用AI对话」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Claude 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

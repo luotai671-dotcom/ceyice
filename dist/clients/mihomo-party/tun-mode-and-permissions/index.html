@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihomo Party（Clash Party）TUN 模式与权限配置指南｜机场测一测</title>
+  <meta name="description" content="详解 Clash Party（原 Mihomo Party）系统代理与 TUN 虚拟网卡区别、Windows UAC 权限与 WinTun、macOS 辅助组件授权、堆栈选择及 WSL2/内网 VPN 避让方案。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/mihomo-party/tun-mode-and-permissions/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Mihomo Party（Clash Party）TUN 模式与权限配置指南｜机场测一测">
+  <meta property="og:description" content="详解 Clash Party（原 Mihomo Party）系统代理与 TUN 虚拟网卡区别、Windows UAC 权限与 WinTun、macOS 辅助组件授权、堆栈选择及 WSL2/内网 VPN 避让方案。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/mihomo-party/tun-mode-and-permissions/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mihomo Party（Clash Party）TUN 模式与权限配置指南｜机场测一测">
+  <meta name="twitter:description" content="详解 Clash Party（原 Mihomo Party）系统代理与 TUN 虚拟网卡区别、Windows UAC 权限与 WinTun、macOS 辅助组件授权、堆栈选择及 WSL2/内网 VPN 避让方案。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/mihomo-party/tun-mode-and-permissions/#webpage","url":"https://jichangceyice.homes/clients/mihomo-party/tun-mode-and-permissions/","name":"Mihomo Party（Clash Party）TUN 模式与权限配置指南｜机场测一测","description":"详解 Clash Party（原 Mihomo Party）系统代理与 TUN 虚拟网卡区别、Windows UAC 权限与 WinTun、macOS 辅助组件授权、堆栈选择及 WSL2/内网 VPN 避让方案。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Mihomo Party（已更名 Clash Party）","item":"https://jichangceyice.homes/clients/mihomo-party/"},{"@type":"ListItem","position":4,"name":"CY-CT-MP5","item":"https://jichangceyice.homes/clients/mihomo-party/tun-mode-and-permissions/"}]},{"@type":"Article","headline":"Mihomo Party（Clash Party）TUN 虚拟网卡模式及权限配置","description":"详解 Clash Party（原 Mihomo Party）系统代理与 TUN 虚拟网卡区别、Windows UAC 权限与 WinTun、macOS 辅助组件授权、堆栈选择及 WSL2/内网 VPN 避让方案。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/mihomo-party/tun-mode-and-permissions/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"开启 TUN 虚拟网卡的时候，还需要同时打开系统代理开关吗？","acceptedAnswer":{"@type":"Answer","text":"大多数情况下不需要同时叠加开启，仅保留 TUN 模式即可接管包括浏览器和终端在内的 TCP 与 UDP 全局流量。部分用户发现某些应用偏好读取环境变量时才按需保留，但同时开启有时会让排错变复杂——若出现某个软件连接异常，建议先关闭系统代理只保留 TUN，这样日志和连接面板的判断最干净。"}},{"@type":"Question","name":"Windows 上每次重启电脑开启 Clash Party 都要弹 UAC 提权框正常吗？","acceptedAnswer":{"@type":"Answer","text":"属于正常的 Windows 安全机制。因为创建 WinTun 虚拟网卡并改写系统路由表属于受保护的管理权限操作，如果不想每次手动点击，可以在确认软件来自官方仓库的前提下留意其提供的开机计划任务或辅助服务模式选项。但切勿为了消掉弹窗而直接把整台电脑的 UAC 安全级别降到最低。"}},{"@type":"Question","name":"为什么开启 TUN 之后我的 Steam 下载或局域网共享打印机突然变慢甚至失联？","acceptedAnswer":{"@type":"Answer","text":"最常见原因是 `strict-route` 或不够完善的局域网跳过规则把本地广播与国内 CDN 下载节点也绕进虚拟网卡处理了。首先确认代理模式处于 Rule 规则模式且局域网地址已加入排除列表；对于需要满速局域网传文件或国内高速下载的场景，临时关闭 TUN 切回直连，或者为特定进程添加 DIRECT 规则即可立即解决。"}},{"@type":"Question","name":"在公司电脑上开启 Clash Party 的 TUN 模式会和企业 VPN 冲突吗？","acceptedAnswer":{"@type":"Answer","text":"非常容易产生冲突，因为企业 SSL VPN（如各类办公安全客户端）通常同样依赖创建虚拟网卡并接管默认路由或内网路由。如果必须并行，务必将公司内网 DNS 和网段写入 `route-exclude-address` 及直连规则，并提前确认公司网络安全合规要求。最稳妥的办公习惯仍是只对需要的浏览器使用轻量代理而非强行全机接管。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/mihomo-party/">Mihomo Party（已更名 Clash Party）</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-MP5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Mihomo Party（已更名 Clash Party）</span>
+        <span class="mono">CY-CT-MP5</span>
+        <span>系列第 5 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Mihomo Party（Clash Party）TUN 虚拟网卡模式及权限配置</h1>
+      <p class="page-lead">系统讲清日常浏览与终端开发分别何时需要开启 TUN 虚拟网卡、Windows 与 macOS（含 Linux 桌面）三大平台的真实提权授权机制，并指导合理选择 mixed、gvisor 或 system 网络栈，避免与企业内网 VPN 及容器网络产生路由冲突。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Mihomo Party（Clash Party）TUN 虚拟网卡模式及权限配置 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：先确认你是否真的需要开启 TUN</a></li><li><a href="#environment">适用环境：系统代理、TUN 与三大网络栈对照</a></li><li><a href="#steps">详细操作步骤：跨平台权限授权与安全启动 TUN</a></li><li><a href="#example">实际操作示例：兼顾开发终端、WSL2 与公司内网 VPN</a></li><li><a href="#config-notes">关键参数说明：auto-route、strict-route 与 dns-hijack</a></li><li><a href="#troubleshooting">TUN 模式常见权限与断网故障解决</a></li><li><a href="#security">TUN 模式与高权限运行的安全注意事项</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <div class="ai-status-callout ai-status-callout--rebranded" role="note">
+          <div class="ai-status-callout-title">维护状态提醒：活跃维护（已更名 Clash Party）（核验日期：2026-12-26）</div>
+          <p>Mihomo Party 已于 GitHub 更名迁移为 Clash Party（mihomo-party-org/clash-party），目前仍保持活跃维护。本站保留 /clients/mihomo-party/ 规范路径并如实说明品牌更名与下载核验入口。</p>
+        </div><section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导读者安全启用并正确授权 Clash Party（原 Mihomo Party）的 TUN 虚拟网卡模式。</dd></div><div><dt>适用前提</dt><dd>TUN 需在操作系统网络层创建虚拟接口并接管路由，Windows 依托 WinTun 与管理员权限/UAC，macOS 依赖辅助守护授权，Linux 需注意 capability 最小权限原则。</dd></div><div><dt>核查重点</dt><dd>核对是否真的需要全机接管、选择匹配的堆栈类型、提前将局域网与企业内网 VPN 网段加入排除列表。</dd></div><div><dt>整理依据</dt><dd>依据 mihomo-party-org/clash-party 公开权限实现说明及主流桌面系统虚拟网卡网络模型整理。</dd></div><div><dt>限制边界</dt><dd>不同品牌企业终端安全软件、杀毒驱动或虚拟化桥接工具可能与 WinTun/utun 接口产生特异性路由冲突。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：先确认你是否真的需要开启 TUN</h2>
+          <p>不少人刚打开 Clash Party 就会习惯性同时打开「系统代理」和「虚拟网卡（TUN）」两个开关，结果没省心反而把公司 VPN 或本地虚拟机搞断网了。实际上，<strong>如果你平时只是用 Chrome、Edge、Safari 浏览器查资料，偶尔用支持系统代理的桌面软件，只开系统代理就足够稳妥</strong>，根本不必动用系统网络层权限。</p><p>只有在遇到“明确忽略系统代理设置”的软件时，才轮到 TUN 虚拟网卡登场：比如命令行终端里的 <code>git</code>、<code>curl</code>、<code>npm</code> 或 <code>pip</code>、不支持 HTTP 代理变量的桌面小工具、部分联机游戏语音客户端，以及需要统一接管 UDP 与 DNS 流量的调试场景。启用前，请先确保常规系统代理和当前激活的订阅本身已经能正常上网。</p><ul><li>检查当前系统代理模式下海外测试页与国内直连站是否均已畅通，避免带着节点故障叠加排查 TUN。</li><li>确认当前账户拥有管理员授权能力（Windows 能通过 UAC 确认，macOS 知道登录密码）。</li><li>如设备装有企业 SSL VPN、Tailscale、ZeroTier、Docker 或 WSL2，提前记下它们的虚拟内网网段。</li><li>建议先阅读并确认 DNS 设置没有与机场订阅产生严重冲突，因为 TUN 会同步接管大量 DNS 请求。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境：系统代理、TUN 与三大网络栈对照</h2>
+          <p>理解 TUN 之前，先看清它和普通系统代理在侵入性上的区别，同时搞懂 Clash Party 虚拟网卡设置里常见的三种协议栈（<code>stack</code>）各自适合什么样的桌面环境。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>模式或协议栈</th><th>工作层级与权限要求</th><th>兼容与性能特征</th><th>典型适用场景</th></tr></thead><tbody><tr><td>系统代理（System Proxy）</td><td>应用层 HTTP/SOCKS，无需管理员提权</td><td>最轻量、不碰路由表、不干扰内网 VPN</td><td>纯浏览器办公、普通聊天与视频软件</td></tr><tr><td>TUN — mixed 混合栈</td><td>网络层虚拟网卡，需系统提权</td><td>TCP 走系统栈、UDP 走 gVisor，兼顾速度与兼容性</td><td>大多数 Windows 与 macOS 用户的默认推荐</td></tr><tr><td>TUN — system 系统栈</td><td>网络层虚拟网卡，需系统提权</td><td>直接利用操作系统协议栈转发，吞吐效率较高</td><td>对速度敏感但易受某些杀软或防火墙驱动干扰</td></tr><tr><td>TUN — gvisor 用户态栈</td><td>网络层虚拟网卡，需系统提权</td><td>隔离性强、兼容性稳，高并发下 CPU 开销略高</td><td>遇 system 栈断流、蓝屏或特殊驱动冲突时的兜底</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：跨平台权限授权与安全启动 TUN</h2>
+          <p>不同操作系统对修改路由表与创建虚拟网卡的安全门槛差异明显，下面按 Windows、macOS 和兼顾的 Linux 桌面三种环境分别列出规范开启流程。</p><ol><li>在 Clash Party 的虚拟网卡（TUN）设置面板中，先核对核心选项：<code>stack</code> 优先保持 <code>mixed</code>、<code>auto-route</code> 开启以自动接管路由、<code>strict-route</code> 初次测试建议谨慎开启（避免与 WSL2 或局域网共享互卡）、<code>auto-detect-interface</code> 保持开启以便自动识别出口物理网卡。</li><li><strong>Windows 端提权</strong>：打开主界面的虚拟网卡开关时，Clash Party 会检测当前进程权限（<code>checkAdminPrivileges</code>），若权限不足将弹出 UAC 请求或提示以管理员权限重启。确认来源无误后同意提权，底层会调用 WinTun 驱动创建虚拟网卡接口。</li><li><strong>macOS 端授权</strong>：macOS 依靠系统授权或后台辅助守护程序（LaunchDaemon 辅助组件）协助接管网络配置与内核启动。首次开启时在弹出的认证窗口输入当前管理员密码放行，并在系统设置的登录项与后台项目或网络配置中确认未误禁用相关组件。</li><li><strong>Linux 桌面端说明</strong>：兼顾使用 Linux 包的进阶用户需留意权限安全边界。传统直接给内核二进制赋予宽泛 <code>setuid-root</code> 位存在本地提权隐患，更稳妥的方式是依托最小权限原则，仅授予网络管理相关能力（例如 <code>CAP_NET_ADMIN</code>）或通过受控 systemd 辅助单元管理，切勿盲目全程用 root 账户运行整个 Electron 图形界面。</li><li>虚拟网卡显示就绪后，先<strong>关闭</strong>不需要重复叠加的局域网冲突项，然后打开系统命令行运行一次网络连通性验证，观察流量是否如预期进入 Clash Party 的连接面板。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：兼顾开发终端、WSL2 与公司内网 VPN</h2>
+          <p>很多工程师开启 TUN 的初衷只是想让 Windows PowerShell、Git 和 VS Code 插件顺畅走分流，但一开 <code>strict-route</code> 就发现 WSL2 连不上外网、Docker 拉镜像超时，甚至连不上公司分配的 <code>10.80.0.0/16</code> 内网地址。此时最优雅的做法是<strong>保持 <code>mixed</code> 堆栈 + 配置排除路由（<code>route-exclude-address</code>）+ 在覆写中固定私有网段直连</strong>。</p><p>在验证阶段，只需打开一个终端窗口分别测试国内镜像和海外仓库域名，同时切到 Clash Party 的「连接」列表里查看该命令行进程是否已经被捕获（并显示对应 <code>PROCESS-NAME</code> 如 <code>git.exe</code> 或 <code>curl</code>），确认正常后再决定是否保留长期自动开启 TUN。</p><pre class="code-block"><code># 示例：Clash Party TUN 参数覆写（降低内网与容器冲突）
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  # 如遇 WSL2/Docker/虚拟机失联，可将 strict-route 设为 false 测试
+  strict-route: false
+  dns-hijack:
+    - any:53
+  # 明确排除局域网与企业 VPN 常用私网段
+  route-exclude-address:
+    - 192.168.0.0/16
+    - 10.80.0.0/16
+    - 172.17.0.0/16
+
+# macOS 验证 utun 虚拟网卡；Windows 可使用 Get-NetAdapter 查看 WinTun
+# macOS: ifconfig | grep -A 3 utun
+# Windows PowerShell: Get-NetAdapter | Where-Object { $_.InterfaceDescription -match &quot;Wintun|Meta&quot; }</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>关键参数说明：auto-route、strict-route 与 dns-hijack</h2>
+          <p>很多 TUN 故障并非驱动损坏，而是下面四个开关的组合没有契合你的网络环境。理解它们各自的作用，遇到异常就能精确微调而非瞎试。</p><ul><li><strong><code>auto-route</code>（自动路由）</strong>：开启后内核会自动修改系统路由表，把本机流量引导进虚拟网卡；若手动关闭，则虚拟网卡虽然存在，但绝大多数程序仍不会把流量发给它。</li><li><strong><code>strict-route</code>（严格路由）</strong>：进一步收紧路由并阻断绕过虚拟网卡的泄漏路径（在 Windows 上对防止 DNS 泄漏很有帮助），但也最容易与 Hyper-V、WSL2、局域网投屏和某些企业安全网关产生抢占冲突。</li><li><strong><code>auto-detect-interface</code>（自动检测出口网卡）</strong>：笔记本在公司有线网、家庭 Wi-Fi 与手机热点之间切换时非常关键。若手动写死了旧网卡名称，一旦切网就会彻底断流。</li><li><strong><code>dns-hijack</code>（DNS 劫持重定向）</strong>：通常填 <code>any:53</code>，让发往外部的普通 53 端口 DNS 查询也被虚拟网卡接管进内核 DNS 模块统一分流，从而避免应用绕过分流规则直接遭到本地污染。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>TUN 模式常见权限与断网故障解决</h2>
+          <p>开启 TUN 后整机断网或反复弹授权窗是高频痛点。排查时务必遵循“先关 TUN 恢复上网，再查日志定位根因”的顺序，保持冷静就能迅速化解。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>常见故障现象</th><th>高频根因分析</th><th>可执行的修复步骤</th></tr></thead><tbody><tr><td>Windows 开启 TUN 无反应或提示权限不足</td><td>UAC 提权被安全策略拦截，或杀软误拦 WinTun 组件</td><td>检查安全软件拦截记录；确认以官方安装程序部署后按提示允许管理员授权</td></tr><tr><td>开启 TUN 后所有网页秒断且无日志</td><td>与企业 VPN、虚拟机桥接抢路由，或出口网卡检测失败</td><td>先关闭 TUN 恢复联网，关闭 strict-route 并补充 route-exclude-address，确认 auto-detect-interface 开启</td></tr><tr><td>macOS 频繁弹窗要求输入密码或授权失败</td><td>升级系统或迁移旧版 Mihomo Party 后辅助组件签名/权限残留</td><td>彻底退出旧进程，检查系统登录项及网络扩展状态，按官方文档重装新版 Clash Party</td></tr><tr><td>WSL2、Docker 或局域网 NAS 连不上</td><td>严格路由吞掉了容器网桥或私有网段流量</td><td>将 WSL2/Docker 网段与 NAS IP 加入 route-exclude-address 并改用 mixed 或 gvisor 栈</td></tr><tr><td>退出 Clash Party 后仍残留奇怪网络状态</td><td>强杀进程导致虚拟网卡路由未正常回收</td><td>重开软件正常关闭一次 TUN 再退出，或重启网络适配器与电脑即可彻底恢复</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>TUN 模式与高权限运行的安全注意事项</h2>
+          <p>一旦涉及系统级提权和虚拟网卡，安全边界就比普通网页代理严苛得多。首先，永远不要在来源不明的修改版或汉化搬运包上点击 UAC 同意或输入 macOS 管理员密码——这等同于把操作系统最高网络控制权交给陌生程序。其次，Linux 桌面用户切勿为了图省事把整个带有 Chromium 内核的 Electron 窗口长期以 root 身份启动，那样浏览器渲染层的任何潜在漏洞都会被放大为整机特权风险；如确需无界面全权限接管，在 Linux 服务器上直接部署独立受限权限的 mihomo 守护服务更符合工程安全规范。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>Clash Party（原 Mihomo Party）的 TUN 虚拟网卡是一把锋利的工具：需要代理终端、容器或非标准应用时它几乎无可替代，而日常纯浏览器场景老老实实用轻量系统代理反而最省心。牢记“<strong>先通系统代理、再开 <code>mixed</code> 栈 TUN、按平台正规授权、提前排除内网和容器网段</strong>”这四条原则，就能大幅降低全机断网与权限冲突的概率。下一篇我们将进一步攻克和 TUN 息息相关的 DNS 配置与防泄漏调优。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>开启 TUN 虚拟网卡的时候，还需要同时打开系统代理开关吗？</summary>
+              <p class="faq-answer">大多数情况下不需要同时叠加开启，仅保留 TUN 模式即可接管包括浏览器和终端在内的 TCP 与 UDP 全局流量。部分用户发现某些应用偏好读取环境变量时才按需保留，但同时开启有时会让排错变复杂——若出现某个软件连接异常，建议先关闭系统代理只保留 TUN，这样日志和连接面板的判断最干净。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Windows 上每次重启电脑开启 Clash Party 都要弹 UAC 提权框正常吗？</summary>
+              <p class="faq-answer">属于正常的 Windows 安全机制。因为创建 WinTun 虚拟网卡并改写系统路由表属于受保护的管理权限操作，如果不想每次手动点击，可以在确认软件来自官方仓库的前提下留意其提供的开机计划任务或辅助服务模式选项。但切勿为了消掉弹窗而直接把整台电脑的 UAC 安全级别降到最低。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么开启 TUN 之后我的 Steam 下载或局域网共享打印机突然变慢甚至失联？</summary>
+              <p class="faq-answer">最常见原因是 <code>strict-route</code> 或不够完善的局域网跳过规则把本地广播与国内 CDN 下载节点也绕进虚拟网卡处理了。首先确认代理模式处于 Rule 规则模式且局域网地址已加入排除列表；对于需要满速局域网传文件或国内高速下载的场景，临时关闭 TUN 切回直连，或者为特定进程添加 DIRECT 规则即可立即解决。</p>
+            </details>
+            <details class="faq-item">
+              <summary>在公司电脑上开启 Clash Party 的 TUN 模式会和企业 VPN 冲突吗？</summary>
+              <p class="faq-answer">非常容易产生冲突，因为企业 SSL VPN（如各类办公安全客户端）通常同样依赖创建虚拟网卡并接管默认路由或内网路由。如果必须并行，务必将公司内网 DNS 和网段写入 <code>route-exclude-address</code> 及直连规则，并提前确认公司网络安全合规要求。最稳妥的办公习惯仍是只对需要的浏览器使用轻量代理而非强行全机接管。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/mihomo-party/node-groups-and-policies/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Mihomo Party（Clash Party）节点分组与策略组编排实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/mihomo-party/dns-config-and-tuning/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Mihomo Party（Clash Party）DNS 配置、Fake-IP 与域名嗅探优化</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/mihomo-party/">返回 Mihomo Party（Clash Party）详情页</a><a class="related-chip" href="../../../clients/mihomo-party/node-groups-and-policies/">上一篇：节点分组和策略组</a><a class="related-chip" href="../../../clients/mihomo-party/dns-config-and-tuning/">下一篇：DNS 配置与优化</a><a class="related-chip" href="../../../clients/mihomo-party/logs-and-troubleshooting/">日志分析与故障排查</a><a class="related-chip" href="../../../clients/windows/">Windows 客户端生态总览</a><a class="related-chip" href="../../../clients/macos/">macOS 客户端生态总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/mihomo-party/">← 返回 Mihomo Party（已更名 Clash Party） 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Mihomo Party（Clash Party）TUN 虚拟网卡模式及权限配置 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：先确认你是否真的需要开启 TUN</a></li><li><a href="#environment">适用环境：系统代理、TUN 与三大网络栈对照</a></li><li><a href="#steps">详细操作步骤：跨平台权限授权与安全启动 TUN</a></li><li><a href="#example">实际操作示例：兼顾开发终端、WSL2 与公司内网 VPN</a></li><li><a href="#config-notes">关键参数说明：auto-route、strict-route 与 dns-hijack</a></li><li><a href="#troubleshooting">TUN 模式常见权限与断网故障解决</a></li><li><a href="#security">TUN 模式与高权限运行的安全注意事项</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

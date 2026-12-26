@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windsurf Cascade 与 Replit 快速原型交付与上线核查指南｜机场测一测</title>
+  <meta name="description" content="对比 Windsurf（原 Codeium）Cascade 本地代理工作流与 Replit 云端全栈沙箱交付路径，详解环境变量安全、数据隔离与原型转生产的上线前检查清单。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Windsurf Cascade 与 Replit 快速原型交付与上线核查指南｜机场测一测">
+  <meta property="og:description" content="对比 Windsurf（原 Codeium）Cascade 本地代理工作流与 Replit 云端全栈沙箱交付路径，详解环境变量安全、数据隔离与原型转生产的上线前检查清单。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Windsurf Cascade 与 Replit 快速原型交付与上线核查指南｜机场测一测">
+  <meta name="twitter:description" content="对比 Windsurf（原 Codeium）Cascade 本地代理工作流与 Replit 云端全栈沙箱交付路径，详解环境变量安全、数据隔离与原型转生产的上线前检查清单。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/#webpage","url":"https://jichangceyice.homes/ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/","name":"Windsurf Cascade 与 Replit 快速原型交付与上线核查指南｜机场测一测","description":"对比 Windsurf（原 Codeium）Cascade 本地代理工作流与 Replit 云端全栈沙箱交付路径，详解环境变量安全、数据隔离与原型转生产的上线前检查清单。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI编程","item":"https://jichangceyice.homes/ai-tools/ai-coding/"},{"@type":"ListItem","position":4,"name":"CY-AI-AC3","item":"https://jichangceyice.homes/ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/"}]},{"@type":"Article","headline":"Windsurf Cascade 与 Replit 云端全栈原型实战：从演示草稿到生产上线前核查","description":"对比 Windsurf（原 Codeium）Cascade 本地代理工作流与 Replit 云端全栈沙箱交付路径，详解环境变量安全、数据隔离与原型转生产的上线前检查清单。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/ai-coding/replit-and-windsurf-rapid-prototyping/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"零基础或非程序员用 Replit 做出来的网站，能直接拿来接真实客户付费吗？","acceptedAnswer":{"@type":"Answer","text":"技术上虽然能挂出公网链接，但不建议在未经专业审查前直接承接真实资金、敏感身份或高合规要求业务。AI 生成的原型常常省略防重放、越权校验、支付回调验签、速率限制和日志审计等关键细节，最好先用来做概念演示，正式上线前请有经验的工程师按清单加固并完成安全核查。"}},{"@type":"Question","name":"把 Replit 里的项目导出到 Windsurf 本地开发时，为什么一启动就报错？","acceptedAnswer":{"@type":"Answer","text":"最常见的原因有三类：一是本地 Node/Python 版本与云端容器不一致；二是环境变量（Secrets）不会随代码自动导出，需要你在本地重新建立 `.env` 文件；三是部分代码可能写死了平台专用端口环境变量或内置域名配置，对照报错逐项补齐或改成标准配置即可。"}},{"@type":"Question","name":"Windsurf（原 Codeium）适合哪些本来就在用 VS Code 的开发者？","acceptedAnswer":{"@type":"Answer","text":"它对现有 VS Code 用户非常友好，快捷键与大量扩展可以平滑衔接。如果你日常喜欢靠多步连续代理协同（Cascade）来跨文件搭功能、同时又希望代码稳稳留在自己电脑的 Git 仓库和熟悉调试器里，它比纯云端浏览器沙箱更适合作为长期主力环境。"}},{"@type":"Question","name":"为什么在云端沙箱里测试预览链接正常，发给同事后偶尔打不开或反应慢？","acceptedAnswer":{"@type":"Answer","text":"一方面可能是免费或休眠策略导致实例闲置后进入冷启动，首次访问需要等几秒唤醒；另一方面如果同事处于不同跨境网络环境，平台预览域名本身可能存在延迟、握手慢或被局域网策略拦截的情况。需要面向国内或跨地区稳定访问时，上线后应配合合规且就近可达的托管节点。"}},{"@type":"Question","name":"在原型阶段忘记配 .gitignore，不小心把含密码的 .env 提交上 Git 了怎么办？","acceptedAnswer":{"@type":"Answer","text":"仅仅新建一次提交把它删掉是不够的，因为旧密码仍留在 Git 提交历史里。最稳妥的顺序是：立刻前往数据库或对应 API 平台作废并轮换所有泄漏过的密钥（这一步最要紧）；然后再补全 `.gitignore` 并用 `git rm --cached` 解除跟踪，如果是团队协作仓库且曾公开暴露，还须按需清理历史记录并通知成员同步。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../ai-tools/ai-coding/">AI编程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-AI-AC3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-AI-AC3</span>
+            <span class="badge">原型与沙箱</span>
+            <span>核验日期：2026-12-26</span>
+          </div>
+          <h1>Windsurf Cascade 与 Replit 云端全栈原型实战：从演示草稿到生产上线前核查</h1>
+          <p class="page-lead">从零拼出一个能点、能演示的原型，如今可能只需半个下午；但把一份“跑通在演示环境里”的原型直接丢给真实用户，往往会在密钥泄漏、数据库误覆盖和鉴权缺漏上摔跟头。本文拆解 Windsurf Cascade 与 Replit 云端沙箱两种快速交付路径，并给出一份上线前的硬核排查清单。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#two-fast-prototyping-paths">两种快速原型路线：浏览器云沙箱 vs 本地 Cascade 工作流</a></li><li><a href="#worked-case-prototype-to-mvp">实战流程：用一个内部“活动报名与名额看板”走通两段交付</a></li><li><a href="#secrets-and-env-security">环境变量与密钥安全：原型期最容易犯的四个致命错误</a></li><li><a href="#windsurf-cascade-discipline">用好 Windsurf Cascade 的两条实操纪律</a></li><li class="toc-sub"><a href="#cloud-export-portability">别让原型被云端环境悄悄“锁死”</a></li><li><a href="#pre-launch-checklist">原型转生产上线前必过的硬核检查清单</a></li><li><a href="#closing-note">原型求快，上线求稳，中间那道门别省</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-review" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">AI 工具直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向产品原型与中小型全栈应用的开发交付指南，对比 Windsurf Cascade 本地流程与 Replit 云端沙箱环境，并覆盖安全上线检查。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026 年 12 月 26 日公开资料，Windsurf 由原 Codeium 团队推出，提供本地 AI IDE 及多步协同的 Cascade 工作流；Replit 提供浏览器直达的云端开发环境、AI 建站代理、托管预览与环境变量管理能力（Secrets）；两者具体免费与付费资源上限以各自官方最新说明为准。</dd></div><div><dt>重点核查项</dt><dd>核查开发演示环境与生产数据是否隔离、API 密钥与数据库密码是否仅保存在受控 Secrets/环境变量中、核心接口是否补齐输入校验与鉴权、以及原型导出 Git 后能否脱离平台独立构建。</dd></div><div><dt>判断依据</dt><dd>基于小型内部工具开发、MVP 演示验证及原型向独立服务器迁移的常见工程踩坑记录整理，未虚构未核实的月费或算力配额数值。</dd></div><div><dt>待核实/未知项</dt><dd>Windsurf 与 Replit 的功能命名、云端托管默认配置及可用模型范围变化较快，部署与计费前请以当前官方界面提示为准。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="two-fast-prototyping-paths">
+          <h2>两种快速原型路线：浏览器云沙箱 vs 本地 Cascade 工作流</h2>
+          <p>做原型验证时，你最怕的不是代码不够优雅，而是环境配置就把热情耗光了——装 Node 版本、配数据库、调端口冲突，一上午过去界面还没影。Replit 和 Windsurf 各自用不同的办法绕开了这份摩擦力。</p><p>Replit 的打法是彻底“免本地环境”。打开浏览器就能拿到带运行时、预览域名、基础数据库和托管发布的云端沙箱，非技术背景的产品经理、独立开发者或想在平板/临时电脑上做演示的人，靠自然语言就能在短时间里拉起一个可分享链接的全栈 MVP（最小可行产品）。它最大的优势是交付和分享零门槛，同事点开 URL 就能试玩反馈；短板则是受云端容器规格、平台休眠策略与导出耦合度制约，项目越往后长大，越要提前想好迁移出口。</p><p>Windsurf（原 Codeium 团队打造的原生 AI IDE）则把速度做进了本地工程里。它的 Cascade 工作流擅长理解整个仓库上下文、连续在多文件之间编排改动并配合本地终端实时验证结果。虽然初次使用仍需你本机备好基础运行环境，但它天生站在标准 Git 仓库、完整本地调试器和不受平台绑定的部署链路之上，更适合“今天做原型、下个月还要继续长期维护迭代”的正式项目。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">评估项</th><th scope="col">Replit 云端全栈沙箱</th><th scope="col">Windsurf（Cascade 本地工作流）</th><th scope="col">适用阶段判断</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>上手与环境依赖</td><td>浏览器开箱即用，免折腾本地依赖与端口</td><td>需本地安装 IDE 与对应语言运行时</td><td>极速验证概念选 Replit，长期仓库演进选 Windsurf</td></tr><tr><td>演示分享方式</td><td>一键生成在线预览链接，适合远程评审</td><td>主要靠本地预览或自行推送测试环境</td><td>临时客户演示/内部收集反馈 Replit 省心</td></tr><tr><td>工程可控与迁移</td><td>需定期同步 Git 并核查平台专有配置</td><td>天生基于本地 Git，随时可切回普通编辑器</td><td>准备上线承接真实业务时必须保留标准仓库</td></tr><tr><td>网络体验特征</td><td>全程依赖浏览器与云端长连接稳定性</td><td>桌面端流式补全与索引需核查代理通道</td><td>跨境访问波动时本地运行可保基本调试连续</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="worked-case-prototype-to-mvp">
+          <h2>实战流程：用一个内部“活动报名与名额看板”走通两段交付</h2>
+          <p>假设团队要在三天内拿出一个内部活动报名系统原型：用户填表报名、后台能按部门查看统计、满员后自动停止提交并提示候补。如果一开始就搭微服务和高可用集群，属于典型的过度设计；我们可以顺着原型生命周期把工具分工卡死。</p><p>第一阶段（第 1 天，概念验证）：在 Replit 里创建新项目，先写清楚简洁的数据模型（活动表、报名表）和三条核心校验规则（邮箱去重、名额上限防超报、管理员口令访问后台）。让 AI 生成最小可运行前后端页面，立刻把预览链接发给组织者实操点击。果不其然，大家试用后很快会提出“需要导出名单 CSV”“想增加取消报名按钮”这类起初没想到的小改需求——在云端沙箱里当场改完刷新就能确认，沟通成本极低。</p><p>第二阶段（第 2–3 天，转入可控本地工程）：一旦业务方拍板“这东西真要拿去办下个月的正式活动”，就别再留在临时沙箱里随便堆补丁了。把代码推送到私有 Git 仓库并在本机拉下来，改用 Windsurf 打开仓库。借助 Cascade 工作流按小步骤完成几项“演示稿根本不会替你想周全”的工程加固：把硬编码的管理员口令换成环境变量加密校验、给报名写入接口加上服务端事务防并发超卖、补上基础异常提示与操作日志、再用忽略规则把本地 <code>.env</code> 与测试数据文件隔离开。这样交接出去的系统，既保住了前半程的闪电速度，又没有把雷埋到活动当天。</p>
+          
+          
+          
+        </section>
+        <section class="prose-section" id="secrets-and-env-security">
+          <h2>环境变量与密钥安全：原型期最容易犯的四个致命错误</h2>
+          <p>快速原型项目出安全事故，八成不是被顶级黑客攻破，而是开发者自己在赶演示进度时随手挖的坑。AI 生成演示代码时，为了“让界面马上能跑起来”，常常会给出非常危险的快捷写法——你必须主动盯着改掉。</p><p>最常见的四个坑是：第一，把第三方 API Key 或数据库连接串直接写死在源码里，随后顺手推到公开或多人仓库；第二，把本应只在服务端使用的管理私钥放进以 <code>VITE_</code>、<code>NEXT_PUBLIC_</code> 之类前缀暴露给浏览器前端的环境变量里，导致任何人打开浏览器开发者工具就能抄走；第三，用一段写死的弱测试密码（比如 <code>admin123</code>）或直接跳过登录校验的“临时开关”上到了公网预览域名；第四，演示环境与真实客户数据共用同一张表或同一个存储桶，结果一次 AI 重构执行的“清空测试库”命令把真实记录抹掉了。</p>
+          <ul><li>在 Replit 中始终通过平台自带的 Secrets 面板存放凭据，绝不新建明文 <code>.env</code> 并暴露在分享模板里。</li><li>严防“前端公开前缀”误装私密 Key，凡涉及扣费或高权限读写的调用一律收口到服务端接口。</li><li>对外发预览链接前，确认仓库或演示版没有开启允许任意人访问后台管理路由的快捷后门。</li><li>如果某个密钥曾不小心出现在公开截图、演示链接或聊天记录里，别光删代码，立刻去原平台作废重建。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="windsurf-cascade-discipline">
+          <h2>用好 Windsurf Cascade 的两条实操纪律</h2>
+          <p>Cascade 最大的吸引力在于能像搭积木一样连续推进“改路由—改页面—修报错—再跑测试”。但正因为它跑得顺，人很容易放空大脑变成“闭眼点接受”。要让原型平稳长成正式项目，建议坚持两条纪律：</p><p>第一，先定结构约束再开工。在项目里准备简洁的规则说明文件，明确告诉 AI 本项目的包管理器、环境变量命名规范、统一返回错误格式以及禁止随意更换数据库框架；每完成一个独立模块就执行一次本地启动和 Git 提交，别攒二十个未提交文件一口气调试。第二，区分“提问分析”与“动手改码”。发现一个页面白屏或接口报 500 时，先让它只分析堆栈并列两到三种可能原因，确认不是凭空瞎猜后再放行修改，防止它在错误方向上越补越乱、顺手破坏已经正常的另一半页面。</p>
+          
+          
+          
+          <div class="prose-sub" id="cloud-export-portability">
+            <h3>别让原型被云端环境悄悄“锁死”</h3>
+            <p>从 Replit 往外迁出到常规云服务器、Docker 容器或独立托管平台前，专门跑一次“裸机启动演练”：新建一个干净目录，只从 Git 仓库克隆代码、按 <code>README.md</code> 里的步骤装依赖、配环境变量并启动服务。你往往会惊喜地发现哪些地方悄悄依赖了平台私有变量、特殊端口监听要求或内置文件存储路径——在测试阶段把这些隐式依赖解耦掉，将来无论换到哪家基础设施都不会抓瞎。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="pre-launch-checklist">
+          <h2>原型转生产上线前必过的硬核检查清单</h2>
+          <p>哪怕只是一个几百人用的轻量应用，只要它开始收集真实邮箱、保存用户提交或对接付费 API，就跨过了“玩具”与“生产”的分界线。上线前逐行打勾下面的检查表，能挡住绝大多数翻车事故。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">检查维度</th><th scope="col">具体核查动作</th><th scope="col">未通过时的典型后果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>密钥与配置隔离</td><td>全仓搜索硬编码密钥与公开前缀；区分开发、测试、生产三套环境配置</td><td>第三方额度被盗刷、测试操作污染真实用户数据</td></tr><tr><td>鉴权与越权防护</td><td>逐个检查后台与修改/删除接口是否在服务端验证登录态与数据归属</td><td>陌生人通过修改 URL 参数查看或删除他人记录</td></tr><tr><td>输入校验与错误提示</td><td>对表单字段长度、类型、频率做服务端校验；关闭对外暴露的详细调试报错栈</td><td>恶意大文本刷库、报错页泄露服务器路径和依赖版本</td></tr><tr><td>数据备份与恢复</td><td>启用数据库自动快照或定时导出，并亲自验证一次能否从备份还原</td><td>误删表或迁移失败后数据彻底不可找回</td></tr><tr><td>依赖漏洞与独立构建</td><td>移除未使用的演示依赖包，确认脱离原沙箱环境仍可从零构建启动</td><td>镜像臃肿、潜在安全隐患及后续无法平滑迁移</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="closing-note">
+          <h2>原型求快，上线求稳，中间那道门别省</h2>
+          <p>Replit 与 Windsurf 让一个人几天内做出以前需要一支小团队折腾数周的产品成了现实，但软件工程里有一条老规律并没有被 AI 改写：把界面跑起来只是整段旅程的前半程，把安全、边界、备份和可迁移性补齐，才是真正交付。用最轻的工具迅速验证想法，用最严的清单守住上线大门，既能跑得飞快，也能睡得踏实。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>零基础或非程序员用 Replit 做出来的网站，能直接拿来接真实客户付费吗？</summary>
+            <p class="faq-answer">技术上虽然能挂出公网链接，但不建议在未经专业审查前直接承接真实资金、敏感身份或高合规要求业务。AI 生成的原型常常省略防重放、越权校验、支付回调验签、速率限制和日志审计等关键细节，最好先用来做概念演示，正式上线前请有经验的工程师按清单加固并完成安全核查。</p>
+          </details>
+          <details class="faq-item">
+            <summary>把 Replit 里的项目导出到 Windsurf 本地开发时，为什么一启动就报错？</summary>
+            <p class="faq-answer">最常见的原因有三类：一是本地 Node/Python 版本与云端容器不一致；二是环境变量（Secrets）不会随代码自动导出，需要你在本地重新建立 <code>.env</code> 文件；三是部分代码可能写死了平台专用端口环境变量或内置域名配置，对照报错逐项补齐或改成标准配置即可。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Windsurf（原 Codeium）适合哪些本来就在用 VS Code 的开发者？</summary>
+            <p class="faq-answer">它对现有 VS Code 用户非常友好，快捷键与大量扩展可以平滑衔接。如果你日常喜欢靠多步连续代理协同（Cascade）来跨文件搭功能、同时又希望代码稳稳留在自己电脑的 Git 仓库和熟悉调试器里，它比纯云端浏览器沙箱更适合作为长期主力环境。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么在云端沙箱里测试预览链接正常，发给同事后偶尔打不开或反应慢？</summary>
+            <p class="faq-answer">一方面可能是免费或休眠策略导致实例闲置后进入冷启动，首次访问需要等几秒唤醒；另一方面如果同事处于不同跨境网络环境，平台预览域名本身可能存在延迟、握手慢或被局域网策略拦截的情况。需要面向国内或跨地区稳定访问时，上线后应配合合规且就近可达的托管节点。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在原型阶段忘记配 .gitignore，不小心把含密码的 .env 提交上 Git 了怎么办？</summary>
+            <p class="faq-answer">仅仅新建一次提交把它删掉是不够的，因为旧密码仍留在 Git 提交历史里。最稳妥的顺序是：立刻前往数据库或对应 API 平台作废并轮换所有泄漏过的密钥（这一步最要紧）；然后再补全 <code>.gitignore</code> 并用 <code>git rm --cached</code> 解除跟踪，如果是团队协作仓库且曾公开暴露，还须按需清理历史记录并通知成员同步。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../ai-tools/windsurf/">Windsurf 工具专题与资料</a></li><li><a href="../../../ai-tools/replit/">Replit 工具专题与资料</a></li><li><a href="../../../ai-tools/ai-coding/">返回 AI 编程专题总览</a></li><li><a href="../../../ai-faq/">AI 常见问题集中答疑</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#two-fast-prototyping-paths">两种快速原型路线：浏览器云沙箱 vs 本地 Cascade 工作流</a></li><li><a href="#worked-case-prototype-to-mvp">实战流程：用一个内部“活动报名与名额看板”走通两段交付</a></li><li><a href="#secrets-and-env-security">环境变量与密钥安全：原型期最容易犯的四个致命错误</a></li><li><a href="#windsurf-cascade-discipline">用好 Windsurf Cascade 的两条实操纪律</a></li><li class="toc-sub"><a href="#cloud-export-portability">别让原型被云端环境悄悄“锁死”</a></li><li><a href="#pre-launch-checklist">原型转生产上线前必过的硬核检查清单</a></li><li><a href="#closing-note">原型求快，上线求稳，中间那道门别省</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

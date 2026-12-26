@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihomo（原 Clash.Meta）Linux 内核指南｜systemd 与透明代理 - 机场测一测</title>
+  <meta name="description" content="深入解析 Mihomo 开源命令行核心在 Linux 服务器的定位，涵盖 YAML 配置校验、systemd 守护托管、metacubexd/yacd 面板对接、TUN 与 TProxy 透明代理边界。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/mihomo/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Mihomo（原 Clash.Meta）Linux 内核指南｜systemd 与透明代理 - 机场测一测">
+  <meta property="og:description" content="深入解析 Mihomo 开源命令行核心在 Linux 服务器的定位，涵盖 YAML 配置校验、systemd 守护托管、metacubexd/yacd 面板对接、TUN 与 TProxy 透明代理边界。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/mihomo/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mihomo（原 Clash.Meta）Linux 内核指南｜systemd 与透明代理 - 机场测一测">
+  <meta name="twitter:description" content="深入解析 Mihomo 开源命令行核心在 Linux 服务器的定位，涵盖 YAML 配置校验、systemd 守护托管、metacubexd/yacd 面板对接、TUN 与 TProxy 透明代理边界。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/mihomo/#webpage","url":"https://jichangceyice.homes/clients/mihomo/","name":"Mihomo（原 Clash.Meta）Linux 内核指南｜systemd 与透明代理 - 机场测一测","description":"深入解析 Mihomo 开源命令行核心在 Linux 服务器的定位，涵盖 YAML 配置校验、systemd 守护托管、metacubexd/yacd 面板对接、TUN 与 TProxy 透明代理边界。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Mihomo","item":"https://jichangceyice.homes/clients/mihomo/"}]},{"@type":"Article","headline":"Mihomo：完整使用手册、配置指南与独立教程库","description":"深入解析 Mihomo 开源命令行核心在 Linux 服务器的定位，涵盖 YAML 配置校验、systemd 守护托管、metacubexd/yacd 面板对接、TUN 与 TProxy 透明代理边界。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/mihomo/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mihomo 和 Clash Verge Rev、FlClash 之间是什么关系，服务器部署该选哪个？","acceptedAnswer":{"@type":"Answer","text":"Mihomo 前身为 Clash.Meta，是不含图形窗口的开源命令行代理内核，专门负责解析 YAML 配置、握手远端协议、执行 DNS 分流与透明转发。Clash Verge Rev、FlClash 和 Clash Party 等软件则是把该内核封装进桌面或手机界面的前端外壳。如果你在无桌面 Linux 服务器、树莓派或旁路由上常驻运行，直接部署独立 Mihomo 守护进程占用的内存更低，配合 systemd 与 REST 接口也更便于自动化运维。"}},{"@type":"Question","name":"下载 Linux 版 Mihomo 时，amd64 的 v3 构建和 v1 或 compatible 版本怎么选？","acceptedAnswer":{"@type":"Answer","text":"Go 编译的 amd64 二进制按 CPU 微架构指令集分层发布：默认 v3 构建启用 AVX2 等扩展指令，适合近十年主流桌面与服务器处理器；而 v1 或早期命名中的 compatible 构建不依赖扩展指令集，兼容老款 Xeon、低端工控机与部分裁减了 CPU 特性的云端虚拟机。不确定时可以先在终端检查 /proc/cpuinfo 的 flags 是否包含 avx2，若启动即报非法指令错误，立刻切换回兼容变体即可。"}},{"@type":"Question","name":"使用 systemd 托管 Mihomo 开启 TUN 模式必须直接以 root 账号运行吗？","acceptedAnswer":{"@type":"Answer","text":"并不需要完全开放超级管理员身份。更符合最小权限原则的做法是建立不可登录的专用系统账号（例如 mihomo），把配置目录属主赋予该账号，并在 systemd 单元里通过 AmbientCapabilities 与 CapabilityBoundingSet 精准授予 CAP_NET_ADMIN、CAP_NET_BIND_SERVICE 等必要能力。这样既允许内核创建虚拟网卡、修改路由及监听低位端口，又能在发生意外漏洞时显著缩小横向影响半径。"}},{"@type":"Question","name":"修改 config.yaml 之后如何避免缩进失误或废弃字段导致远程网关断联？","acceptedAnswer":{"@type":"Answer","text":"切忌改完文件就直接 restart 守护进程。稳妥的流程是先在终端执行 mihomo -t -d /etc/mihomo -f /etc/mihomo/config.yaml，利用内核内置校验模式逐项检查 YAML 语法、策略组引用、规则提供者格式和已废弃参数。确认测试输出无误后，再调用携带 Authorization Bearer 密钥的 PUT /configs 接口触发热重载，既降低语法事故，也减少对现有 SSH 长连接的冲击。"}},{"@type":"Question","name":"为什么官方文档和主流模板都建议把分流规则集换成 mrs 二进制格式？","acceptedAnswer":{"@type":"Answer","text":"mrs 是 Mihomo 为大规模域名与 IP CIDR 清单专门设计的紧凑二进制规则集格式。与动辄包含数万行明文条目的传统 YAML 或 text 规则相比，mrs 省去了重复的文本词法解析步骤，不仅能显著缩短进程冷启动与热重载耗时，还能压低运行期常驻内存和磁盘缓存占用。对于内存吃紧的 ARM 软路由、轻量云主机或长期开启多组规则集的旁路由尤为实用。"}},{"@type":"Question","name":"开启 Fake-IP 模式并配置 respect-rules 时有哪些容易踩到的 DNS 坑？","acceptedAnswer":{"@type":"Answer","text":"第一要务是补全 proxy-server-nameserver，确保机场节点本身的域名能脱离代理环路完成解析，避免陷入死锁；其次在 fake-ip-filter 中排除局域网后缀、本地开发环境、NTP 校时服务器等需要真实 IP 的地址；第三要留意官方提示，当 respect-rules 设为 true 时不应同时开启 prefer-h3，否则加密 DNS 走 HTTP/3 容易引发解析不稳定或超时抖动。"}},{"@type":"Question","name":"在 Linux 上外接 metacubexd 或 yacd 面板时怎样保护控制接口不被公网滥用？","acceptedAnswer":{"@type":"Answer","text":"核心原则是缩小监听暴露面并强制鉴权。配置文件里的 external-controller 尽量绑定 127.0.0.1:9090 或可信管理内网地址，避免无防护地监听 0.0.0.0；同时设置足够复杂的随机 secret 密钥，配合防火墙限制来源 IP。若确实需要异地排障，推荐通过 SSH 本地端口转发或 WireGuard 等私密内网隧道打开控制台，切忌在缺少密钥保护的情况下直接把 API 端口映射到公网。"}},{"@type":"Question","name":"通过 API 调用 PUT /configs 热重载外部路径配置时提示路径不安全怎么办？","acceptedAnswer":{"@type":"Answer","text":"这是 Mihomo 内置的安全路径校验机制，用来防止远程控制接口被恶意利用去读取宿主机上的任意敏感文件。默认情况下 RESTful API 仅允许加载位于工作目录（即启动参数 -d 指定路径）内的配置文件。若你因运维编排习惯把候选配置放在其他目录，可在 systemd 服务里通过 Environment 显式设置 SAFE_PATHS 环境变量加入白名单目录，并确保文件权限严格受控。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Mihomo</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">MH</span>
+        <span class="badge badge-primary">mihomo (Clash.Meta 命令行核心)</span>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Mihomo：完整使用手册、配置指南与独立教程库</h1>
+      <p class="page-lead">Mihomo 是由 MetaCubeX 维护的开源命令行代理内核（原名 Clash.Meta），在 Linux 服务器、软路由与无桌面开发机上负责规则分流、TUN/TProxy 透明代理及 RESTful API 控制。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Mihomo 页面目录（移动端）">
+        <summary>客户端目录（展开 / 收起）</summary>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </details>
+        
+    
+    <section class="geo-card geo-card-review" aria-label="客户端核心信息直答卡">
+        <div class="geo-card-title">客户端直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>软件是什么</dt><dd>MetaCubeX 组织持续维护的 Go 语言跨平台代理内核，前身为 Clash.Meta，本身不附带桌面图形窗口，是众多主流 GUI 客户端共同调用的底层核心。</dd></div><div><dt>公开核验事实</dt><dd>官方源码托管于 MetaCubeX/mihomo，文档站为 wiki.metacubex.one，采用 GPL-3.0-or-later 许可并附加非关联项目禁止使用 mihomo 命名的限制。</dd></div><div><dt>重点核查项</dt><dd>核查运行主机架构（amd64/arm64）与指令集版本匹配、GeoIP/GeoSite 规则库自动更新源可用性、external-controller 监听鉴权与 secret 配置。</dd></div><div><dt>整理依据</dt><dd>依据 MetaCubeX/mihomo 仓库说明、官方 Wiki 配置手册及 Linux 服务化部署实践整理。</dd></div><div><dt>待确认边界</dt><dd>不同机场提供的 YAML 订阅对新特性（如 dialer-proxy、sniffer 与 fake-ip-filter）写法各异，实际吞吐与延迟受限于宿主机 CPU 与出口线路。</dd></div></dl>
+      </section>
+    <article class="prose-panel" id="client-overview">
+      <section class="prose-section">
+        <h2>一、软件品牌介绍、定位发展与获取方式</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>客户端名称</dt><dd>Mihomo</dd></div>
+          <div><dt>维护状态</dt><dd><span class="ai-brand-status ai-brand-status--active">活跃维护</span></dd></div>
+          <div><dt>底层核心</dt><dd>mihomo (Clash.Meta 命令行核心)</dd></div>
+          <div><dt>授权与分发</dt><dd>GPL-3.0-or-later 开源（含非关联项目命名限制）</dd></div>
+          <div><dt>支持协议</dt><dd>VLESS、Reality、VMess、Trojan、Shadowsocks / SS2022、Hysteria2、TUIC v5、WireGuard、AnyTLS、SOCKS5 / HTTP</dd></div>
+          <div><dt>官方入口</dt><dd><a href="https://github.com/MetaCubeX/mihomo" target="_blank" rel="noopener noreferrer nofollow">https://github.com/MetaCubeX/mihomo</a></dd></div>
+          <div class="ai-spec-full"><dt>支持的操作系统</dt><dd class="client-os-link-row"><a class="btn btn-outline btn-sm" href="../../clients/linux/">Linux客户端</a></dd></div>
+        </dl>
+        <h3>1. 品牌介绍</h3>
+        <p>提到现代 Clash 生态的规则分流能力，真正的发动机正是 Mihomo。它在原版核心归档后接过了社区演进接力棒，持续补齐 VLESS Reality、Hysteria2、TUIC v5、AnyTLS 以及基于 mrs 二进制格式的高效规则集等关键特性。对于只熟悉图形界面的用户来说，Mihomo 隐藏在 Clash Verge Rev、FlClash 或 Clash Party 背后；而在 Linux 运维、无头开发机、树莓派以及自建旁路由环境里，直接部署独立 Mihomo 二进制守护进程反而更干净、透明且资源可控。</p><p>脱离桌面外壳并不意味着丧失可视化观察能力。Mihomo 原生内置 HTTP RESTful 控制接口，配合 external-ui 目录可无缝挂载 metacubexd、yacd 或 zashboard 等静态网页控制台。管理员可以在浏览器中实时检索当前活动连接、观察命中规则与 DNS 映射、批量测速筛选节点以及热重载 YAML 配置，而不必每次调整都 ssh 登录终端重启进程。</p><p>由于其配置完全由纯文本 YAML 驱动，Mihomo 非常适合纳入 Git 版本管理与自动化脚本部署。同时，它的灵活度也对安全卫生提出更高要求：一旦控制接口暴露在公网且忘记设置强 secret 口令，任何人都能读取节点信息甚至篡改路由规则，因此理解边界约束与最小权限运行至关重要。</p>
+        <h3>2. 定位与发展情况</h3><p>Mihomo 最早以 Clash.Meta 分支的身份活跃在开源社区，在原版 Clash 上游归档后由 MetaCubeX 团队承接主线维护并完成项目更名，延续 Go 语言跨平台内核路线。更名过程不仅伴随对 GPL-3.0-or-later 协议的延续，也在仓库说明中附加了非关联项目禁止使用 mihomo 命名的约束条款。迭代重点始终围绕无桌面核心能力展开，陆续引入 VLESS、Reality、Hysteria2、TUIC v5、AnyTLS 协议栈以及紧凑高效的 mrs 二进制规则集格式，同时打磨 RESTful 控制接口、域名嗅探、TUN 自动路由与 Linux nftables 适配，逐步奠定 Clash 生态下游多款桌面与移动前端共用的底层标准。</p>
+        <h3>3. 系统版本与设备要求</h3><p>Mihomo 以静态链接程度较高的 Go 单文件二进制形态运行，对 Linux 宿主机依赖极少，无须安装图形桌面、GTK 或 Electron 运行时即可在 Debian、Ubuntu、Fedora、Arch Linux 及精简容器镜像中常驻。内存与磁盘占用主要取决于同时加载的规则集合体积、连接并发量及缓存数据库大小；采用 mrs 二进制规则集后，低配树莓派与百元级软路由也能稳定托管。CPU 选型需核对 x86-64 微架构指令集级别：支持 AVX2 的现代处理器可运行默认 v3 构建，老旧处理器或早期虚拟化主机则应选用 v1 或 compatible 兼容变体；ARM 架构则区分 arm64 与 armv7。启用 TUN 需内核具备 tun 模块，启用 TProxy 则依赖对应的 nftables 或 iptables 透明代理模块。</p>
+        <h3>4. 官方下载与获取方式</h3><p>获取 Linux 端 Mihomo 时应只认准 MetaCubeX/mihomo 官方 GitHub Releases 归档，切勿从搜索引擎广告站或陌生网盘转存来历不明的可执行文件。下载前先执行 uname -m 判断主机架构，amd64 设备进一步核查 CPU 标志位是否含 avx2 以在默认 v3 构建和兼容 v1/compatible 构建间做出准确选择。正式发布页通常会附带 gz 压缩包及 SHA256 校验文件，解压后建议统一放置于 /usr/local/bin/mihomo 并设为仅管理员可写、可执行权限。对于希望通过包管理器维护的用户，亦可在官方发布页核对对应的 deb 或 rpm 产物，但上线前仍应执行 mihomo -v 验证版本号、编译标签与架构完全一致。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-capabilities">
+      <section class="prose-section">
+        <h2>二、核心功能解析、协议兼容与 DNS / TUN 机制</h2>
+        <div class="ai-feature-list">
+          
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">01</span>systemd 服务守护与声明式 YAML 管理</h3>
+                <p>在主流 Linux 发行版上，Mihomo 可通过单文件二进制与独立 systemd unit 稳定托管，配合 config.yaml 集中描述入站端口、代理提供者、策略组与分流规则。使用前可执行内置语法校验参数提前拦截缩进错误或废弃字段，变更后亦可通过 API 热重载，减少对局域网现存长连接与 SSH 会话的冲击。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">02</span>RESTful API 与外部 Web 控制台解耦</h3>
+                <p>内核自身仅暴露轻量的 external-controller HTTP 接口与 WebSocket 日志流，界面渲染完全交由 metacubexd 或 yacd 等前端静态资源完成。这种解耦架构在低内存服务器上尤为省心：平时关闭浏览器即可零渲染开销后台运行，需要排障时再打开网页检查连接链路、规则命中顺序与实时上下行速率。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">03</span>TUN 虚拟网卡与 TProxy 透明代理双路径</h3>
+                <p>面向本机全局接管，Mihomo 支持基于 gVisor、System 或 Mixed 协议栈的 TUN 模式，并可通过域名嗅探补全纯 IP 连接的域名信息；面向旁路由或局域网网关，则可结合 Linux 路由表、策略标记与 TProxy/Redirect 规则承接多台终端流量，同时借助 Fake-IP 或 Redir-Host 机制压低 DNS 污染与额外解析开销。</p>
+              </div>
+              <div class="ai-feature-item">
+                <h3><span class="mono ai-qa-num">04</span>mrs 二进制规则集与订阅健康维护</h3>
+                <p>面对动辄数万条域名与 CIDR 网段的分流清单，Mihomo 引入了紧凑的 mrs 规则集合格式，明显降低启动解析耗时与常驻内存占用。结合 proxy-providers 与 rule-providers 定期拉取机制，运维者可以把机场订阅与本地自定义内网直连规则彻底分离，避免每次订阅刷新后手工重改个人例外列表。</p>
+              </div>
+        </div>
+        <h3>平台兼容与发行形态</h3>
+        <p>虽然 Mihomo 官方编译产物横跨 Windows、macOS、Linux 与 FreeBSD 等多种系统及 amd64、arm64、armv7、mipsle 等处理器架构，但本档案将其核心应用场景聚焦在 Linux 服务器、开发工作站与嵌入式旁路由。在 Linux 环境下需重点核查三个细节：其一是指令集级别匹配，部分老款 CPU 或低端虚拟机缺乏特定扩展指令，选择兼容性更稳妥的构建变体可避免启动即崩溃；其二是最小权限运行，借助 systemd 的 AmbientCapabilities 赋予 CAP_NET_ADMIN 与 CAP_NET_BIND_SERVICE 等能力，比直接以完整 root 权限暴露代理服务更安全；其三是防火墙联动，Debian 12+、Ubuntu 新版与 Fedora 默认采用 nftables，需避免自写旧式规则与内核自动生成的防火墙表发生重复拦截或回环。</p>
+        <h3>VLESS 等协议兼容情况</h3><p>作为活跃跟进上游生态的通用代理核心，Mihomo 原生支持 VLESS（含 xtls-rprx-vision 与 Reality）、VMess、Trojan、Shadowsocks 与 SS2022、Hysteria2、TUIC v5、WireGuard、AnyTLS 以及基础 HTTP/SOCKS5 代理。对于 VLESS Reality 节点，配置文件必须准确填写 servername、public-key、short-id 以及模拟浏览器 TLS 握手的 client-fingerprint 字段，否则容易出现握手失败或被远端直接复位。Hysteria2 依赖 UDP 与端口跳跃特性，部署在受限虚拟机或严格防火墙之后时需确认宿主出站未拦截高位 UDP 流量。此外，借助 dialer-proxy 参数还可将前置节点与落地节点串接为链式代理，实现复杂的跨网中转拓扑。</p>
+        <h3>代理模式与分流规则</h3><p>Mihomo 提供 rule（规则分流）、global（全局代理）和 direct（全局直连）三种运行模式，日常常驻网关与服务器环境通常固定在 rule 模式。规则自上而下按首次命中生效，典型层级为本地与私网 CIDR 直连、自定义业务域名与进程例外、rule-providers 引用的 mrs 规则集合、GEOIP 地域判定，最后以 MATCH 兜底收尾。与传统明文列表相比，format 设为 mrs 的二进制规则集在冷启动解析耗时和内存占用方面更具优势；IP 类规则附加 no-resolve 标志能够防止匹配阶段触发不必要的本地反向解析，从而降低首包延迟波动。</p>
+        <h3>DNS 设置与解析策略</h3><p>Linux 服务化环境中最棘手的故障往往出在 DNS 环节，例如 53 端口被 systemd-resolved 抢占、解析死循环或海外域名遭遇污染。Mihomo 的 dns 模块支持 Fake-IP 与 Redir-Host 两种增强模式：Fake-IP 通过分配 198.18.0.1/16 虚拟地址池省去远端等待，配合 fake-ip-filter 跳过局域网后缀、NTP 校时域名与本地开发地址；若需要更直观的真实 IP 返回，可改用 Redir-Host 或将 fake-ip-filter-mode 设为 rule 精细管控。务必配置独立于主 nameserver 的 proxy-server-nameserver 专门解析机场节点域名，避免启动时陷入先有代理还是先有解析的死锁；同时官方提示开启 respect-rules 时应避免叠加 prefer-h3 以防解析不稳定。</p>
+        <h3>系统代理与 TUN 功能说明</h3><p>无桌面 Linux 服务器没有统一的系统代理界面，程序接入流量通常有三条路径：其一是显式设置 http_proxy、https_proxy 与 all_proxy 环境变量指向 mixed-port，侵入性最低且适合包管理与容器拉取；其二是开启 TUN 虚拟网卡并搭配 auto-route 与 auto-redirect，由内核接管全机 TCP 与 UDP 流量，配合 sniffer 域名嗅探补全纯 IP 连接的域名信息，堆栈可在 system、gvisor 与 mixed 间权衡吞吐与兼容性；其三是配置 tproxy-port 并在 nftables 或 iptables 中编写策略路由与 fwmark 标记，作为局域网透明网关承接多台终端设备流量，同时规避容器网桥回环。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="client-operations">
+      <section class="prose-section">
+        <h2>三、安装启动、订阅管理、备份安全与故障排查</h2>
+        <h3>安装与首次启动步骤</h3>
+        <ol class="ai-tutorial-steps">
+          
+              <li>
+                <h3>按主机架构下载官方二进制并校验哈希</h3>
+                <p>通过 uname -m 确认 CPU 架构后，从 MetaCubeX/mihomo 的 GitHub Releases 获取对应 Linux 发行包，解压至 /usr/local/bin/mihomo 并赋予执行权限，同时核对官方校验值以防下载残缺。</p>
+              </li>
+              <li>
+                <h3>准备配置目录与最小可用 YAML 文件</h3>
+                <p>在 /etc/mihomo 下创建 config.yaml，明确混合入站端口、DNS 模块模式、proxy-providers 订阅地址与基础规则，并务必为 external-controller 绑定局域网地址及足够强度的 secret 访问密钥。</p>
+              </li>
+              <li>
+                <h3>执行配置语法自检与规则库初始化</h3>
+                <p>正式守护运行前先在终端执行带测试参数的命令检查 YAML 语法和字段兼容性，确认所需的 GeoIP、GeoSite 或 mrs 规则集能顺利下载落盘，避免服务进入无限重启循环。</p>
+              </li>
+              <li>
+                <h3>配置 systemd 单元并验证端口与日志</h3>
+                <p>编写 mihomo.service 设定启动命令、工作目录、异常自动拉起策略与必要的网络能力；启动后借助 systemctl status 与 journalctl 实时查看连接初始化、DNS 响应及是否有权限报错。</p>
+              </li>
+              <li>
+                <h3>接入 Web 控制台或配置透明网关规则</h3>
+                <p>在浏览器访问绑定的面板端口并填入 secret，切换节点核对国内直连与海外代理分流效果；若需给局域网其他设备提供旁路由能力，再逐步开启转发参数与路由表规则并观察丢包情况。</p>
+              </li>
+        </ol>
+        <h3>订阅导入要点</h3><p>在 Linux 服务器与旁路由场景下，不建议长期直接用机场下发的完整 YAML 覆盖本地 config.yaml，因为每一次手工更新都会抹掉你精心调校的 external-controller、secret、TUN 堆栈、局域网绕过名单及自定义端口。更稳健的工程实践是将本地主控骨架固化在 /etc/mihomo/config.yaml 中，通过 proxy-providers 节以 HTTP 类型按周期拉取远端订阅节点，并配合 filter 与 exclude-filter 正则筛选所需地区或排除倍率说明节点。若服务商仅提供通用 Base64 节点列表，应在完全可信的本地工具环境中预处理为标准 YAML 代理集合，严禁把含鉴权令牌的真实订阅地址随意提交到未知在线转换服务。</p>
+        <h3>节点与配置管理</h3><p>脱离桌面 GUI 后，Mihomo 的节点编排完全由 proxy-groups 声明式策略组与外部面板联动完成。常见拓扑包括用于日常自动优选的 url-test 测速组、用于连续故障转移的 fallback 组、按权重分发的 load-balance 组以及供人工接管的 select 组。在大规模节点池里，建议合理拉开 health-check 的 interval 探测间隔，避免高频测速造成服务器句柄紧张或触发机场连接频率限制。需要临时切换出口时，既可在挂载的 metacubexd、yacd 面板中点选，也能借助 curl 调用 RESTful 接口批量查询节点延迟与修改策略组选中项，适合配合自动化巡检脚本使用。</p>
+        <h3>版本更新与配置备份</h3><p>Mihomo 的生命周期维护分为二进制核心、Geo 数据/规则集、外部 Web 面板以及本地 YAML 配置四层。官方 RESTful 接口提供 POST /upgrade（支持 channel 与 force 参数）、POST /upgrade/ui 与 POST /upgrade/geo 等触发入口，但生产或关键旁路由环境更推荐人工核对发行说明并先在临时目录下载新二进制、校验哈希、执行 mihomo -t -d -f 测试配置无误后再原子替换重启。备份时应将 /etc/mihomo 下的 config.yaml、本地覆写片段、规则缓存目录与 /etc/systemd/system/mihomo.service 一并打包归档至受控私有仓库或加密存储，注意在提交 Git 前剥离订阅链接中的真实令牌和 API secret。</p>
+        <h3>安全与隐私注意事项</h3><p>纯命令行内核的安全防线完全取决于部署者的边界意识。首要红线是管好 external-controller 与 secret：面板控制端口优先绑定回环地址 127.0.0.1 或受信任管理内网，并配置高强度随机口令；确需远程运维时务必通过 SSH 端口转发或 WireGuard 等加密隧道访问，严禁将无鉴权接口直接暴露至公网。其次，混合入站端口在 allow-lan 为 true 时应配合防火墙来源网段限制，防止成为开放代理被扫描滥用。再次，运行时优先创建无登录 Shell 的专用系统账号并通过 systemd 的 AmbientCapabilities 仅授予 CAP_NET_ADMIN 与 CAP_NET_BIND_SERVICE，配合 SAFE_PATHS 环境变量收敛 API 热重载可读取的文件目录边界。</p>
+        <h3>常见故障排查思路</h3><p>当 Linux 上的 Mihomo 出现无法启动、解析异常或流量断流时，应遵循自底向上的排查顺序。第一步用 mihomo -t -d /etc/mihomo -f /etc/mihomo/config.yaml 排查 YAML 缩进、废弃字段与相对路径报错；第二步查看 systemctl status mihomo 与 journalctl -u mihomo 确认不存在端口占用、能力缺失或规则库拉取超时；第三步借助 curl 或 WebSocket 请求 /logs 与 /connections 接口，核对异常域名是否误命中直连或被 DNS 过滤拦截；第四步检查宿主机路由表、nftables 规则链、ip_forward 参数及 systemd-resolved 监听状态，定位是否存在容器网桥干扰或代理回环。</p>
+        <div class="ai-env-note"><strong>已知局限与迁移边界：</strong>Mihomo 的优势与门槛是一体两面。首先，它没有开箱即用的桌面安装包与可视化向导，所有入站端口、DNS 防泄漏细节、iptables/nftables 路由协同都要求使用者具备基础 Linux 运维常识，误写一条规则就可能造成局域网断流或 SSH 失联。其次，安全边界完全依赖配置自律：若把 external-controller 设为监听全网卡且漏填 secret，或者把混合代理端口毫无限制地暴露给公网，节点流量与管理权限都可能被扫描滥用。再次，旁路由与透明代理场景下容易受到宿主机 Docker 网桥、IPv6 路由通告或系统 systemd-resolved 监听 53 端口冲突的影响，需要留足排障耐心。最后，请留意上游的命名限制与发布渠道，切勿盲目引用来源不明的魔改二进制包，且在需要图形体验的桌面端优先选用基于 Mihomo 的正规封装客户端。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="client-tutorials" aria-labelledby="client-tut-heading">
+      <div class="section-head">
+        <h2 id="client-tut-heading">四、独立教程文章目录（共 5 篇）</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核验日期：2026-12-26</span>
+      </div>
+      <p class="section-sub">点击下方任意篇目进入独立教程文章页阅读完整步骤、实操示例、配置说明、目录定位与上一篇/下一篇连续学习。</p>
+      <div class="client-tut-highlights">
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">热门教程（优先阅读）</div>
+                  <ul>
+                    <li><a href="../../clients/mihomo/linux-install-and-systemd-daemon/">Mihomo Linux 无桌面安装与 systemd 最小权限守护实战</a></li><li><a href="../../clients/mihomo/yaml-config-and-vless-reality/">Mihomo YAML 配置架构、订阅分离与 VLESS Reality 节点调优</a></li>
+                  </ul>
+                </div>
+          <div class="client-tut-hl-box">
+                  <div class="client-tut-hl-title">最新教程（近期更新）</div>
+                  <ul>
+                    <li><a href="../../clients/mihomo/logs-updates-and-config-backup/">Mihomo 日志排障、REST API 控制升级与配置脱敏备份实践</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/mihomo/tun-tproxy-and-web-dashboard/">Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入</a><span class="mono client-tut-date">2026-12-26</span></li><li><a href="../../clients/mihomo/fakeip-dns-and-geosite-rules/">Mihomo Fake-IP DNS 防泄漏配置与 mrs 二进制规则集实战</a><span class="mono client-tut-date">2026-12-26</span></li>
+                  </ul>
+                </div>
+        </div>
+      <div class="questions-grid">
+        
+    <a class="question-card" href="../../clients/mihomo/linux-install-and-systemd-daemon/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-MHM1</span>
+        <span class="q-cat">第 1 篇 · 守护部署</span>
+      </div>
+      <h3 class="q-title">Mihomo Linux 无桌面安装与 systemd 最小权限守护实战</h3>
+      <p class="q-summary">在没有图形桌面的 Debian、Ubuntu 或树莓派主机上部署 Mihomo 内核，不能简单丢进后台了事。本篇完整梳理架构与指令集匹配、目录权限隔离、systemd 单元编写、配置预检、journald 日志观测与常见启动排障，让服务长期稳妥常驻。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/mihomo/yaml-config-and-vless-reality/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-MHM2</span>
+        <span class="q-cat">第 2 篇 · 配置核心</span>
+      </div>
+      <h3 class="q-title">Mihomo YAML 配置架构、订阅分离与 VLESS Reality 节点调优</h3>
+      <p class="q-summary">直接拿机场下发的整包 YAML 覆盖服务器主配置，往往会在下次订阅刷新时冲掉所有端口与鉴权设置。本文带你构建主控骨架与节点池分离的目录结构，逐项梳理 VLESS Reality 核心参数、常用策略组以及热重载校验流程。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/mihomo/fakeip-dns-and-geosite-rules/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-MHM3</span>
+        <span class="q-cat">第 3 篇 · 解析分流</span>
+      </div>
+      <h3 class="q-title">Mihomo Fake-IP DNS 防泄漏配置与 mrs 二进制规则集实战</h3>
+      <p class="q-summary">节点能连通却频繁遭遇网页首包卡顿、内网域名失联或海外解析污染，根源大多藏在 DNS 分流层。本文详解 Mihomo Fake-IP 工作原理、防自锁解析链路、respect-rules 注意边界，并演示如何用紧凑的 mrs 二进制规则集替代臃肿明文清单。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/mihomo/tun-tproxy-and-web-dashboard/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-MHM4</span>
+        <span class="q-cat">第 4 篇 · 透明网关</span>
+      </div>
+      <h3 class="q-title">Mihomo Linux TUN、TProxy 透明代理与 Web 控制台安全接入</h3>
+      <p class="q-summary">环境变量只能照顾到遵守规则的少数终端命令，真正想让 Docker、SSH、系统更新乃至全屋智能设备都无缝分流，就得请出 TUN 或 TProxy 透明代理。本文拆解两条路径的配置边界，并演示如何零公网暴露地挂载 metacubexd 网页控制台。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+    <a class="question-card" href="../../clients/mihomo/logs-updates-and-config-backup/">
+      <div class="q-meta">
+        <span class="q-code">CY-CT-MHM5</span>
+        <span class="q-cat">第 5 篇 · 运维升级</span>
+      </div>
+      <h3 class="q-title">Mihomo 日志排障、REST API 控制升级与配置脱敏备份实践</h3>
+      <p class="q-summary">把服务搭起来只是第一步，能从容应对半年后的异常断连、安全补丁升级和整机迁移，才算真正吃透了 Mihomo 运维。本篇汇总日志双通道排查、RESTful 接口日常维护、无痛原子替换升级以及可安全版本化的备份清单。</p>
+      <span class="ai-card-meta-foot">更新：2026-12-26 · 阅读完整教程 →</span>
+    </a>
+      </div>
+      
+    </section>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">五、专属常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Mihomo 和 Clash Verge Rev、FlClash 之间是什么关系，服务器部署该选哪个？</summary>
+            <p class="faq-answer">Mihomo 前身为 Clash.Meta，是不含图形窗口的开源命令行代理内核，专门负责解析 YAML 配置、握手远端协议、执行 DNS 分流与透明转发。Clash Verge Rev、FlClash 和 Clash Party 等软件则是把该内核封装进桌面或手机界面的前端外壳。如果你在无桌面 Linux 服务器、树莓派或旁路由上常驻运行，直接部署独立 Mihomo 守护进程占用的内存更低，配合 systemd 与 REST 接口也更便于自动化运维。</p>
+          </details>
+          <details class="faq-item">
+            <summary>下载 Linux 版 Mihomo 时，amd64 的 v3 构建和 v1 或 compatible 版本怎么选？</summary>
+            <p class="faq-answer">Go 编译的 amd64 二进制按 CPU 微架构指令集分层发布：默认 v3 构建启用 AVX2 等扩展指令，适合近十年主流桌面与服务器处理器；而 v1 或早期命名中的 compatible 构建不依赖扩展指令集，兼容老款 Xeon、低端工控机与部分裁减了 CPU 特性的云端虚拟机。不确定时可以先在终端检查 /proc/cpuinfo 的 flags 是否包含 avx2，若启动即报非法指令错误，立刻切换回兼容变体即可。</p>
+          </details>
+          <details class="faq-item">
+            <summary>使用 systemd 托管 Mihomo 开启 TUN 模式必须直接以 root 账号运行吗？</summary>
+            <p class="faq-answer">并不需要完全开放超级管理员身份。更符合最小权限原则的做法是建立不可登录的专用系统账号（例如 mihomo），把配置目录属主赋予该账号，并在 systemd 单元里通过 AmbientCapabilities 与 CapabilityBoundingSet 精准授予 CAP_NET_ADMIN、CAP_NET_BIND_SERVICE 等必要能力。这样既允许内核创建虚拟网卡、修改路由及监听低位端口，又能在发生意外漏洞时显著缩小横向影响半径。</p>
+          </details>
+          <details class="faq-item">
+            <summary>修改 config.yaml 之后如何避免缩进失误或废弃字段导致远程网关断联？</summary>
+            <p class="faq-answer">切忌改完文件就直接 restart 守护进程。稳妥的流程是先在终端执行 mihomo -t -d /etc/mihomo -f /etc/mihomo/config.yaml，利用内核内置校验模式逐项检查 YAML 语法、策略组引用、规则提供者格式和已废弃参数。确认测试输出无误后，再调用携带 Authorization Bearer 密钥的 PUT /configs 接口触发热重载，既降低语法事故，也减少对现有 SSH 长连接的冲击。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么官方文档和主流模板都建议把分流规则集换成 mrs 二进制格式？</summary>
+            <p class="faq-answer">mrs 是 Mihomo 为大规模域名与 IP CIDR 清单专门设计的紧凑二进制规则集格式。与动辄包含数万行明文条目的传统 YAML 或 text 规则相比，mrs 省去了重复的文本词法解析步骤，不仅能显著缩短进程冷启动与热重载耗时，还能压低运行期常驻内存和磁盘缓存占用。对于内存吃紧的 ARM 软路由、轻量云主机或长期开启多组规则集的旁路由尤为实用。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开启 Fake-IP 模式并配置 respect-rules 时有哪些容易踩到的 DNS 坑？</summary>
+            <p class="faq-answer">第一要务是补全 proxy-server-nameserver，确保机场节点本身的域名能脱离代理环路完成解析，避免陷入死锁；其次在 fake-ip-filter 中排除局域网后缀、本地开发环境、NTP 校时服务器等需要真实 IP 的地址；第三要留意官方提示，当 respect-rules 设为 true 时不应同时开启 prefer-h3，否则加密 DNS 走 HTTP/3 容易引发解析不稳定或超时抖动。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 Linux 上外接 metacubexd 或 yacd 面板时怎样保护控制接口不被公网滥用？</summary>
+            <p class="faq-answer">核心原则是缩小监听暴露面并强制鉴权。配置文件里的 external-controller 尽量绑定 127.0.0.1:9090 或可信管理内网地址，避免无防护地监听 0.0.0.0；同时设置足够复杂的随机 secret 密钥，配合防火墙限制来源 IP。若确实需要异地排障，推荐通过 SSH 本地端口转发或 WireGuard 等私密内网隧道打开控制台，切忌在缺少密钥保护的情况下直接把 API 端口映射到公网。</p>
+          </details>
+          <details class="faq-item">
+            <summary>通过 API 调用 PUT /configs 热重载外部路径配置时提示路径不安全怎么办？</summary>
+            <p class="faq-answer">这是 Mihomo 内置的安全路径校验机制，用来防止远程控制接口被恶意利用去读取宿主机上的任意敏感文件。默认情况下 RESTful API 仅允许加载位于工作目录（即启动参数 -d 指定路径）内的配置文件。若你因运维编排习惯把候选配置放在其他目录，可在 systemd 服务里通过 Environment 显式设置 SAFE_PATHS 环境变量加入白名单目录，并确保文件权限严格受控。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-clients" aria-labelledby="related-clients-heading">
+      <div class="section-head">
+        <h2 id="related-clients-heading">六、相关客户端推荐</h2>
+        <a class="section-head-link" href="../../clients/">返回全部 17 款客户端 →</a>
+      </div>
+      <div class="client-grid client-grid--compact">
+        
+    <a class="client-card" href="../../clients/clash-verge-rev/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--crimson" aria-hidden="true">CVR</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Clash Verge Rev</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向 Windows、macOS 与 Linux 桌面的轻量化开源代理客户端，基于 Tauri 框架调度 mihomo 核心，提供订阅管理、配置覆写、系统代理与服务模式 TUN 接管能力。</p>
+      <p class="client-card-desc">基于 Tauri 与 mihomo 核心的开源桌面客户端，兼顾低内存占用、配置覆写脚本与三端统一操作体验，适合日常办公与开发。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/mihomo-party/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--amber" aria-hidden="true">CP</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">Mihomo Party（已更名 Clash Party）</span>
+            <span class="client-card-engine">mihomo (Clash.Meta)</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--rebranded">活跃维护（已更名 Clash Party）</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS（兼顾 Linux 包）</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>基于 Electron 构建的现代化 mihomo 桌面客户端（现已更名为 Clash Party），强调可视化配置控制、内置 Sub-Store 订阅管理与 WebDAV 多机同步体验。</p>
+      <p class="client-card-desc">原 Mihomo Party 已正式更名迁移为 Clash Party，底层调度开源核心，提供全可视化参数面板、本地订阅治理与多机云端同步。</p>
+      <div class="client-card-meta">
+        <span>8 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/sing-box/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--slate" aria-hidden="true">SB</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">sing-box</span>
+            <span class="client-card-engine">sing-box 原生通用核心</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Windows</span><span class="client-os-tag">macOS</span><span class="client-os-tag">Linux</span><span class="client-os-tag">Android</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>面向全平台与路由环境的通用开源代理核心，同时配套官方图形客户端矩阵（SFM、SFI、SFA）及 CLI 守护进程，以强类型 JSON 与二进制规则集实现低开销跨端调度。</p>
+      <p class="client-card-desc">全平台原生通用代理核心及官方 GUI 矩阵，覆盖六端与命令行透明网关部署，以低内存二进制规则集著称但配置门槛偏高。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+    <a class="client-card" href="../../clients/v2raya/">
+      <div class="client-card-head">
+        <div class="client-card-identity">
+          <span class="client-icon-badge client-icon-badge--teal" aria-hidden="true">v2A</span>
+          <div class="client-card-title-wrap">
+            <span class="client-card-name">v2rayA</span>
+            <span class="client-card-engine">Xray-core / v2ray-core</span>
+          </div>
+        </div>
+        <span class="ai-brand-status ai-brand-status--active">活跃维护</span>
+      </div>
+      <div class="client-os-tags" aria-label="适用系统">
+        <span class="client-os-tag">Linux / Docker / OpenWrt</span>
+      </div>
+      <p class="client-purpose"><strong>核心用途：</strong>v2rayA 是一款面向 Linux、Docker 容器与 OpenWrt 路由设备的开源网页端代理管理工具，主打用直观 Web UI 调度 Xray-core 或 v2ray-core 实现本机及局域网透明代理。</p>
+      <p class="client-card-desc">以浏览器 Web 界面为操作入口的 Linux 透明代理控制台，支持容器化与路由器固件部署，可联动防火墙框架接管并分流局域网流量。</p>
+      <div class="client-card-meta">
+        <span>5 篇独立教程</span>
+        <span>8 条 FAQ</span>
+      </div>
+      <span class="client-card-cta">进入客户端详情 →</span>
+    </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>七、官方仓库与资料来源</h2>
+        <ul>
+          <li><a href="https://github.com/MetaCubeX/mihomo" target="_blank" rel="noopener noreferrer nofollow">MetaCubeX/mihomo GitHub 仓库</a> — 官方源码、多架构 Linux 二进制发行包与许可说明（GPL-3.0-or-later 及命名限制）。</li><li><a href="https://wiki.metacubex.one/" target="_blank" rel="noopener noreferrer nofollow">Mihomo 官方 Wiki 配置文档</a> — 权威 YAML 字段手册，涵盖 TUN、DNS、mrs 规则集与 RESTful API 接口规范。</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 核验整理。下载开源安装包请务必核对官方发布仓库与校验和，非国区 App Store 购买软件切勿在系统 iCloud 主账户登录陌生共享账号。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端教程中心">
+      <h2>返回客户端教程中心</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../clients/">返回客户端导航首页（17 款）</a>
+        <a class="btn btn-outline" href="../../clients/linux/">Linux客户端</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Mihomo 页面目录">
+        <p class="page-toc-title">客户端目录</p>
+        <ol><li><a href="#client-overview">品牌定位、环境与获取</a></li><li><a href="#client-capabilities">核心功能、协议与 DNS/TUN</a></li><li><a href="#client-operations">安装导入、备份安全与排障</a></li><li><a href="#client-tutorials">独立教程目录（5篇）</a></li><li><a href="#faq">专属 FAQ（8条）</a></li><li><a href="#related-clients">相关客户端推荐</a></li><li><a href="#official-sources">官方仓库与资料来源</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

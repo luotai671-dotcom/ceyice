@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sing-box SRS 规则集与 1.12 DNS 分流教程｜机场测一测</title>
+  <meta name="description" content="详解 sing-box 二进制 SRS 规则集编译缓存、1.12+ 类型化 DNS 服务器写法、domain_resolver 引导机制与 sniff/hijack-dns 协作。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/sing-box/rule-set-srs-and-dns-routing/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="sing-box SRS 规则集与 1.12 DNS 分流教程｜机场测一测">
+  <meta property="og:description" content="详解 sing-box 二进制 SRS 规则集编译缓存、1.12+ 类型化 DNS 服务器写法、domain_resolver 引导机制与 sniff/hijack-dns 协作。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/sing-box/rule-set-srs-and-dns-routing/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="sing-box SRS 规则集与 1.12 DNS 分流教程｜机场测一测">
+  <meta name="twitter:description" content="详解 sing-box 二进制 SRS 规则集编译缓存、1.12+ 类型化 DNS 服务器写法、domain_resolver 引导机制与 sniff/hijack-dns 协作。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/sing-box/rule-set-srs-and-dns-routing/#webpage","url":"https://jichangceyice.homes/clients/sing-box/rule-set-srs-and-dns-routing/","name":"sing-box SRS 规则集与 1.12 DNS 分流教程｜机场测一测","description":"详解 sing-box 二进制 SRS 规则集编译缓存、1.12+ 类型化 DNS 服务器写法、domain_resolver 引导机制与 sniff/hijack-dns 协作。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"sing-box","item":"https://jichangceyice.homes/clients/sing-box/"},{"@type":"ListItem","position":4,"name":"CY-CT-SBX3","item":"https://jichangceyice.homes/clients/sing-box/rule-set-srs-and-dns-routing/"}]},{"@type":"Article","headline":"sing-box SRS 二进制规则集与现代 DNS 分流配置：告别泄漏与解析死循环","description":"详解 sing-box 二进制 SRS 规则集编译缓存、1.12+ 类型化 DNS 服务器写法、domain_resolver 引导机制与 sniff/hijack-dns 协作。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/sing-box/rule-set-srs-and-dns-routing/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果我把远程 rule_set 的 download_detour 设成 proxy-select，第一次启动没有缓存怎么办？","acceptedAnswer":{"@type":"Answer","text":"不用担心无法启动。sing-box 会先基于现有的出站节点完成握手，然后通过代理通道异步或按序拉取远程 SRS 文件。不过前提是节点服务器域名本身不能依赖尚未下载的规则集来解析，因此务必把 route.default_domain_resolver 指向可直连的引导 DNS。"}},{"@type":"Question","name":"使用 dns-bootstrap 明文 UDP 解析 dns.google 会不会泄露我访问的具体海外网站？","acceptedAnswer":{"@type":"Answer","text":"不会泄露具体浏览域名。引导解析器在这里只负责查询公共 DoH 服务器 dns.google 本身的 IP 地址，真正携带你所访问目标域名的查询请求，是在加密通道建立后经由代理出口发送给远端 DoH 的。若连引导查询也希望加密，可把引导器换成纯 IP 形式的国内 DoT 或 DoH。"}},{"@type":"Question","name":"旧版配置里写着 geosite:cn 和 geoip:cn，现在必须全部改成 SRS 吗？","acceptedAnswer":{"@type":"Answer","text":"是的。sing-box 自 1.8 起已废弃内置 GeoIP 与 Geosite 文件加载方式，并在后续大版本（1.12）中彻底移除相关旧字段。迁移时请把旧标签替换为对应的 rule_set 引用，使用编译后的 .srs 二进制文件，既符合现代规范也能显著降低启动耗时与内存开销。"}},{"@type":"Question","name":"开启 cache_file 之后，修改了本地 custom-direct.srs 需要手动删缓存吗？","acceptedAnswer":{"@type":"Answer","text":"local 类型的本地文件每次加载或重载核心时都会直接读取指定路径，不依赖远程下载缓存；而 remote 类型的远程规则集则由 cache_file 持久化存储，核心会按照 update_interval 定期在后台拉取新版覆盖。若想立刻强制更新远程缓存，确认网络正常后重启或清除对应缓存文件再启动即可。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/sing-box/">sing-box</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SBX3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">sing-box</span>
+        <span class="mono">CY-CT-SBX3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>sing-box SRS 二进制规则集与现代 DNS 分流配置：告别泄漏与解析死循环</h1>
+      <p class="page-lead">路由慢、国内域名被误发到海外出口、远端加密 DNS 反复超时形成死循环，是自维护代理配置时最棘手的三类问题。本文结合 sing-box 现代规范，系统梳理 SRS 二进制 rule_set 的远程缓存与本地编译方案，拆解 1.12+ 结构化 DNS 服务器对象与引导解析器配置逻辑，让你彻底理清流量嗅探、域名解析与规则命中之间的先后时序。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="sing-box SRS 二进制规则集与现代 DNS 分流配置：告别泄漏与解析死循环 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#sbx3-prep">使用前准备：摒弃旧式数据库与厘清分流目标</a></li><li><a href="#sbx3-env">适用环境：规则动作与类型化 DNS 的协同架构</a></li><li><a href="#sbx3-steps">详细操作步骤：编写规则集、DNS 与路由联动</a></li><li class="toc-sub"><a href="#sbx3-srs-compile">第一步：本地编译自定义 SRS 或声明远程规则集</a></li><li class="toc-sub"><a href="#sbx3-typed-dns">第二步：按 1.12+ 规范声明结构化 DNS 服务器</a></li><li class="toc-sub"><a href="#sbx3-dns-rules">第三步：控制 dns.rules 与 route.rules 的匹配顺序</a></li><li class="toc-sub"><a href="#sbx3-decompile-debug">第四步：善用规则集反编译与解析策略验证</a></li><li><a href="#sbx3-example">实际操作示例：SRS 缓存与 1.12+ 加密 DNS 分流片段</a></li><li><a href="#sbx3-config-notes">配置说明：防止引导环路与移动端内存溢出</a></li><li><a href="#sbx3-troubleshoot">常见故障解决：DNS 泄漏、超时与规则未命中排查</a></li><li><a href="#sbx3-security">安全注意事项：审慎引入第三方远程规则集</a></li><li><a href="#sbx3-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向现代 sing-box 核心的 SRS 二进制规则集与类型化 DNS 分流配置实战指南。</dd></div><div><dt>适用前提</dt><dd>sing-box 自 1.8 引入编译态 SRS 二进制规则集并逐步淘汰传统 GeoIP 与 Geosite 文件；自 1.11 引入显式规则动作（sniff、hijack-dns）；自 1.12 重构 DNS 服务器为按协议显式声明 type 的结构化格式。</dd></div><div><dt>核查重点</dt><dd>重点排查远程加密 DNS 使用域名时是否绑定了 domain_resolver、是否配置了 experimental.cache_file 避免冷启动重复拉取 SRS，以及 route.rules 顶部是否准确排列了 sniff 与 hijack-dns 动作。</dd></div><div><dt>整理依据</dt><dd>依据 sing-box 官方规则集与 DNS Migration 规范编写，不包含未经证实的测速数值或节点地址。</dd></div><div><dt>限制边界</dt><dd>公开托管的第三方 SRS 规则仓库地址与更新频率可能随维护者策略变化，生产部署前请核对来源可靠性及本地备份（核验日期 2026-12-26）。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="sbx3-prep">
+          <h2>使用前准备：摒弃旧式数据库与厘清分流目标</h2>
+          <p>早年不少代理教程习惯让读者下载几十兆的 geoip.db 与 geosite.db，或者在 JSON 里塞入成百上千条手写域名关键词。这种方式不仅每次冷启动都要耗费大量时间做文本解析，在内存受限的 iOS 与 iPadOS 后台扩展中更是极易触发系统强杀。现代 sing-box 已经彻底转向体积紧凑、按需编译的 SRS 二进制规则集（rule-set）。</p><p>动手配置分流之前，请先明确自己的三项最小分流目标：第一，局域网私网网段与国内常见域名直连，并交由直连 DNS 解析以获得就近 CDN 节点；第二，明确需要代理访问的海外域名交由代理出站，其 DNS 查询通过加密通道经由代理发往远端解析器；第三，将尚未覆盖的未知长尾流量交由明确的 final 策略兜底，同时拦截无效的干扰流量或广告域名（按需选用）。</p><ul><li>准备一套可访问的 SRS 二进制规则文件（本地生成或来自可信开源仓库的远程 URL）。</li><li>明确一个国内可用的直连引导 DNS（例如局域网路由器、系统 local 或国内运营商/公共 UDP DNS）。</li><li>明确一个经代理通道访问的海外加密 DNS（如远端 DoH 或 DoT 地址）。</li><li>确认本地磁盘目录具备读写权限，供 cache_file 保存远程规则集缓存。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx3-env">
+          <h2>适用环境：规则动作与类型化 DNS 的协同架构</h2>
+          <p>要避免 DNS 死循环，关键是把“解析引导”与“常规分流”彻底分开。当一个数据包进入 sing-box 时，最先发生的是嗅探域名信息与拦截 DNS 协议请求；然后 DNS 路由器决定该域名该问哪一台上游服务器；最后代理路由器拿到目标域名或解析后的 IP，按自上而下顺序匹配 rule_set 与常规规则。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>type 类型</th><th>传输与特征</th><th>典型用途</th><th>是否需 domain_resolver</th></tr></thead><tbody><tr><td>local</td><td>调用操作系统原生解析器</td><td>直连兜底或读取 DHCP 下发内网 DNS</td><td>通常不需要</td></tr><tr><td>udp / tcp</td><td>明文轻量查询，低握手延迟</td><td>作为直连引导 DNS 解析域名型 DoH/DoT</td><td>server 为域名时需要</td></tr><tr><td>tls</td><td>DNS over TLS（默认 853 端口）</td><td>加密直连或经 detour 代理发往远端</td><td>server 为域名时必须配置</td></tr><tr><td>https</td><td>DNS over HTTPS（默认 443 端口）</td><td>穿透性好、隐蔽性强，适合远端防污染</td><td>server 为域名时必须配置</td></tr><tr><td>fakeip</td><td>向本地迅速返回虚拟保留 IP</td><td>加速 TUN 接管响应并减少双次查询</td><td>不需要（需配合规则排除）</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="sbx3-steps">
+          <h2>详细操作步骤：编写规则集、DNS 与路由联动</h2>
+          <p>建议按照“先定本地规则源与缓存、再定 DNS 服务器与引导链、最后编排 DNS 与路由规则顺序”的次序配置，可以最大程度杜绝逻辑打架。</p>
+          <div class="prose-sub" id="sbx3-srs-compile">
+            <h3>第一步：本地编译自定义 SRS 或声明远程规则集</h3>
+            <p>如果你的公司内网或开发工作流有一批专属域名清单，可以先写成规范的源码规则 JSON 文件，再使用 sing-box rule-set compile 命令直接编译为极小的 .srs 二进制文件。需要通用国内外分流时，可在 route.rule_set 数组中定义 type 为 remote 的规则集，指定 download_detour 走代理通道拉取（防止首次更新因网络阻断失败），并同步在 experimental.cache_file 中开启 enabled，这样下次重启时无需重新下载即可秒级加载缓存。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx3-typed-dns">
+            <h3>第二步：按 1.12+ 规范声明结构化 DNS 服务器</h3>
+            <p>新版 DNS 配置不再允许把协议头拼在 address 字符串里，而是让每个服务器对象各自标明 type。常规最佳实践是准备三类标签：一个直连引导 DNS（如 local 或国内 IP 型 udp/https 服务器），专门承担节点域名与国内域名解析；一个远端加密 DNS（如 type 为 https、server 为纯 IP 或带 domain_resolver 引导的海外解析器），并为其指定 detour 指向 proxy-select 策略组，确保海外解析请求不会从本地宽带明文泄漏。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx3-dns-rules">
+            <h3>第三步：控制 dns.rules 与 route.rules 的匹配顺序</h3>
+            <p>在 dns.rules 中优先将国内域名 SRS 规则集指向直连解析器，再将需要代理的海外域名或默认 final 指向远端代理 DNS。而在 route.rules 顶部，务必放置两条关键显式动作：第一条 action 为 sniff，用来从 TLS ClientHello 或 HTTP 请求头里提取真实目标域名；第二条匹配 protocol 为 dns 并执行 action 为 hijack-dns，确保客户端或 TUN 进来的域名请求准确落入内部 DNS 引擎，而非误当作普通 UDP 流量直接丢进代理节点。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx3-decompile-debug">
+            <h3>第四步：善用规则集反编译与解析策略验证</h3>
+            <p>当怀疑某条常用网站被错归进国内直连或海外代理清单时，不必盲目猜测，可以使用 sing-box rule-set decompile 把下载到本地的 .srs 文件还原成可读 JSON 进行核查。此外，如果宽带或机场落地端不支持完整 IPv6，可以在 dns.strategy 中按需设置 ipv4_only 或 prefer_ipv4，避免应用反复等待超时的 AAAA 解析结果拖慢打开速度。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="sbx3-example">
+          <h2>实际操作示例：SRS 缓存与 1.12+ 加密 DNS 分流片段</h2>
+          <p>下面这段配置展示了如何配合使用本地自定义 SRS、远程 SRS（附带代理拉取与缓存持久化）、国内直连引导 DNS、经代理转发的远端 DoH 解析器，以及显式 sniff 与 hijack-dns 动作。部署前请把示例中的 rule-set URL 替换为你核验过且长期稳定的真实仓库地址。</p><pre class="code-block"><code>{
+  &quot;dns&quot;: {
+    &quot;servers&quot;: [
+      {
+        &quot;tag&quot;: &quot;dns-bootstrap&quot;,
+        &quot;type&quot;: &quot;udp&quot;,
+        &quot;server&quot;: &quot;223.5.5.5&quot;,
+        &quot;server_port&quot;: 53
+      },
+      {
+        &quot;tag&quot;: &quot;dns-direct&quot;,
+        &quot;type&quot;: &quot;https&quot;,
+        &quot;server&quot;: &quot;dns.alidns.com&quot;,
+        &quot;domain_resolver&quot;: &quot;dns-bootstrap&quot;
+      },
+      {
+        &quot;tag&quot;: &quot;dns-remote&quot;,
+        &quot;type&quot;: &quot;https&quot;,
+        &quot;server&quot;: &quot;dns.google&quot;,
+        &quot;domain_resolver&quot;: &quot;dns-bootstrap&quot;,
+        &quot;detour&quot;: &quot;proxy-select&quot;
+      }
+    ],
+    &quot;rules&quot;: [
+      {
+        &quot;rule_set&quot;: [&quot;custom-direct&quot;, &quot;geo-cn-domain&quot;],
+        &quot;server&quot;: &quot;dns-direct&quot;
+      }
+    ],
+    &quot;final&quot;: &quot;dns-remote&quot;,
+    &quot;strategy&quot;: &quot;prefer_ipv4&quot;
+  },
+  &quot;route&quot;: {
+    &quot;default_domain_resolver&quot;: &quot;dns-bootstrap&quot;,
+    &quot;rule_set&quot;: [
+      {
+        &quot;tag&quot;: &quot;custom-direct&quot;,
+        &quot;type&quot;: &quot;local&quot;,
+        &quot;format&quot;: &quot;binary&quot;,
+        &quot;path&quot;: &quot;/etc/sing-box/rules/custom-direct.srs&quot;
+      },
+      {
+        &quot;tag&quot;: &quot;geo-cn-domain&quot;,
+        &quot;type&quot;: &quot;remote&quot;,
+        &quot;format&quot;: &quot;binary&quot;,
+        &quot;url&quot;: &quot;https://example.org/rules/geosite-cn.srs&quot;,
+        &quot;download_detour&quot;: &quot;proxy-select&quot;,
+        &quot;update_interval&quot;: &quot;1d&quot;
+      }
+    ],
+    &quot;rules&quot;: [
+      {
+        &quot;action&quot;: &quot;sniff&quot;
+      },
+      {
+        &quot;protocol&quot;: &quot;dns&quot;,
+        &quot;action&quot;: &quot;hijack-dns&quot;
+      },
+      {
+        &quot;ip_is_private&quot;: true,
+        &quot;outbound&quot;: &quot;direct&quot;
+      },
+      {
+        &quot;rule_set&quot;: [&quot;custom-direct&quot;, &quot;geo-cn-domain&quot;],
+        &quot;outbound&quot;: &quot;direct&quot;
+      }
+    ],
+    &quot;final&quot;: &quot;proxy-select&quot;
+  },
+  &quot;experimental&quot;: {
+    &quot;cache_file&quot;: {
+      &quot;enabled&quot;: true,
+      &quot;path&quot;: &quot;/var/lib/sing-box/cache.db&quot;
+    }
+  }
+}</code></pre>
+        </section>
+        <section class="prose-section" id="sbx3-config-notes">
+          <h2>配置说明：防止引导环路与移动端内存溢出</h2>
+          <p>仔细观察示例中的两个关键细节：第一，dns-remote 的 server 填了域名 dns.google，它并没有依赖自己去解析自己，而是明确指派 domain_resolver 指向纯 IP 的 dns-bootstrap；同时 route.default_domain_resolver 也指向 dns-bootstrap，这样无论是解析 DoH 域名还是解析机场节点服务器域名，都有了一条直连且无需循环等待的起步路径。</p><p>第二，如果你将这套思路迁移到苹果 SFI 等移动客户端，应尽量控制远程 rule_set 的数量与体积。只保留必要的国家地区域名、常用 IP 网段与少量个人白名单即可，避免盲目挂载包含几十万条正则的综合广告拦截大集合，以免网络扩展进程在后台因触及内存上限而被系统终止。</p><ul><li>编译本地自定义规则时使用命令：sing-box rule-set compile -o custom-direct.srs custom-direct.json。</li><li>远程规则集拉取时若 download_detour 指向 proxy-select，请确保代理节点自身可以无依赖握手启动。</li><li>使用 fakeip 类型 DNS 时，切忌把它用于所有内网主机名或需要真实返回 IP 做本地校验的特定工具。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx3-troubleshoot">
+          <h2>常见故障解决：DNS 泄漏、超时与规则未命中排查</h2>
+          <p>遇到分流表现异常时，先把 log.level 调到 info 或 debug，观察日志中每一条连接实际触发了哪台 DNS 服务器以及哪条路由规则，往往比反复改写配置更有效。</p><ul><li>冷启动后日志卡死在 DNS resolve timeout：检查是否把远端 DoH 或 DoT 设为域名却漏配 domain_resolver，或者误把用于引导解析的 dns-bootstrap 绑定到了 proxy-select 出站，形成死锁环路。</li><li>国内购物或视频站点打开很慢且解析到海外节点：核对 dns.rules 中是否漏配国内域名规则集，同时确认 remote 类型 SRS 是否因下载失败而为空（可通过 cache_file 目录或启动日志查看拉取状态）。</li><li>海外检测网站显示本地运营商 DNS 地址：说明存在 DNS 泄漏，重点检查 dns.final 是否误设成 dns-direct，以及系统或浏览器是否私自绕过 hijack-dns 使用了自带的安全 DNS。</li><li>本地自建 .srs 加载报错：确认 compile 命令生成时所用 sing-box 核心版本与目标运行核心兼容，且 format 明确标为 binary 而非 source。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx3-security">
+          <h2>安全注意事项：审慎引入第三方远程规则集</h2>
+          <p>把远程 rule_set URL 写入自动更新配置，本质上意味着允许远端仓库动态决定你哪些域名直连、哪些流量走代理。因此务必选择公开透明、更新历史可审计且拥有良好社区信誉的规则项目，不要随意使用匿名个人网盘或不明短链接托管的 SRS 文件。</p><p>对于企业办公设备或对完整性要求极高的服务器环境，推荐将验证过的 SRS 文件下载并校验后固化在本地目录，通过定时人工审阅或内网镜像仓库推送更新，同时为 /var/lib/sing-box/cache.db 等缓存路径赋予正确的服务账户权限，避免权限过宽导致规则缓存被同机其他账户替换。</p>
+        </section>
+        <section class="prose-section" id="sbx3-summary">
+          <h2>总结</h2>
+          <p>当规则集从笨重明文演进为二进制 SRS、DNS 服务器从模糊字符串演进为显式结构化对象后，sing-box 的分流架构实际上变得前所未有的清晰。只要守住“纯 IP 引导解析破除死循环、国内国外 DNS 与路由同步对应、规则头部显式执行 sniff 与 hijack-dns、开启 cache_file 持久化缓存”四条主线，就能在桌面、手机与路由网关上长期享有干净低耗的分流体验。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果我把远程 rule_set 的 download_detour 设成 proxy-select，第一次启动没有缓存怎么办？</summary>
+              <p class="faq-answer">不用担心无法启动。sing-box 会先基于现有的出站节点完成握手，然后通过代理通道异步或按序拉取远程 SRS 文件。不过前提是节点服务器域名本身不能依赖尚未下载的规则集来解析，因此务必把 route.default_domain_resolver 指向可直连的引导 DNS。</p>
+            </details>
+            <details class="faq-item">
+              <summary>使用 dns-bootstrap 明文 UDP 解析 dns.google 会不会泄露我访问的具体海外网站？</summary>
+              <p class="faq-answer">不会泄露具体浏览域名。引导解析器在这里只负责查询公共 DoH 服务器 dns.google 本身的 IP 地址，真正携带你所访问目标域名的查询请求，是在加密通道建立后经由代理出口发送给远端 DoH 的。若连引导查询也希望加密，可把引导器换成纯 IP 形式的国内 DoT 或 DoH。</p>
+            </details>
+            <details class="faq-item">
+              <summary>旧版配置里写着 geosite:cn 和 geoip:cn，现在必须全部改成 SRS 吗？</summary>
+              <p class="faq-answer">是的。sing-box 自 1.8 起已废弃内置 GeoIP 与 Geosite 文件加载方式，并在后续大版本（1.12）中彻底移除相关旧字段。迁移时请把旧标签替换为对应的 rule_set 引用，使用编译后的 .srs 二进制文件，既符合现代规范也能显著降低启动耗时与内存开销。</p>
+            </details>
+            <details class="faq-item">
+              <summary>开启 cache_file 之后，修改了本地 custom-direct.srs 需要手动删缓存吗？</summary>
+              <p class="faq-answer">local 类型的本地文件每次加载或重载核心时都会直接读取指定路径，不依赖远程下载缓存；而 remote 类型的远程规则集则由 cache_file 持久化存储，核心会按照 update_interval 定期在后台拉取新版覆盖。若想立刻强制更新远程缓存，确认网络正常后重启或清除对应缓存文件再启动即可。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/sing-box/json-config-and-vless-reality/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">sing-box JSON 配置结构精讲：编写现代 VLESS Reality 出站与策略组骨架</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/sing-box/tun-systemd-and-apple-extension/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">sing-box TUN 虚拟网卡深度配置：Linux systemd 最小权限与 Apple/Android 扩展调优</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/sing-box/">sing-box 客户端总览</a><a class="related-chip" href="../../../clients/sing-box/json-config-and-vless-reality/">JSON 配置与 VLESS Reality 实战</a><a class="related-chip" href="../../../clients/sing-box/tun-systemd-and-apple-extension/">TUN 虚拟网卡、systemd 与 Apple 扩展</a><a class="related-chip" href="../../../clients/sing-box/config-check-logs-and-migration/">配置预检、日志排查与版本迁移</a><a class="related-chip" href="../../../clients/ios/">iOS 客户端使用专区</a><a class="related-chip" href="../../../clients/ipados/">iPadOS 客户端使用专区</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/sing-box/">← 返回 sing-box 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="sing-box SRS 二进制规则集与现代 DNS 分流配置：告别泄漏与解析死循环 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#sbx3-prep">使用前准备：摒弃旧式数据库与厘清分流目标</a></li><li><a href="#sbx3-env">适用环境：规则动作与类型化 DNS 的协同架构</a></li><li><a href="#sbx3-steps">详细操作步骤：编写规则集、DNS 与路由联动</a></li><li class="toc-sub"><a href="#sbx3-srs-compile">第一步：本地编译自定义 SRS 或声明远程规则集</a></li><li class="toc-sub"><a href="#sbx3-typed-dns">第二步：按 1.12+ 规范声明结构化 DNS 服务器</a></li><li class="toc-sub"><a href="#sbx3-dns-rules">第三步：控制 dns.rules 与 route.rules 的匹配顺序</a></li><li class="toc-sub"><a href="#sbx3-decompile-debug">第四步：善用规则集反编译与解析策略验证</a></li><li><a href="#sbx3-example">实际操作示例：SRS 缓存与 1.12+ 加密 DNS 分流片段</a></li><li><a href="#sbx3-config-notes">配置说明：防止引导环路与移动端内存溢出</a></li><li><a href="#sbx3-troubleshoot">常见故障解决：DNS 泄漏、超时与规则未命中排查</a></li><li><a href="#sbx3-security">安全注意事项：审慎引入第三方远程规则集</a></li><li><a href="#sbx3-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

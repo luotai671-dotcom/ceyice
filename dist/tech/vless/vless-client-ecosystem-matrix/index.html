@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VLESS客户端生态与五端内核兼容支持核对指南｜机场测一测</title>
+  <meta name="description" content="梳理Windows、macOS、Linux、Android与iOS五端代理客户端及底层开源内核的VLESS兼容边界，区分界面外壳与内核能力，避免订阅导入报错。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/tech/vless/vless-client-ecosystem-matrix/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="VLESS客户端生态与五端内核兼容支持核对指南｜机场测一测">
+  <meta property="og:description" content="梳理Windows、macOS、Linux、Android与iOS五端代理客户端及底层开源内核的VLESS兼容边界，区分界面外壳与内核能力，避免订阅导入报错。">
+  <meta property="og:url" content="https://jichangceyice.homes/tech/vless/vless-client-ecosystem-matrix/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="VLESS客户端生态与五端内核兼容支持核对指南｜机场测一测">
+  <meta name="twitter:description" content="梳理Windows、macOS、Linux、Android与iOS五端代理客户端及底层开源内核的VLESS兼容边界，区分界面外壳与内核能力，避免订阅导入报错。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/tech/vless/vless-client-ecosystem-matrix/#webpage","url":"https://jichangceyice.homes/tech/vless/vless-client-ecosystem-matrix/","name":"VLESS客户端生态与五端内核兼容支持核对指南｜机场测一测","description":"梳理Windows、macOS、Linux、Android与iOS五端代理客户端及底层开源内核的VLESS兼容边界，区分界面外壳与内核能力，避免订阅导入报错。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"VLESS协议研究","item":"https://jichangceyice.homes/tech/vless/"},{"@type":"ListItem","position":3,"name":"CY-VLESS-03","item":"https://jichangceyice.homes/tech/vless/vless-client-ecosystem-matrix/"}]},{"@type":"Article","headline":"VLESS客户端生态与五端内核兼容支持核对指南","description":"梳理Windows、macOS、Linux、Android与iOS五端代理客户端及底层开源内核的VLESS兼容边界，区分界面外壳与内核能力，避免订阅导入报错。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/tech/vless/vless-client-ecosystem-matrix/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我在旧版教程推荐的某款 Clash 客户端里导入 VLESS 订阅后，节点列表完全是空的？","acceptedAnswer":{"@type":"Answer","text":"这通常是踩中了历史旧内核的协议断代坑。早期原版内核在设计理念与停止维护之前，并未把 VLESS 及其配套的新型流控、安全握手机制纳入官方支持列表；因此当订阅文件里出现它不认识的协议关键字时，配置解析器往往会报错退出，或者出于容错策略把不识别的节点全部跳过，看起来就像订阅本身为空，甚至在部分旧界面上仅弹出模糊的格式错误提示。解决办法很简单：先确认服务商后台是否提供专门适配旧核的兼容节点，若无或追求长期安全维护，则应切换到仍在持续更新的现代内核生态（如基于 mihomo、sing-box 或 Xray-core 的可信客户端），切记先卸载冲突代理并从正规仓库获取安装包。"}},{"@type":"Question","name":"同一个机场账号下，有没有必要在 Windows 电脑上同时安装好几款不同的代理客户端？","acceptedAnswer":{"@type":"Answer","text":"对于大多数日常用户而言，保留一款稳定、持续维护的主力客户端就已足够。在电脑上同时堆叠多款代理软件并不会提升网速，反而容易在系统代理端口占用、虚拟网卡路由表接管、后台开机自启残留以及全局环境变量上互相踩踏，一旦出现断网，排查难度会成倍增加，甚至需要手动复位系统网络选项才能恢复直连。如果你确实有测试不同内核兼容性或学习协议特性的需要，建议错开启动，每次切换前确认上一款软件已经彻底退出并释放了系统代理设置。对于开发者或高阶玩家，若需要多端容灾，更有价值的是准备不同线路架构的备用配置，而非堆砌重复的图形外壳。"}},{"@type":"Question","name":"iOS 与 iPadOS 端应该怎么判断手里的应用是不是完整支持服务商给出的 VLESS 参数？","acceptedAnswer":{"@type":"Answer","text":"由于移动商店应用大多不会在宣传首页罗列每一条底层参数兼容细节，最可靠的方法是执行三重交叉核验。第一，查阅该应用的官方更新日志或说明文档，确认近一年内是否有针对 VLESS 扩展传输方式及对应安全层字段的适配记录；第二，直接咨询或查看机场服务商官方使用手册中的推荐客户端列表，因为服务商通常会标注哪些软件已经通过了自家订阅字段验证；第三，在导入订阅后打开节点编辑详情页，肉眼检查关键字段（如流控、安全类型、公钥或指纹选项）是否都被正确识别并显示，而不是被静默置空。授权与售价信息请以 2026-12-25 后商店官方最新公告为准。"}},{"@type":"Question","name":"如果服务商后台没有直接提供我所用客户端的订阅格式，能不能随便找个在线转换网站转一下？","acceptedAnswer":{"@type":"Answer","text":"非常不建议随便把包含完整节点凭证的原始订阅地址粘贴到来源不明的公共在线转换网站。原因有二：首先是安全与隐私风险，订阅链接里包含你的 UUID 以及入口参数，第三方服务器在帮你转换格式的那一刻就能完整留存你的鉴权凭据，存在被记录、泄露或盗用流量的隐患；其次是字段丢失风险，很多年久失修的转换模板并不了解新版 VLESS 的流控规则或新型传输字段，转换后很可能把关键参数删掉或填错，导致导入后依然连不上。若确实存在格式转换需求，应优先使用服务商官方自带的导出选项，或在完全可信的本地开源环境中离线完成处理。"}},{"@type":"Question","name":"在 Android 国产定制系统手机上使用 VLESS 客户端，为什么刚连上一切正常，锁屏一会就断？","acceptedAnswer":{"@type":"Answer","text":"这种情况极少源于 VLESS 协议本身的不稳定，九成以上是手机系统激进的省电调度机制在作怪。为了延长待机续航，许多定制 Android 系统会在屏幕熄灭后迅速冻结后台网络请求、清理持续运行的虚拟网卡服务，或者在 Wi-Fi 与蜂窝网络切换的瞬间未能及时唤醒代理进程。要改善这一现象，可以先在系统应用详情里把客户端的电池优化改为“无限制”或允许后台高耗电活动，同时检查自启动开关与后台任务锁定状态；此外，在客户端内部启用按需的分应用代理，排除不需要经过代理的国内常用工具，也能减少无谓的流量唤醒并提升整体待机稳定性。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../tech/vless/">VLESS协议研究</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-VLESS-03</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-VLESS-03</span>
+            <span class="badge">VLESS</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>VLESS客户端生态与五端内核兼容支持核对指南</h1>
+          <p class="page-lead">判断一款软件能否顺畅使用 VLESS 节点，不能只看应用商店介绍或外壳名称，而应追踪它实际打包运行的底层代理内核及其编译分支。当前五端生态普遍围绕 Xray-core、sing-box 与 mihomo 等核心家族演进，但不同内核在高级流控、新兴传输通道与订阅格式解析上仍存在显著差异。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#gui-vs-core-distinction">先分清“界面外壳”与“底层内核”：排查兼容性的第一步</a></li><li><a href="#five-platform-matrix">五端生态与内核能力核对表</a></li><li><a href="#feature-divergence-deep-dive">同叫 VLESS，为什么不同内核还是可能“谈不拢”</a></li><li class="toc-sub"><a href="#subscription-format-trap">订阅格式错位比协议不兼容更常见</a></li><li class="toc-sub"><a href="#new-transport-lag">新兴承载通道的生态追赶周期</a></li><li><a href="#desktop-vs-mobile-runtime">桌面端与移动端的运行机制差异如何影响选型</a></li><li class="toc-sub"><a href="#multi-device-sync-habit">跨平台共用同一份订阅时的最小公约数原则</a></li><li class="toc-sub"><a href="#open-source-verification">来源核验：远离来路不明的“修改版”安装包</a></li><li><a href="#five-step-compatibility-check">五步核对法：遇到新订阅时先验什么后改什么</a></li><li><a href="#legacy-clash-warning">关于历史旧核迁移的特别提醒</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>这是一份面向多端用户的 VLESS 内核与客户端兼容性核对框架，重点理清图形外壳与底层核心的分离关系及五端常见适配边界。</dd></div><div><dt>当前公开资料</dt><dd>截至 2026-12-25，Windows、macOS、Linux、Android 与 iOS/iPadOS 主流生态多依赖 Xray-core、sing-box、mihomo 或原生闭源实现来解析 VLESS 订阅。</dd></div><div><dt>重点核查项</dt><dd>导入订阅前应先核对核心版本日期、是否支持配置中的 flow 与新型 HTTP 传输字段、系统代理与虚拟网卡权限状态，以及订阅格式转换风险。</dd></div><div><dt>判断依据</dt><dd>本文依据各开源代理内核公开文档与跨平台权限模型整理，不捏造具体某版本号的发布时间、下载量或闭源应用实时售价。</dd></div><div><dt>待核实/未知项</dt><dd>第三方闭源客户端的付费策略、商店上架区域及新版内核合并周期随时可能调整，具体状态应以 2026-12-25 后各项目官方最新公告为准。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="gui-vs-core-distinction">
+          <h2>先分清“界面外壳”与“底层内核”：排查兼容性的第一步</h2>
+          <p>更换设备后，常有人疑惑同样写着支持订阅的软件，在电脑上一点即通，到手机却识别不了节点。根源通常不在图形界面，而在于背后负责解析与转发的代理内核。</p><p>桌面端软件多支持切换或随包附带特定日期的开源内核，移动端受沙盒限制则可能内嵌核心或采用作者自研解析器。决定能否连上的，是底层到底有没有完整实现配置里的流控、指纹模拟与传输扩展字段。</p>
+          <ul><li>核心家族一：Xray-core 系，是 VLESS 与相关流控、安全传输规范的主要策源地，新特性落地通常最早。</li><li>核心家族二：sing-box 系，强调通用模块化与跨平台统一配置结构，对移动端内存与现代协议栈适配较活跃。</li><li>核心家族三：mihomo（原 Clash Meta）系，擅长兼容丰富的规则分流策略组与 YAML 生态，并逐步跟进主流 VLESS 扩展。</li><li>独立闭源实现：部分 iOS 与 macOS 商店应用采用自有实现，具体对新字段的支持节奏完全取决于作者更新公告。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="five-platform-matrix">
+          <h2>五端生态与内核能力核对表</h2>
+          <p>为了避免凭印象装错工具，下面的对照表汇总了五个常见平台在核验 VLESS 兼容性时最应关注的维度。表中刻意不绑定会随时间过时的精确小版本号或虚构价格，而是列出具有长期参考价值的核对要点（核验基准日 2026-12-25，具体版本特性与授权费用以官方最新公告为准）。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">运行平台</th><th scope="col">常见生态与内核思路</th><th scope="col">高频兼容盲区</th><th scope="col">导入前优先检查项</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Windows</td><td>多内核图形壳搭配 Xray、sing-box 或 mihomo</td><td>旧版原版 Clash 内核不支持 VLESS 与新流控</td><td>确认已切至维护中的现代内核，留意防火墙与杀软拦截。</td></tr><tr><td>macOS</td><td>桌面端通用壳、原生网络扩展应用或命令行</td><td>芯片架构包（Apple 芯片与 Intel）混装或权限未授</td><td>核对系统扩展放行状态、休眠唤醒重连及终端变量接管。</td></tr><tr><td>Linux</td><td>CLI 守护进程或社区图形壳直跑 sing-box/Xray</td><td>系统权限配置繁琐、发行版依赖及透明路由冲突</td><td>检查服务用户权限、DNS 监听端口冲突与路由表回环。</td></tr><tr><td>Android</td><td>基于开源内核的独立 APK 图形应用</td><td>国产定制系统后台查杀及旧包长期停更不认新参数</td><td>核查电池无限制白名单、分应用代理及安装包来源可信度。</td></tr><tr><td>iOS / iPadOS</td><td>商店上架的原生或内置开源核客户端</td><td>系统对网络扩展内存上限要求严苛、商店区服限制</td><td>控制大型规则集体积，确认软件已适配配置所需安全字段。</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="feature-divergence-deep-dive">
+          <h2>同叫 VLESS，为什么不同内核还是可能“谈不拢”</h2>
+          <p>很多人以为协议标准一旦公布，所有软件就能立刻百分之百互通。但在真实开源社区里，协议基础头之外往往伴随着持续演进的周边特性，各内核对新特性的采纳进度、字段命名乃至默认行为，都会制造出微妙的兼容断层。</p>
+          
+          
+          
+          <div class="prose-sub" id="subscription-format-trap">
+            <h3>订阅格式错位比协议不兼容更常见</h3>
+            <p>同样的节点信息，机场后台既可能输出通用的分享链接列表，也可能输出适配 YAML 策略组的配置文件，还可能提供 JSON 格式。很多导入失败其实并不是内核读不懂 VLESS，而是你把 YAML 文件贴进了只接受分享链接的客户端，或者让一个老旧订阅转换器把关键的 flow、pbk 等参数悄悄丢弃了。</p>
+            
+          </div>
+          <div class="prose-sub" id="new-transport-lag">
+            <h3>新兴承载通道的生态追赶周期</h3>
+            <p>当上游率先推出新的 HTTP 分段或复用传输方式时，往往需要经过一段时间，其他内核分支和各端图形界面才会陆续补全解析逻辑与表单选项。如果服务商激进地把主力节点全部切到刚诞生不久的传输方式，而用户仍停留在半年未更新的手机安装包上，就会出现“订阅能拉到、节点列表空无一物”或报错退出的现象。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="desktop-vs-mobile-runtime">
+          <h2>桌面端与移动端的运行机制差异如何影响选型</h2>
+          <p>挑选客户端还须结合操作系统约束。桌面端内存宽裕、权限灵活，适合长期维护复杂规则与多订阅切换，排障时也能随时打开详细日志。</p><p>移动端则受制于系统配额与省电机制：iOS 对网络扩展进程内存限制严格，堆入过于庞大的规则库可能引发扩展进程被静默回收；Android 则常遇定制系统锁屏后清理后台虚拟网卡服务，需要提前配置电池优化白名单与自启动许可。</p>
+          
+          
+          
+          <div class="prose-sub" id="multi-device-sync-habit">
+            <h3>跨平台共用同一份订阅时的最小公约数原则</h3>
+            <p>若你同时在办公室电脑、随身手机和平板之间切换，最好让各端尽量选用支持同一套主流特性的维护中客户端。选择服务商提供的节点时，也优先留意那些注明多端通用、而非仅兼容单一冷门内核的配置方案，能省去大量反复排查与来回导出的时间。</p>
+            
+          </div>
+          <div class="prose-sub" id="open-source-verification">
+            <h3>来源核验：远离来路不明的“修改版”安装包</h3>
+            <p>由于代理客户端直接接管设备的全部网络出口，安装包来源的纯净度远比花哨界面更重要。下载桌面端或 Android 客户端时，应尽量通过对应开源项目的官方发布仓库或可信应用商店获取，避免点击社交群里转发的二次打包文件，防止恶意代码篡改分流规则或窃取订阅鉴权凭证。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="five-step-compatibility-check">
+          <h2>五步核对法：遇到新订阅时先验什么后改什么</h2>
+          <p>当你准备在某台设备上启用一套新的 VLESS 节点时，按以下顺序逐项确认，通常能把九成以上的兼容性弯路挡在门外。</p>
+          <ul><li>第一步查内核血统：打开软件关于或核心设置页，确认运行的是维护中的 Xray、sing-box 或 mihomo 等支持 VLESS 的内核，而非早已停止演进的历史旧核。</li><li>第二步核对订阅类型：优先直接导入服务商后台为该客户端明确标注的原格式链接，尽量绕开不明第三方在线转换站。</li><li>第三步比对核心参数：抽查一到两个节点详情，确认 UUID、外层安全模式、flow 流控以及 SNI 等字段均完整存在且没有被截断为空白。</li><li>第四步关注内核日志：若测试连通性失败，切勿盲目切换几遍节点，先打开调试或运行日志，查看是否存在未知字段、未知协议或版本不匹配提示。</li><li>第五步检查系统权限：桌面端确认系统代理未与其他工具打架且时间准确，移动端确认已正确授予虚拟网卡配置权限与后台常驻豁免。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="legacy-clash-warning">
+          <h2>关于历史旧核迁移的特别提醒</h2>
+          <p>至今仍有不少新手按旧教程安装了早已归档停更的客户端。面对现代 VLESS 协议头、新安全握手及更新后的规则格式，这类旧工具往往在解析阶段就报错或跳过节点。遇到刷不出节点时，切勿反复重装旧包，直接核查项目状态并迁移至维护活跃的现代分支即可（核验日 2026-12-25，各分支兼容声明以官方最新公告为准）。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>为什么我在旧版教程推荐的某款 Clash 客户端里导入 VLESS 订阅后，节点列表完全是空的？</summary>
+            <p class="faq-answer">这通常是踩中了历史旧内核的协议断代坑。早期原版内核在设计理念与停止维护之前，并未把 VLESS 及其配套的新型流控、安全握手机制纳入官方支持列表；因此当订阅文件里出现它不认识的协议关键字时，配置解析器往往会报错退出，或者出于容错策略把不识别的节点全部跳过，看起来就像订阅本身为空，甚至在部分旧界面上仅弹出模糊的格式错误提示。解决办法很简单：先确认服务商后台是否提供专门适配旧核的兼容节点，若无或追求长期安全维护，则应切换到仍在持续更新的现代内核生态（如基于 mihomo、sing-box 或 Xray-core 的可信客户端），切记先卸载冲突代理并从正规仓库获取安装包。</p>
+          </details>
+          <details class="faq-item">
+            <summary>同一个机场账号下，有没有必要在 Windows 电脑上同时安装好几款不同的代理客户端？</summary>
+            <p class="faq-answer">对于大多数日常用户而言，保留一款稳定、持续维护的主力客户端就已足够。在电脑上同时堆叠多款代理软件并不会提升网速，反而容易在系统代理端口占用、虚拟网卡路由表接管、后台开机自启残留以及全局环境变量上互相踩踏，一旦出现断网，排查难度会成倍增加，甚至需要手动复位系统网络选项才能恢复直连。如果你确实有测试不同内核兼容性或学习协议特性的需要，建议错开启动，每次切换前确认上一款软件已经彻底退出并释放了系统代理设置。对于开发者或高阶玩家，若需要多端容灾，更有价值的是准备不同线路架构的备用配置，而非堆砌重复的图形外壳。</p>
+          </details>
+          <details class="faq-item">
+            <summary>iOS 与 iPadOS 端应该怎么判断手里的应用是不是完整支持服务商给出的 VLESS 参数？</summary>
+            <p class="faq-answer">由于移动商店应用大多不会在宣传首页罗列每一条底层参数兼容细节，最可靠的方法是执行三重交叉核验。第一，查阅该应用的官方更新日志或说明文档，确认近一年内是否有针对 VLESS 扩展传输方式及对应安全层字段的适配记录；第二，直接咨询或查看机场服务商官方使用手册中的推荐客户端列表，因为服务商通常会标注哪些软件已经通过了自家订阅字段验证；第三，在导入订阅后打开节点编辑详情页，肉眼检查关键字段（如流控、安全类型、公钥或指纹选项）是否都被正确识别并显示，而不是被静默置空。授权与售价信息请以 2026-12-25 后商店官方最新公告为准。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如果服务商后台没有直接提供我所用客户端的订阅格式，能不能随便找个在线转换网站转一下？</summary>
+            <p class="faq-answer">非常不建议随便把包含完整节点凭证的原始订阅地址粘贴到来源不明的公共在线转换网站。原因有二：首先是安全与隐私风险，订阅链接里包含你的 UUID 以及入口参数，第三方服务器在帮你转换格式的那一刻就能完整留存你的鉴权凭据，存在被记录、泄露或盗用流量的隐患；其次是字段丢失风险，很多年久失修的转换模板并不了解新版 VLESS 的流控规则或新型传输字段，转换后很可能把关键参数删掉或填错，导致导入后依然连不上。若确实存在格式转换需求，应优先使用服务商官方自带的导出选项，或在完全可信的本地开源环境中离线完成处理。</p>
+          </details>
+          <details class="faq-item">
+            <summary>在 Android 国产定制系统手机上使用 VLESS 客户端，为什么刚连上一切正常，锁屏一会就断？</summary>
+            <p class="faq-answer">这种情况极少源于 VLESS 协议本身的不稳定，九成以上是手机系统激进的省电调度机制在作怪。为了延长待机续航，许多定制 Android 系统会在屏幕熄灭后迅速冻结后台网络请求、清理持续运行的虚拟网卡服务，或者在 Wi-Fi 与蜂窝网络切换的瞬间未能及时唤醒代理进程。要改善这一现象，可以先在系统应用详情里把客户端的电池优化改为“无限制”或允许后台高耗电活动，同时检查自启动开关与后台任务锁定状态；此外，在客户端内部启用按需的分应用代理，排除不需要经过代理的国内常用工具，也能减少无谓的流量唤醒并提升整体待机稳定性。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../clients/">全端客户端教程总览</a></li><li><a href="../../../clients/windows/">Windows 客户端配置入口</a></li><li><a href="../../../clients/macos/">macOS 客户端配置入口</a></li><li><a href="../../../clients/android/">Android 客户端配置入口</a></li><li><a href="../../../clients/ios/">iOS 客户端配置入口</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#gui-vs-core-distinction">先分清“界面外壳”与“底层内核”：排查兼容性的第一步</a></li><li><a href="#five-platform-matrix">五端生态与内核能力核对表</a></li><li><a href="#feature-divergence-deep-dive">同叫 VLESS，为什么不同内核还是可能“谈不拢”</a></li><li class="toc-sub"><a href="#subscription-format-trap">订阅格式错位比协议不兼容更常见</a></li><li class="toc-sub"><a href="#new-transport-lag">新兴承载通道的生态追赶周期</a></li><li><a href="#desktop-vs-mobile-runtime">桌面端与移动端的运行机制差异如何影响选型</a></li><li class="toc-sub"><a href="#multi-device-sync-habit">跨平台共用同一份订阅时的最小公约数原则</a></li><li class="toc-sub"><a href="#open-source-verification">来源核验：远离来路不明的“修改版”安装包</a></li><li><a href="#five-step-compatibility-check">五步核对法：遇到新订阅时先验什么后改什么</a></li><li><a href="#legacy-clash-warning">关于历史旧核迁移的特别提醒</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

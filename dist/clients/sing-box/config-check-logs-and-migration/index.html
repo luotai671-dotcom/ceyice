@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sing-box 日志排查与 1.12 版本迁移教程｜机场测一测</title>
+  <meta name="description" content="掌握 sing-box check/format 校验流程、journalctl 日志判读、Clash API 安全本地调试，以及 1.8 至 1.12+ 废弃字段迁移对照。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/sing-box/config-check-logs-and-migration/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="sing-box 日志排查与 1.12 版本迁移教程｜机场测一测">
+  <meta property="og:description" content="掌握 sing-box check/format 校验流程、journalctl 日志判读、Clash API 安全本地调试，以及 1.8 至 1.12+ 废弃字段迁移对照。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/sing-box/config-check-logs-and-migration/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="sing-box 日志排查与 1.12 版本迁移教程｜机场测一测">
+  <meta name="twitter:description" content="掌握 sing-box check/format 校验流程、journalctl 日志判读、Clash API 安全本地调试，以及 1.8 至 1.12+ 废弃字段迁移对照。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/sing-box/config-check-logs-and-migration/#webpage","url":"https://jichangceyice.homes/clients/sing-box/config-check-logs-and-migration/","name":"sing-box 日志排查与 1.12 版本迁移教程｜机场测一测","description":"掌握 sing-box check/format 校验流程、journalctl 日志判读、Clash API 安全本地调试，以及 1.8 至 1.12+ 废弃字段迁移对照。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"sing-box","item":"https://jichangceyice.homes/clients/sing-box/"},{"@type":"ListItem","position":4,"name":"CY-CT-SBX5","item":"https://jichangceyice.homes/clients/sing-box/config-check-logs-and-migration/"}]},{"@type":"Article","headline":"sing-box 配置校验、日志判读与大版本迁移指南：安全升级不踩坑","description":"掌握 sing-box check/format 校验流程、journalctl 日志判读、Clash API 安全本地调试，以及 1.8 至 1.12+ 废弃字段迁移对照。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/sing-box/config-check-logs-and-migration/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"sing-box check 通过了但提示 WARN 弃用警告，还能暂时继续用吗？","acceptedAnswer":{"@type":"Answer","text":"通常在当前版本内仍可正常运行，但这些 WARN 正是官方发出的迁移倒计时信号。一旦未来你更新到移除了该旧字段的大版本，同一份配置就会从警告直接变成启动失败。建议趁目前业务未中断，安排空闲时间对照官方 Migration 文档逐步完成重构。"}},{"@type":"Question","name":"怎么在命令行安全地查看当前所有实时连接而不把 Clash API 暴露到外网？","acceptedAnswer":{"@type":"Answer","text":"建议把 experimental.clash_api.external_controller 严格绑定到 127.0.0.1:9090 这类本地回环地址，并配合长度充足的随机 secret 密钥做接口鉴权。如果 sing-box 运行在远端 Linux 服务器上，只需在自己电脑执行 SSH 端口转发将远端 9090 安全映射到本机回环地址，随后即可通过浏览器或 curl 携带 Bearer 令牌放心查询实时连接与切换节点，彻底避免管理端口裸露公网。"}},{"@type":"Question","name":"我同时维护旧电脑和新手机，能用同一份 1.12+ 配置在旧核心上跑吗？","acceptedAnswer":{"@type":"Answer","text":"通常不能向下兼容。新版本引入的结构化 DNS server 对象（type 与 server 分离）和部分规则动作字段在老版本核心中会被视为未知字段或非法类型导致启动失败。跨设备共用同一套配置时，应尽量让所有终端上的 sing-box 核心保持在同一大版本代际。"}},{"@type":"Question","name":"systemd 服务因为配置错误重启太多次导致进入 failed 状态怎么恢复？","acceptedAnswer":{"@type":"Answer","text":"先定位并修正 config.json 中的语法或字段错误，务必在终端运行 sing-box check -c 确认返回零错误且无致命弃用提示；随后执行 systemctl reset-failed sing-box 清除先前累计的失败锁定状态，再运行 systemctl start sing-box 重新拉起守护进程。最后用 systemctl status 与 journalctl 持续观察十余秒，核对监听端口和握手日志是否已经恢复稳定。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/sing-box/">sing-box</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SBX5</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">sing-box</span>
+        <span class="mono">CY-CT-SBX5</span>
+        <span>系列第 5 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>sing-box 配置校验、日志判读与大版本迁移指南：安全升级不踩坑</h1>
+      <p class="page-lead">长期维护 sing-box 最常遭遇的窘境，不是某条线路短暂波动，而是核心例行升级之后原本好端端的配置文件突然报废拒绝启动。本文沉淀了一套可复制的“预检、对比、原子替换、快速回滚”运维流程，手把手教你读懂日志信号、安全开启本地控制接口，并完整对照 1.8 至 1.12+ 阶段的三大核心语法迁移要点。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="sing-box 配置校验、日志判读与大版本迁移指南：安全升级不踩坑 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#sbx5-prep">使用前准备：建立备份快照与只读核查习惯</a></li><li><a href="#sbx5-env">适用环境：三大核心演进阶段迁移对照表</a></li><li><a href="#sbx5-steps">详细操作步骤：四步完成无痛排障与版本迁移</a></li><li class="toc-sub"><a href="#sbx5-precheck">第一步：用内置命令行工具执行分层静态检查</a></li><li class="toc-sub"><a href="#sbx5-refactor">第二步：逐项清理废弃语法并重写旧式 DNS 块</a></li><li class="toc-sub"><a href="#sbx5-logs-api">第三步：结合日志级别与受控本地 Clash API 定位运行态故障</a></li><li class="toc-sub"><a href="#sbx5-atomic-upgrade">第四步：原子替换与秒级回滚验证</a></li><li><a href="#sbx5-example">实际操作示例：遗留 DNS/嗅探写法重构与安全升级脚本</a></li><li><a href="#sbx5-config-notes">配置说明：读懂常见运行日志与 Clash API 配置边界</a></li><li><a href="#sbx5-troubleshoot">常见故障解决：迁移期最具代表性的报错清单</a></li><li><a href="#sbx5-security">安全注意事项：日志脱敏与防泄密运维底线</a></li><li><a href="#sbx5-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向 sing-box 日常运维的静态校验、日志故障树与大版本配置迁移标准指南。</dd></div><div><dt>适用前提</dt><dd>sing-box 内置 version、format、check 等诊断子命令；版本演进历程中陆续淘汰 GeoIP/Geosite（1.8 弃用、1.12 移除）、内联入站嗅探与特殊出站（1.11 转向 Rule Actions、1.13 移除旧特殊出站）以及旧版 address 型 DNS 服务器（1.12 弃用、1.14 移除）。</dd></div><div><dt>核查重点</dt><dd>重点关注升级前备份旧二进制与配置、用新核心提前执行 check 捕捉 WARN/FATAL 弃用信息，以及确保 experimental.clash_api 仅监听回环地址并启用强随机 secret。</dd></div><div><dt>整理依据</dt><dd>依据 sing-box 官方 Migration 文档、CLI 工具规范及 Linux 服务安全运维实践整理。</dd></div><div><dt>限制边界</dt><dd>后续大版本仍可能新增结构重构或废弃更多历史字段，每次跨小版本或大版本升级前请先查阅官方 Release Notes（核验日期 2026-12-26）。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="sbx5-prep">
+          <h2>使用前准备：建立备份快照与只读核查习惯</h2>
+          <p>和其他偏向保守兼容的代理核心不同，sing-box 的设计哲学非常明确：宁可明确提示弃用并在一两个版本周期后彻底移除旧包袱，也不愿长期背负两套互相冲突的历史语法。正因如此，把“直接覆盖升级二进制再重启”当成习惯几乎必然会在某次大更新时导致断网。</p><p>在执行任何排障或升级操作之前，先做好两项准备：第一，复制当前正在正常运行的 config.json 并加上日期后缀（如 config.json.bak-20261226），同时保留一份上一版本的二进制执行文件以便秒级回退；第二，把官方文档站的 Migration 页面加入书签，遇到不认识的 WARN 提示时直接按关键词对照，而非盲目搜索过时的论坛碎片。</p><ul><li>在独立临时路径测试新版本二进制（例如 ./sing-box-new check -c config.json），切忌直接覆盖线上程序。</li><li>核对远程机场订阅是否已推出兼容目标大版本的新模板，或准备好手动重构局部字段。</li><li>确保命令行环境下拥有查看 systemd 日志（journalctl）或图形端日志导出面板的访问条件。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx5-env">
+          <h2>适用环境：三大核心演进阶段迁移对照表</h2>
+          <p>目前在网络上流传的老教程大多停留在 1.8 至 1.10 阶段。如果你手头的配置模板包含其中某些旧写法，在新版核心里不是触发警告就是直接拒绝启动。对照下表，可以快速识别自己手里的配置究竟停留在哪一个语法世代。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>迁移维度</th><th>旧版遗留写法（已弃用/移除）</th><th>现代规范替代写法</th><th>关键变化阶段</th></tr></thead><tbody><tr><td>地理规则数据</td><td>geoip:cn / geosite:cn 数据库</td><td>rule_set 引用编译态 .srs 二进制</td><td>1.8 弃用，1.12 移除</td></tr><tr><td>流量嗅探</td><td>入站内写 sniff 与 sniff_override_destination</td><td>route.rules 顶部写 action 为 sniff</td><td>1.11 引入 Rule Actions</td></tr><tr><td>DNS 劫持与阻断</td><td>特殊出站 type 为 dns 或 block</td><td>规则写 action 为 hijack-dns 或 reject</td><td>1.11 引入，1.13 移除旧特殊出站</td></tr><tr><td>DNS 服务器定义</td><td>address 写协议头配 address_resolver</td><td>显式 type、server、server_port 配 domain_resolver</td><td>1.12 弃用，1.14 移除</td></tr><tr><td>出站域名解析</td><td>依赖旧式全局或入站 domain_strategy</td><td>route 中明确配置 default_domain_resolver</td><td>1.12 标准化引导链</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="sbx5-steps">
+          <h2>详细操作步骤：四步完成无痛排障与版本迁移</h2>
+          <p>无论是排查突发断流，还是准备把运行了半年的服务器平滑升上新大版本，都可以套用下面这套标准化四步流程。</p>
+          <div class="prose-sub" id="sbx5-precheck">
+            <h3>第一步：用内置命令行工具执行分层静态检查</h3>
+            <p>先运行 sing-box version 查看当前核心版本号与构建 tag（例如是否包含 with_gvisor、with_clash_api 或 with_utls 等编译选项，缺失特定 tag 会导致对应模块无法启动）。随后对目标配置运行 check 子命令，仔细阅读所有标有 WARN、ERROR 或 FATAL 的输出行——哪怕当前仍能启动，WARN 往往就是下一个大版本直接报错的提前预警。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx5-refactor">
+            <h3>第二步：逐项清理废弃语法并重写旧式 DNS 块</h3>
+            <p>遇到 deprecated 相关提示时，按从外到内的顺序修正：先把 geoip 与 geosite 替换成已校验的 SRS rule_set；接着把入站里的 sniff 和指向 dns/block 特殊出站的规则移入 route.rules 改为显式 action；最后重构 dns.servers，把扁平的 address 字符串拆分成清晰的 type（如 https、tls、udp、local）和 server，并为域名型服务器补上 domain_resolver。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx5-logs-api">
+            <h3>第三步：结合日志级别与受控本地 Clash API 定位运行态故障</h3>
+            <p>语法过检后若仍无法加载页面，把 log.level 临时调整为 info 或 debug，Linux 守护服务配合 journalctl -u sing-box -f 实时跟踪请求流，移动端则打开客户端内置日志页复现一次失败访问。关注报错关键词属于 DNS 解析超时、TLS 证书/Reality 验证失败，还是规则误命中 direct。如需查看可视化连接表格和策略组测速状态，可临时开启仅绑定 127.0.0.1 且带强 random secret 的 experimental.clash_api 接口。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx5-atomic-upgrade">
+            <h3>第四步：原子替换与秒级回滚验证</h3>
+            <p>新配置与新二进制均通过 check 校验后，在测试目录或低峰时段执行切换：先备份旧文件，再把新二进制与新配置通过原子移动替换到位，重启服务并立刻用 curl 或实际业务站点验证国内直连、海外代理与 DNS 解析三项结果。若出现异常，立即恢复备份的旧二进制与旧配置并重启，将排查留到离线环境中从容完成。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="sbx5-example">
+          <h2>实际操作示例：遗留 DNS/嗅探写法重构与安全升级脚本</h2>
+          <p>以下示例先展示一段新旧 DNS 配置的直观差异对照，再附带一段用于 Linux 升级前的安全预检命令序列，提醒如何在不覆盖线上服务的前提下提前暴露弃用风险。</p><pre class="code-block"><code># --- 配置重构对照：旧版 legacy DNS（勿再用于新版生产）---
+# {
+#   &quot;tag&quot;: &quot;remote-dns&quot;,
+#   &quot;address&quot;: &quot;https://dns.google/dns-query&quot;,
+#   &quot;address_resolver&quot;: &quot;local-dns&quot;,
+#   &quot;detour&quot;: &quot;proxy-select&quot;
+# }
+
+# --- 现代规范写法（1.12+ 结构化 DNS 服务器）---
+# {
+#   &quot;tag&quot;: &quot;remote-dns&quot;,
+#   &quot;type&quot;: &quot;https&quot;,
+#   &quot;server&quot;: &quot;dns.google&quot;,
+#   &quot;domain_resolver&quot;: &quot;local-dns&quot;,
+#   &quot;detour&quot;: &quot;proxy-select&quot;
+# }
+
+# --- 安全预检与原子升级命令序列（Linux 示例）---
+cp /etc/sing-box/config.json /etc/sing-box/config.json.bak
+/tmp/sing-box-new version
+/tmp/sing-box-new check -c /etc/sing-box/config.json.new
+
+# 仅在上面 check 返回 0 且无致命警告后再替换并重启
+sudo install -m 0755 /tmp/sing-box-new /usr/local/bin/sing-box
+sudo install -m 0640 -g sing-box /etc/sing-box/config.json.new /etc/sing-box/config.json
+sudo systemctl restart sing-box
+journalctl -u sing-box -n 40 --no-pager</code></pre>
+        </section>
+        <section class="prose-section" id="sbx5-config-notes">
+          <h2>配置说明：读懂常见运行日志与 Clash API 配置边界</h2>
+          <p>看日志时抓住“请求起点、DNS 去向、命中规则、出站握手”四段信息就足够诊断八成故障。例如日志出现 router: found process 或 match rule 后直接路由到了 direct，说明规则表顺序需要调整；如果出现 dial tcp ... i/o timeout，多半是远端节点本身端口不通、本地宽带阻断或系统防火墙拦截了出站包；若是 x509 或 tls handshake failure，则应立刻核对本机 NTP 时间、SNI 参数与 Reality 公钥是否失效。</p><p>针对使用 experimental.clash_api 的桌面或无头服务器用户，务必记住两个约束：第一，external_controller 应固定写成 127.0.0.1:9090 这类回环地址，绝对不要盲目放开到 0.0.0.0；第二，secret 字段填入长度足够的高熵随机字符串，日常如需要从笔记本远程查看机房服务器的节点状态，通过 SSH 本地端口转发（ssh -L 9090:127.0.0.1:9090 user@host）访问既安全又零公网暴露。</p><ul><li>调试结束切记把 log.level 从 debug 调回 info 或 warn，防止高流量场景下日志文件迅速撑满磁盘。</li><li>如果配置中存在未使用的可选模块（例如暂不开启 Clash API），可整段移除或将监听关掉，减少攻击面。</li><li>每次改动后先运行 sing-box format -c config.json 核查差异，搭配 diff 或 git 私有仓库轻松追踪变化。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx5-troubleshoot">
+          <h2>常见故障解决：迁移期最具代表性的报错清单</h2>
+          <p>下面汇集了跨大版本升级后最高频出现的几类报错特征与直接修复方向，方便按图索骥。</p><ul><li>legacy DNS servers is deprecated / removed：立即按对照表把 dns.servers 内旧式 address 字段迁移为显式 type、server 与 server_port，并补充 domain_resolver。</li><li>special outbound type block/dns is removed：删除 outbounds 中对应的空壳特殊出站，把引用它的 route.rules 条目改为 action 为 reject 或 hijack-dns。</li><li>geoip database not found 或 unknown field geoip：改用编译态二进制 rule_set 替代，同时留意配合 experimental.cache_file 减少冷启动耗时。</li><li>unknown feature or tag not included in build：运行 sing-box version 检查 Tags 列表，说明你下载了精简编译版或发行版裁剪包，改用官方完整 Release 包即可。</li><li>端口已被占用导致 bind address already in use：执行 ss -lntp 查找残留进程或冲突工具，确认是否误留了另一个未退出的客户端正在监听同一端口。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx5-security">
+          <h2>安全注意事项：日志脱敏与防泄密运维底线</h2>
+          <p>当你在调试阶段把日志级别调至 debug 后，日志文件中不仅可能记录你的本地访问域名列表，有时还会带出节点服务器真实地址、握手细节乃至控制端口信息。向技术社区提交 Issue 或向客服反馈问题时，必须先做脱敏处理——删减无关的浏览记录，替换 IP、域名、UUID、secret 与个人订阅链接。</p><p>同时谨防另一种隐蔽风险：为了图省事，某些自动化脚本会跳过证书校验或直接从不明网盘拉取所谓“预改好的一键兼容旧配置包”。这种来路不明的二进制或配置极可能植入恶意分流规则或木马后门。始终坚持从 SagerNet 官方渠道获取核心，并自己掌控从备份到校验的每一个环节。</p>
+        </section>
+        <section class="prose-section" id="sbx5-summary">
+          <h2>总结</h2>
+          <p>把 sing-box 用稳用久的核心秘诀，是尊重它清晰严谨的工程规范：升级前绝不跳过版本说明与静态预检，排错时依靠分级日志与受控回环接口说话，重构配置时顺着 SRS 规则集、显式 Rule Actions 与类型化 DNS 三条演进主线推进。养成备份、check、原子切换与快速回滚的习惯后，无论未来版本如何精进演进，你的代理环境都能保持从容有序。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>sing-box check 通过了但提示 WARN 弃用警告，还能暂时继续用吗？</summary>
+              <p class="faq-answer">通常在当前版本内仍可正常运行，但这些 WARN 正是官方发出的迁移倒计时信号。一旦未来你更新到移除了该旧字段的大版本，同一份配置就会从警告直接变成启动失败。建议趁目前业务未中断，安排空闲时间对照官方 Migration 文档逐步完成重构。</p>
+            </details>
+            <details class="faq-item">
+              <summary>怎么在命令行安全地查看当前所有实时连接而不把 Clash API 暴露到外网？</summary>
+              <p class="faq-answer">建议把 experimental.clash_api.external_controller 严格绑定到 127.0.0.1:9090 这类本地回环地址，并配合长度充足的随机 secret 密钥做接口鉴权。如果 sing-box 运行在远端 Linux 服务器上，只需在自己电脑执行 SSH 端口转发将远端 9090 安全映射到本机回环地址，随后即可通过浏览器或 curl 携带 Bearer 令牌放心查询实时连接与切换节点，彻底避免管理端口裸露公网。</p>
+            </details>
+            <details class="faq-item">
+              <summary>我同时维护旧电脑和新手机，能用同一份 1.12+ 配置在旧核心上跑吗？</summary>
+              <p class="faq-answer">通常不能向下兼容。新版本引入的结构化 DNS server 对象（type 与 server 分离）和部分规则动作字段在老版本核心中会被视为未知字段或非法类型导致启动失败。跨设备共用同一套配置时，应尽量让所有终端上的 sing-box 核心保持在同一大版本代际。</p>
+            </details>
+            <details class="faq-item">
+              <summary>systemd 服务因为配置错误重启太多次导致进入 failed 状态怎么恢复？</summary>
+              <p class="faq-answer">先定位并修正 config.json 中的语法或字段错误，务必在终端运行 sing-box check -c 确认返回零错误且无致命弃用提示；随后执行 systemctl reset-failed sing-box 清除先前累计的失败锁定状态，再运行 systemctl start sing-box 重新拉起守护进程。最后用 systemctl status 与 journalctl 持续观察十余秒，核对监听端口和握手日志是否已经恢复稳定。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/sing-box/tun-systemd-and-apple-extension/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">sing-box TUN 虚拟网卡深度配置：Linux systemd 最小权限与 Apple/Android 扩展调优</span>
+                </a>
+          <div class="prev-next-card is-empty is-next"><span class="prev-next-label">下一篇 →</span><span class="prev-next-title">已是本系列最后 1 篇</span></div>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/sing-box/">sing-box 客户端总览</a><a class="related-chip" href="../../../clients/sing-box/multi-platform-gui-and-cli-setup/">多平台 GUI 与 CLI 部署指南</a><a class="related-chip" href="../../../clients/sing-box/json-config-and-vless-reality/">JSON 配置与 VLESS Reality 实战</a><a class="related-chip" href="../../../clients/sing-box/rule-set-srs-and-dns-routing/">SRS 二进制规则集与 DNS 分流</a><a class="related-chip" href="../../../clients/sing-box/tun-systemd-and-apple-extension/">TUN 虚拟网卡、systemd 与 Apple 扩展</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/sing-box/">← 返回 sing-box 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="sing-box 配置校验、日志判读与大版本迁移指南：安全升级不踩坑 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#sbx5-prep">使用前准备：建立备份快照与只读核查习惯</a></li><li><a href="#sbx5-env">适用环境：三大核心演进阶段迁移对照表</a></li><li><a href="#sbx5-steps">详细操作步骤：四步完成无痛排障与版本迁移</a></li><li class="toc-sub"><a href="#sbx5-precheck">第一步：用内置命令行工具执行分层静态检查</a></li><li class="toc-sub"><a href="#sbx5-refactor">第二步：逐项清理废弃语法并重写旧式 DNS 块</a></li><li class="toc-sub"><a href="#sbx5-logs-api">第三步：结合日志级别与受控本地 Clash API 定位运行态故障</a></li><li class="toc-sub"><a href="#sbx5-atomic-upgrade">第四步：原子替换与秒级回滚验证</a></li><li><a href="#sbx5-example">实际操作示例：遗留 DNS/嗅探写法重构与安全升级脚本</a></li><li><a href="#sbx5-config-notes">配置说明：读懂常见运行日志与 Clash API 配置边界</a></li><li><a href="#sbx5-troubleshoot">常见故障解决：迁移期最具代表性的报错清单</a></li><li><a href="#sbx5-security">安全注意事项：日志脱敏与防泄密运维底线</a></li><li><a href="#sbx5-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

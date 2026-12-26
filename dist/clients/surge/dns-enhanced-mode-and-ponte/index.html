@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surge DNS 加密解析、增强模式与 Ponte 互联指南｜机场测一测</title>
+  <meta name="description" content="详解 Surge 加密 DNS 参数写法、Fake IP 与 always-real-ip 正确配置、macOS 增强模式排除项及 Surge Ponte 回连家中内网与 DEVICE 策略实践。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/surge/dns-enhanced-mode-and-ponte/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Surge DNS 加密解析、增强模式与 Ponte 互联指南｜机场测一测">
+  <meta property="og:description" content="详解 Surge 加密 DNS 参数写法、Fake IP 与 always-real-ip 正确配置、macOS 增强模式排除项及 Surge Ponte 回连家中内网与 DEVICE 策略实践。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/surge/dns-enhanced-mode-and-ponte/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Surge DNS 加密解析、增强模式与 Ponte 互联指南｜机场测一测">
+  <meta name="twitter:description" content="详解 Surge 加密 DNS 参数写法、Fake IP 与 always-real-ip 正确配置、macOS 增强模式排除项及 Surge Ponte 回连家中内网与 DEVICE 策略实践。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/surge/dns-enhanced-mode-and-ponte/#webpage","url":"https://jichangceyice.homes/clients/surge/dns-enhanced-mode-and-ponte/","name":"Surge DNS 加密解析、增强模式与 Ponte 互联指南｜机场测一测","description":"详解 Surge 加密 DNS 参数写法、Fake IP 与 always-real-ip 正确配置、macOS 增强模式排除项及 Surge Ponte 回连家中内网与 DEVICE 策略实践。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Surge","item":"https://jichangceyice.homes/clients/surge/"},{"@type":"ListItem","position":4,"name":"CY-CT-SRG3","item":"https://jichangceyice.homes/clients/surge/dns-enhanced-mode-and-ponte/"}]},{"@type":"Article","headline":"Surge DNS 加密解析、增强模式排除项与 Surge Ponte 跨公网直连实战","description":"详解 Surge 加密 DNS 参数写法、Fake IP 与 always-real-ip 正确配置、macOS 增强模式排除项及 Surge Ponte 回连家中内网与 DEVICE 策略实践。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/surge/dns-enhanced-mode-and-ponte/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我把 Clash 配置里的 fake-ip-filter 复制进 Surge 后完全不生效？","acceptedAnswer":{"@type":"Answer","text":"因为两者虽然都采用 Fake IP 机制（在虚拟接口层先返回保留网段地址再还原真实域名），但配置文件语法完全独立。Surge 使用的是 [General] 段落下的 always-real-ip 参数，并不识别 fake-ip-filter；同理，如果遇到公司内网域名解析失败，应当修改 always-real-ip 并按需在 [Host] 指定专属解析服务器。"}},{"@type":"Question","name":"Surge Mac 开启增强模式后，会影响系统自带的隔空投送或局域网打印机吗？","acceptedAnswer":{"@type":"Answer","text":"只要 skip-proxy 与 always-real-ip 正确包含了 127.0.0.1、*.local 以及家庭常用私有网段（如 192.168.0.0/16 与 10.0.0.0/8），绝大多数局域网投屏、隔空投送和无线打印都可以正常工作。若遇到少数老旧硬件发现协议受阻，可尝试将该设备的固定网段补入 tun-excluded-routes 后重测。"}},{"@type":"Question","name":"家里宽带没有公网 IPv4，是不是就彻底用不了 Surge Ponte？","acceptedAnswer":{"@type":"Answer","text":"并非如此。Surge Ponte 设计时就考虑了多层 NAT 的复杂国内宽带环境：当直连 IPv4 或 IPv6 不可用时，它会自动尝试借助双方都能连通且支持 UDP 转发的代理节点执行 NAT 穿透或中转协商。只要你手头保留至少一条配置了 udp-relay=true 的可用线路（例如 Snell、Shadowsocks 或 Trojan），通常也能顺利建连。"}},{"@type":"Question","name":"老教程里建议把 vif-mode 设为 auto 或 v2，新版 Surge Mac 还要写吗？","acceptedAnswer":{"@type":"Answer","text":"不需要再写了。根据 Surge 官方知识库说明，受 macOS 新系统架构演进影响，增强模式已统一迁移至苹果合规的 Network Extension（NE VIF）框架实现，旧版 vif-mode 相关参数已经废弃失效。在运行 macOS 12 及以上系统的新版 Surge Mac 中，保持配置精简干净并按系统弹窗授予网络扩展权限即可。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/surge/">Surge</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SRG3</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Surge</span>
+        <span class="mono">CY-CT-SRG3</span>
+        <span>系列第 3 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Surge DNS 加密解析、增强模式排除项与 Surge Ponte 跨公网直连实战</h1>
+      <p class="page-lead">聚焦 Surge 最易混淆的底层网络三件套：如何用加密 DNS 与 always-real-ip 根治解析污染和内网失联，如何合规启用 macOS 增强模式并设置排除网段，以及如何借助 Surge Ponte 在外安全访问家中 Mac 与私有服务。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Surge DNS 加密解析、增强模式排除项与 Surge Ponte 跨公网直连实战 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">一、使用前准备：区分接管层级与准备条件</a></li><li><a href="#env">二、适用环境：系统代理、NE VIF 与 Ponte 角色分工</a></li><li><a href="#steps">三、详细操作步骤：配置加密 DNS、增强模式与 Ponte</a></li><li><a href="#example">四、实际操作示例：兼顾开发终端与家庭回连的片段</a></li><li><a href="#config">五、配置说明：易混淆 DNS 与排除参数速查</a></li><li><a href="#troubleshooting">六、常见故障解决：内网失联与 Ponte 无法穿透</a></li><li><a href="#security">七、安全注意事项：内网暴露边界与解析隐私</a></li><li><a href="#summary">八、总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>针对 Surge 加密 DNS、Fake IP 真实地址放行、macOS 增强模式（NE VIF）以及 Surge Ponte 跨设备互联的深度实操手册。</dd></div><div><dt>适用前提</dt><dd>Surge 支持 https/h3/quic/tls/tcp 加密 DNS；增强模式基于苹果 Network Extension 实现（旧版 vif-mode 已废弃）；Ponte 服务端支持 Surge Mac 与 Surge tvOS，设备域名为 &lt;name&gt;.sgponte。</dd></div><div><dt>核查重点</dt><dd>切勿误将 Clash 的 fake-ip-filter 写入 Surge（应使用 always-real-ip）；确认 Ponte NAT 穿透所用代理支持 UDP 转发；排查内网网段是否已纳入 tun-excluded-routes 与 skip-proxy。</dd></div><div><dt>整理依据</dt><dd>依据 Surge 官方使用手册（manual.nssurge.com）及官方知识库（nssurge.com）公开说明整理，核验日期 2026-12-26。</dd></div><div><dt>限制边界</dt><dd>Ponte 的实际穿透直连成功率受家庭宽带与蜂窝网络运营商 NAT 类型影响，复杂对称 NAT 环境下会自动回落至代理中转通道。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>一、使用前准备：区分接管层级与准备条件</h2>
+          <p>很多用户在浏览器里冲浪一切顺畅，一旦打开终端执行 git pull、启动容器拉镜像，或者在出差路上想访问家里的 NAS 管理界面，网络就立刻卡壳。这些现象的根源往往不在机场节点快慢，而在于没有把 DNS 解析策略、虚拟网卡接管边界和跨设备直连机制理顺。</p><p>开始操作前，请先确认你的设备条件：如果在 Mac 上开启增强模式，需保证系统为 macOS 12 及以上并具备管理员授权权限；如果计划部署 Surge Ponte 回连家庭网络，家中需要有一台常开且保持联网的 Mac（运行 Surge Mac）或 Apple TV（运行 Surge tvOS）作为服务端，且两端登录同一个苹果 iCloud 账户。</p><ul><li>盘点办公或家庭局域网中常用的私有网段、路由器域名、打印机地址及企业 VPN 网段，准备写入排除项。</li><li>确认用于加密解析的 DoH 或 DoT 地址稳定可达，并保留一至两个传统 IP 形式 DNS 作为引导服务器（bootstrap）。</li><li>若家中宽带没有公网 IP，提前确认至少有一条支持 udp-relay=true 的可用代理节点（如 Snell、Shadowsocks、Trojan 或 SOCKS5）供 Ponte 执行 NAT 穿透协商。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>二、适用环境：系统代理、NE VIF 与 Ponte 角色分工</h2>
+          <p>早期不少老教程还会提到在 Surge Mac 配置文件里写 vif-mode 参数来调整增强模式内核，但根据官方知识库说明，受新版 macOS 系统限制，Surge Mac 已全面切换为合规的 Network Extension（NE VIF）作为增强模式载体，旧版 vif-mode 参数现已废弃，切勿再往新配置里盲目照抄。</p><p>在 Surge Ponte 角色分工上，并不是所有设备都能当服务端：Surge Mac 与 Surge tvOS 既可以充当 Ponte 服务端，也可以作为客户端去连接其他节点；iPhone 与 iPad 则担任 Ponte 客户端，方便用户在外出使用蜂窝流量时安全回连家庭或工作室网络。</p>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>三、详细操作步骤：配置加密 DNS、增强模式与 Ponte</h2>
+          <p>建议按“先治 DNS，再开虚拟网卡，最后通 Ponte”的顺序依次推进。每完成一步先做最小验证，能大幅减少三项改动叠加时排查根因的难度。</p><ol><li>配置内置 DNS 与加密上游：在 [General] 中保留可靠的传统 IP 地址于 dns-server 行（供启动引导与连通探测使用），同时在 encrypted-dns-server 填入 https://、h3://、quic:// 或 tls:// 格式的加密解析地址；针对必须获取真实 IP 的内网域名，逐项补充到 always-real-ip。</li><li>完善排除项并开启增强模式：把局域网私有网段与本地开发域名填入 skip-proxy 和 tun-excluded-routes；回到 Mac 菜单栏点击开启增强模式，按系统弹窗指引完成网络扩展权限放行，随后在终端测试 curl 或 ssh 是否已能遵循分流规则。</li><li>在家庭常开端启用 Ponte 服务端：打开家中 Surge Mac（确保系统电源设置禁止自动进入深度睡眠断网）或 Surge tvOS，进入 Surge Ponte 设置面板开启服务并设定易于记忆的设备名称（如 home-mac）。</li><li>选择并确认 Ponte 接入通道：根据家庭网络环境保持自动协商，它会自动探测 IPv4/IPv6 直连、静态端口映射或经由支持 UDP 转发的代理节点执行 NAT 穿透。外出手机端的 iCloud 同步生效后，设备列表中便会自动出现该家庭节点。</li><li>验证内网直访与出口回流：断开手机 Wi-Fi 改用 5G 蜂窝网络，尝试通过 home-mac.sgponte 访问内网服务，或把特定办公、流媒体规则的出站策略设为 DEVICE:home-mac，观察请求日志是否成功建立 Ponte 隧道。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>四、实际操作示例：兼顾开发终端与家庭回连的片段</h2>
+          <p>假设一名远程工程师日常携带 MacBook 与 iPhone 外出，家中常开一台连接群晖 NAS 的 Mac mini。下面演示如何同时配置加密 DNS、Fake IP 真实地址放行、增强模式排除网段，以及把家庭内网域名和特定请求路由给 Surge Ponte。</p><ul><li>当 Mac mini 与手机处于同一家庭 Wi-Fi 下时，Surge Ponte 会智能优先走局域网直连，避免不必要的外部绕行。</li><li>always-real-ip 中的 *.internal.home 确保本地或企业认证域名不被分配 198.18.x.x 虚拟地址，减少证书或客户端校验报错。</li><li>tun-excluded-routes 示例中排除了另一条独立 VPN 或测试环境网段，降低两个虚拟网卡互相抢夺路由表的风险。</li></ul><pre class="code-block"><code>[General]
+# 传统 DNS 仅作引导解析加密 DNS 域名及连通检测
+dns-server = 223.5.5.5, 119.29.29.29
+# 支持 https:// h3:// quic:// tls:// tcp://
+encrypted-dns-server = https://dns.alidns.com/dns-query, tls://dot.pub
+
+# 强制返回真实 IP，取代 Clash 语法里的 fake-ip-filter
+always-real-ip = *.lan, *.local, *.internal.home, router.asus.com, *.apple.com, time.*.com
+
+# 避免干扰局域网设备与特殊虚拟网段
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+tun-excluded-routes = 192.168.100.0/24, 10.8.0.0/24
+
+[Host]
+# 内部开发服务可直接指定静态映射或专属内网 DNS
+nas.internal.home = 192.168.50.20
+*.corp.example = server:10.0.0.53
+
+[Rule]
+# 访问家中 Ponte 设备本身及私有子网
+DOMAIN-SUFFIX,sgponte,DIRECT
+IP-CIDR,192.168.50.0/24,DEVICE:home-mac,no-resolve
+# 特定需要家庭宽带 IP 身份的服务走家中出口
+DOMAIN-SUFFIX,mybank-home.example,DEVICE:home-mac</code></pre>
+        </section>
+        <section class="prose-section" id="config">
+          <h2>五、配置说明：易混淆 DNS 与排除参数速查</h2>
+          <p>从 Clash 或 mihomo 迁移过来的玩家，最容易把另一套生态的 YAML 字段名硬塞进 Surge 配置里。下表专门整理了关键参数的作用边界与常见误写对照。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Surge 正确参数</th><th>所属段落</th><th>核心作用</th><th>常见误区提醒</th></tr></thead><tbody><tr><td>dns-server</td><td>[General]</td><td>定义传统解析及加密 DNS 引导服务器</td><td>不要只留境外不可达 IP，否则启动阶段无法解析 DoH 域名</td></tr><tr><td>encrypted-dns-server</td><td>[General]</td><td>启用 DoH/DoH3/DoQ/DoT 等加密上游</td><td>填写完整协议前缀（如 https:// 或 quic://）</td></tr><tr><td>always-real-ip</td><td>[General]</td><td>跳过 Fake IP 并返回真实解析地址</td><td>切勿写成 fake-ip-filter（该词属 Clash 语法）</td></tr><tr><td>skip-proxy</td><td>[General]</td><td>指定绕过代理的域名或 CIDR（iOS 转交接口直连）</td><td>不要漏掉 localhost 与常用局域网段</td></tr><tr><td>tun-excluded-routes</td><td>[General]</td><td>将特定网段彻底排除在增强模式虚拟网卡之外</td><td>与企业内网 VPN 网段冲突时优先在这里补齐</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>六、常见故障解决：内网失联与 Ponte 无法穿透</h2>
+          <p>底层接管与穿透涉及操作系统路由、路由器 NAT 类型与运营商防火墙，遇到异常时切忌盲目重启路由器，应按链路层级逐步确认。</p><ul><li>打开增强模式后公司内网系统或路由器后台白屏：先检查该域名是否在请求记录中显示被分配了 198.18 网段的 Fake IP，若是则将其加入 always-real-ip；同时核查公司 VPN 是否占用了重叠网段，将其补进 tun-excluded-routes。</li><li>加密 DNS 开启后偶发所有域名卡顿：检查 dns-server 引导地址是否响应正常，以及当前所在 Wi-Fi 是否屏蔽了 UDP 853/443 或 QUIC 端口；测试期间可临时切回标准 https:// DoH 验证。</li><li>出门后手机无法连上 home-mac.sgponte：依次确认家中 Mac 是否已休眠断网、两端是否登录同一苹果 iCloud 账户、家里路由器 UPnP/端口映射状态，以及承担穿透辅助的代理节点是否支持并开启了 udp-relay=true。</li><li>升级 macOS 大版本后增强模式灰色不可用或报错：旧权限在系统大更新后偶有失效，前往系统设置重新核验并授权 Surge 网络扩展即可恢复。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>七、安全注意事项：内网暴露边界与解析隐私</h2>
+          <p>相比手动去路由器上打开 80、443 或 SSH 端口映射到公网，Surge Ponte 的安全基线显然高出许多，但仍需保持基本的最小暴露习惯。</p><ul><li>加密 DNS 可以防止明文域名查询被链路窃听与抢答，但前提是选用可信合规的解析服务商，避免盲目填写来历不明的私人 DoH 接口。</li><li>家中启用了 Ponte 服务端的 Mac 上，仍应为 NAS、路由器后台和开发服务保留强口令与双重认证，切忌认为走内网穿透就可以裸奔无密码。</li><li>在咖啡馆、机场等公共 Wi-Fi 使用增强模式时，注意不要在未隔离信任的局域网内长期开放允许局域网设备连接本地代理端口（allow-wifi-access）。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>八、总结</h2>
+          <p>掌握加密 DNS、always-real-ip、合规增强模式与 Surge Ponte 后，Surge 才真正从单纯的“分流软件”蜕变成为一套顺手的个人网络中枢。你既能让浏览器与开发终端按同一套干净的规则运行，也能在任何有蜂窝信号的地方安全取回家中资料，不必再把管理端口裸露在公网扫描之下。</p><p>如果你还承担着应用抓包、接口联调或需要把个性化改动拆分到可独立开关的补丁里，欢迎继续阅读下一篇 Modules 模块化管理与 HTTPS MITM 调试实战。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>为什么我把 Clash 配置里的 fake-ip-filter 复制进 Surge 后完全不生效？</summary>
+              <p class="faq-answer">因为两者虽然都采用 Fake IP 机制（在虚拟接口层先返回保留网段地址再还原真实域名），但配置文件语法完全独立。Surge 使用的是 [General] 段落下的 always-real-ip 参数，并不识别 fake-ip-filter；同理，如果遇到公司内网域名解析失败，应当修改 always-real-ip 并按需在 [Host] 指定专属解析服务器。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Surge Mac 开启增强模式后，会影响系统自带的隔空投送或局域网打印机吗？</summary>
+              <p class="faq-answer">只要 skip-proxy 与 always-real-ip 正确包含了 127.0.0.1、*.local 以及家庭常用私有网段（如 192.168.0.0/16 与 10.0.0.0/8），绝大多数局域网投屏、隔空投送和无线打印都可以正常工作。若遇到少数老旧硬件发现协议受阻，可尝试将该设备的固定网段补入 tun-excluded-routes 后重测。</p>
+            </details>
+            <details class="faq-item">
+              <summary>家里宽带没有公网 IPv4，是不是就彻底用不了 Surge Ponte？</summary>
+              <p class="faq-answer">并非如此。Surge Ponte 设计时就考虑了多层 NAT 的复杂国内宽带环境：当直连 IPv4 或 IPv6 不可用时，它会自动尝试借助双方都能连通且支持 UDP 转发的代理节点执行 NAT 穿透或中转协商。只要你手头保留至少一条配置了 udp-relay=true 的可用线路（例如 Snell、Shadowsocks 或 Trojan），通常也能顺利建连。</p>
+            </details>
+            <details class="faq-item">
+              <summary>老教程里建议把 vif-mode 设为 auto 或 v2，新版 Surge Mac 还要写吗？</summary>
+              <p class="faq-answer">不需要再写了。根据 Surge 官方知识库说明，受 macOS 新系统架构演进影响，增强模式已统一迁移至苹果合规的 Network Extension（NE VIF）框架实现，旧版 vif-mode 相关参数已经废弃失效。在运行 macOS 12 及以上系统的新版 Surge Mac 中，保持配置精简干净并按系统弹窗授予网络扩展权限即可。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/surge/policy-groups-and-rulesets/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Surge 策略组进阶与 RULE-SET 分流编排：从 Smart 组到正则筛选</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/surge/modules-mitm-and-debugging/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Surge Modules 模块化补丁、HTTPS MITM 解密与接口联调抓包实战</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/surge/">返回 Surge 客户端详情页</a><a class="related-chip" href="../../../clients/surge/policy-groups-and-rulesets/">上一篇：策略组与 RULE-SET 分流编排</a><a class="related-chip" href="../../../clients/surge/modules-mitm-and-debugging/">下一篇：Modules 模块、MITM 与调试</a><a class="related-chip" href="../../../clients/ipados/">iPadOS 客户端总览</a><a class="related-chip" href="../../../clients/macos/">macOS 客户端总览</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/surge/">← 返回 Surge 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Surge DNS 加密解析、增强模式排除项与 Surge Ponte 跨公网直连实战 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">一、使用前准备：区分接管层级与准备条件</a></li><li><a href="#env">二、适用环境：系统代理、NE VIF 与 Ponte 角色分工</a></li><li><a href="#steps">三、详细操作步骤：配置加密 DNS、增强模式与 Ponte</a></li><li><a href="#example">四、实际操作示例：兼顾开发终端与家庭回连的片段</a></li><li><a href="#config">五、配置说明：易混淆 DNS 与排除参数速查</a></li><li><a href="#troubleshooting">六、常见故障解决：内网失联与 Ponte 无法穿透</a></li><li><a href="#security">七、安全注意事项：内网暴露边界与解析隐私</a></li><li><a href="#summary">八、总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

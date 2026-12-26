@@ -1,0 +1,66 @@
+# Cloudflare Pages 部署与域名上线手册（机场测一测）
+
+> **正式域名**：`https://jichangceyice.homes`  
+> **隔离说明**：本项目独立使用 `jichangceyice` Pages 项目名称，严禁修改或覆盖其他历史博客项目的域名与部署配置。
+
+## 一、部署前确认
+
+1. 本地依次执行以下校验并确保全部退出码为 `0`：
+   ```powershell
+   npm run check:content
+   npm run check:phase4
+   npm run build
+   npm run verify
+   ```
+2. 确认构建产物 `dist/` 内包含：
+   - `181` 个正式静态 HTML 页面 + `404.html`
+   - `_headers`（缓存与安全响应头）
+   - `_redirects`（`www` 与 `http` 规范 301 至 `https://jichangceyice.homes`）
+   - `sitemap.xml`（181 条正式 URL）、`robots.txt`、`site.webmanifest`
+   - **不包含** `server/`、`services.json`、`go-targets.json`、`offline-go-map.js`
+
+## 二、创建 Cloudflare Pages 项目与上传
+
+- **方式 A（Wrangler CLI）**：
+  ```powershell
+  npm install -g wrangler
+  wrangler login
+  wrangler pages deploy dist --project-name=jichangceyice
+  ```
+- **方式 B（Git / 控制台）**：
+  - 构建命令：`npm run build`
+  - 构建输出目录：`dist`
+  - Functions 目录：`functions`（仓库根目录自动识别 `functions/go/[id].js`）
+
+## 三、注入私有 `/go/<id>` 302 跳转环境变量
+
+1. 在本地终端运行：
+   ```powershell
+   node scripts/print-cf-secret.mjs
+   ```
+2. 登录 Cloudflare Dashboard → **Workers & Pages** → **jichangceyice** → **Settings → Environment variables**。
+3. 新建 **Encrypted（加密）** 环境变量：
+   - 变量名：`GO_TARGETS_JSON`
+   - 变量值：上一步输出的单行 JSON（含全部 23 条官方入口与原始邀请码）
+4. 在 Production 与 Preview 环境均保存后，触发一次重新部署使 Functions 读取新变量。
+
+## 四、DNS、HTTPS 与主域名规范配置
+
+1. 在 **Custom domains** 中绑定 `jichangceyice.homes`（主域名）与 `www.jichangceyice.homes`。
+2. 在 Cloudflare **SSL/TLS**：
+   - 加密模式设为 **Full (strict)**；
+   - 开启 **Always Use HTTPS** 与 **Automatic HTTPS Rewrites**。
+3. 在 Cloudflare **Rules / Redirect Rules** 确认 `www.jichangceyice.homes/*` 以 HTTP `301` 跳转至 `https://jichangceyice.homes/$1`（同时 `dist/_redirects` 提供兜底）。
+
+## 五、上线后实网核验清单
+
+- `https://jichangceyice.homes/` 返回 HTTP `200` 且 SSL 证书有效。
+- `https://www.jichangceyice.homes/` 返回 HTTP `301` 跳至主域名。
+- `https://jichangceyice.homes/sitemap.xml` 与 `/robots.txt` 返回 HTTP `200`。
+- 抽查及全量检测 `https://jichangceyice.homes/go/shandianshu` 等 23 条跳转路由返回 HTTP `302` 且 `Location` 含完整邀请码参数，响应头含 `Cache-Control: no-store`、`Referrer-Policy: no-referrer`、`X-Robots-Tag: noindex, nofollow`。
+
+## 六、搜索引擎提交（Google Search Console / Bing Webmaster Tools）
+
+1. 将 Google Search Console 提供的真实 HTML 验证文件放入 `dist/` 并移除占位文件 `google-site-verification-placeholder.txt`。
+2. 将 Bing Webmaster Tools 真实验证码填入 `dist/BingSiteAuth.xml`。
+3. 重新构建部署后，分别在两家站长平台提交 `https://jichangceyice.homes/sitemap.xml`，并在真实看到“已编入索引”后再对外说明收录状态。

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surge Modules 模块、MITM 解密与抓包联调指南｜机场测一测</title>
+  <meta name="description" content="教你编写 .sgmodule 增量模块，规范配置 HTTPS MITM 自签 CA 证书与精确 hostname，并用 Map Local、Header Rewrite 和 Dashboard 排查接口。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/surge/modules-mitm-and-debugging/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Surge Modules 模块、MITM 解密与抓包联调指南｜机场测一测">
+  <meta property="og:description" content="教你编写 .sgmodule 增量模块，规范配置 HTTPS MITM 自签 CA 证书与精确 hostname，并用 Map Local、Header Rewrite 和 Dashboard 排查接口。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/surge/modules-mitm-and-debugging/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Surge Modules 模块、MITM 解密与抓包联调指南｜机场测一测">
+  <meta name="twitter:description" content="教你编写 .sgmodule 增量模块，规范配置 HTTPS MITM 自签 CA 证书与精确 hostname，并用 Map Local、Header Rewrite 和 Dashboard 排查接口。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/surge/modules-mitm-and-debugging/#webpage","url":"https://jichangceyice.homes/clients/surge/modules-mitm-and-debugging/","name":"Surge Modules 模块、MITM 解密与抓包联调指南｜机场测一测","description":"教你编写 .sgmodule 增量模块，规范配置 HTTPS MITM 自签 CA 证书与精确 hostname，并用 Map Local、Header Rewrite 和 Dashboard 排查接口。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Surge","item":"https://jichangceyice.homes/clients/surge/"},{"@type":"ListItem","position":4,"name":"CY-CT-SRG4","item":"https://jichangceyice.homes/clients/surge/modules-mitm-and-debugging/"}]},{"@type":"Article","headline":"Surge Modules 模块化补丁、HTTPS MITM 解密与接口联调抓包实战","description":"教你编写 .sgmodule 增量模块，规范配置 HTTPS MITM 自签 CA 证书与精确 hostname，并用 Map Local、Header Rewrite 和 Dashboard 排查接口。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/surge/modules-mitm-and-debugging/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我在 Surge 的 .sgmodule 模块里写了新节点却不显示？","acceptedAnswer":{"@type":"Answer","text":"这是模块设计的明确边界。根据 Surge 官方手册说明，Modules 模块用于对主配置文件进行增量覆写，支持调整 [General]、[Rule]、[Host]、[URL Rewrite]、[Header Rewrite]、[Map Local]、[Script] 和 [MITM] 等段落，但不支持重新定义或新增 [Proxy] 与 [Proxy Group]。如需追加独立节点，应使用主配置文件或外部 policy-path 节点列表。"}},{"@type":"Question","name":"只在 iPhone 描述文件里点了安装 Surge 证书，为什么抓包还是报错？","acceptedAnswer":{"@type":"Answer","text":"苹果系统安全机制把“安装根证书描述文件”与“信任该根证书”拆成了两步。安装完毕后，必须手动打开 iOS 的设置、进入通用、选择关于本机、滑到最底部点开“证书信任设置”，再将对应 Surge 生成的根证书开关拨至开启，HTTPS 解密才能真正生效。"}},{"@type":"Question","name":"能不能在 [MITM] 的 hostname 里直接写个星号省得每次手动添加域名？","acceptedAnswer":{"@type":"Answer","text":"强烈反对这种做法。全局通配符会让设备上所有支持 HTTPS 的应用都尝试经过本地自签 CA 解密，不仅会瞬间触发银行、支付、社交及系统组件因证书锁定而集体断网，还会显著增加电量与 CPU 开销，同时带来严重隐私暴露隐患。务必按需填写精确测试域名。"}},{"@type":"Question","name":"模块里的 %INSERT% 和 %APPEND% 符号分别起到什么作用？","acceptedAnswer":{"@type":"Answer","text":"这两个修饰符用于控制模块向主配置列表写入项的位置，防止把主文件原有内容整行替换抹掉。%INSERT% 会把新条目插入到列表最前端，常用于需要抢先命中的 [Rule] 例外规则；%APPEND% 则把新条目安全追加到原有列表末尾，常用于补充 always-real-ip、skip-proxy 或 MITM hostname 等白名单清单。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/surge/">Surge</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SRG4</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Surge</span>
+        <span class="mono">CY-CT-SRG4</span>
+        <span>系列第 4 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Surge Modules 模块化补丁、HTTPS MITM 解密与接口联调抓包实战</h1>
+      <p class="page-lead">面向开发者与进阶玩家的 Surge 调试核心课：讲解如何通过独立 .sgmodule 模块隔离个人规则与重写补丁、安全配置 HTTPS 中间人解密与排除名单，并通过真实联调示例演示请求头改写与本地响应映射。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Surge Modules 模块化补丁、HTTPS MITM 解密与接口联调抓包实战 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">一、使用前准备：划分调试环境与证书认知</a></li><li><a href="#env">二、适用环境与平台能力边界</a></li><li><a href="#steps">三、详细操作步骤：从编写模块到安全开启 MITM</a></li><li><a href="#example">四、实际操作示例：前端联调测试环境模块</a></li><li><a href="#config">五、配置说明：常见重写与调试指令对照</a></li><li><a href="#troubleshooting">六、常见故障解决：开启解密后依然看不到报文</a></li><li><a href="#security">七、安全注意事项：守护自签根证书私钥</a></li><li><a href="#summary">八、总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>系统阐述 Surge .sgmodule 模块机制、HTTPS MITM 证书边界以及接口抓包联调工作流的实操教程。</dd></div><div><dt>适用前提</dt><dd>Modules 可覆写 [General]、[Rule]（支持 %INSERT%/%APPEND%）、[MITM]、[URL Rewrite]、[Header Rewrite]、[Map Local] 与 [Script] 等段落，但不能重新定义自定义代理节点或策略组。</dd></div><div><dt>核查重点</dt><dd>严禁使用全局通配符盲目解密全部 HTTPS 流量；为存在 SSL Pinning 的银行、支付与社交应用配置排除；严格审查第三方模块源码。</dd></div><div><dt>整理依据</dt><dd>依据 Surge 官方使用手册（manual.nssurge.com）Modules 与 MITM 参数规范整理，核验日期 2026-12-26。</dd></div><div><dt>限制边界</dt><dd>不同第三方 App 部署证书锁定与 HTTP/3 QUIC 的策略各异，即使精确填入 hostname，受保护接口仍可能主动拒绝自签 CA 握手。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>一、使用前准备：划分调试环境与证书认知</h2>
+          <p>Surge 在苹果开发者圈子里经久不衰的杀手锏，正是它把网络代理与专业调试控制台无缝揉在了一起。哪怕没有重启模拟器或重新打包应用，你也能直接查看某一笔 HTTPS 请求的响应耗时瀑布流、修改返回 JSON 字段，或把特定线上接口映射到本地调试文件。</p><p>在打开 HTTPS 解密和导入模块之前，必须先建立一条清晰的安全底线：日常用于处理金融账户、工作核心凭据的主力设备，应将 MITM 作用域压到极小；如果只是想长期微调分流规则而不需要抓包，根本无需安装或信任自签 CA 根证书。</p><ul><li>确认目标测试域名与自有调试接口清单，避免在排查途中一时图省事填写全局通配符。</li><li>提前关闭其他可能冲突的抓包工具（如独立 HTTP 调试代理），以免本地监听端口或系统证书链互相干扰。</li><li>为即将编写的模块准备一个清晰的命名习惯（例如 dev-api-debug.sgmodule），方便日后一键启停。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>二、适用环境与平台能力边界</h2>
+          <p>Modules 模块体系在 Surge Mac、Surge iOS 与 Surge iPadOS 上均受原生支持，非常适合把常用补丁跨设备复用。不过在“抓包观察体验”上，桌面端拥有明显更宽敞的 Dashboard 实时请求列表、瀑布图、多条件过滤与本地磁盘 Map Local 路径支持；移动端则受限于屏幕尺寸与后台扩展内存上限，只建议在复现真机问题时临时开启少量解密规则，调试完毕立即关闭。</p><p>此外要牢记一个常见限制：按照官方手册规范，.sgmodule 模块设计初衷是做规则与参数补丁，能够安全修改 [General]、[Rule]、[MITM]、重写与脚本段落，但不能用来新增自定义 [Proxy] 代理服务器或重定义完整的 [Proxy Group] 策略组。</p>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>三、详细操作步骤：从编写模块到安全开启 MITM</h2>
+          <p>为了避免每次主托管配置更新就冲掉调试规则，下面将个人调整与接口联调全部封装进独立的 .sgmodule 文件，并按最小权限原则启用证书。</p><ol><li>创建独立 .sgmodule 文件：在模块管理界面新建本地模块，头部写明 #!name 与 #!desc 以便辨识用途；需要往主配置列表顶部插入的高优先级规则或排除项，使用 %INSERT% 或 %APPEND% 声明。</li><li>生成并受控信任本地 CA 证书：仅在确需查看或修改 HTTPS 报文内容时，才在 Surge 的 MITM 设置中生成全新自签根证书。Mac 端将其加入钥匙串并设为信任（SSL）；iOS/iPadOS 端先安装描述文件，再前往系统设置关于本机底部的证书信任设置中手动开启完全信任。</li><li>精确配置 hostname 列表：在 [MITM] 段落的 hostname 行只填写本次调试涉及的 API 域名（如 api.staging.example），并用减号前缀显式剔除不需要触碰的子域名或高敏感服务。</li><li>启用 Dashboard 捕获与验证报文：开启捕获流量开关并在目标应用复现请求，回到 Surge 请求列表按域名过滤，核对 HTTPS 请求是否已正确解密呈现请求头、状态码与响应载荷，而非仅显示一条 CONNECT 隧道。</li><li>调试结束后及时收尾：联调一旦完毕，立即在模块开关中停用调试模块，并关闭不再需要的 HTTPS 解密总开关或清空临时 hostname，减少设备 CPU 损耗与证书暴露面。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>四、实际操作示例：前端联调测试环境模块</h2>
+          <p>假设一名移动端前端工程师正在真机上排查某测试接口的异常状态码，同时希望在不更改机场主托管配置的前提下，为内网测试域补充一条直连规则并注入调试请求头、把某个配置接口响应映射为本地 JSON。下面是一份规范的调试模块示例：</p><ul><li>使用了 %APPEND% 修饰符，确保模块不会把主配置文件里原有的 always-real-ip 或 hostname 列表清空覆盖，而是安全追加到末尾。</li><li>利用负号前缀 -pay.staging.example 双重保险排除敏感子域，哪怕日后把域范围改为通配符 *.staging.example 也能保护支付链路。</li><li>Map Local 使用内联 data 快速模拟功能开关，避免频繁改动测试后端数据库，同时让 iPhone 真机与 Mac 都能零依赖复用。</li></ul><pre class="code-block"><code>#!name=移动端接口联调补丁
+#!desc=仅在联调 staging 测试环境时启用，完成后请立即关闭
+#!system=ios,mac
+
+[General]
+always-real-ip = %APPEND% api.staging.example
+
+[Rule]
+# 确保内部测试域始终走直连，不进入海外节点
+DOMAIN,api.staging.example,DIRECT
+
+[Header Rewrite]
+# 为特定测试接口追加调试标识头
+^https://api\.staging\.example/v2/ header-add X-Debug-Client surge-local
+
+[Map Local]
+# 将远端功能开关接口替换为本地模拟 JSON（按需取消注释并准备文件）
+^https://api\.staging\.example/v2/feature-flags$ data=&quot;{\&quot;betaBanner\&quot;:true}&quot; header=&quot;Content-Type: application/json&quot;
+
+[MITM]
+# 仅解密目标测试域，并显式排除支付相关子域
+hostname = %APPEND% api.staging.example, -pay.staging.example</code></pre>
+        </section>
+        <section class="prose-section" id="config">
+          <h2>五、配置说明：常见重写与调试指令对照</h2>
+          <p>在真实工程排障中，很多用户分不清应该用 URL Rewrite、Header Rewrite、Map Local 还是 JavaScript Script。优先选用最轻量、最可读的声明式指令，往往比动辄挂脚本更省电也更容易排查。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>指令段落</th><th>作用时机与能力</th><th>是否依赖 MITM</th><th>典型合法调试场景</th></tr></thead><tbody><tr><td>[URL Rewrite]</td><td>对匹配 URL 执行 302/307 重定向或直接 reject 阻断</td><td>HTTPS 需开启 MITM</td><td>将测试域名临时重定向至新路径、屏蔽无效埋点</td></tr><tr><td>[Header Rewrite]</td><td>增删改 HTTP 请求头或响应头字段</td><td>HTTPS 需开启 MITM</td><td>注入灰度测试 Header、临时修正缓存控制头</td></tr><tr><td>[Map Local]</td><td>拦截请求并直接返回本地文件或内联 mock 数据</td><td>HTTPS 需开启 MITM</td><td>前端复现空列表、异常状态码与边界数据界面</td></tr><tr><td>[Script]</td><td>调用 JavaScript 钩子动态加工请求体、响应体或定时任务</td><td>http-request/response 需 MITM</td><td>复杂动态签名调试、自定义网络状态探测</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>六、常见故障解决：开启解密后依然看不到报文</h2>
+          <p>配置好 MITM 后依然只看到空白、报 SSL 握手失败或直接无法联网，通常源于以下四类典型原因，逐条比对即可快速定位。</p><ul><li>只看到 CONNECT 隧道且无法展开内容：首先检查 iOS/iPadOS 关于本机的“证书信任设置”是否已打开完全信任（很多人只装了描述文件却漏了这一步）；其次确认该域名已准确写进 [MITM] hostname 且没有拼写误差。</li><li>目标银行、券商或社交 App 直接提示无网络：这是应用启用了证书锁定（SSL Pinning）拒绝自签 CA 的正常防护现象。切勿强行折腾，立即把对应域名从 hostname 中移除或用减号排除即可恢复。</li><li>新系统或新浏览器启用了 HTTP/3 (QUIC) 导致抓包遗漏：部分客户端优先走 UDP QUIC 绕过传统 HTTP 解密钩子，可在调试测试时确认是否需要在模块测试环境中短暂阻止该测试域的 UDP 443 流量以回落到 TCP HTTPS（仅限测试域）。</li><li>启用第三方脚本模块后手机发热耗电：打开活动日志检查是否有脚本高频重试报错或匹配了过于宽泛的正则表达式，立即停用对应模块并逐项缩小匹配路径。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>七、安全注意事项：守护自签根证书私钥</h2>
+          <p>HTTPS 之所以能保护网银密码与私密聊天，全赖终端对合法证书颁发机构的信任校验。当你主动安装并信任了 Surge 自签 CA，等于在设备信任链里新增了一把可以解开任何加密连接的“万能钥匙”。</p><ul><li>绝对不要把开启密码或未加密的 MITM CA 私钥文件导出发送给他人，也严禁将其提交至 GitHub、公共网盘或群聊记录。</li><li>如果怀疑 CA 私钥曾经外泄，请立即在系统钥匙串与移动端描述文件中删除旧证书，并在 Surge 内重新生成全新的根证书。</li><li>安装网上搜到的第三方 .sgmodule 模块或远程脚本前，务必打开纯文本逐行检查，拒绝运行代码被故意混淆、来源不明或动辄申请全局 hostname 解密的插件。</li></ul>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>八、总结</h2>
+          <p>善用 .sgmodule 增量模块与精准受控的 HTTPS MITM，是把 Surge 用出专业价值的分水岭。遵循“模块隔离主配置、证书仅解测试域、调试完毕即关停”三项纪律，你就能在不牺牲日常安全与系统稳定性的前提下，获得远超普通代理软件的开发排查效率。</p><p>当你积累了一套趁手的配置骨架、常用模块与本地脚本后，该如何安全地在多台苹果设备间同步、避免升级踩坑以及在断网异常时迅速自愈？下一篇也是本系列的收官篇，将完整讲解 iCloud 同步、备份策略与综合故障收敛清单。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>为什么我在 Surge 的 .sgmodule 模块里写了新节点却不显示？</summary>
+              <p class="faq-answer">这是模块设计的明确边界。根据 Surge 官方手册说明，Modules 模块用于对主配置文件进行增量覆写，支持调整 [General]、[Rule]、[Host]、[URL Rewrite]、[Header Rewrite]、[Map Local]、[Script] 和 [MITM] 等段落，但不支持重新定义或新增 [Proxy] 与 [Proxy Group]。如需追加独立节点，应使用主配置文件或外部 policy-path 节点列表。</p>
+            </details>
+            <details class="faq-item">
+              <summary>只在 iPhone 描述文件里点了安装 Surge 证书，为什么抓包还是报错？</summary>
+              <p class="faq-answer">苹果系统安全机制把“安装根证书描述文件”与“信任该根证书”拆成了两步。安装完毕后，必须手动打开 iOS 的设置、进入通用、选择关于本机、滑到最底部点开“证书信任设置”，再将对应 Surge 生成的根证书开关拨至开启，HTTPS 解密才能真正生效。</p>
+            </details>
+            <details class="faq-item">
+              <summary>能不能在 [MITM] 的 hostname 里直接写个星号省得每次手动添加域名？</summary>
+              <p class="faq-answer">强烈反对这种做法。全局通配符会让设备上所有支持 HTTPS 的应用都尝试经过本地自签 CA 解密，不仅会瞬间触发银行、支付、社交及系统组件因证书锁定而集体断网，还会显著增加电量与 CPU 开销，同时带来严重隐私暴露隐患。务必按需填写精确测试域名。</p>
+            </details>
+            <details class="faq-item">
+              <summary>模块里的 %INSERT% 和 %APPEND% 符号分别起到什么作用？</summary>
+              <p class="faq-answer">这两个修饰符用于控制模块向主配置列表写入项的位置，防止把主文件原有内容整行替换抹掉。%INSERT% 会把新条目插入到列表最前端，常用于需要抢先命中的 [Rule] 例外规则；%APPEND% 则把新条目安全追加到原有列表末尾，常用于补充 always-real-ip、skip-proxy 或 MITM hostname 等白名单清单。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/surge/dns-enhanced-mode-and-ponte/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Surge DNS 加密解析、增强模式排除项与 Surge Ponte 跨公网直连实战</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/surge/icloud-sync-backup-and-fixes/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Surge 多端 iCloud 同步、版本更新备份与高频故障六步排查清单</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/surge/">返回 Surge 客户端详情页</a><a class="related-chip" href="../../../clients/surge/dns-enhanced-mode-and-ponte/">上一篇：DNS、增强模式与 Surge Ponte</a><a class="related-chip" href="../../../clients/surge/icloud-sync-backup-and-fixes/">下一篇：iCloud 同步、备份与排障清单</a><a class="related-chip" href="../../../clients/stash/">对比同样注重脚本覆写的 Stash</a><a class="related-chip" href="../../../clients/shadowrocket/">对比轻量易上手的 Shadowrocket</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/surge/">← 返回 Surge 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a><a class="btn btn-outline" href="../../../clients/ios/">iOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Surge Modules 模块化补丁、HTTPS MITM 解密与接口联调抓包实战 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">一、使用前准备：划分调试环境与证书认知</a></li><li><a href="#env">二、适用环境与平台能力边界</a></li><li><a href="#steps">三、详细操作步骤：从编写模块到安全开启 MITM</a></li><li><a href="#example">四、实际操作示例：前端联调测试环境模块</a></li><li><a href="#config">五、配置说明：常见重写与调试指令对照</a></li><li><a href="#troubleshooting">六、常见故障解决：开启解密后依然看不到报文</a></li><li><a href="#security">七、安全注意事项：守护自签根证书私钥</a></li><li><a href="#summary">八、总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

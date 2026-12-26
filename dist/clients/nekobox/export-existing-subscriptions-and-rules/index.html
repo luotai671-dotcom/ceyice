@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NekoBox 导出订阅链接、自定义规则与链式配置安全指南｜机场测一测</title>
+  <meta name="description" content="面向存量 NekoBoxForAndroid 用户，详述如何安全剥离订阅地址、单节点、自定义路由条目与代理链拓扑，避免明文备份泄露并平滑迁往新客户端。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/nekobox/export-existing-subscriptions-and-rules/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="NekoBox 导出订阅链接、自定义规则与链式配置安全指南｜机场测一测">
+  <meta property="og:description" content="面向存量 NekoBoxForAndroid 用户，详述如何安全剥离订阅地址、单节点、自定义路由条目与代理链拓扑，避免明文备份泄露并平滑迁往新客户端。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/nekobox/export-existing-subscriptions-and-rules/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="NekoBox 导出订阅链接、自定义规则与链式配置安全指南｜机场测一测">
+  <meta name="twitter:description" content="面向存量 NekoBoxForAndroid 用户，详述如何安全剥离订阅地址、单节点、自定义路由条目与代理链拓扑，避免明文备份泄露并平滑迁往新客户端。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/nekobox/export-existing-subscriptions-and-rules/#webpage","url":"https://jichangceyice.homes/clients/nekobox/export-existing-subscriptions-and-rules/","name":"NekoBox 导出订阅链接、自定义规则与链式配置安全指南｜机场测一测","description":"面向存量 NekoBoxForAndroid 用户，详述如何安全剥离订阅地址、单节点、自定义路由条目与代理链拓扑，避免明文备份泄露并平滑迁往新客户端。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"NekoBox（NekoBoxForAndroid）","item":"https://jichangceyice.homes/clients/nekobox/"},{"@type":"ListItem","position":4,"name":"CY-CT-NKB2","item":"https://jichangceyice.homes/clients/nekobox/export-existing-subscriptions-and-rules/"}]},{"@type":"Article","headline":"如何安全导出 NekoBox 既有订阅、自定义规则与链式配置备忘","description":"面向存量 NekoBoxForAndroid 用户，详述如何安全剥离订阅地址、单节点、自定义路由条目与代理链拓扑，避免明文备份泄露并平滑迁往新客户端。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/nekobox/export-existing-subscriptions-and-rules/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果已经忘记了某家机场的登录密码，还能从旧 NekoBox 里抢救出订阅链接吗？","acceptedAnswer":{"@type":"Answer","text":"在分组管理页面的编辑入口中，通常仍可看到并复制当前保存的订阅地址作为应急备份，但必须清楚这只是临时补救。若订阅链接仍有效但丢失了账户控制权，你将无法在未来重置密钥或续费；建议第一时间通过注册邮箱找回机场后台权限，并尽快在新客户端完成替换切换，切忌永久依赖那串无法管理的旧链接。"}},{"@type":"Question","name":"导出的单条节点链接在新客户端里提示不支持某个字段该如何处理？","acceptedAnswer":{"@type":"Answer","text":"这通常出现在包含新旧协议参数差异的节点上，比如部分早期自定义的传输参数、特殊混淆或非标准扩展键值。你可以先把原链接备份在离线文本里，逐个核对协议类型、服务器地址、端口、认证串、TLS 或 Reality 核心字段是否齐全，剔除目标客户端不识别的旧冗余参数后再重新导入测试。"}},{"@type":"Question","name":"旧手机坏了一半、屏幕还能点但不想在旧设备上登录机场官网，怎么把配置安全传到新手机？","acceptedAnswer":{"@type":"Answer","text":"建议把需要迁移的少数自建节点或路由文本整理到本地文件中，优先通过蓝牙、USB 数据线或关闭互联网的局域网直传方式复制到新手机，避免经过公共聊天软件或第三方网盘。如果仅仅是机场订阅，根本不需要经由旧手机中转，直接在新手机浏览器登录机场控制台复制适配新客户端的官方订阅链接最安全。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/nekobox/">NekoBox（NekoBoxForAndroid）</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-NKB2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">NekoBox（NekoBoxForAndroid）</span>
+        <span class="mono">CY-CT-NKB2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>如何安全导出 NekoBox 既有订阅、自定义规则与链式配置备忘</h1>
+      <p class="page-lead">准备告别已归档的 NekoBoxForAndroid 前，最容易翻车的环节是盲目打包整库迁移或随手把含 Token 的备份发到云端。本文分步骤梳理订阅重取、手工节点导出、路由规则抄录与脱敏清理方法，确保数据零丢失且凭据不外泄。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="如何安全导出 NekoBox 既有订阅、自定义规则与链式配置备忘 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：划分“重取项”与“必导出项”</a></li><li><a href="#env">适用环境与跨客户端格式兼容性评估</a></li><li><a href="#steps">详细操作步骤：五步完成低风险数据剥离</a></li><li><a href="#example">实际操作示例：把旧路由与链式笔记整理为标准迁移清单</a></li><li><a href="#config">配置说明：历史备份文件的局限与新格式映射要点</a></li><li><a href="#troubleshooting">常见故障解决：导出过程中容易遇到的异常</a></li><li><a href="#security">安全注意事项：防范“一次备份导致全年泄密”</a></li><li><a href="#summary">总结：只带走纯净逻辑，把陈旧垃圾留在归档过去</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <div class="ai-status-callout ai-status-callout--discontinued" role="note">
+          <div class="ai-status-callout-title">维护状态提醒：已归档停更 (2026-11-21)（核验日期：2026-12-26）</div>
+          <p>MatsuriDayo 已于 2026 年 11 月 21 日将 NekoBoxForAndroid GitHub 仓库正式归档为只读状态，不再发布官方维护更新与安全修补。请勿将其作为当前推荐工具，建议迁移至 v2rayNG、FlClash、Hiddify 或 sing-box 官方 Android 客户端。</p>
+        </div><section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>指导存量用户从已归档的 NekoBoxForAndroid 中剥离高价值配置数据并安全清理明文备忘的实操教程。</dd></div><div><dt>适用前提</dt><dd>NekoBoxForAndroid 已于 2026-11-21 官方只读归档，其历史数据库包含旧版 sing-box 字段结构，与 FlClash 的 YAML 体系或新版核心语法并非完全兼容。</dd></div><div><dt>核查重点</dt><dd>机场订阅优先从官方后台重新复制；仅导出仍需保留的手工节点、链式转发关系和少数自定义路由域名，严禁将整库备份发往公共网盘或社交工具。</dd></div><div><dt>整理依据</dt><dd>依据 SagerNet/NekoBox 历史分组、路由及备份数据结构特征与现代 Android 迁移最佳实践编写。</dd></div><div><dt>限制边界</dt><dd>不同历史构建版本的菜单命名可能略有细微差别，文中以通用的分组、配置、路由与导出功能概念为准，建议对照本机实际界面定位。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：划分“重取项”与“必导出项”</h2>
+          <p>决定迁移之前，很多人本能地想把旧软件里攒了两年的全部数据原封不动搬走，但实际上这样做既费力又容易把大量失效参数带进新工具。更聪明的办法是先在心里把数据分成两类：能够直接从外部权威源头重新拉取的，以及只有你本机才保存着唯一副本的。</p><p>机场订阅链接属于典型的“重取项”——登录服务商控制面板随时都能拿到适配新客户端格式的最新地址；而你自己搭建的实验节点、公司内网直连 IP 段、屏蔽某些异常域名的自定义规则，以及两个节点串联的代理链关系，则属于必须妥善记录的“必导出项”。</p><ul><li>提前验证能否正常登录所有正在使用的机场用户中心，避免出现“旧订阅一删找不到账号”的尴尬。</li><li>准备一个仅本地保存的加密笔记或纯文本编辑器，导出过程中暂时关闭第三方输入法的云剪贴板同步。</li><li>在旧客户端中暂停定时订阅更新，防止导出途中列表被突然刷新覆盖或报错清空。</li><li>明确目标迁入软件（v2rayNG、FlClash、Hiddify 或官方 sing-box），只记录对新软件有实际意义的数据。</li></ul>
+        </section>
+        <section class="prose-section" id="env">
+          <h2>适用环境与跨客户端格式兼容性评估</h2>
+          <p>本流程适用于仍可正常启动、尚能浏览分组和路由界面的历史 NekoBoxForAndroid 安装环境。如果你的设备只是因为新系统权限收紧而导致 VPN 启动失败，但主界面仍能打开，依然可以完整执行下面的数据导出工作。</p><p>由于历史 NekoBox 使用的是冻结时期的 sing-box 架构，而市面上的主流替代者横跨 Xray、mihomo 与新版 sing-box 三大体系，导出前必须认清哪些内容能直接粘贴、哪些内容需要人工翻译重构。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>历史配置类型</th><th>能否直接导入新工具</th><th>推荐保留方式</th><th>安全风险提示</th></tr></thead><tbody><tr><td>机场托管订阅链接</td><td>不建议直接搬运旧转换链接</td><td>登录机场官网按新客户端格式重新复制</td><td>含鉴权 Token，严禁发往社交群或公开笔记</td></tr><tr><td>单条自建节点分享 URI</td><td>多数常见协议可迁入 v2rayNG</td><td>逐条导出或仅保留仍在运行的节点链接</td><td>包含服务器密码或 UUID，导出后及时销毁草稿</td></tr><tr><td>自定义路由域名与网段</td><td>不可整文件通吃（需格式转换）</td><td>整理为“直连/代理/阻断”三列纯文本清单</td><td>避免把过期规则或废弃域名带入新配置</td></tr><tr><td>链式代理与 JSON 片段</td><td>仅适合对照逻辑在新核心重建</td><td>抄录前置/落地关系与关键传输参数</td><td>旧版废弃字段在新 sing-box 中会直接报错</td></tr><tr><td>分应用代理包名清单</td><td>各应用无法互通导入备份文件</td><td>截屏保存需要绕过或仅代理的核心 App 列表</td><td>截图留存后应及时删除并移出云相册同步</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：五步完成低风险数据剥离</h2>
+          <p>为确保整个剥离过程有条不紊，建议按“由轻到重、先核对后清理”的顺序逐项落盘，每完成一项就在备忘录里勾选标记，切忌在未确认新软件可连通之前清空旧数据。</p><ol><li>第一步核对分组与订阅元数据：进入 NekoBox 的分组管理页面，逐个查看现有订阅分组的名称、对应服务商以及上次更新时间。如果某个分组早已过期失效，直接跳过不导出；如果分组仍在使用，只记下服务商名称与备注，随后直接在浏览器登录官网复制面向目标新客户端的专属订阅地址。</li><li>第二步筛选并导出有效自建节点：回到主节点列表，找出你手动添加而非机场下发的自建或测试节点。利用条目右侧的分享或导出功能将其导出为标准 URI 链接（如 vless://、trojan://、ss:// 等）或纯文本 JSON，集中粘贴进本地离线文档，同时顺手标注协议类型与所属用途。</li><li>第三步抄录自定义路由条目：打开路由设置，重点筛选你自己手动新建而非软件默认自带的规则。把它们按“必须直连（如公司内网段、NAS 域名）”“必须走代理”“明确阻断”三个维度整理成简洁清单，不需要逐字照搬整套软件默认规则库，因为新客户端都自带维护更及时的 GeoIP、GeoSite 或 SRS 数据。</li><li>第四步记录代理链与自定义出站拓扑：若你曾配置过前置中转接落地节点的链式组合，或编写过自定义出站 JSON 片段，务必把“哪个节点是第一跳、哪个是最终出口、是否使用了特殊 DNS 或传输字段”写清楚。这样迁往 v2rayNG 或新版 sing-box 时即可直接依样重建，避免对着一大堆过时配置文件盲目排查。</li><li>第五步整理分应用名单与脱敏验证：打开分应用代理设置，将你勾选绕过（例如网银、政务、外卖与国内办公软件）或仅代理的应用名称快速记录下来。全部记录完成后，在飞行模式或断网状态下通读一遍离线清单，确认没有漏记重要内网地址，再准备进入新软件部署环节。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：把旧路由与链式笔记整理为标准迁移清单</h2>
+          <p>假设工程师老周过去在 NekoBox 里同时保存了两家机场订阅、一台自建调试节点，以及几条公司内网直连规则和一段“机场前置节点再转发自建落地节点”的链式设置。如果他直接把整份旧数据库导出压缩，文件里不仅掺杂了几百条早已失效的历史节点，还直接暴露了两个机场的旧订阅密钥。</p><p>更干净的做法是只整理一份精炼的结构化迁移备忘，如下所示。这份笔记只记录拓扑关系和业务域名，不存放冗余废节点，也不直接把敏感密钥上传至公网云端：</p><pre class="code-block"><code># NekoBox 个人迁移整理模板（仅存本地加密笔记，用完即焚）
+[订阅源]
+- 主力机场：从官网后台重取（FlClash 用 YAML / v2rayNG 用通用 Base64）
+- 备用机场：同上，检查是否曾用过第三方在线转换站，若有则顺手重置 Token
+
+[手工保留节点]
+- 自建调试节点-A（记录协议、端口与必要参数，或仅保留本地加密副本）
+
+[自定义路由最小清单]
+- DIRECT（直连）：10.20.0.0/16、192.168.50.0/24、internal.example.local
+- PROXY（代理）：特定境外工作文档域名
+- BLOCK（阻断）：仅保留确有需要的异常追踪域名
+
+[链式代理逻辑]
+- 入口第一跳：前置高速节点 -&gt; 出口第二跳：自建落地节点（迁入 sing-box 时改写为 detour）
+
+[分应用绕过备忘]
+- 银行、政务、本地生活与即时通讯 App（在新客户端重新勾选排除）</code></pre>
+        </section>
+        <section class="prose-section" id="config">
+          <h2>配置说明：历史备份文件的局限与新格式映射要点</h2>
+          <p>理解“为什么不推荐直接跨软件导入完整备份文件”非常重要。NekoBox 导出的配置备份通常把应用内部偏好、旧版核心选项、节点表与历史规则索引打包在一起。这不仅意味着一旦遭遇旧版字段废弃就无法在新版 sing-box 中正常启动，也完全无法被采用不同数据模型的 v2rayNG 或 FlClash 读取。</p><p>此外，在梳理 DNS 与规则细节时，若你过去依赖的是旧版内置 geosite 或 geoip 域名标签，迁往 FlClash 时通常对应到 mihomo 的 GEOSITE/GEOIP 规则或外部 rule-provider，迁往新版 sing-box Android 时则需要改用受支持的 SRS 二进制规则集引用。只提取域名本体与 CIDR 网段，反而是最跨平台、最长寿的配置资产。</p><ul><li>能用纯域名和 CIDR 表达的规则，优先不要耦合特定软件的私有规则标签。</li><li>如果新机场后台已原生提供 FlClash YAML 或 sing-box JSON 订阅，直接沿用官方模板，无需自己复刻全套默认分流。</li><li>链式转发在旧版中由界面选项自动组装，在迁入新版 sing-box 配置时需明确检查 outbound 的 detour 引用关系。</li><li>迁移完成后不要在手机中长期留存导出时的明文 JSON 或 TXT 文件，核验成功即刻删除并清空回收站。</li></ul>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>常见故障解决：导出过程中容易遇到的异常</h2>
+          <p>由于不同手机系统对存储权限与剪贴板管控日趋严格，导出过程中偶尔会碰到保存失败、链接截断或文字乱码。下面整理了三种常见卡点及稳妥处理方式。</p><ul><li>点击导出备份后找不到文件或提示写入失败：高版本安卓限制应用直接写入公共根目录，可优先选择分享单个节点文本至本地离线笔记，或查看系统文件管理器里的 Download 子目录权限。</li><li>从分组里复制出来的订阅链接打开新软件报错：先核查链接首尾是否混入了换行符或空格，以及它是否是面向旧转换接口的格式；最稳妥的办法依然是直接回到机场官网后台复制最新地址。</li><li>手工 JSON 片段粘贴进新版 sing-box 后报错拒绝启动：这是因为上游 sing-box 对旧 DNS 字段、inbound 参数或规则写法做了清理，请参照官方迁移文档逐行比对，不要把旧片段整段硬塞进新配置。</li></ul>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>安全注意事项：防范“一次备份导致全年泄密”</h2>
+          <p>许多用户往往在迁移当天格外放松警惕：为了图省事，直接把包含全部订阅 Token 与节点密码的导出文件通过微信“文件传输助手”、QQ、邮件草稿或公开网盘中转给电脑。一旦某端账号或云盘权限异常，这些静态明文文件就可能变成长期泄露源头。</p><p>正确的防护姿势是严格遵循最小暴露原则：涉及鉴权信息的导出内容仅在设备本地离线中转，不开启云剪贴板同步，不截长图上传社交平台求助他人排查（若确需截图请先彻底打码域名、端口、密码与 UUID）；一旦迁移完毕并在新客户端测试通过，应立即清空剪贴板、粉碎删除旧备份文件，并考虑在机场后台例行轮换一次订阅地址。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结：只带走纯净逻辑，把陈旧垃圾留在归档过去</h2>
+          <p>一次高质量的迁移并不是“把旧屋子里的灰尘原样搬进新房子”。借着 NekoBoxForAndroid 归档停更的契机，把冗余失效节点和过时规则一次性断舍离，只保留从官网重取的最新订阅与极少数精炼的内网规则和拓扑笔记，会让你的新客户端启动更快、排错更清晰、安全性也显著提升。</p><p>完成导出整理后，你可以继续查阅本系列的跨端迁移实操文章，直接把这份清爽的清单落地到 v2rayNG、FlClash、Hiddify 或官方 sing-box Android 客户端中。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果已经忘记了某家机场的登录密码，还能从旧 NekoBox 里抢救出订阅链接吗？</summary>
+              <p class="faq-answer">在分组管理页面的编辑入口中，通常仍可看到并复制当前保存的订阅地址作为应急备份，但必须清楚这只是临时补救。若订阅链接仍有效但丢失了账户控制权，你将无法在未来重置密钥或续费；建议第一时间通过注册邮箱找回机场后台权限，并尽快在新客户端完成替换切换，切忌永久依赖那串无法管理的旧链接。</p>
+            </details>
+            <details class="faq-item">
+              <summary>导出的单条节点链接在新客户端里提示不支持某个字段该如何处理？</summary>
+              <p class="faq-answer">这通常出现在包含新旧协议参数差异的节点上，比如部分早期自定义的传输参数、特殊混淆或非标准扩展键值。你可以先把原链接备份在离线文本里，逐个核对协议类型、服务器地址、端口、认证串、TLS 或 Reality 核心字段是否齐全，剔除目标客户端不识别的旧冗余参数后再重新导入测试。</p>
+            </details>
+            <details class="faq-item">
+              <summary>旧手机坏了一半、屏幕还能点但不想在旧设备上登录机场官网，怎么把配置安全传到新手机？</summary>
+              <p class="faq-answer">建议把需要迁移的少数自建节点或路由文本整理到本地文件中，优先通过蓝牙、USB 数据线或关闭互联网的局域网直传方式复制到新手机，避免经过公共聊天软件或第三方网盘。如果仅仅是机场订阅，根本不需要经由旧手机中转，直接在新手机浏览器登录机场控制台复制适配新客户端的官方订阅链接最安全。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/nekobox/archived-status-and-security-notice/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">NekoBoxForAndroid 归档停更事实核查（2026-11-21）：如何识别非官方闭源风险包</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/nekobox/android-vpnservice-and-dns-limits/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">解析旧版 NekoBox 在 Android VpnService 与 DNS 分流上的历史局限</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/nekobox/archived-status-and-security-notice/">NekoBox 归档停更与安全核查</a><a class="related-chip" href="../../../clients/nekobox/migrate-to-v2rayng-or-flclash/">迁移至 v2rayNG 或 FlClash 实战</a><a class="related-chip" href="../../../clients/nekobox/legacy-disconnect-troubleshooting/">旧版断流与报错排查边界</a><a class="related-chip" href="../../../clients/flclash/">FlClash 官方档案与教程</a><a class="related-chip" href="../../../clients/sing-box/">sing-box 官方档案与教程</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/nekobox/">← 返回 NekoBox（NekoBoxForAndroid） 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/android/">Android客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="如何安全导出 NekoBox 既有订阅、自定义规则与链式配置备忘 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：划分“重取项”与“必导出项”</a></li><li><a href="#env">适用环境与跨客户端格式兼容性评估</a></li><li><a href="#steps">详细操作步骤：五步完成低风险数据剥离</a></li><li><a href="#example">实际操作示例：把旧路由与链式笔记整理为标准迁移清单</a></li><li><a href="#config">配置说明：历史备份文件的局限与新格式映射要点</a></li><li><a href="#troubleshooting">常见故障解决：导出过程中容易遇到的异常</a></li><li><a href="#security">安全注意事项：防范“一次备份导致全年泄密”</a></li><li><a href="#summary">总结：只带走纯净逻辑，把陈旧垃圾留在归档过去</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

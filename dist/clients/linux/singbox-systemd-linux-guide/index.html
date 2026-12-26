@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux sing-box 与 systemd 代理部署指南｜机场测一测</title>
+  <meta name="description" content="面向主流 Linux 发行版，系统讲解 sing-box 核验、systemd 守护、环境变量代理、TUN 赋权、DNS 协同与彻底卸载清理。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/linux/singbox-systemd-linux-guide/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Linux sing-box 与 systemd 代理部署指南｜机场测一测">
+  <meta property="og:description" content="面向主流 Linux 发行版，系统讲解 sing-box 核验、systemd 守护、环境变量代理、TUN 赋权、DNS 协同与彻底卸载清理。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/linux/singbox-systemd-linux-guide/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Linux sing-box 与 systemd 代理部署指南｜机场测一测">
+  <meta name="twitter:description" content="面向主流 Linux 发行版，系统讲解 sing-box 核验、systemd 守护、环境变量代理、TUN 赋权、DNS 协同与彻底卸载清理。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/linux/singbox-systemd-linux-guide/#webpage","url":"https://jichangceyice.homes/clients/linux/singbox-systemd-linux-guide/","name":"Linux sing-box 与 systemd 代理部署指南｜机场测一测","description":"面向主流 Linux 发行版，系统讲解 sing-box 核验、systemd 守护、环境变量代理、TUN 赋权、DNS 协同与彻底卸载清理。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"Linux教程","item":"https://jichangceyice.homes/clients/linux/"},{"@type":"ListItem","position":3,"name":"CY-CLI-LNX","item":"https://jichangceyice.homes/clients/linux/singbox-systemd-linux-guide/"}]},{"@type":"Article","headline":"Linux 部署运维手册：sing-box 核心、systemd 守护、环境变量代理与 TUN 透明接管","description":"面向主流 Linux 发行版，系统讲解 sing-box 核验、systemd 守护、环境变量代理、TUN 赋权、DNS 协同与彻底卸载清理。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/clients/linux/singbox-systemd-linux-guide/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在远端 SSH 服务器上开启 sing-box 的 TUN 模式会把自己踢下线吗？","acceptedAnswer":{"@type":"Answer","text":"存在较高风险，尤其当你没有预先规划路由排除或策略路由时。一旦 TUN 入站接管了整机默认路由，而 SSH 管理连接所在的公网源地址或返回报文又被误导进异常代理出口，现有会话就可能瞬间失联。实操前建议先在配置里明确将服务器管理网段与入站回包设为直连豁免，同时在测试阶段准备一条带外控制台或提前设定定时自动停止服务的回滚命令，确认新路由下能正常重新建立一条全新的 SSH 会话后，再取消自动回滚并固化开机自启。"}},{"@type":"Question","name":"为什么设置了 HTTP_PROXY 环境变量后，sudo apt 或 Docker 拉取镜像依然不走代理？","acceptedAnswer":{"@type":"Answer","text":"这是 Linux 环境变量隔离与守护进程独立运行的正常表现。sudo 默认出于安全策略会重置调用者的环境变量，除非明确配置 env_keep 或在命令中临时保留，否则 apt 进程根本看不到终端里导出的代理变量。同理，Docker 守护进程由 systemd 独立拉起，它拉取镜像的流量不归当前交互式 shell 管辖，必须在对应的 systemd 服务覆写目录中单独声明代理环境变量并重载守护进程，或者直接改用整机级别的 TUN 路由接管方案。"}},{"@type":"Question","name":"用普通非 root 用户运行 sing-box 时，TUN 模式提示没有权限创建网卡怎么办？","acceptedAnswer":{"@type":"Answer","text":"Linux 内核默认禁止普通进程创建 tun 虚拟设备及修改系统路由表。解决时无需粗暴地直接切换回完全特权的 root 账户运行，可以通过 Linux 能力机制（Capabilities）进行精细授权：要么在 systemd 服务单元中补充必要的网络管理能力，要么使用 setcap 工具为可执行文件单独赋予 cap_net_admin 与 cap_net_bind_service 等最小集合权限。需要注意，每次更新覆盖二进制文件后，文件系统能力标记会被重置，必须在升级流程里重新核验一次。"}},{"@type":"Question","name":"卸载 sing-box 后 Linux 终端或系统更新全部报错连接被拒绝该如何处理？","acceptedAnswer":{"@type":"Answer","text":"这通常说明仍有残留的代理地址停留在环境配置中。建议依次排查四个位置：当前用户家目录下的 .bashrc、.zshrc 或 .profile 中是否还保留着 export 代理语句；系统级 /etc/environment 以及 /etc/profile.d/ 里是否有全局代理定义；Debian/Ubuntu 的 /etc/apt/apt.conf.d/ 下是否留有 Acquire::http::Proxy 配置；桌面环境的网络代理开关是否仍指向旧端口。如果同时跑着容器工具或开发包管理器，也要复核对应的独立配置目录。逐项删除或还原后重新打开终端会话，网络请求就会立刻恢复直连。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/linux/">Linux教程</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CLI-LNX</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-CLI-LNX</span>
+            <span class="badge">Linux</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>Linux 部署运维手册：sing-box 核心、systemd 守护、环境变量代理与 TUN 透明接管</h1>
+          <p class="page-lead">在缺少统一图形托盘标准的 Linux 桌面与无头服务器环境中，基于 sing-box 核心配合 systemd 托管服务是目前最清晰且易审计的部署方式。本手册依次拆解软件定位、官方源核验、目录与配置结构、订阅同步思路、环境变量与 TUN 透明路由选择、journalctl 排障、systemd-resolved 协同，以及服务卸载与防火墙清理步骤。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#lnx-positioning-source">软件定位、官方来源与发行版适配核查</a></li><li><a href="#lnx-install-systemd">安装步骤、目录规划与 systemd 守护配置</a></li><li class="toc-sub"><a href="#lnx-binary-perm">二进制安装与最小权限运行准备</a></li><li class="toc-sub"><a href="#lnx-unit-file">编写并启用 systemd 服务单元</a></li><li><a href="#lnx-config-subscription">配置文件导入、语法校验与订阅更新思路</a></li><li class="toc-sub"><a href="#lnx-import-json">配置导入与上线前校验习惯</a></li><li class="toc-sub"><a href="#lnx-update-timer">订阅定期更新与平滑回滚策略</a></li><li><a href="#lnx-node-proxy-modes">节点切换方法、环境变量与系统代理设置</a></li><li class="toc-sub"><a href="#lnx-node-switch">节点组选择与本地接口调试</a></li><li class="toc-sub"><a href="#lnx-env-tun">环境变量注入与桌面代理联动</a></li><li><a href="#lnx-troubleshoot-dns">常见连接问题、journalctl 日志与 DNS 排查</a></li><li><a href="#lnx-security-cleanup">安全注意事项、卸载步骤与环境清理</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向主流 Linux 发行版的 sing-box 命令行核心配置手册，涵盖 systemd 服务守护、环境变量代理及 TUN 透明转发全链路操作。</dd></div><div><dt>当前公开资料</dt><dd>sing-box 提供适用于 Linux amd64、arm64 等架构的官方发布包与部分发行版仓库源；systemd 为主流 Linux 系统的标准初始化与服务管理框架。核验日期 2026-12-25，具体包名与配置字段语法以官方最新公告为准。</dd></div><div><dt>重点核查项</dt><dd>重点关注最小权限运行账户、cap_net_admin 网络能力赋权、配置文件权限掩码、tun 与 systemd-resolved 的 DNS 协同以及 nftables 规则残留。</dd></div><div><dt>判断依据</dt><dd>依据 Linux 网络命名空间机制、systemd 官方单元规范及 sing-box 公开配置文档撰写，不虚构吞吐量、丢包率或节点数据。</dd></div><div><dt>待核实/未知项</dt><dd>不同发行版（如 Debian、Ubuntu、Arch、Fedora）默认防火墙后端与 DNS 守护程序配置存在差异，命令参数请以对应系统与官方最新公告为准（核验日期 2026-12-25）。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="lnx-positioning-source">
+          <h2>软件定位、官方来源与发行版适配核查</h2>
+          <p>Linux 用户的需求通常横跨两种环境：一类是带 GNOME 或 KDE 桌面的研发笔记本，另一类是长期运行在机房或家宽主机上的无图形界面服务器。sing-box 的优势在于使用单一声明式 JSON 文件即可同时编排入站代理、出站节点、分流路由、DNS 服务器与 TUN 虚拟网卡，不需要依赖沉重的桌面运行库，非常适合用 systemd 进行标准化启停、开机自启与日志审计。</p><p>获取可执行文件应优先通过项目官方维护的 GitHub Releases 压缩包、官方 Debian/RPM 安装源或发行版可信软件仓库，切勿直接运行网页博客里来历不明的一键安装脚本。安装前用 uname -m 确认 CPU 架构是 x86_64 还是 aarch64，下载后对照发布页公布的校验文件核对完整性。截至 2026-12-25，sing-box 的配置字段演进、软件仓库地址及版本支持情况均以官方最新公告为准。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">接管方式</th><th scope="col">作用范围</th><th scope="col">权限需求</th><th scope="col">维护要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Shell 环境变量</td><td>当前终端及子进程</td><td>普通用户即可</td><td>需维护 NO_PROXY 内网豁免列表</td></tr><tr><td>桌面系统代理</td><td>支持桌面标准的图形软件</td><td>普通用户即可</td><td>命令行与容器守护通常不继承</td></tr><tr><td>TUN 虚拟网卡</td><td>整机三层网络栈转发</td><td>需要网络管理能力或特权</td><td>留意 DNS 环路与 SSH 管理断连</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="lnx-install-systemd">
+          <h2>安装步骤、目录规划与 systemd 守护配置</h2>
+          <p>规范的文件布局能大幅降低后期排错成本。建议将二进制程序置于 /usr/local/bin/sing-box（或由包管理器管理的标准路径），将配置集中在 /etc/sing-box/config.json，避免把带鉴权信息的配置随意丢在个人临时目录里。</p>
+          
+          
+          
+          <div class="prose-sub" id="lnx-binary-perm">
+            <h3>二进制安装与最小权限运行准备</h3>
+            <p>解压或安装完成之后，先执行 sing-box version 检查架构与构建信息是否匹配。出于最小权限原则，推荐创建专用的无登录系统用户来运行核心服务，并仅赋予该目录必要的读取权限，把 config.json 的权限收紧为只有属主和对应服务组可读，防止同机其他普通用户窃取节点密钥或出站地址。</p>
+            
+          </div>
+          <div class="prose-sub" id="lnx-unit-file">
+            <h3>编写并启用 systemd 服务单元</h3>
+            <p>在 /etc/systemd/system/ 目录下维护 sing-box.service 单元文件时，应在 ExecStart 启动前通过 sing-box check -c 验证语法合法性，避免配置写错导致服务陷入频繁重启循环。如果启用 TUN 模式但又不想直接用 root 身份常驻，可在单元文件里配置 AmbientCapabilities 与 CapabilityBoundingSet，仅授予绑定虚拟网卡与策略路由所需的网络管理能力，随后执行 systemctl daemon-reload 与 systemctl enable --now sing-box 拉起守护进程。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="lnx-config-subscription">
+          <h2>配置文件导入、语法校验与订阅更新思路</h2>
+          <p>与图形客户端一键粘贴订阅不同，纯命令行核心通常直接加载本地 JSON 配置，因此更适合把“拉取远端订阅”和“启动运行核心”拆分成两个解耦的步骤。</p>
+          
+          
+          
+          <div class="prose-sub" id="lnx-import-json">
+            <h3>配置导入与上线前校验习惯</h3>
+            <p>从服务商取得兼容 sing-box 格式的 JSON 配置或本地导出后，先存为待检文件而非直接覆盖线上 config.json。使用 sing-box check -c 命令检测是否包含已弃用字段、缺失标签或无效端口；若在远端 SSH 服务器上操作，务必确认 SSH 端口与管理网段处于直连绕过规则之内，防止新配置启动瞬间把自己的控制会话切断。</p>
+            
+          </div>
+          <div class="prose-sub" id="lnx-update-timer">
+            <h3>订阅定期更新与平滑回滚策略</h3>
+            <p>如果需要定期同步远端节点变化，可借助 systemd timer 或受控脚本在隔离目录拉取新文件，验证非空、JSON 合法且通过核心语法检查后，再备份旧文件并原子替换 config.json，最后发送重载或重启指令。切勿在脚本里跳过校验步骤直接覆盖生产配置，也不要把未经审计的第三方转换服务写入自动化任务，以免凭据泄露或下载到异常规则导致断网。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="lnx-node-proxy-modes">
+          <h2>节点切换方法、环境变量与系统代理设置</h2>
+          <p>命令行环境没有可视化托盘列表，日常切换节点与控制代理范围可以通过控制接口、环境变量脚本或桌面网络面板配合完成。</p>
+          
+          
+          
+          <div class="prose-sub" id="lnx-node-switch">
+            <h3>节点组选择与本地接口调试</h3>
+            <p>在 JSON 配置文件中合理规划 urltest 或 selector 类型的出站组后，可按需开启仅监听本地回环地址的控制接口，搭配本地命令行工具或轻量面板查看当前选中的出口节点与分流命中情况。切记不要把管理接口绑定到公网网卡或未设鉴权的局域网地址。对于生产自动化脚本，直接固定明确标注用途的策略组通常比频繁盲目切换节点更易排查故障。</p>
+            
+          </div>
+          <div class="prose-sub" id="lnx-env-tun">
+            <h3>环境变量注入与桌面代理联动</h3>
+            <p>在终端会话中，通过导出 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY 指向 sing-box 的 mixed 入站端口，即可按需代理 curl、pip、git 等工具；同时必须配置 NO_PROXY 排除 localhost、127.0.0.1 及内网私有网段，防止本地服务调用出错。在 GNOME 或 KDE 桌面里，则可在系统设置的网络代理栏填入相同端口供浏览器使用。若需无缝覆盖 Docker 守护进程或不支持环境变量的软件，可在评估好路由冲突后启用 TUN 入站，并为容器守护单独配置相应的代理覆写文件。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="lnx-troubleshoot-dns">
+          <h2>常见连接问题、journalctl 日志与 DNS 排查</h2>
+          <p>Linux 代理排障最可贵的地方在于所有状态都有确凿命令可查，不必靠感觉反复重启。出现连通性故障时，建议按以下清单从服务层一路核查到解析层。</p>
+          <ul><li>查看守护状态与实时日志：运行 systemctl status sing-box 确认进程是否处于 active，再借助 journalctl -u sing-box -n 100 检索握手报错、证书校验失败或权限拒绝提示。</li><li>验证监听端口与回环通信：使用 ss -lntp 检查配置的本地入站端口是否真正处于 LISTEN 状态，并排查是否被旧版代理服务或开发容器抢占。</li><li>协同 systemd-resolved 与解析链：启用 TUN 后若域名无法解析或解析极其缓慢，先用 resolvectl status 查看默认 DNS 与路由域，确认核心内置 DNS 地址与宿主机解析器之间没有形成递归死循环。</li><li>排查路由表与策略防火墙：通过 ip route show 与 ip rule show 观察虚拟网卡路由优先级，同时核查 ufw、firewalld 或 nftables 是否默认丢弃了 tun0 接口的转发数据包。</li><li>核对时间同步与证书信任链：确保 timedatectl 显示 NTP 已同步且系统 ca-certificates 处于更新状态，否则 TLS 握手与远程订阅拉取都会中断。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="lnx-security-cleanup">
+          <h2>安全注意事项、卸载步骤与环境清理</h2>
+          <p>部署在 Linux 上的代理服务通常全天候运行，安全基线不容放松。严格把 mixed 与控制接口限定在本地回环地址；如果确需给局域网其他设备充当网关，必须在配置层设置账号认证并在防火墙中仅放行可信内网子网，严禁将无鉴权代理暴露到公网。同时注意保护 bash history 与脚本文件，避免在命令行明文参数中硬编码包含令牌的订阅链接，防止多用户主机上被其他进程通过进程列表读走。</p><p>需要彻底卸载时，应先清理引用环境变量的 shell 启动脚本与系统代理配置，确认当前终端与包管理器不再指向本地代理端口。随后执行 systemctl disable --now sing-box 停用并解除开机自启，删除 /etc/systemd/system/sing-box.service 并运行 systemctl daemon-reload 刷新单元缓存。接着移除程序本体与 /etc/sing-box 配置目录，用 ip addr 与 nft list ruleset 复核是否存在残留的虚拟网卡接口或自定义防火墙表，如有独立创建的服务运行用户亦可在确认无关联文件后清理，最后恢复原先的 resolv.conf 或 systemd-resolved 配置。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>在远端 SSH 服务器上开启 sing-box 的 TUN 模式会把自己踢下线吗？</summary>
+            <p class="faq-answer">存在较高风险，尤其当你没有预先规划路由排除或策略路由时。一旦 TUN 入站接管了整机默认路由，而 SSH 管理连接所在的公网源地址或返回报文又被误导进异常代理出口，现有会话就可能瞬间失联。实操前建议先在配置里明确将服务器管理网段与入站回包设为直连豁免，同时在测试阶段准备一条带外控制台或提前设定定时自动停止服务的回滚命令，确认新路由下能正常重新建立一条全新的 SSH 会话后，再取消自动回滚并固化开机自启。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么设置了 HTTP_PROXY 环境变量后，sudo apt 或 Docker 拉取镜像依然不走代理？</summary>
+            <p class="faq-answer">这是 Linux 环境变量隔离与守护进程独立运行的正常表现。sudo 默认出于安全策略会重置调用者的环境变量，除非明确配置 env_keep 或在命令中临时保留，否则 apt 进程根本看不到终端里导出的代理变量。同理，Docker 守护进程由 systemd 独立拉起，它拉取镜像的流量不归当前交互式 shell 管辖，必须在对应的 systemd 服务覆写目录中单独声明代理环境变量并重载守护进程，或者直接改用整机级别的 TUN 路由接管方案。</p>
+          </details>
+          <details class="faq-item">
+            <summary>用普通非 root 用户运行 sing-box 时，TUN 模式提示没有权限创建网卡怎么办？</summary>
+            <p class="faq-answer">Linux 内核默认禁止普通进程创建 tun 虚拟设备及修改系统路由表。解决时无需粗暴地直接切换回完全特权的 root 账户运行，可以通过 Linux 能力机制（Capabilities）进行精细授权：要么在 systemd 服务单元中补充必要的网络管理能力，要么使用 setcap 工具为可执行文件单独赋予 cap_net_admin 与 cap_net_bind_service 等最小集合权限。需要注意，每次更新覆盖二进制文件后，文件系统能力标记会被重置，必须在升级流程里重新核验一次。</p>
+          </details>
+          <details class="faq-item">
+            <summary>卸载 sing-box 后 Linux 终端或系统更新全部报错连接被拒绝该如何处理？</summary>
+            <p class="faq-answer">这通常说明仍有残留的代理地址停留在环境配置中。建议依次排查四个位置：当前用户家目录下的 .bashrc、.zshrc 或 .profile 中是否还保留着 export 代理语句；系统级 /etc/environment 以及 /etc/profile.d/ 里是否有全局代理定义；Debian/Ubuntu 的 /etc/apt/apt.conf.d/ 下是否留有 Acquire::http::Proxy 配置；桌面环境的网络代理开关是否仍指向旧端口。如果同时跑着容器工具或开发包管理器，也要复核对应的独立配置目录。逐项删除或还原后重新打开终端会话，网络请求就会立刻恢复直连。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../../clients/">全平台客户端总览</a></li><li><a href="../../../clients/windows/clash-verge-v2rayn-full-guide/">Windows 代理端配置指南</a></li><li><a href="../../../clients/macos/clash-verge-singbox-macos-guide/">macOS 代理端配置指南</a></li><li><a href="../../../articles/developer-terminal-git-proxy-pitfalls/">开发终端 Git 代理避坑</a></li><li><a href="../../../knowledge/">网络知识与路由基础</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#lnx-positioning-source">软件定位、官方来源与发行版适配核查</a></li><li><a href="#lnx-install-systemd">安装步骤、目录规划与 systemd 守护配置</a></li><li class="toc-sub"><a href="#lnx-binary-perm">二进制安装与最小权限运行准备</a></li><li class="toc-sub"><a href="#lnx-unit-file">编写并启用 systemd 服务单元</a></li><li><a href="#lnx-config-subscription">配置文件导入、语法校验与订阅更新思路</a></li><li class="toc-sub"><a href="#lnx-import-json">配置导入与上线前校验习惯</a></li><li class="toc-sub"><a href="#lnx-update-timer">订阅定期更新与平滑回滚策略</a></li><li><a href="#lnx-node-proxy-modes">节点切换方法、环境变量与系统代理设置</a></li><li class="toc-sub"><a href="#lnx-node-switch">节点组选择与本地接口调试</a></li><li class="toc-sub"><a href="#lnx-env-tun">环境变量注入与桌面代理联动</a></li><li><a href="#lnx-troubleshoot-dns">常见连接问题、journalctl 日志与 DNS 排查</a></li><li><a href="#lnx-security-cleanup">安全注意事项、卸载步骤与环境清理</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

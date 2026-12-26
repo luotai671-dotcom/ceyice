@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flowise 归档档案：已停止维护 (EOL) 风险评估与迁移 Langflow/Dify 指南｜机场测一测</title>
+  <meta name="description" content="客观记录 Flowise 已于 2026 年 7 月 29 日冻结开发、8 月归档 GitHub 仓库进入 EOL 状态的事实，详析存量实例未修复 CVE 安全风险及向 Langflow、Dify、n8n 的迁移路径。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/ai-tools/flowise/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Flowise 归档档案：已停止维护 (EOL) 风险评估与迁移 Langflow/Dify 指南｜机场测一测">
+  <meta property="og:description" content="客观记录 Flowise 已于 2026 年 7 月 29 日冻结开发、8 月归档 GitHub 仓库进入 EOL 状态的事实，详析存量实例未修复 CVE 安全风险及向 Langflow、Dify、n8n 的迁移路径。">
+  <meta property="og:url" content="https://jichangceyice.homes/ai-tools/flowise/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Flowise 归档档案：已停止维护 (EOL) 风险评估与迁移 Langflow/Dify 指南｜机场测一测">
+  <meta name="twitter:description" content="客观记录 Flowise 已于 2026 年 7 月 29 日冻结开发、8 月归档 GitHub 仓库进入 EOL 状态的事实，详析存量实例未修复 CVE 安全风险及向 Langflow、Dify、n8n 的迁移路径。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/ai-tools/flowise/#webpage","url":"https://jichangceyice.homes/ai-tools/flowise/","name":"Flowise 归档档案：已停止维护 (EOL) 风险评估与迁移 Langflow/Dify 指南｜机场测一测","description":"客观记录 Flowise 已于 2026 年 7 月 29 日冻结开发、8 月归档 GitHub 仓库进入 EOL 状态的事实，详析存量实例未修复 CVE 安全风险及向 Langflow、Dify、n8n 的迁移路径。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"AI工具导航","item":"https://jichangceyice.homes/ai-tools/"},{"@type":"ListItem","position":3,"name":"AI效率工具","item":"https://jichangceyice.homes/ai-tools/productivity/"},{"@type":"ListItem","position":4,"name":"Flowise","item":"https://jichangceyice.homes/ai-tools/flowise/"}]},{"@type":"Article","headline":"Flowise：功能解析、使用教程与常见问题","description":"客观记录 Flowise 已于 2026 年 7 月 29 日冻结开发、8 月归档 GitHub 仓库进入 EOL 状态的事实，详析存量实例未修复 CVE 安全风险及向 Langflow、Dify、n8n 的迁移路径。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/ai-tools/flowise/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Flowise 现在到底还能不能继续用于新项目开发？","acceptedAnswer":{"@type":"Answer","text":"明确不建议任何新项目选用 Flowise。根据核验信息，核心团队已于 2026 年 7 月 29 日冻结代码开发，并在 2026 年 8 月正式归档 GitHub 仓库，终止了官方社区支持与上游安全补丁更新。虽然存量环境仍可勉强启动，但新项目从第一天就引入停止维护的底座会立即背上依赖漏洞无人修补与生态脱节的技术债。"}},{"@type":"Question","name":"旧服务器上的 Flowise 还能正常对话，为什么仍被认定为高安全风险？","acceptedAnswer":{"@type":"Answer","text":"“功能没坏”不等于“安全”。Flowise 底层由大量 Node.js 和 npm 第三方包拼装而成，停止维护意味着此后披露的认证绕过、SSRF、原型链污染或文档解析库漏洞永远不会收到官方补丁。如果实例还曾映射在公网或保存了多组云端模型 API 密钥，就很容易成为自动化扫描工具探测和窃取凭证的目标。"}},{"@type":"Question","name":"Flowise 的 Custom Tool 节点在 EOL 归档后为什么尤其危险？","acceptedAnswer":{"@type":"Answer","text":"为了弥补预置节点不足，很多存量流程都在 Custom Tool 或自定义函数节点里运行了动态 JavaScript 代码。一旦实例的身份校验存在历史缺陷、弱口令或未经授权暴露了调试接口，外部攻击者就可能借由脚本执行面越权读取宿主机环境变量中的 API 密钥与内网数据库密码，危害远高于单纯的对话界面泄露。"}},{"@type":"Question","name":"迁移到 Langflow、Dify 还是 n8n，应该根据什么标准做决定？","acceptedAnswer":{"@type":"Answer","text":"如果你的原有流程重度依赖代码节点、实验性多智能体调试且团队熟悉 Python 生态，优先迁往同样采用可视化画布且保持 MIT 开源的 Langflow；如果目标是交付部门级 RAG 知识库、严格权限管理和稳定 API，优先迁往 Dify；如果业务核心是 Webhook、定时同步和跨外部 SaaS 联动，则迁往 n8n 会更契合长期演进。"}},{"@type":"Question","name":"Flowise 导出的流程 JSON 能不能直接一键导入 Langflow 或 Dify？","acceptedAnswer":{"@type":"Answer","text":"不能直接原样导入。因为 Flowise 基于 Node.js/TypeScript 与 LangChain.js 节点定义，而 Langflow（Python）、Dify 和 n8n 各自拥有不同的工作流 Schema 与节点参数规范。实际迁移需要把导出 JSON 当作参考清单，人工对照其中的系统提示词、切块长度、重叠度、模型参数和工具逻辑，在目标平台重建并跑回归样本验证。"}},{"@type":"Question","name":"如果短期实在没人力迁移存量 Flowise，过渡期该如何最小化风险？","acceptedAnswer":{"@type":"Answer","text":"第一步是立刻撤销管理面板与 API 端口的公网直接映射，改用内网防火墙或受控 VPN 访问；第二步是冻结一切新需求与新凭证录入，只保留现有只读服务运行；第三步是对疑似曾暴露过的 API Key 执行一次主动轮换，并在出口防火墙限制容器仅允许访问必需的模型官方域名，同时排出明确的迁出排期。"}},{"@type":"Question","name":"网上流传的社区第三方 Flowise Fork 分支值得拿来替代官方版吗？","acceptedAnswer":{"@type":"Answer","text":"普通业务团队应保持高度审慎。除非维护该分叉的组织具备透明的安全响应机制、持续的依赖漏洞扫描记录和清晰的长期维护承诺，否则盲目切换到陌生个人维护的 Fork 不仅依然可能面临中途停更，还引入了额外的源码供应链投毒隐患。绝大多数情况下直接迁移到活跃主线生态（Langflow、Dify 或 n8n）成本更低且更安全。"}},{"@type":"Question","name":"旧 Flowise 实例彻底下线前，必须做好哪些收尾检查项？","acceptedAnswer":{"@type":"Answer","text":"需确认上游全部业务前端和 Webhook 已稳定切换至新平台并持续观察无异常报错；把脱敏后的流程导出文件与历史知识库源文档冷存归档以备审计；销毁运行中的旧容器与残留匿名挂载卷，删除旧反向代理域名解析，最后检查一遍曾经配在环境变量里的所有第三方密钥是否已在各平台控制台完成停用或轮换。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/">AI工具导航</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../ai-tools/productivity/">AI效率工具</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">Flowise</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">AI效率工具</span>
+        <span class="ai-brand-status ai-brand-status--eol">已停止维护 (EOL)</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Flowise：功能解析、使用教程与常见问题</h1>
+      <p class="page-lead">历史归档项目警示条目：供存量自托管团队评估安全风险与规划平滑迁移至活跃替代平台。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Flowise 页面目录（移动端）">
+        <summary>品牌档案目录（展开 / 收起）</summary>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </details>
+        
+    
+    <div class="ai-status-callout ai-status-callout--eol" role="note" aria-label="产品状态提醒">
+      <div class="ai-status-callout-title">重要安全提醒：该项目已停止维护（EOL）（核验日期：2026-12-26）</div>
+      <p>Flowise 核心团队已于 2026 年 7 月 29 日冻结代码开发，并在 2026 年 8 月归档 GitHub 仓库、终止官方社区支持与上游安全补丁更新。虽存量自托管实例仍可运行，但不再建议新项目采用，推荐迁移至 Langflow、Dify 或 n8n。</p>
+    </div>
+    
+    <section class="geo-card geo-card-review" aria-label="核心信息直答卡">
+      <div class="geo-card-title">核心信息直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>工具是什么</dt><dd>Flowise 曾是一款广受欢迎的开源可视化 LLM 流程构建工具，让开发者通过拖拽节点串联 LangChain.js 与向量数据库；现已正式停止维护并进入生命周期终止（EOL）状态。</dd></div><div><dt>公开核验事实</dt><dd>Flowise 核心团队于 2026 年 7 月 29 日冻结代码开发，2026 年 8 月归档 GitHub 仓库并终止官方社区支持与上游安全更新；存量实例虽仍能启动运行，但不再获得任何缺陷与漏洞修复。</dd></div><div><dt>重点核查项</dt><dd>核查重点不再是学习新功能，而是排查公网是否仍暴露旧版 Flowise 端口、是否启用了具备任意代码执行风险的自定义 JS 工具节点，以及确定迁移时间表。</dd></div><div><dt>整理依据</dt><dd>依据 Flowise 归档状态核验信息及 GitHub 历史仓库记录整理披露。</dd></div><div><dt>待确认与边界</dt><dd>存量私有分叉若由第三方或社区成员自行维护，其代码安全性与持续更新承诺不在原官方团队责任范围内，需独立进行代码审计。</dd></div>
+      </dl>
+    </section>
+    <article class="prose-panel" id="brand-intro">
+      <section class="prose-section">
+        <h2>1. 品牌基本介绍</h2>
+        <dl class="ai-brand-spec-grid">
+          <div><dt>品牌名称</dt><dd>Flowise</dd></div>
+          <div><dt>所属分类</dt><dd><a href="../../ai-tools/productivity/">AI效率工具</a></dd></div>
+          <div><dt>当前状态</dt><dd><span class="ai-brand-status ai-brand-status--eol">已停止维护 (EOL)</span></dd></div>
+          <div><dt>官方网站</dt><dd><a href="https://github.com/FlowiseAI/Flowise" target="_blank" rel="noopener noreferrer nofollow">https://github.com/FlowiseAI/Flowise</a></dd></div>
+          <div><dt>支持平台</dt><dd>历史遗留运行形态为 Node.js/npm、Docker 容器与 Web 浏览器界面；仓库已归档，无持续维护的桌面端或云端官方新版本服务。</dd></div>
+          <div><dt>核验日期</dt><dd>2026-12-26</dd></div>
+          <div class="ai-spec-full"><dt>产品定位</dt><dd>历史归档项目警示条目：供存量自托管团队评估安全风险与规划平滑迁移至活跃替代平台。</dd></div>
+          <div class="ai-spec-full"><dt>主要功能</dt><dd>历史能力：基于 Node.js/TypeScript 的拖拽式 Chatflows 与 Agentflows 编排；历史能力：曾提供 LangChain.js、LlamaIndex 及多种向量库可视化节点；历史能力：支持自定义 JS Tool 节点与嵌入式聊天挂件导出；当前状态：仓库已于 2026 年 8 月正式归档，无官方安全补丁与新模型适配；迁移指引：本站提供面向 Langflow、Dify 与 n8n 的分场景替代映射</dd></div>
+          <div class="ai-spec-full"><dt>适用人群</dt><dd>仍在线运行历史 Flowise 容器实例的运维工程师、需要排查存量技术债的安全审计人员以及在早期教程中看到推荐的新手评估者。</dd></div>
+          <div class="ai-spec-full"><dt>主要使用场景</dt><dd>仅限于存量老项目盘点、只读过渡期防火墙隔离加固，以及将原有提示词、知识库切片策略和自定义工具逻辑迁往受持续维护的替代工具。</dd></div>
+        </dl>
+        <p>在开源 LLM 应用工具早期爆发阶段，Flowise 凭借极低门槛的 Node.js 安装体验和清爽的拖拽式 Chatflow 界面，成为不少开发者入门 LangChain.js、快速搭建 RAG 聊天原型与演示 Demo 的首选。大量旧版中文博客、视频课程和企业早期实验项目至今仍能搜到它的部署教程，但技术选型最忌讳停留在过时的口碑里。</p><p>必须如实提醒所有正在评估的团队：Flowise 核心团队已于 2026 年 7 月 29 日冻结代码开发，并在 2026 年 8 月正式归档 GitHub 仓库，终止了官方社区支持与上游安全补丁更新。这意味着虽然本地或旧服务器上的存量 Docker 镜像暂时还能继续启动跑通既有流程，但它已经进入生命周期终止（EOL）状态——新模型参数变动、第三方依赖库高危漏洞以及协议演化都将不再得到官方修复，继续用于新项目或裸露在公网会直接制造安全债。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="core-analysis">
+      <section class="prose-section">
+        <h2>2. 核心功能深度解析</h2>
+        <div class="ai-feature-list">
+                
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">01</span>依赖停滞与未修复漏洞（CVE）敞口持续扩大</h3>
+                      <p>Flowise 底层重度依赖庞大的 npm 依赖树、Node.js 运行时、文档解析库与各类云端 SDK。停止维护后，一旦上游依赖暴露认证绕过、原型链污染、SSRF 或依赖投毒等高危 CVE，官方仓库不再合入补丁，旧镜像暴露时间越久安全风险越高。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">02</span>自定义 JS 节点与凭证存储的放大风险</h3>
+                      <p>很多存量 Flowise 流程为了补足业务能力启用了 Custom Tool、Custom Function 或动态 JS 执行节点。若旧实例在历史上曾配置过弱口令或无鉴权直接映射公网端口，攻击者一旦突破权限边界，就可能借由脚本执行面读取环境变量里保存的模型 API 密钥与数据库连接串。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">03</span>生态脱节导致新模型与新协议无法适配</h3>
+                      <p>主流大模型供应商持续迭代推理参数、结构化输出格式与工具调用规范，而 MCP 等新标准也已成为跨工具协作常态。已归档的 Flowise 无法同步跟进官方接口弃用与协议更新，继续硬撑往往需要工程师耗费更多时间手工魔改过时代码。</p>
+                    </div>
+                    <div class="ai-feature-item">
+                      <h3><span class="mono ai-qa-num">04</span>明确的分场景迁移替代矩阵</h3>
+                      <p>存量项目不必推倒重来，而应按核心诉求对号迁移：偏 Python 与 LangChain 可视化调试、需要原生 MCP 的流程首选 Langflow；偏生产级 RAG 知识库治理、多模型切换与 API 发布优先 Dify；偏跨外部 SaaS 自动化联动和复杂 Webhook 编排则建议迁至 n8n。</p>
+                    </div>
+              </div>
+        <h3>功能使用方法</h3><p>对于仍在运行的存量实例，当前唯一合理的操作思路是“收缩暴露面、冻结新功能、分批迁出”。切勿再向旧系统新增知识库、新客户接口或长期凭证，同时应通过反向代理与内网防火墙将访问范围收缩至受控运维网段，直到全部流程完成替代验证。</p>
+        <h3>实际应用场景</h3><p>目前唯一会接触到 Flowise 的真实场景集中在存量债务治理：例如接手去年外包团队留下的客服演示系统、审计公司内网残留的 Docker 容器端口，或是参考旧教程时发现工具已停止维护，进而评估如何以最小返工成本将提示词和检索参数平移至 Langflow 或 Dify。</p>
+        <h3>功能限制与边界</h3><p>作为已归档的 EOL 项目，它不再具备持续演进、漏洞响应、商业合规背书和官方社区排查支持等一切现代生产软件基础条件。任何把它继续当作“活跃推荐工具”写入新方案或对外公开部署的做法，都会让团队承担不必要的安全与运维失控风险。</p>
+        <h3>与同类工具的区别</h3><p>与仍处活跃迭代中的 Langflow 相比，Flowise 曾走 TypeScript/Node.js 路线而如今已归档；Langflow（MIT 开源）则在 Python 生态、桌面端安装包与 MCP 双向支持上保持高频演进。与 Dify、n8n 相比，Flowise 的多用户治理、LLMOps 日志与跨应用触发生态本就偏轻量，如今叠加 EOL 状态更不适合新立项。</p>
+        <h3>适合哪些用户</h3><p>不推荐任何新项目或新学习者选用。本档案主要面向仍在维护历史 Flowise 实例的技术负责人、安全运维工程师，以及正在核查旧方案是否仍受官方支持的选型决策者。</p>
+      </section>
+    </article>
+
+    <article class="prose-panel ai-brand-block" id="detailed-tutorial">
+      <section class="prose-section">
+        <h2>3. 详细使用教程</h2>
+        <p>如果你名下仍有线上运行的 Flowise 实例，建议按以下五步完成过渡期风险封堵与平稳迁移，而非直接盲目删库。</p>
+        <ol class="ai-tutorial-steps">
+                
+                    <li>
+                      <h3>第一步：立即收口公网暴露面并轮换密钥</h3>
+                      <p>在网关、安全组或反向代理层立即撤销对旧实例管理界面的公网开放，仅允许内网或受控 VPN 访问；检查历史上是否开启过弱口令或匿名嵌入接口，对可能存在泄漏隐患的模型 API Key 与数据库凭证执行主动轮换。</p>
+                    </li>
+                    <li>
+                      <h3>第二步：导出存量资产清单与核心业务资产</h3>
+                      <p>在管理后台完整导出所有 Chatflow/Agentflow 的 JSON 备份，同时单独登记每条流程的系统提示词、文本切分块大小（chunk size）、重叠长度（overlap）、向量库集合名称以及外部 Webhook 调用地址，作为迁移基线。</p>
+                    </li>
+                    <li>
+                      <h3>第三步：按工作负载选定单一目标替代平台</h3>
+                      <p>重度依赖代码节点、Python 组件与实验性 Agent 的迁往 Langflow；强调部门级知识库维护、权限管理与 API 对外服务的迁往 Dify；以定时同步、外部 SaaS 触达和 Webhook 编排为核心的迁往 n8n，避免同时引入过多新平台加重维护负担。</p>
+                    </li>
+                    <li>
+                      <h3>第四步：在目标平台重建并执行回归对照测试</h3>
+                      <p>依据导出的基线参数在新平台重建流程，挑出二十至三十条典型历史提问与边界样本做双轨并行对照，重点比对召回片段完整性、引用格式、响应耗时以及异常超时时的降级输出是否一致。</p>
+                    </li>
+                    <li>
+                      <h3>第五步：切换流量观察后彻底下线并归档旧镜像</h3>
+                      <p>将上游调用方逐步切流至新平台 API，观察一周确认报错率与结果质量达标后，停止并删除运行中的旧 Flowise 容器与公网路由，将脱敏后的导出 JSON 仅作为离线历史档案冷存。</p>
+                    </li>
+              </ol>
+        <div class="ai-env-note"><strong>环境与网络核查要点：</strong>过渡期内切勿为了“方便调试”临时给旧 Flowise 开通公网隧道（如无鉴权穿透映射）或继续放宽跨域 CORS 策略。若必须让存量实例在迁移前短暂访问海外模型 API 完成回归比对，建议仅通过出口白名单代理放行指定目标域名，同时严密监控出站连接异常。在新目标平台（Langflow、Dify 或 n8n）部署完成后，再按照活跃平台的官方安全指南配置独立反代与持续镜像更新机制。</div>
+      </section>
+    </article>
+
+    <section class="section-block ai-brand-block" id="brand-articles" aria-labelledby="brand-articles-heading">
+      <div class="section-head">
+        <h2 id="brand-articles-heading">4. 独立深度教学文章列表</h2>
+        <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+          同分类关联 3 篇
+        </span>
+      </div>
+      
+      <h3 class="ai-sub-group-title">同分类关联深度教程（AI效率工具）</h3>
+             
+    <div class="questions-grid ai-brand-article-grid">
+      
+          <a class="question-card" href="../../ai-tools/productivity/personal-knowledge-base-and-info-triage/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-PRD1</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">终结“收藏即吃灰”：用 AI 搭建本地双备份的个人知识库与信息分拣流</h3>
+            <p class="q-summary">网页剪藏了几千篇长文，真正写方案时却一句都翻不出来，是信息时代最普遍的伪勤奋。本文给出一套可长期维持的轻量化知识库骨架：控制标签上限、用 AI 完成外文资料初筛与摘要校验、靠定期断舍离挡住囤积冲动，并借助本地 Markdown 加 Git 双备份把数据牢牢留在自己手里。文中工具特性按 2026-12-25 公开状态整理，具体云端存储与授权策略请查阅各服务商官方公告。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/productivity/controlled-automation-and-cross-app-flows/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-PRD2</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">稳妥跑通跨应用流：识别高价值重复步骤与 AI 自动化安全开关设计</h3>
+            <p class="q-summary">把不确定性很高的生成式 AI 直接串进全自动发送或删除脚本，往往把一分钟的小错误放大成灾难。本文聚焦“受控自动化”思路：先筛出规则清晰的重复工序，再在跨应用数据出口加上格式校验与人工确认闸门，并配合最小权限令牌、测试沙箱与可回滚日志保障日常安全。文中相关平台机制按 2026-12-25 公开文档口径整理，运行配额与连接器收费请以官方最新说明为准。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+          <a class="question-card" href="../../ai-tools/productivity/task-management-and-intelligent-agent-habits/">
+            <div class="q-meta">
+              <span class="q-code">CY-AI-PRD3</span>
+              <span class="q-cat">分类关联</span>
+            </div>
+            <h3 class="q-title">把待办清单分清人机边界：委托智能体执行任务的标准写法与配额纪律</h3>
+            <p class="q-summary">把一条含糊的“推进下周活动”直接丢给 AI 智能体，收获的往往是看似忙碌却无法交付的空转步骤。本文提炼出一套务实的委托准则：按“可逆性”与“可验收性”切分待办清单，写出包含约束、边界和停止条件的高效简报，合并重叠工具并严控费用与配额消耗。文内涉及的智能体协作能力按 2026-12-25 公开文档口径整理，最新定价与调用限制请核对各厂商官网。</p>
+            <span class="ai-card-meta-foot">更新：2026-12-25 · 阅读完整教程 →</span>
+          </a>
+    </div>
+      
+    </section>
+
+    <article class="prose-panel ai-brand-block ai-brand-case" id="practical-case">
+      <section class="prose-section">
+        <h2>5. 实战案例：存量客服原型实例应急隔离与平移至 Dify 实践</h2>
+        <p><strong>任务背景：</strong>一家成长型 SaaS 企业在 2025 年底曾用 Flowise 搭建内部销售答疑机器人，2026 年 8 月仓库归档后安全团队在例行扫描中发现该服务器仍通过旧域名公网可达且依赖树存在多项未修补预警。</p>
+        <h3>执行步骤</h3>
+               <ol><li>运维当日在防火墙撤掉公网访问映射，改为仅研发与安全内网可达，并轮换该实例环境变量中保存的全部 LLM API 密钥。</li><li>完整导出三条活跃 Chatflow JSON、产品知识库原文件及系统提示词清单，确认停用已无业务流量的废弃测试流程。</li><li>在内网新建 Dify Docker 实例，重建对应知识库并升级为父子分段加混合重排，使用相同测试问题集比对答复准确率。</li><li>通知前端将嵌入式窗口切换至新 API 地址，稳定运行两周零异常后彻底销毁旧 Flowise 容器卷并从域名解析中移除记录。</li></ol>
+        <p><strong>结果验收：</strong>下线后通过外部端口与资产巡检确认旧地址已完全不可达，Dify 后台调用日志中所有原销售高频问题均能正常命中最新产品说明文档，且后续镜像安全更新恢复常态化。</p>
+        <p><strong>规避的常见误区：</strong>避免了抱着“反正还能跑就先不动”的侥幸心理放任 EOL 服务裸奔公网，也避免了不做基线样本回归就直接硬切流量导致线上客服答复质量骤降。</p>
+      </section>
+    </article>
+
+    <section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">6. 常见问题 FAQ（8 条独立问答）</h2>
+      
+          <details class="faq-item" open>
+            <summary>Flowise 现在到底还能不能继续用于新项目开发？</summary>
+            <p class="faq-answer">明确不建议任何新项目选用 Flowise。根据核验信息，核心团队已于 2026 年 7 月 29 日冻结代码开发，并在 2026 年 8 月正式归档 GitHub 仓库，终止了官方社区支持与上游安全补丁更新。虽然存量环境仍可勉强启动，但新项目从第一天就引入停止维护的底座会立即背上依赖漏洞无人修补与生态脱节的技术债。</p>
+          </details>
+          <details class="faq-item">
+            <summary>旧服务器上的 Flowise 还能正常对话，为什么仍被认定为高安全风险？</summary>
+            <p class="faq-answer">“功能没坏”不等于“安全”。Flowise 底层由大量 Node.js 和 npm 第三方包拼装而成，停止维护意味着此后披露的认证绕过、SSRF、原型链污染或文档解析库漏洞永远不会收到官方补丁。如果实例还曾映射在公网或保存了多组云端模型 API 密钥，就很容易成为自动化扫描工具探测和窃取凭证的目标。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Flowise 的 Custom Tool 节点在 EOL 归档后为什么尤其危险？</summary>
+            <p class="faq-answer">为了弥补预置节点不足，很多存量流程都在 Custom Tool 或自定义函数节点里运行了动态 JavaScript 代码。一旦实例的身份校验存在历史缺陷、弱口令或未经授权暴露了调试接口，外部攻击者就可能借由脚本执行面越权读取宿主机环境变量中的 API 密钥与内网数据库密码，危害远高于单纯的对话界面泄露。</p>
+          </details>
+          <details class="faq-item">
+            <summary>迁移到 Langflow、Dify 还是 n8n，应该根据什么标准做决定？</summary>
+            <p class="faq-answer">如果你的原有流程重度依赖代码节点、实验性多智能体调试且团队熟悉 Python 生态，优先迁往同样采用可视化画布且保持 MIT 开源的 Langflow；如果目标是交付部门级 RAG 知识库、严格权限管理和稳定 API，优先迁往 Dify；如果业务核心是 Webhook、定时同步和跨外部 SaaS 联动，则迁往 n8n 会更契合长期演进。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Flowise 导出的流程 JSON 能不能直接一键导入 Langflow 或 Dify？</summary>
+            <p class="faq-answer">不能直接原样导入。因为 Flowise 基于 Node.js/TypeScript 与 LangChain.js 节点定义，而 Langflow（Python）、Dify 和 n8n 各自拥有不同的工作流 Schema 与节点参数规范。实际迁移需要把导出 JSON 当作参考清单，人工对照其中的系统提示词、切块长度、重叠度、模型参数和工具逻辑，在目标平台重建并跑回归样本验证。</p>
+          </details>
+          <details class="faq-item">
+            <summary>如果短期实在没人力迁移存量 Flowise，过渡期该如何最小化风险？</summary>
+            <p class="faq-answer">第一步是立刻撤销管理面板与 API 端口的公网直接映射，改用内网防火墙或受控 VPN 访问；第二步是冻结一切新需求与新凭证录入，只保留现有只读服务运行；第三步是对疑似曾暴露过的 API Key 执行一次主动轮换，并在出口防火墙限制容器仅允许访问必需的模型官方域名，同时排出明确的迁出排期。</p>
+          </details>
+          <details class="faq-item">
+            <summary>网上流传的社区第三方 Flowise Fork 分支值得拿来替代官方版吗？</summary>
+            <p class="faq-answer">普通业务团队应保持高度审慎。除非维护该分叉的组织具备透明的安全响应机制、持续的依赖漏洞扫描记录和清晰的长期维护承诺，否则盲目切换到陌生个人维护的 Fork 不仅依然可能面临中途停更，还引入了额外的源码供应链投毒隐患。绝大多数情况下直接迁移到活跃主线生态（Langflow、Dify 或 n8n）成本更低且更安全。</p>
+          </details>
+          <details class="faq-item">
+            <summary>旧 Flowise 实例彻底下线前，必须做好哪些收尾检查项？</summary>
+            <p class="faq-answer">需确认上游全部业务前端和 Webhook 已稳定切换至新平台并持续观察无异常报错；把脱敏后的流程导出文件与历史知识库源文档冷存归档以备审计；销毁运行中的旧容器与残留匿名挂载卷，删除旧反向代理域名解析，最后检查一遍曾经配在环境变量里的所有第三方密钥是否已在各平台控制台完成停用或轮换。</p>
+          </details>
+    </section>
+
+    <section class="section-block ai-brand-block" id="related-tools" aria-labelledby="related-tools-heading">
+      <div class="section-head">
+        <h2 id="related-tools-heading">7. 相关 AI 工具推荐</h2>
+        <a class="section-head-link" href="../../ai-tools/productivity/">浏览 AI效率工具 全部品牌 →</a>
+      </div>
+      <div class="ai-brand-grid ai-brand-grid--compact">
+        
+            <a class="ai-brand-card" href="../../ai-tools/langflow/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Langflow</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI效率工具</div>
+              <p class="ai-brand-card-desc">基于 Python 与 LangChain 生态构建的 MIT 开源可视化 AI 流程平台，兼顾拖拽编排、组件源码直改、桌面端零配置体验与原生双向 MCP 能力。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/dify/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">Dify</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI效率工具</div>
+              <p class="ai-brand-card-desc">专注生产级 LLM 应用交付的开源平台，将可视化 Workflow、全流程 RAG 知识库、多模型路由、提示词日志评估与双向 MCP 集成在统一后台。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/n8n/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">n8n</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI效率工具</div>
+              <p class="ai-brand-card-desc">兼具可视化连线效率与代码级自由度的自托管工作流引擎，内置 LangChain 体系 AI Agent 节点与双向 MCP 支持，适合重视数据主权与深度定制的技术型团队。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+            <a class="ai-brand-card" href="../../ai-tools/anythingllm/">
+              <div class="ai-brand-card-top">
+                <span class="ai-brand-name">AnythingLLM</span>
+                <span class="ai-brand-status ai-brand-status--active">正常运营</span>
+              </div>
+              <div class="ai-brand-card-cat">AI效率工具</div>
+              <p class="ai-brand-card-desc">主打零门槛隐私优先的一体化本地文档 RAG 工作区，既提供覆盖 Windows/macOS/Linux 的开箱即用桌面端，也能通过 Docker 扩展为支持多用户权限的团队知识库。</p>
+              <span class="ai-brand-card-link">查看独立档案 →</span>
+            </a>
+      </div>
+    </section>
+
+    <article class="prose-panel ai-brand-block" id="official-sources">
+      <section class="prose-section">
+        <h2>8. 官方资料与参考来源</h2>
+        <ul>
+          <li><a href="https://github.com/FlowiseAI/Flowise" target="_blank" rel="noopener noreferrer nofollow">Flowise GitHub 归档仓库</a> — 历史源码与归档状态查验入口，不再接收安全更新</li><li><a href="https://docs.langflow.org" target="_blank" rel="noopener noreferrer nofollow">Langflow 官方文档（替代迁移参考）</a> — 同样专注可视化 AI 流程构建的活跃开源替代方案文档</li>
+        </ul>
+        <p class="ai-source-disclaimer">本页面资料由「机场测一测」于 2026-12-26 依据公开官方信息与技术文档整理核验，不构成任何商业背书或收费代理建议。具体订阅价格、模型配额与支持地区政策请以官方站点实时公告为准。</p>
+      </section>
+    </article>
+
+    <nav class="ai-brand-nav-footer" id="back-navigation" aria-label="返回 AI 工具导航">
+      <h2>9. 返回 AI 工具导航</h2>
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../ai-tools/">返回 AI 工具导航首页（76 品牌）</a>
+        <a class="btn btn-outline" href="../../ai-tools/productivity/">返回「AI效率工具」分类页</a>
+        <a class="btn btn-outline" href="../../ai-clients/">AI 客户端全平台教程</a>
+        <a class="btn btn-outline" href="../../ai-faq/">AI 常见问题知识库</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Flowise 页面目录">
+        <p class="page-toc-title">品牌档案目录</p>
+        <ol><li><a href="#brand-intro">1. 品牌基本介绍</a></li><li><a href="#core-analysis">2. 核心功能深度解析</a></li><li><a href="#detailed-tutorial">3. 详细使用教程</a></li><li><a href="#brand-articles">4. 独立深度教学文章</a></li><li><a href="#practical-case">5. 实战案例</a></li><li><a href="#faq">6. 常见问题 FAQ（8条）</a></li><li><a href="#related-tools">7. 相关 AI 工具推荐</a></li><li><a href="#official-sources">8. 官方资料与参考来源</a></li><li><a href="#back-navigation">9. 返回 AI 工具导航</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

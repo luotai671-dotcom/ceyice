@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sing-box JSON 配置与 VLESS Reality 写法教程｜机场测一测</title>
+  <meta name="description" content="逐段拆解 sing-box 强类型 JSON 顶层模块、VLESS 与 Reality 出站参数、selector/urltest 策略组及 detour 链式拓扑，附可校验示例。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/sing-box/json-config-and-vless-reality/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="sing-box JSON 配置与 VLESS Reality 写法教程｜机场测一测">
+  <meta property="og:description" content="逐段拆解 sing-box 强类型 JSON 顶层模块、VLESS 与 Reality 出站参数、selector/urltest 策略组及 detour 链式拓扑，附可校验示例。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/sing-box/json-config-and-vless-reality/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="sing-box JSON 配置与 VLESS Reality 写法教程｜机场测一测">
+  <meta name="twitter:description" content="逐段拆解 sing-box 强类型 JSON 顶层模块、VLESS 与 Reality 出站参数、selector/urltest 策略组及 detour 链式拓扑，附可校验示例。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/sing-box/json-config-and-vless-reality/#webpage","url":"https://jichangceyice.homes/clients/sing-box/json-config-and-vless-reality/","name":"sing-box JSON 配置与 VLESS Reality 写法教程｜机场测一测","description":"逐段拆解 sing-box 强类型 JSON 顶层模块、VLESS 与 Reality 出站参数、selector/urltest 策略组及 detour 链式拓扑，附可校验示例。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"sing-box","item":"https://jichangceyice.homes/clients/sing-box/"},{"@type":"ListItem","position":4,"name":"CY-CT-SBX2","item":"https://jichangceyice.homes/clients/sing-box/json-config-and-vless-reality/"}]},{"@type":"Article","headline":"sing-box JSON 配置结构精讲：编写现代 VLESS Reality 出站与策略组骨架","description":"逐段拆解 sing-box 强类型 JSON 顶层模块、VLESS 与 Reality 出站参数、selector/urltest 策略组及 detour 链式拓扑，附可校验示例。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/sing-box/json-config-and-vless-reality/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"sing-box 的 VLESS 节点必须填写 flow 为 xtls-rprx-vision 吗？","acceptedAnswer":{"@type":"Answer","text":"不是必须，必须与服务端配置严格对应。当远端节点采用标准 TCP 传输并开启了 XTLS Vision 流控时，客户端才需要填写 xtls-rprx-vision；如果节点底层走的是 WebSocket、gRPC 或未开启 Vision，强行填写该字段反而会导致握手后连接立刻中断。"}},{"@type":"Question","name":"同一个配置文件里可以把 VLESS、Hysteria2 和 Shadowsocks 放进同一个 urltest 组吗？","acceptedAnswer":{"@type":"Answer","text":"完全可以。sing-box 的出站调度器对协议类型是解耦的，无论是 selector 还是 urltest，都只关心成员 tag 是否指向有效的出站对象。通过统一探测地址定期测速，就能在多协议混合节点池中自动选用当前响应更理想的线路。"}},{"@type":"Question","name":"为什么我在 JSON 里写双斜杠注释后 sing-box check 直接报错？","acceptedAnswer":{"@type":"Answer","text":"因为标准 JSON 规范本身不支持行内注释或块注释，也不容忍尾随逗号。虽然部分图形编辑器允许以 jsonc 预览模式打开，但 sing-box 解析器严格遵循标准格式。如需记录节点备注，建议把说明信息写在富有辨识度的 tag 名称中，或单独维护说明文档。"}},{"@type":"Question","name":"如何快速核对自己写的 JSON 是否符合规范格式并自动美化缩进？","acceptedAnswer":{"@type":"Answer","text":"无需借助网页 JSON 格式化站（以免节点凭据外泄），直接在本机终端运行 sing-box format -c config.json 即可在屏幕上预览标准缩进结果；确认无误后加上 -w 参数即可原地写回，随后再执行一次 sing-box check 复核语义引用是否完整。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/sing-box/">sing-box</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-SBX2</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">sing-box</span>
+        <span class="mono">CY-CT-SBX2</span>
+        <span>系列第 2 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>sing-box JSON 配置结构精讲：编写现代 VLESS Reality 出站与策略组骨架</h1>
+      <p class="page-lead">离开黑盒转换器后，读懂并亲手修改一份 sing-box 配置文件，是排查连接异常与定制私有拓扑的关键能力。本文避开过时废弃语法，聚焦现代 sing-box JSON 的六大顶层模块，细致讲清 VLESS Reality 客户端字段层级、uTLS 指纹、自动测速组容差以及链式代理 detour 的编排方法，并给出一套可直接执行静态检查的完整示例骨架。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="sing-box JSON 配置结构精讲：编写现代 VLESS Reality 出站与策略组骨架 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#sbx2-prep">使用前准备：工具与参数清单确认</a></li><li><a href="#sbx2-env">适用环境：强类型六大顶层模块职责边界</a></li><li><a href="#sbx2-steps">详细操作步骤：从零拼装出站节点与策略组</a></li><li class="toc-sub"><a href="#sbx2-inbounds">第一步：定义清晰的 mixed 本地入站与日志级别</a></li><li class="toc-sub"><a href="#sbx2-vless-reality">第二步：按强类型层级填写入站之外的 VLESS Reality 出站</a></li><li class="toc-sub"><a href="#sbx2-groups-detour">第三步：编排 selector、urltest 与 detour 链式代理</a></li><li class="toc-sub"><a href="#sbx2-format-check">第四步：使用内置命令格式化并验证引用闭环</a></li><li><a href="#sbx2-example">实际操作示例：现代最小可用 VLESS Reality 骨架配置</a></li><li><a href="#sbx2-config-notes">配置说明：易错字段细节与现代语法提示</a></li><li><a href="#sbx2-troubleshoot">常见故障解决：JSON 节点配置高频报错排查</a></li><li><a href="#sbx2-security">安全注意事项：脱敏习惯与密钥边界保护</a></li><li><a href="#sbx2-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向进阶用户的 sing-box 强类型 JSON 配置架构详解，涵盖 VLESS Reality 客户端节点参数与策略组编排方法。</dd></div><div><dt>适用前提</dt><dd>sing-box 使用声明式 JSON 描述 log、dns、inbounds、outbounds、route 与 experimental 模块；内置 selector、urltest 复合出站及 detour 链式转发字段；支持 sing-box generate reality-keypair 等辅助工具命令。</dd></div><div><dt>核查重点</dt><dd>核对 JSON 严格语法（无尾随逗号与注释）、VLESS flow 与 tls.reality 子对象层级、public_key 与 short_id 长度匹配以及 route.final 兜底标签有效性。</dd></div><div><dt>整理依据</dt><dd>依据 sing-box 官方配置规范与现代 1.12+ 语法标准撰写，示例中所有地址与密钥均采用占位符。</dd></div><div><dt>限制边界</dt><dd>不同机场或服务端下发的传输层细节（如是否启用 XTLS Vision flow、具体 SNI 目标域名）可能各异，录入时请以实际连接参数为准（核验日期 2026-12-26）。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="sbx2-prep">
+          <h2>使用前准备：工具与参数清单确认</h2>
+          <p>手写或审计 sing-box 配置时，最忌讳在系统自带记事本里直接拼凑字符串——少一个引号或末尾多一个逗号，整份文件就会校验失败。开始编写之前，请先准备一款支持 JSON 语法高亮与括号匹配的编辑器（如 VS Code 或其他代码编辑器），同时把本地 sing-box 命令行程序加入终端环境变量，以便随时运行 check 与 format 命令。</p><p>若打算把某个现有的 VLESS Reality 节点转写成 sing-box 出站对象，需提前从服务商后台或自己的安全笔记中整理出五项核心参数：服务器地址或域名、目标端口、用户 UUID、伪装目标域名（server_name / SNI）、Reality 公钥（public_key）以及短标识（short_id）。如果该节点使用 TCP 搭配 XTLS Vision 流控，还需要确认 flow 字段是否标明为 xtls-rprx-vision。</p><ul><li>确保本地 sing-box 核心版本处于较新分支，避免因旧核心不识别新版字段而误报错误。</li><li>准备一份独立的测试配置目录，避免直接在正在承担日常上网的生产 config.json 上原地试错。</li><li>严格遵守标准 JSON 语法：不支持 // 注释、不支持单引号、数组与对象末尾禁止出现多余逗号。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx2-env">
+          <h2>适用环境：强类型六大顶层模块职责边界</h2>
+          <p>理解顶层模块的分工，就能快速定位任意一项功能应该往哪里写。sing-box 不把端口监听、节点定义和域名策略揉成一团，而是把它们清晰切分为六个彼此通过 tag 标签引用的区块。任何一个出站或 DNS 标签拼写不一致，静态检查器都会在启动前直接拦截。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>顶层模块</th><th>核心职责</th><th>常见关键字段</th></tr></thead><tbody><tr><td>log</td><td>控制日志输出级别、时间戳与文件路径</td><td>disabled、level、output、timestamp</td></tr><tr><td>dns</td><td>定义类型化解析服务器与分流规则</td><td>servers、rules、final、strategy</td></tr><tr><td>inbounds</td><td>声明本地或网关流量入口监听方式</td><td>type（mixed / tun）、tag、listen、listen_port</td></tr><tr><td>outbounds</td><td>定义直连、代理节点与策略组出口</td><td>type、tag、outbounds、detour、tls</td></tr><tr><td>route</td><td>编排流量嗅探、DNS 劫持与路由匹配</td><td>rules、rule_set、final、default_domain_resolver</td></tr><tr><td>experimental</td><td>提供规则缓存持久化与本地调试接口</td><td>cache_file、clash_api</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="sbx2-steps">
+          <h2>详细操作步骤：从零拼装出站节点与策略组</h2>
+          <p>编写完整配置的最佳节奏是由内向外逐层推进：先打通最简洁的日志与入站入口，再录入单条节点并核对 TLS 与 Reality 参数，接着包裹策略组，最后补齐最小路由兜底规则。</p>
+          <div class="prose-sub" id="sbx2-inbounds">
+            <h3>第一步：定义清晰的 mixed 本地入站与日志级别</h3>
+            <p>调试单节点阶段建议优先采用 mixed 入站而非立刻开启全局 TUN，因为前者可以同时接收 HTTP 和 SOCKS5 请求，而且不会改写宿主机的系统路由表，即便配置出错也不会把本机网络切断。listen 字段务必限定为 127.0.0.1 回环地址，搭配一个未与其他程序冲突的端口（例如 2080）；log.level 在排错期可设为 info，日常稳定后再调整为 warn 减少磁盘写入。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx2-vless-reality">
+            <h3>第二步：按强类型层级填写入站之外的 VLESS Reality 出站</h3>
+            <p>sing-box 与其他工具在 Reality 字段位置上的差异是新手最常踩坑之处。正确写法中，protocol 类参数（uuid、flow、packet_encoding）位于出站对象顶层；而 tls 是一个独立嵌套子对象，其下包含 enabled、server_name，再内嵌 utls 对象（指定 fingerprint 如 chrome）与 reality 对象（放入 enabled、public_key 与 short_id）。若服务端使用自定义密钥对，亦可通过 sing-box generate reality-keypair 命令生成核对。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx2-groups-detour">
+            <h3>第三步：编排 selector、urltest 与 detour 链式代理</h3>
+            <p>当节点数量增多后，不要把单个节点标签直接写死进 route.final，而应在 outbounds 中加入一个 selector 手动选择组（把常用节点和 urltest 自动测速组一并放入其数组），再让路由规则统一指向该选择组。若需要构建“先连国内/中转入口、再经由落地节点出海”的双跳链式代理，只需在落地节点的 JSON 对象内添加 detour 字段，值为前置中转节点的 tag 即可，sing-box 会自动完成嵌套隧道封装。</p>
+            
+            
+          </div>
+          <div class="prose-sub" id="sbx2-format-check">
+            <h3>第四步：使用内置命令格式化并验证引用闭环</h3>
+            <p>保存文件后不要急于投入使用，先依次运行 sing-box format 检查缩进与结构排版，再运行 sing-box check 执行完整语义校验。校验器会逐条核对是否存在拼错的字段名、重复的 tag 标识、未定义的出站引用以及无效的密钥编码。只有控制台零报错返回时，才能视为语法合格的配置骨架。</p>
+            
+            
+          </div>
+        </section>
+        <section class="prose-section" id="sbx2-example">
+          <h2>实际操作示例：现代最小可用 VLESS Reality 骨架配置</h2>
+          <p>下方是一份遵循 sing-box 1.12+ 规范的脱敏配置示例，包含本地回环 mixed 入站、结构化 DNS、一条采用占位符的 VLESS Reality 节点、urltest 自动测速组、selector 主切换组以及显式 rule action 路由骨架。将其中示例地址、UUID 与公钥替换为真实参数后即可通过静态校验测试。</p><pre class="code-block"><code>{
+  &quot;log&quot;: {
+    &quot;level&quot;: &quot;info&quot;,
+    &quot;timestamp&quot;: true
+  },
+  &quot;dns&quot;: {
+    &quot;servers&quot;: [
+      {
+        &quot;tag&quot;: &quot;local-dns&quot;,
+        &quot;type&quot;: &quot;local&quot;
+      }
+    ],
+    &quot;final&quot;: &quot;local-dns&quot;
+  },
+  &quot;inbounds&quot;: [
+    {
+      &quot;type&quot;: &quot;mixed&quot;,
+      &quot;tag&quot;: &quot;mixed-in&quot;,
+      &quot;listen&quot;: &quot;127.0.0.1&quot;,
+      &quot;listen_port&quot;: 2080
+    }
+  ],
+  &quot;outbounds&quot;: [
+    {
+      &quot;type&quot;: &quot;selector&quot;,
+      &quot;tag&quot;: &quot;proxy-select&quot;,
+      &quot;outbounds&quot;: [&quot;auto-best&quot;, &quot;node-hk-01&quot;, &quot;direct&quot;]
+    },
+    {
+      &quot;type&quot;: &quot;urltest&quot;,
+      &quot;tag&quot;: &quot;auto-best&quot;,
+      &quot;outbounds&quot;: [&quot;node-hk-01&quot;],
+      &quot;url&quot;: &quot;https://www.gstatic.com/generate_204&quot;,
+      &quot;interval&quot;: &quot;5m&quot;,
+      &quot;tolerance&quot;: 50
+    },
+    {
+      &quot;type&quot;: &quot;vless&quot;,
+      &quot;tag&quot;: &quot;node-hk-01&quot;,
+      &quot;server&quot;: &quot;EXAMPLE_SERVER.example.com&quot;,
+      &quot;server_port&quot;: 443,
+      &quot;uuid&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;,
+      &quot;flow&quot;: &quot;xtls-rprx-vision&quot;,
+      &quot;tls&quot;: {
+        &quot;enabled&quot;: true,
+        &quot;server_name&quot;: &quot;www.example.com&quot;,
+        &quot;utls&quot;: {
+          &quot;enabled&quot;: true,
+          &quot;fingerprint&quot;: &quot;chrome&quot;
+        },
+        &quot;reality&quot;: {
+          &quot;enabled&quot;: true,
+          &quot;public_key&quot;: &quot;EXAMPLE_PUBLIC_KEY_BASE64URL&quot;,
+          &quot;short_id&quot;: &quot;01234567&quot;
+        }
+      }
+    },
+    {
+      &quot;type&quot;: &quot;direct&quot;,
+      &quot;tag&quot;: &quot;direct&quot;
+    }
+  ],
+  &quot;route&quot;: {
+    &quot;default_domain_resolver&quot;: &quot;local-dns&quot;,
+    &quot;rules&quot;: [
+      {
+        &quot;action&quot;: &quot;sniff&quot;
+      },
+      {
+        &quot;ip_is_private&quot;: true,
+        &quot;outbound&quot;: &quot;direct&quot;
+      }
+    ],
+    &quot;final&quot;: &quot;proxy-select&quot;
+  }
+}</code></pre>
+        </section>
+        <section class="prose-section" id="sbx2-config-notes">
+          <h2>配置说明：易错字段细节与现代语法提示</h2>
+          <p>对比早年社区流传的各类教程，现代 sing-box 在出站与路由之间划清了更严谨的界限。首先，过去用来充当黑洞或 DNS 劫持的特殊出站类型（如 block、dns）已被显式路由动作替代，阻断请求应在 route.rules 中直接声明 action 为 reject，而非再塞入一个无意义的特殊出站对象。</p><p>其次，VLESS Reality 场景下必须确认 uTLS 已开启（enabled 为 true），因为 Reality 握手依赖模拟真实浏览器的 TLS ClientHello 指纹特征；同时若节点服务器地址填写的是域名而非纯 IPv4/IPv6 地址，就必须在 route 中配置 default_domain_resolver 指向一个能够直连引导解析的 DNS 服务器标签，否则核心在连接节点本身时会陷入解析失败。至于 urltest 的 tolerance 容差，建议控制在合理区间（例如 30 至 80 毫秒），防止几毫秒的正常网络波动触发出口频繁跳变导致网页登录态失效。</p><ul><li>packet_encoding 字段按服务端兼容性设置（常见为 xudp），若遇到部分 UDP 业务异常可对照服务商参数核实。</li><li>链式代理使用 detour 时，务必注意不要把 A 指向 B 又把 B 指向 A，形成闭环会导致校验报错或连接死锁。</li><li>selector 对象可配合 default 字段指定首次启动时的默认出口标签，提升多节点管理确定性。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx2-troubleshoot">
+          <h2>常见故障解决：JSON 节点配置高频报错排查</h2>
+          <p>编写完成后若遇到能通过 check 却无法正常上网，或者直接被校验器退回，可按以下现象逐条核对。</p><ul><li>报错 unknown field 或 invalid type：检查是否把其他内核的参数名（如 Clash 的 short-id 短横线写法或 Xray 的 encryption 字段）直接复制进了 sing-box，sing-box 统一使用下划线命名。</li><li>TLS 握手报错 reality verification failed：重点核对 public_key 是否误填成服务端私钥、short_id 是否存在大小写或多余空格，以及 server_name 是否与服务端白名单严格一致。</li><li>节点端口通畅但一发网页请求就断开：先检查 flow 字段是否多填或少填（只有 TCP 非加密传输层搭配服务端启用 Vision 时才需要 xtls-rprx-vision），其次核对本机 NTP 时间误差是否超过数分钟。</li><li>启动报错 missing default_domain_resolver：说明出站 node 使用了域名地址，而新版 route 模块要求显式告知用哪个 DNS 解析出站服务器域名，补齐对应标签即可。</li></ul>
+        </section>
+        <section class="prose-section" id="sbx2-security">
+          <h2>安全注意事项：脱敏习惯与密钥边界保护</h2>
+          <p>手写配置文件意味着你会直接接触节点的 UUID、服务器真实域名、Reality 公钥以及可能存在的 SOCKS/HTTP 入站密码。向社群论坛或他人求助排查报错时，切忌直接截图或整段粘贴原始 config.json，必须先把真实域名、端口、UUID、short_id 与鉴权信息替换为明显占位符。</p><p>此外，不要把测试用的 mixed 入站监听地址随便改成 0.0.0.0。如果确有同局域网平板借用电脑代理的临时需求，不仅要确认当前处于可信家庭 Wi-Fi，还应为入站添加 users 用户名密码鉴权，并在使用结束后立刻恢复为仅监听本地回环地址，防止内网其他设备随意蹭用你的节点流量。</p>
+        </section>
+        <section class="prose-section" id="sbx2-summary">
+          <h2>总结</h2>
+          <p>掌握 sing-box JSON 配置并没有想象中晦涩，只要牢记六个顶层模块各司其职、以 tag 串联引用，并坚持“写一段、format 一次、check 一次”的工程习惯，就能稳健掌控从单节点 VLESS Reality 到多跳链式策略组的全部细节。打通基础出站骨架后，下一步即可在此基础上引入二进制 SRS 规则集与类型化加密 DNS 分流策略，实现真正精致的国内外精准分治。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>sing-box 的 VLESS 节点必须填写 flow 为 xtls-rprx-vision 吗？</summary>
+              <p class="faq-answer">不是必须，必须与服务端配置严格对应。当远端节点采用标准 TCP 传输并开启了 XTLS Vision 流控时，客户端才需要填写 xtls-rprx-vision；如果节点底层走的是 WebSocket、gRPC 或未开启 Vision，强行填写该字段反而会导致握手后连接立刻中断。</p>
+            </details>
+            <details class="faq-item">
+              <summary>同一个配置文件里可以把 VLESS、Hysteria2 和 Shadowsocks 放进同一个 urltest 组吗？</summary>
+              <p class="faq-answer">完全可以。sing-box 的出站调度器对协议类型是解耦的，无论是 selector 还是 urltest，都只关心成员 tag 是否指向有效的出站对象。通过统一探测地址定期测速，就能在多协议混合节点池中自动选用当前响应更理想的线路。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么我在 JSON 里写双斜杠注释后 sing-box check 直接报错？</summary>
+              <p class="faq-answer">因为标准 JSON 规范本身不支持行内注释或块注释，也不容忍尾随逗号。虽然部分图形编辑器允许以 jsonc 预览模式打开，但 sing-box 解析器严格遵循标准格式。如需记录节点备注，建议把说明信息写在富有辨识度的 tag 名称中，或单独维护说明文档。</p>
+            </details>
+            <details class="faq-item">
+              <summary>如何快速核对自己写的 JSON 是否符合规范格式并自动美化缩进？</summary>
+              <p class="faq-answer">无需借助网页 JSON 格式化站（以免节点凭据外泄），直接在本机终端运行 sing-box format -c config.json 即可在屏幕上预览标准缩进结果；确认无误后加上 -w 参数即可原地写回，随后再执行一次 sing-box check 复核语义引用是否完整。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/sing-box/multi-platform-gui-and-cli-setup/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">sing-box 多平台部署入门：SFM、SFI、SFA 官方客户端与命令行核心选型安装指南</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/sing-box/rule-set-srs-and-dns-routing/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">sing-box SRS 二进制规则集与现代 DNS 分流配置：告别泄漏与解析死循环</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/sing-box/">sing-box 客户端总览</a><a class="related-chip" href="../../../clients/sing-box/multi-platform-gui-and-cli-setup/">多平台 GUI 与 CLI 部署指南</a><a class="related-chip" href="../../../clients/sing-box/rule-set-srs-and-dns-routing/">SRS 二进制规则集与 DNS 分流</a><a class="related-chip" href="../../../clients/sing-box/config-check-logs-and-migration/">配置预检、日志排查与版本迁移</a><a class="related-chip" href="../../../clients/">全部客户端教程中心</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/sing-box/">← 返回 sing-box 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="sing-box JSON 配置结构精讲：编写现代 VLESS Reality 出站与策略组骨架 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#sbx2-prep">使用前准备：工具与参数清单确认</a></li><li><a href="#sbx2-env">适用环境：强类型六大顶层模块职责边界</a></li><li><a href="#sbx2-steps">详细操作步骤：从零拼装出站节点与策略组</a></li><li class="toc-sub"><a href="#sbx2-inbounds">第一步：定义清晰的 mixed 本地入站与日志级别</a></li><li class="toc-sub"><a href="#sbx2-vless-reality">第二步：按强类型层级填写入站之外的 VLESS Reality 出站</a></li><li class="toc-sub"><a href="#sbx2-groups-detour">第三步：编排 selector、urltest 与 detour 链式代理</a></li><li class="toc-sub"><a href="#sbx2-format-check">第四步：使用内置命令格式化并验证引用闭环</a></li><li><a href="#sbx2-example">实际操作示例：现代最小可用 VLESS Reality 骨架配置</a></li><li><a href="#sbx2-config-notes">配置说明：易错字段细节与现代语法提示</a></li><li><a href="#sbx2-troubleshoot">常见故障解决：JSON 节点配置高频报错排查</a></li><li><a href="#sbx2-security">安全注意事项：脱敏习惯与密钥边界保护</a></li><li><a href="#sbx2-summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

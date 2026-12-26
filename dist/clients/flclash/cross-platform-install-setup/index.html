@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlClash 四端下载安装与架构选包教程（Windows/macOS/Linux/Android）｜机场测一测</title>
+  <meta name="description" content="手把手梳理 FlClash 官方仓库核验、四平台安装包架构区分、Linux Wayland 渲染与 GNOME 托盘处理，以及首次导入订阅与验证分流的完整步骤。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/flclash/cross-platform-install-setup/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="FlClash 四端下载安装与架构选包教程（Windows/macOS/Linux/Android）｜机场测一测">
+  <meta property="og:description" content="手把手梳理 FlClash 官方仓库核验、四平台安装包架构区分、Linux Wayland 渲染与 GNOME 托盘处理，以及首次导入订阅与验证分流的完整步骤。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/flclash/cross-platform-install-setup/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FlClash 四端下载安装与架构选包教程（Windows/macOS/Linux/Android）｜机场测一测">
+  <meta name="twitter:description" content="手把手梳理 FlClash 官方仓库核验、四平台安装包架构区分、Linux Wayland 渲染与 GNOME 托盘处理，以及首次导入订阅与验证分流的完整步骤。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/flclash/cross-platform-install-setup/#webpage","url":"https://jichangceyice.homes/clients/flclash/cross-platform-install-setup/","name":"FlClash 四端下载安装与架构选包教程（Windows/macOS/Linux/Android）｜机场测一测","description":"手把手梳理 FlClash 官方仓库核验、四平台安装包架构区分、Linux Wayland 渲染与 GNOME 托盘处理，以及首次导入订阅与验证分流的完整步骤。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"FlClash","item":"https://jichangceyice.homes/clients/flclash/"},{"@type":"ListItem","position":4,"name":"CY-CT-FLC1","item":"https://jichangceyice.homes/clients/flclash/cross-platform-install-setup/"}]},{"@type":"Article","headline":"FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程","description":"手把手梳理 FlClash 官方仓库核验、四平台安装包架构区分、Linux Wayland 渲染与 GNOME 托盘处理，以及首次导入订阅与验证分流的完整步骤。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/flclash/cross-platform-install-setup/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果打开原 chen08209/FlClash 链接后自动跳转到了新的组织仓库怎么办？","acceptedAnswer":{"@type":"Answer","text":"开源项目在协作人数扩大或引入新维护架构后，从个人名下迁往 GitHub 组织仓库（如 concord-net/FlClash）属于常见正常现象。遇到自动重定向时，只要确认 URL 域名仍为官方 github.com、项目完整保留了原有提交历史、Star 轨迹、GPL-3.0 协议与连续 Releases 归档，就可以按正常官方渠道核验校验和后下载，同时警惕独立域名或拼写相似的仿冒镜像站。"}},{"@type":"Question","name":"Windows 上 FlClash 便携版和安装版有什么区别，普通用户选哪个更好？","acceptedAnswer":{"@type":"Answer","text":"安装版会自动写入桌面快捷方式、开始菜单项与标准卸载记录，日常双击升级与管理相对省心，适合大多数主力办公电脑；便携版则解压到独立目录即可直接运行，方便放进自定义非系统盘或测试环境，迁移整套程序目录也较灵活。但需注意便携版不要放进 Program Files 等受权限保护路径，否则更新配置、写入日志或调整运行时文件可能遭遇权限拒绝报错。"}},{"@type":"Question","name":"Android 覆盖更新 FlClash 时提示与现有应用签名冲突该如何处理？","acceptedAnswer":{"@type":"Answer","text":"签名冲突说明你新下载的 APK 与手机上已安装版本的打包开发者私钥不同。常见原因有两个：一是过去曾经从第三方下载站误装过被二次打包的修改版，二是下载了非官方渠道重新编译的测试包。遇到该提示绝对不要盲目忽略，应先核实新包是否确实来自官方 GitHub Releases，并提前备份机场订阅链接与覆写规则，再彻底卸载旧版、重装官方正版并重新导入配置。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/flclash/">FlClash</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-FLC1</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">FlClash</span>
+        <span class="mono">CY-CT-FLC1</span>
+        <span>系列第 1 / 5 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程</h1>
+      <p class="page-lead">基于 Flutter 与 mihomo 核心的 FlClash 横跨 Windows、macOS、Linux 与 Android 四端，但下载选错架构、误用第三方改包或忽略桌面环境依赖，常常让初次安装卡在第一步。本文按官方发布核验、系统前提、逐端安装步骤、三设备实例与常见启动排错完整展开，并附安全检查清单。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep-before-download">安装前准备：仓库归属核验与常见冒名风险</a></li><li><a href="#platform-requirements">适用环境矩阵：四端系统版本与硬件架构对照</a></li><li><a href="#step-by-step-install">分平台详细安装与首次启动操作步骤</a></li><li class="toc-sub"><a href="#windows-macos-steps">Windows 与 macOS 桌面端安装步骤</a></li><li class="toc-sub"><a href="#linux-android-steps">Linux 桌面与 Android 移动端安装步骤</a></li><li><a href="#worked-example-three-devices">实际操作示例：三设备工作流从零落地全记录</a></li><li><a href="#initial-config-guide">初始化关键配置说明：别在第一天就把开关全打开</a></li><li><a href="#troubleshooting-startup">常见安装与启动故障排查</a></li><li><a href="#security-checklist">安全注意事项：签名校验与订阅地址隔离</a></li><li><a href="#summary-next-steps">总结与下一步配置建议</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>面向首次部署 FlClash 的用户编写的四端安装与初始化手册，涵盖官方发行源核验、处理器架构选包、桌面组件补齐与首次连通校验。</dd></div><div><dt>适用前提</dt><dd>FlClash 采用 GPL-3.0 开源许可，官方仓库最初为 chen08209/FlClash，亦曾出现组织仓库 concord-net/FlClash 重定向维护；发行覆盖 Windows、macOS、Linux 与 Android，不包含 iOS 与 iPadOS 版本。</dd></div><div><dt>核查重点</dt><dd>重点核对 GitHub 仓库归属、Releases 校验和、Android APK 的 arm64-v8a/armeabi-v7a/x86_64 架构后缀、macOS 芯片型号以及 Linux 桌面托盘依赖。</dd></div><div><dt>整理依据</dt><dd>依据官方开源仓库 README、发行归档命名规律及桌面/移动操作系统签名与权限机制整理。</dd></div><div><dt>限制边界</dt><dd>不同 Linux 发行版的显卡驱动组合及各品牌 Android 定制 ROM 的安装拦截提示存在差异，实际界面细节需以对应系统版本为准。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep-before-download">
+          <h2>安装前准备：仓库归属核验与常见冒名风险</h2>
+          <p>在搜索代理客户端时，输入 FlClash 往往会跳出不少看起来排版精致的聚合下载站或网盘镜像页。需要牢记，开源代理软件的官方分发入口始终应当是开发者维护的 GitHub Releases 归档页。FlClash 最初托管于 chen08209/FlClash，随着社区协作发展也可能在浏览器中重定向至组织仓库 concord-net/FlClash，遇到跳转时无需惊慌，但应当核对项目描述、提交历史记录、GPL-3.0 许可文件以及近期的版本发布频率是否连贯一致。</p><p>真正动手下载前，同时准备好两样基础条件：其一是明确目标设备的操作系统位数与处理器指令集架构，尤其是苹果电脑的芯片代际和安卓设备的 CPU 架构；其二是手边已经有一份来自机场控制台、支持 Clash 或 mihomo 格式的 YAML 订阅链接。FlClash 本身不含任何节点服务器资源，安装完毕后没有有效配置是无法访问外部站点的。</p><ul><li>直接在浏览器核对 GitHub 仓库地址与 HTTPS 证书，不要点击搜索引擎广告位里的所谓中文高速下载站。</li><li>准备安装前先彻底退出电脑或手机上原有的旧代理客户端，避免本地混合端口冲突或系统代理设置互相覆盖。</li><li>确认机场服务商后台提供的是 Clash/mihomo YAML 订阅地址，而非仅适用于单节点工具的纯 Base64 节点列表。</li><li>留意 FlClash 目前并未发布 iOS 与 iPadOS 安装包，苹果手机或平板用户需另外规划兼容客户端方案。</li></ul>
+        </section>
+        <section class="prose-section" id="platform-requirements">
+          <h2>适用环境矩阵：四端系统版本与硬件架构对照</h2>
+          <p>虽然 Flutter 让 FlClash 在四端呈现近乎一致的 Material You 卡片布局，但各操作系统的运行时要求、打包格式与安全模型截然不同。下载页面通常同时列出十余个文件，初学者只要先看懂后缀对应的平台与架构，就能避免下错包导致的无法运行或闪退提示。</p><p>特别提醒 Linux 桌面用户：部分基于 Wayland 的现代发行版或使用较老开源显卡驱动的虚拟机，在运行 Flutter 图形程序时偶尔会触发黑屏或渲染帧超时；而 GNOME 桌面默认不展示传统系统托盘区域，这些环境差异最好在安装阶段就心中有数，省得后续误以为软件本身损坏。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>目标平台</th><th>推荐发行包形态</th><th>架构辨识要点</th><th>前置环境注意点</th></tr></thead><tbody><tr><td>Windows 10 / 11</td><td>安装器（setup.exe）或便携压缩包</td><td>常规台式机/笔记本选 <code>amd64</code>，骁龙等 ARM 电脑选 <code>arm64</code></td><td>解压便携包时避免放进受写保护的系统目录；启用 TUN 需管理员授权</td></tr><tr><td>macOS</td><td>dmg 磁盘映像安装包</td><td>M 系列 Apple Silicon 选 <code>arm64</code>，老款 Intel 机型选 <code>x64</code></td><td>首次运行若触发未公证提示，须在隐私与安全性设置中核验后放行</td></tr><tr><td>Linux 桌面</td><td>deb、rpm 或通用 AppImage</td><td>主流桌面 PC 选 <code>amd64</code>，树莓派等板卡选 <code>arm64</code></td><td>GNOME 需补装 AppIndicator 扩展显示托盘；Wayland 异常可回退 X11</td></tr><tr><td>Android / TV</td><td>分架构 APK 安装包</td><td>近年主流手机与平板选 <code>arm64-v8a</code>，极老设备选 <code>armeabi-v7a</code></td><td>安卓模拟器选 <code>x86_64</code>；安装后需授予 VpnService 连接权限</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="step-by-step-install">
+          <h2>分平台详细安装与首次启动操作步骤</h2>
+          <p>下面分别梳理四大平台从获取文件到成功看到仪表盘界面的核心动作。整个过程不需要额外配置复杂环境变量，只要按顺位处理权限弹窗即可平稳落地。</p>
+          <div class="prose-sub" id="windows-macos-steps">
+            <h3>Windows 与 macOS 桌面端安装步骤</h3>
+            <p>Windows 用户下载匹配架构的安装程序并运行，如选择便携压缩包则应解压至个人目录或独立非系统盘文件夹，避免放进需要高权限写入的 Program Files 目录影响后续配置写入与日志更新。首次启动若系统防火墙弹出网络访问询问，允许在专用网络范围内通信即可。macOS 用户打开下载好的 dmg 镜像后将 FlClash 图标拖入应用程序目录，首次双击若看到系统安全拦截“无法验证开发者”，在确认文件来自官方 GitHub 归档且校验无误的前提下，前往系统设置里的「隐私与安全性」点击仍要打开。</p>
+            <ul><li>启动主界面后先观察侧边导航与仪表盘卡片是否正常渲染，以及核心状态指示是否就绪。</li><li>前往「配置」页面点击添加，粘贴机场提供的 Clash/mihomo 订阅链接并等待解析完成。</li><li>切换回仪表盘保持默认的规则（Rule）模式，到「代理」页面执行一次延迟测速确认有可用节点。</li><li>开启系统代理开关，分别访问境内常规网页与目标海外站点，确认国内直连不卡顿且分流生效。</li></ul>
+            
+          </div>
+          <div class="prose-sub" id="linux-android-steps">
+            <h3>Linux 桌面与 Android 移动端安装步骤</h3>
+            <p>Ubuntu 或 Debian 系 Linux 用户推荐直接下载对应架构的 deb 包并通过包管理器安装，这样桌面菜单入口与基础动态库依赖会被自动补齐；Fedora 或 RHEL 系则选用 rpm 包；若临时测试或使用小众发行版，可赋予 AppImage 可执行权限后运行。Android 用户将对应架构的 APK 传输到设备后允许未知来源应用安装，首次开启代理开关时系统会弹出标准 VPN 连接确认框，点击确定即可建立本地转发通道。</p>
+            
+            <pre class="code-block"><code># Debian / Ubuntu 安装官方 deb 包示例（按实际文件名替换）
+sudo apt install ./FlClash-linux-amd64.deb
+
+# 若使用 GNOME 桌面且右上角缺少托盘图标，安装 AppIndicator 扩展支持
+sudo apt install gnome-shell-extension-appindicator
+
+# 若 Wayland 下出现窗口黑屏，可先以 X11/XWayland 后端启动验证
+GDK_BACKEND=x11 flclash</code></pre>
+          </div>
+        </section>
+        <section class="prose-section" id="worked-example-three-devices">
+          <h2>实际操作示例：三设备工作流从零落地全记录</h2>
+          <p>陈先生是一名独立前端开发者，日常在办公室用 Windows 11 台式机写代码，出门带一台安装 Ubuntu LTS 桌面的轻薄本，随身主力手机是一台较新的 64 位 Android 机型。过去他在电脑上用 Clash 系旧软件，在手机上用另一款界面完全不同的工具，每次改节点或查流量都得重新找菜单位置。他决定全部统一切换到 FlClash。</p><p>第一台落地的是 Windows 台式机：陈先生从官方 Releases 下载了 <code>amd64</code> 架构的安装器，安装前先在旧软件里关闭系统代理并退出托盘进程，防止端口残留冲突。安装完成后导入机场提供的 Clash YAML 订阅，在「代理」页测速并固定了一个低延迟常用节点组，只开了系统代理便顺利通过浏览器验证了分流效果。第二台处理 Ubuntu 笔记本时，他选择了 <code>amd64</code> 格式的 deb 安装包，安装后发现 GNOME 顶部栏没有出现托盘图标，于是按提示启用了 AppIndicator 扩展并在重启会话后恢复正常；由于该机器开启了 Wayland 会话，启动时一切正常，他也记下了 <code>GDK_BACKEND=x11</code> 作为备用启动参数。第三台是 Android 手机，陈先生确认处理器为 64 位后挑中 <code>arm64-v8a</code> APK，校验来源后完成安装，允许 VPN 权限并把下拉快捷设置磁贴拖到通知栏第一屏，从此三台设备的仪表盘、代理模式名称和规则逻辑完全统一。</p>
+        </section>
+        <section class="prose-section" id="initial-config-guide">
+          <h2>初始化关键配置说明：别在第一天就把开关全打开</h2>
+          <p>刚装好 FlClash 时，新手最容易犯的错误是顺手把进阶设置里的所有选项——如全局模式、TUN 虚拟网卡、IPv6、局域网共享和开机静默自启——一次性全开。一旦出现断网，根本无法分辨是订阅问题还是某项开关引发的冲突。更稳妥的工程习惯是按最小可用集分层放开：先确认「规则模式 + 系统代理」完全稳定，再按需要逐步叠加 TUN、分应用绕过或开机自启。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>初始化选项</th><th>首日推荐设置</th><th>对应作用说明</th><th>建议调整时机</th></tr></thead><tbody><tr><td>代理模式</td><td>规则（Rule）</td><td>按订阅规则实现国内直连、海外走代理</td><td>仅在临时排查分流误判时切到全局测试</td></tr><tr><td>局域网代理共享</td><td>默认关闭</td><td>决定是否向同一 Wi-Fi 下的其他设备暴露端口</td><td>仅在可信家庭局域网确有共享需求时开启</td></tr><tr><td>开机自启与静默启动</td><td>先关闭验证一天</td><td>启动系统时自动拉起核心并驻留托盘</td><td>确认无崩溃、无内网冲突后再勾选省心</td></tr><tr><td>订阅自动更新</td><td>按需设为合理周期</td><td>定时向机场拉取最新节点列表与规则集合</td><td>确保已改用覆写脚本而非手改主订阅文件</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting-startup">
+          <h2>常见安装与启动故障排查</h2>
+          <p>安装阶段的异常大多能归结为包架构不匹配、安全策略拦截以及桌面渲染差异三类。遇到报错不要盲目重装覆盖，先对照现象逐项排除根因。</p><ul><li>Android 提示解析安装包出错或应用未安装：首先检查是否下错了架构（例如在 64 位设备误下特定不兼容包或文件下载不完整），其次确认手机上是否已有签名不同的旧版或第三方改包，覆盖安装时系统会强制校验签名一致性。</li><li>桌面端导入订阅报错或节点列表为空：确认粘贴的 URL 在浏览器直接访问或核对后台说明确为 YAML 配置文件格式，而非单节点文本、网页登录页或过期 Token；若机场要求特殊更新网络，可先确保网络畅通再重试刷新。</li><li>macOS 打开后图标弹跳一下闪退或提示损坏：先核对 M 系列芯片是否误下 Intel 版本或反之；再检查是否从可靠源下载完整 dmg，切忌关闭系统整体安全性防护（SIP）来迁就来源不明的程序。</li><li>Linux 启动后窗口黑屏但进程仍在后台运行：多与 Flutter 图形后端在特定 Wayland 合成器或旧显卡驱动上的兼容缺陷有关，尝试加上 <code>GDK_BACKEND=x11</code> 从终端启动观察日志输出。</li></ul>
+        </section>
+        <section class="prose-section" id="security-checklist">
+          <h2>安全注意事项：签名校验与订阅地址隔离</h2>
+          <p>开源软件最大的优势是透明可审计，但前提是你安装的那一份确实由官方仓库编译发布。下载环节务必养成两个习惯：一是把官方 Releases 页面加入个人书签，每次升级从书签直达，绝不从论坛网盘附件或匿名电报频道直接双击来历不明的安装包；二是关注覆盖安装时的签名警告，正规版本升级在 Windows、macOS 与 Android 上均应保持发布者签名链连续，一旦出现签名不一致弹窗，立刻终止安装并重新核对文件校验值。</p><p>此外，安装完毕准备导入订阅时，请顺手核查是否需要在公用或借用设备上临时运行 FlClash。如果是公司受管电脑或临时测试机，务必避免勾选自动更新同步个人主力账号，离机前先断开系统代理与虚拟网卡开关并清除配置目录，防止包含鉴权 Token 的订阅 URL 遗留在共享磁盘上。</p>
+        </section>
+        <section class="prose-section" id="summary-next-steps">
+          <h2>总结与下一步配置建议</h2>
+          <p>完成官方仓库核验、精准选对处理器架构并平稳跑通首次规则分流，你在 Windows、macOS、Linux 与 Android 上的 FlClash 基础工作台就已经搭建完毕。相比单纯追求花哨外观，这套基于 mihomo 核心的四端统一方案最大的价值在于减少了多设备之间反复适应菜单与排错的摩擦成本。跑稳基础连通之后，你可以继续阅读同系列的覆写脚本教程把自定义直连规则固化下来，或者针对 Android 手机补全分应用代理与后台保活，再借助 WebDAV 把整套配置安全同步到其余主力设备。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>如果打开原 chen08209/FlClash 链接后自动跳转到了新的组织仓库怎么办？</summary>
+              <p class="faq-answer">开源项目在协作人数扩大或引入新维护架构后，从个人名下迁往 GitHub 组织仓库（如 concord-net/FlClash）属于常见正常现象。遇到自动重定向时，只要确认 URL 域名仍为官方 github.com、项目完整保留了原有提交历史、Star 轨迹、GPL-3.0 协议与连续 Releases 归档，就可以按正常官方渠道核验校验和后下载，同时警惕独立域名或拼写相似的仿冒镜像站。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Windows 上 FlClash 便携版和安装版有什么区别，普通用户选哪个更好？</summary>
+              <p class="faq-answer">安装版会自动写入桌面快捷方式、开始菜单项与标准卸载记录，日常双击升级与管理相对省心，适合大多数主力办公电脑；便携版则解压到独立目录即可直接运行，方便放进自定义非系统盘或测试环境，迁移整套程序目录也较灵活。但需注意便携版不要放进 Program Files 等受权限保护路径，否则更新配置、写入日志或调整运行时文件可能遭遇权限拒绝报错。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Android 覆盖更新 FlClash 时提示与现有应用签名冲突该如何处理？</summary>
+              <p class="faq-answer">签名冲突说明你新下载的 APK 与手机上已安装版本的打包开发者私钥不同。常见原因有两个：一是过去曾经从第三方下载站误装过被二次打包的修改版，二是下载了非官方渠道重新编译的测试包。遇到该提示绝对不要盲目忽略，应先核实新包是否确实来自官方 GitHub Releases，并提前备份机场订阅链接与覆写规则，再彻底卸载旧版、重装官方正版并重新导入配置。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <div class="prev-next-card is-empty"><span class="prev-next-label">← 上一篇</span><span class="prev-next-title">已是本系列第 1 篇</span></div>
+          <a class="prev-next-card is-next" href="../../../clients/flclash/subscription-and-override-rules/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">FlClash 订阅导入与 JavaScript 覆写脚本实战：清洗无效节点、前置直连与规则持久化</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/flclash/">FlClash 客户端完整档案</a><a class="related-chip" href="../../../clients/flclash/subscription-and-override-rules/">下一篇：订阅导入与覆写脚本实战</a><a class="related-chip" href="../../../clients/windows/">Windows 平台客户端指南</a><a class="related-chip" href="../../../clients/android/">Android 平台客户端指南</a><a class="related-chip" href="../../../clients/linux/">Linux 平台客户端指南</a><a class="related-chip" href="../../../clients/clash-verge-rev/">Clash Verge Rev 桌面端对比</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/flclash/">← 返回 FlClash 详情页（全部 5 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="FlClash 四端下载核验与首次启动指南：Windows、macOS、Linux 与 Android 架构选包全流程 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep-before-download">安装前准备：仓库归属核验与常见冒名风险</a></li><li><a href="#platform-requirements">适用环境矩阵：四端系统版本与硬件架构对照</a></li><li><a href="#step-by-step-install">分平台详细安装与首次启动操作步骤</a></li><li class="toc-sub"><a href="#windows-macos-steps">Windows 与 macOS 桌面端安装步骤</a></li><li class="toc-sub"><a href="#linux-android-steps">Linux 桌面与 Android 移动端安装步骤</a></li><li><a href="#worked-example-three-devices">实际操作示例：三设备工作流从零落地全记录</a></li><li><a href="#initial-config-guide">初始化关键配置说明：别在第一天就把开关全打开</a></li><li><a href="#troubleshooting-startup">常见安装与启动故障排查</a></li><li><a href="#security-checklist">安全注意事项：签名校验与订阅地址隔离</a></li><li><a href="#summary-next-steps">总结与下一步配置建议</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>

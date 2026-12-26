@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>代理端口残留、公司VPN冲突与局域网失联治理｜机场测一测</title>
+  <meta name="description" content="系统化解退出软件后仍断网的代理残留、本地监听端口抢占、公司VPN路由优先级冲突以及NAS打印机局域网失联问题。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/diagnostics/proxy-vpn-port-conflict-resolution/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="代理端口残留、公司VPN冲突与局域网失联治理｜机场测一测">
+  <meta property="og:description" content="系统化解退出软件后仍断网的代理残留、本地监听端口抢占、公司VPN路由优先级冲突以及NAS打印机局域网失联问题。">
+  <meta property="og:url" content="https://jichangceyice.homes/diagnostics/proxy-vpn-port-conflict-resolution/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="代理端口残留、公司VPN冲突与局域网失联治理｜机场测一测">
+  <meta name="twitter:description" content="系统化解退出软件后仍断网的代理残留、本地监听端口抢占、公司VPN路由优先级冲突以及NAS打印机局域网失联问题。">
+  <link rel="stylesheet" href="../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/diagnostics/proxy-vpn-port-conflict-resolution/#webpage","url":"https://jichangceyice.homes/diagnostics/proxy-vpn-port-conflict-resolution/","name":"代理端口残留、公司VPN冲突与局域网失联治理｜机场测一测","description":"系统化解退出软件后仍断网的代理残留、本地监听端口抢占、公司VPN路由优先级冲突以及NAS打印机局域网失联问题。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"网络故障诊断","item":"https://jichangceyice.homes/diagnostics/"},{"@type":"ListItem","position":3,"name":"CY-DIAG-03","item":"https://jichangceyice.homes/diagnostics/proxy-vpn-port-conflict-resolution/"}]},{"@type":"Article","headline":"代理端口残留、公司VPN冲突与局域网设备失联的系统化治理","description":"系统化解退出软件后仍断网的代理残留、本地监听端口抢占、公司VPN路由优先级冲突以及NAS打印机局域网失联问题。","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://jichangceyice.homes/diagnostics/proxy-vpn-port-conflict-resolution/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"退出代理软件后浏览器完全打不开网页，怎么一眼判断是不是系统代理残留？","acceptedAnswer":{"@type":"Answer","text":"最快的交叉验证办法是同时测试两个不同通道：先打开系统网络设置里的代理选项卡，直接看看启用代理服务器的开关是不是还处于打开状态，地址栏是不是还填着本机回环地址与端口；接着打开命令行尝试用不走代理的基础探测命令测试某个国内常见域名的解析与连通。如果基础网络完全畅通、唯独浏览器与其他日常应用集体提示无法连接到代理服务器，基本上就能拍板是系统代理残留导致的误伤。手动关闭该开关并保存应用后，不用重启电脑通常就能立刻恢复上网，后续注意正常点击退出即可避免再次遗留。"}},{"@type":"Question","name":"为什么每次连上公司VPN，个人代理的虚拟网卡模式就会立刻失效甚至拖垮办公内网？","acceptedAnswer":{"@type":"Answer","text":"核心原因在于两张虚拟网卡同时争抢操作系统的默认路由控制权与域名解析入口。公司VPN为了保证办公资源安全，连接后往往会强行下发高优先级的内网路由甚至默认全局路由，同时接管企业内部解析服务器；如果此时个人代理也开着虚拟网卡试图拦截整机全部流量，数据包就会在两张虚拟接口之间互相转交、丢包乃至陷入无限回环。最稳妥的折中办法是在连公司VPN时关闭个人代理的虚拟网卡全局接管，改用系统代理配合明确的企业内网网段与私有后缀域名白名单，并在必要时严格遵守公司安全合规要求以免触发审计。"}},{"@type":"Question","name":"开启代理之后家里的NAS、局域网共享文件夹和无线打印机全都搜不到了，最该先改哪里？","acceptedAnswer":{"@type":"Answer","text":"第一步检查客户端配置里的忽略局域网本地网段开关是否已经打开，确保私有地址范围以及组播发现流量直接停留在本地物理网卡内处理，不被误送进代理隧道。第二步如果你开启了Fake-IP占位解析模式，把路由器自定义本地后缀、打印机发现后缀等私有域名补充进真实地址绕过清单。第三步确认当前电脑连接的家庭无线网络在系统设置里被标记为专用网络而非公用网络，因为公用防护策略会默认阻挡同局域网设备之间的发现与共享响应。三步逐一核对后绝大部分局域网设备都会立刻重新现身并恢复稳定共享访问。"}},{"@type":"Question","name":"我在电脑上开了代理客户端，为什么浏览器能正常访问海外，终端命令行却始终超时？","acceptedAnswer":{"@type":"Answer","text":"这是因为桌面浏览器大多会主动遵循操作系统图形界面里的系统代理设置，而命令行工具如包管理器、版本控制工具和各类脚本运行时，往往默认忽视图形界面代理开关，除非你显式配置对应的代理环境变量，或者启用了工作在更底层的虚拟网卡接管模式。遇到这种割裂状态时，先检查当前终端窗口里是否意外残留了指向早已关闭端口的旧环境变量；若确实需要命令行走代理，可以按需在当前会话临时注入正确端口变量，或者干脆改用虚拟网卡接管并在配置里做好本地回环与内网豁免，保持各工具间行为一致性。"}},{"@type":"Question","name":"想卸载以前试装过的旧代理软件和虚拟网卡驱动，有哪些操作容易把系统网络彻底搞坏？","acceptedAnswer":{"@type":"Answer","text":"最危险的误操作是直接手动删除系统底层网络组件目录、随意在设备管理器里批量卸载物理网卡和所有名称带虚拟字样的系统内置驱动，或者导入来路不明的一键修复脚本大肆改写注册表默认键值。规范的清理顺序应当是：先正常打开待卸载软件并手动关闭系统代理与虚拟网卡开关，随后通过系统自带的退出流程与标准卸载程序移除主软件；若卸载后仍见无效残留接口，先核对名称确认它确实属于刚才卸载的第三方工具再单独禁用观察。任何重大改动前先确认手边保留着恢复方法与原始网络配置记录以便随时还原。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../">
+          <img class="brand-logo-img" src="../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../diagnostics/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../">
+            <img src="../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../diagnostics/">网络故障诊断</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-DIAG-03</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        <header class="page-header profile-header">
+          <div class="page-meta-row">
+            <span class="badge badge-primary">CY-DIAG-03</span>
+            <span class="badge">故障诊断</span>
+            <span>核验日期：2026-12-25</span>
+          </div>
+          <h1>代理端口残留、公司VPN冲突与局域网设备失联的系统化治理</h1>
+          <p class="page-lead">多套网络工具同时驻留在同一台电脑上，好比几支互不打招呼的施工队在一条马路上轮流改红绿灯、挖地下管线，收工时却忘了还原路标。理清系统代理残留、本地端口抢占、公司VPN默认路由争夺与私有网段误入隧道的成因，就能建立干净可逆的共存与切换秩序。</p>
+        </header>
+        <details class="article-mobile-toc" aria-label="本页目录（移动端）">
+        <summary>文章提纲（展开 / 收起）</summary>
+        <ol><li><a href="#conflict-root-causes">为什么卸载或退出软件后依然断网：代理接管的四类系统残留</a></li><li><a href="#port-and-proxy-cleanup">本地监听端口冲突与系统代理残留：按操作系统逐项清理</a></li><li class="toc-sub"><a href="#occupied-local-port">常用本地端口被旧进程或其他工具抢占的识别法</a></li><li class="toc-sub"><a href="#stale-system-proxy">强制关机后注册表与网络偏好设置未还原的危害</a></li><li><a href="#corporate-vpn-coexistence">与公司VPN并行工作：路由优先级、DNS接管与内网域名豁免</a></li><li class="toc-sub"><a href="#metric-and-default-route">默认路由权重竞争引发的流量抢夺现象</a></li><li class="toc-sub"><a href="#split-dns-intranet">避免办公内网域名被错误送往境外解析</a></li><li><a href="#lan-device-unreachable">局域网打印机、NAS与投屏失联：排除私有网段误入隧道</a></li><li><a href="#dual-stack-and-firewall">本地防火墙与虚拟网卡堆积：清理历史遗留适配器与放行策略</a></li><li><a href="#clean-workspace-habits">可持续的多环境切换习惯：用配置文件与标准退出流程根治混乱</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        
+    <section class="geo-card geo-card-profile" aria-label="核心信息直答摘要">
+      <div class="geo-card-title">核心概念直答卡（GEO 摘要）</div>
+      <dl class="geo-grid">
+        <div><dt>核心定义</dt><dd>面向办公与家庭多环境用户的系统级网络冲突治理指南，覆盖端口、路由表、内网解析与局域网设备失联。</dd></div><div><dt>当前公开资料</dt><dd>代理客户端常见本地监听端口如7890、1080或10808等可能与其他工具重叠，系统代理与虚拟网卡均会修改本地转发行为，具体默认端口以官方最新公告为准。</dd></div><div><dt>重点核查项</dt><dd>核对退出代理后系统代理开关是否归零、默认路由优先级是否被多张虚拟网卡抢夺、以及私有网段是否被明确排除在隧道之外。</dd></div><div><dt>判断依据</dt><dd>依据Windows与macOS及Linux通用网络栈路由机制与代理接入模型编写，核验日期为2026-12-25。</dd></div><div><dt>待核实/未知项</dt><dd>企业终端管控软件强制下发的策略锁定规则、特定私有VPN客户端闭源驱动行为以及杀毒产品内核拦截机制需结合现场办公策略确认。</dd></div>
+      </dl>
+    </section>
+
+        <article class="prose-panel">
+          
+        <section class="prose-section" id="conflict-root-causes">
+          <h2>为什么卸载或退出软件后依然断网：代理接管的四类系统残留</h2>
+          <p>不少人遇过退出代理甚至卸载后浏览器依然断网，或者连上公司VPN后家里NAS和无线打印机瞬间消失。根源通常并非硬件故障，而是不同网络软件改写系统底层设施后忘了做好善后交接。</p><p>决定桌面流量去向的公共设施无非四处：本地监听端口、系统全局代理登记表、操作系统路由表以及虚拟网卡与防火墙规则。对照下表即可快速识别四类冲突源各自留下的作案痕迹。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">冲突类型</th><th scope="col">涉及位置</th><th scope="col">善后失误</th><th scope="col">直观后果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>监听端口抢占</td><td>本机回环地址常用端口</td><td>前一个核心僵死未释放端口</td><td>新启动客户端报错或流量串线</td></tr><tr><td>系统代理残留</td><td>系统网络设置与注册表</td><td>强杀进程或断电未还原开关</td><td>浏览器与商店全面无法联网</td></tr><tr><td>路由权重竞争</td><td>默认路由与虚拟跃点数</td><td>双工具同时争抢全局接管权</td><td>内外网交替掉线转圈难恢复</td></tr><tr><td>私有网段误吞</td><td>分流规则与绕过名单表</td><td>未排除局域网段及发现域名</td><td>NAS打印机与电视投屏失联</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="port-and-proxy-cleanup">
+          <h2>本地监听端口冲突与系统代理残留：按操作系统逐项清理</h2>
+          <p>突然报错端口已被占用，或者关闭软件后国内站点也全部断网，别急着反复重启电脑。先查清占用端口的老进程，再摘掉忘了撤销的系统代理指引牌，网络通常立竿见影恢复。</p><p>正常点击软件退出按钮时程序会主动把开关拨回关闭；但若遭遇蓝屏、断电或命令行强制结束进程，操作系统仍会死板地把网页请求往无人应答的旧回环端口里塞。</p>
+          
+          
+          
+          <div class="prose-sub" id="occupied-local-port">
+            <h3>常用本地端口被旧进程或其他工具抢占的识别法</h3>
+            <p>不少代理软件默认挤在相同的常用本地端口附近，一旦双开客户端、抓包调试工具或后台残留同名僵死子进程就会当场撞墙。通过任务管理器或命令查出占用者清理即可；确需长期并行时请将各自端口错开。</p>
+            
+          </div>
+          <div class="prose-sub" id="stale-system-proxy">
+            <h3>强制关机后注册表与网络偏好设置未还原的危害</h3>
+            <p>Windows代理开关藏在用户网络设置与注册表，macOS则分布在各物理适配器代理标签下。即便早把主程序移入回收站，只要勾选还在就会继续断网，手动取消并保存应用往往比修复脚本更快见效。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="corporate-vpn-coexistence">
+          <h2>与公司VPN并行工作：路由优先级、DNS接管与内网域名豁免</h2>
+          <p>远程办公群体既要连公司VPN查阅内网代码与文档，又想正常处理常规海外资料。两套工具各自都想把控出口方向盘，一旦缺少清晰边界只会彼此掐断，导致内外网轮流罢工甚至拖慢整台机器。</p><p>和平共处的核心原则非常简单：范围小且明确的优先接管专属目的地，切勿让它们互相争夺默认全球出口的最高指挥权。把公司内网网段与私有域名单独划清界限，日常浏览自然顺畅得多。</p>
+          
+          
+          
+          <div class="prose-sub" id="metric-and-default-route">
+            <h3>默认路由权重竞争引发的流量抢夺现象</h3>
+            <p>系统先匹配前缀更精准的明细路由，再比默认路由跃点数高低。两张虚拟网卡同时宣称承包全局时，后启动者会掐断前者甚至诱发流量打转的回环，较稳妥的做法是仅保留一方承担全局转发。</p>
+            
+          </div>
+          <div class="prose-sub" id="split-dns-intranet">
+            <h3>避免办公内网域名被错误送往境外解析</h3>
+            <p>企业内部域名只存在于公司内网解析服务器里，一旦被个人代理拦往海外公共解析器必然查无此人。务必把私有后缀、公司网段和内网解析地址提前写进直连与绕过占位白名单。</p>
+            
+          </div>
+        </section>
+        <section class="prose-section" id="lan-device-unreachable">
+          <h2>局域网打印机、NAS与投屏失联：排除私有网段误入隧道</h2>
+          <p>开启虚拟网卡全局接管后，很多人第一件意外发现是找不到客厅电视的投屏选项、打不开家里群晖或NAS管理网页，连旁边的无线打印机也显示脱机。原因很简单，客户端把原本该在房间内直接互通的局域网流量误拽进了外部隧道。按下面五条清单逐项核对即可找回失联邻居：</p>
+          <ul><li>确认分流配置与系统代理忽略列表里已经完整涵盖常见私有地址段、本地回环段以及链路本地发现地址段。</li><li>开启虚拟网卡选项里的忽略局域网本地流量开关，显式放行打印机与共享文件依赖的局域网广播发现通信。</li><li>启用Fake-IP占位模式时记得将路由器自定义本地后缀与局域网发现域名加入真实地址白名单，防止误分配占位。</li><li>确认家庭无线网在系统设置里被标记为专用网络而非公用网络，避免防火墙默认阻断同一局域网设备间的互访。</li><li>核对电脑是否同时连着有线网口和无线网口且分处不同子网段，避免多网卡同时在线造成局域网寻址路线跑偏。</li></ul>
+          
+          
+        </section>
+        <section class="prose-section" id="dual-stack-and-firewall">
+          <h2>本地防火墙与虚拟网卡堆积：清理历史遗留适配器与放行策略</h2>
+          <p>频繁试用各类代理和VPN工具会在设备管理器里攒下成堆失效虚拟网卡与过期防火墙放行策略，系统大升级后易突然跳出来抢夺优先级。这些历史遗留物不仅拖慢开机和切换网络时的识别速度，还容易把排障思路带偏。对照下表定期核查即可安全清理无用组件并保留关键驱动。</p>
+          
+          
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">异常现象</th><th scope="col">核查组件</th><th scope="col">排查建议</th><th scope="col">保护动作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>启动但无法接管流量</td><td>本地防火墙与安全软件</td><td>放行新版本核心出入站权限</td><td>仅对单一受信任文件加例外</td></tr><tr><td>切换网络恢复极慢</td><td>虚拟网卡适配器列表</td><td>清理已卸载软件遗留空接口</td><td>保留物理网卡与在用办公VPN</td></tr><tr><td>终端不跟随网页代理</td><td>Shell环境变量配置</td><td>排查过期指向空端口的变量</td><td>先打印核对再改启动配置文件</td></tr><tr><td>局域网设备间歇失联</td><td>网络位置与共享策略</td><td>家庭环境改为专用网络配置</td><td>公共场所切回严格公用防护</td></tr>
+        </tbody>
+      </table>
+    </div>
+          
+        </section>
+        <section class="prose-section" id="clean-workspace-habits">
+          <h2>可持续的多环境切换习惯：用配置文件与标准退出流程根治混乱</h2>
+          <p>防患于未然胜过反复急救：电脑常驻一套主力客户端，试用新工具前彻底退出旧软件并确认系统代理已归零；连公司VPN前养成先关个人虚拟网卡接管的习惯，按需使用系统代理配合明确内网绕过规则，能大幅减少重复拆装的麻烦。</p><p>每次系统大升级或切换办公环境后抽半分钟复测家庭NAS、办公内网与常规浏览三项关键任务，具体权限接口变更及办公合规要求请以2026-12-25之后的官方最新公告和内部规范为准，切勿私自绕过必要安全管控。</p>
+          
+          
+          
+        </section>
+        </article>
+
+        
+    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">常见问题解答（FAQ）</h2>
+      
+          <details class="faq-item" open>
+            <summary>退出代理软件后浏览器完全打不开网页，怎么一眼判断是不是系统代理残留？</summary>
+            <p class="faq-answer">最快的交叉验证办法是同时测试两个不同通道：先打开系统网络设置里的代理选项卡，直接看看启用代理服务器的开关是不是还处于打开状态，地址栏是不是还填着本机回环地址与端口；接着打开命令行尝试用不走代理的基础探测命令测试某个国内常见域名的解析与连通。如果基础网络完全畅通、唯独浏览器与其他日常应用集体提示无法连接到代理服务器，基本上就能拍板是系统代理残留导致的误伤。手动关闭该开关并保存应用后，不用重启电脑通常就能立刻恢复上网，后续注意正常点击退出即可避免再次遗留。</p>
+          </details>
+          <details class="faq-item">
+            <summary>为什么每次连上公司VPN，个人代理的虚拟网卡模式就会立刻失效甚至拖垮办公内网？</summary>
+            <p class="faq-answer">核心原因在于两张虚拟网卡同时争抢操作系统的默认路由控制权与域名解析入口。公司VPN为了保证办公资源安全，连接后往往会强行下发高优先级的内网路由甚至默认全局路由，同时接管企业内部解析服务器；如果此时个人代理也开着虚拟网卡试图拦截整机全部流量，数据包就会在两张虚拟接口之间互相转交、丢包乃至陷入无限回环。最稳妥的折中办法是在连公司VPN时关闭个人代理的虚拟网卡全局接管，改用系统代理配合明确的企业内网网段与私有后缀域名白名单，并在必要时严格遵守公司安全合规要求以免触发审计。</p>
+          </details>
+          <details class="faq-item">
+            <summary>开启代理之后家里的NAS、局域网共享文件夹和无线打印机全都搜不到了，最该先改哪里？</summary>
+            <p class="faq-answer">第一步检查客户端配置里的忽略局域网本地网段开关是否已经打开，确保私有地址范围以及组播发现流量直接停留在本地物理网卡内处理，不被误送进代理隧道。第二步如果你开启了Fake-IP占位解析模式，把路由器自定义本地后缀、打印机发现后缀等私有域名补充进真实地址绕过清单。第三步确认当前电脑连接的家庭无线网络在系统设置里被标记为专用网络而非公用网络，因为公用防护策略会默认阻挡同局域网设备之间的发现与共享响应。三步逐一核对后绝大部分局域网设备都会立刻重新现身并恢复稳定共享访问。</p>
+          </details>
+          <details class="faq-item">
+            <summary>我在电脑上开了代理客户端，为什么浏览器能正常访问海外，终端命令行却始终超时？</summary>
+            <p class="faq-answer">这是因为桌面浏览器大多会主动遵循操作系统图形界面里的系统代理设置，而命令行工具如包管理器、版本控制工具和各类脚本运行时，往往默认忽视图形界面代理开关，除非你显式配置对应的代理环境变量，或者启用了工作在更底层的虚拟网卡接管模式。遇到这种割裂状态时，先检查当前终端窗口里是否意外残留了指向早已关闭端口的旧环境变量；若确实需要命令行走代理，可以按需在当前会话临时注入正确端口变量，或者干脆改用虚拟网卡接管并在配置里做好本地回环与内网豁免，保持各工具间行为一致性。</p>
+          </details>
+          <details class="faq-item">
+            <summary>想卸载以前试装过的旧代理软件和虚拟网卡驱动，有哪些操作容易把系统网络彻底搞坏？</summary>
+            <p class="faq-answer">最危险的误操作是直接手动删除系统底层网络组件目录、随意在设备管理器里批量卸载物理网卡和所有名称带虚拟字样的系统内置驱动，或者导入来路不明的一键修复脚本大肆改写注册表默认键值。规范的清理顺序应当是：先正常打开待卸载软件并手动关闭系统代理与虚拟网卡开关，随后通过系统自带的退出流程与标准卸载程序移除主软件；若卸载后仍见无效残留接口，先核对名称确认它确实属于刚才卸载的第三方工具再单独禁用观察。任何重大改动前先确认手边保留着恢复方法与原始网络配置记录以便随时还原。</p>
+          </details>
+    </section>
+        
+    <aside class="related-box" aria-label="相关阅读">
+      <h2>延伸阅读与站内关联</h2>
+      <ul class="related-links">
+        <li><a href="../../diagnostics/five-layer-disconnect-troubleshooting/">从光猫到目标站的五层隔离排查法</a></li><li><a href="../../diagnostics/subscription-tls-error-handbook/">订阅报错、TLS异常与时钟偏移排障</a></li><li><a href="../../knowledge/dns-doh-fakeip-routing-guide/">DNS、DoH与Fake-IP分流原理</a></li><li><a href="../../articles/developer-terminal-git-proxy-pitfalls/">开发者终端与Git代理常见坑位</a></li><li><a href="../../clients/macos/">macOS 客户端教程</a></li>
+      </ul>
+    </aside>
+      </div>
+      <aside class="page-toc article-toc" aria-label="本页目录">
+        <p class="page-toc-title">文章提纲</p>
+        <ol><li><a href="#conflict-root-causes">为什么卸载或退出软件后依然断网：代理接管的四类系统残留</a></li><li><a href="#port-and-proxy-cleanup">本地监听端口冲突与系统代理残留：按操作系统逐项清理</a></li><li class="toc-sub"><a href="#occupied-local-port">常用本地端口被旧进程或其他工具抢占的识别法</a></li><li class="toc-sub"><a href="#stale-system-proxy">强制关机后注册表与网络偏好设置未还原的危害</a></li><li><a href="#corporate-vpn-coexistence">与公司VPN并行工作：路由优先级、DNS接管与内网域名豁免</a></li><li class="toc-sub"><a href="#metric-and-default-route">默认路由权重竞争引发的流量抢夺现象</a></li><li class="toc-sub"><a href="#split-dns-intranet">避免办公内网域名被错误送往境外解析</a></li><li><a href="#lan-device-unreachable">局域网打印机、NAS与投屏失联：排除私有网段误入隧道</a></li><li><a href="#dual-stack-and-firewall">本地防火墙与虚拟网卡堆积：清理历史遗留适配器与放行策略</a></li><li><a href="#clean-workspace-habits">可持续的多环境切换习惯：用配置文件与标准退出流程根治混乱</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../recommendations/">机场推荐</a></li><li><a href="../../brands/">23家机场品牌档案</a></li><li><a href="../../reviews/">机场深度测评</a></li><li><a href="../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../pricing/">机场价格研究</a></li><li><a href="../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../tech/vless/">VLESS协议研究</a></li><li><a href="../../tech/reality/">Reality协议研究</a></li><li><a href="../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../ai-tools/">AI工具导航</a></li><li><a href="../../ai-guides/">AI工具深度教程</a></li><li><a href="../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../ai-faq/">AI常见问题库</a></li><li><a href="../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../clients/">客户端教程</a></li><li><a href="../../clients/windows/">Windows教程</a></li><li><a href="../../clients/macos/">macOS教程</a></li><li><a href="../../clients/linux/">Linux教程</a></li><li><a href="../../clients/android/">Android教程</a></li><li><a href="../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../knowledge/">网络知识库</a></li><li><a href="../../diagnostics/">网络故障诊断</a></li><li><a href="../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../articles/">最新原创文章（20篇）</a></li><li><a href="../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../methodology/">评测标准</a></li><li><a href="../../about/">关于本站</a></li><li><a href="../../disclosure/">商业合作声明</a></li><li><a href="../../privacy/">隐私政策</a></li><li><a href="../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

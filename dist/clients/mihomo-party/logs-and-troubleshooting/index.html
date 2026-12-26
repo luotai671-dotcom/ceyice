@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihomo Party（Clash Party）日志分析与故障排查｜机场测一测</title>
+  <meta name="description" content="教你读懂 Clash Party（原 Mihomo Party）彩色高亮日志级别与关键报错字段，结合活动连接面板与五层隔离法快速定位断流、超时、端口冲突与核心退出故障。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jichangceyice.homes/clients/mihomo-party/logs-and-troubleshooting/">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="manifest" href="../../../site.webmanifest">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="机场测一测">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Mihomo Party（Clash Party）日志分析与故障排查｜机场测一测">
+  <meta property="og:description" content="教你读懂 Clash Party（原 Mihomo Party）彩色高亮日志级别与关键报错字段，结合活动连接面板与五层隔离法快速定位断流、超时、端口冲突与核心退出故障。">
+  <meta property="og:url" content="https://jichangceyice.homes/clients/mihomo-party/logs-and-troubleshooting/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mihomo Party（Clash Party）日志分析与故障排查｜机场测一测">
+  <meta name="twitter:description" content="教你读懂 Clash Party（原 Mihomo Party）彩色高亮日志级别与关键报错字段，结合活动连接面板与五层隔离法快速定位断流、超时、端口冲突与核心退出故障。">
+  <link rel="stylesheet" href="../../../assets/main.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jichangceyice.homes/#organization","name":"机场测一测","alternateName":"CEYICE BENCHMARK LAB","url":"https://jichangceyice.homes/","logo":"https://jichangceyice.homes/assets/logo.svg","email":"lab@jichangceyice.homes"},{"@type":"WebSite","@id":"https://jichangceyice.homes/#website","url":"https://jichangceyice.homes/","name":"机场测一测","description":"用可复核的记录、透明的参数与清醒的边界，研究跨境代理服务与网络技术。","inLanguage":"zh-CN","publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"WebPage","@id":"https://jichangceyice.homes/clients/mihomo-party/logs-and-troubleshooting/#webpage","url":"https://jichangceyice.homes/clients/mihomo-party/logs-and-troubleshooting/","name":"Mihomo Party（Clash Party）日志分析与故障排查｜机场测一测","description":"教你读懂 Clash Party（原 Mihomo Party）彩色高亮日志级别与关键报错字段，结合活动连接面板与五层隔离法快速定位断流、超时、端口冲突与核心退出故障。","inLanguage":"zh-CN","isPartOf":{"@id":"https://jichangceyice.homes/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://jichangceyice.homes/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangceyice.homes/clients/"},{"@type":"ListItem","position":3,"name":"Mihomo Party（已更名 Clash Party）","item":"https://jichangceyice.homes/clients/mihomo-party/"},{"@type":"ListItem","position":4,"name":"CY-CT-MP7","item":"https://jichangceyice.homes/clients/mihomo-party/logs-and-troubleshooting/"}]},{"@type":"Article","headline":"Mihomo Party（Clash Party）实时日志分析与常见故障排查手册","description":"教你读懂 Clash Party（原 Mihomo Party）彩色高亮日志级别与关键报错字段，结合活动连接面板与五层隔离法快速定位断流、超时、端口冲突与核心退出故障。","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://jichangceyice.homes/clients/mihomo-party/logs-and-troubleshooting/","inLanguage":"zh-CN","author":{"@id":"https://jichangceyice.homes/#organization"},"publisher":{"@id":"https://jichangceyice.homes/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"日志里一直刷出警告信息，是不是说明我的机场节点全坏了？","acceptedAnswer":{"@type":"Answer","text":"不一定。浏览器和后台应用经常同时发出数十条并行连接，只要有个别后台遥测域名被拦截、某个远端旧长连接重置，或机场切换备用域名时发生一次短暂重连，日志里就会出现零星 `warning`。判断节点是否真的不可用，应看你主动访问的目标站点是否反复报错，以及在代理页执行真 URL 延迟测试的结果。"}},{"@type":"Question","name":"Clash Party 里的连接面板显示正常，但网页依然打不开提示证书错误怎么办？","acceptedAnswer":{"@type":"Answer","text":"先看报错是来自客户端日志里的 `x509` 还是浏览器地址栏提示。最常见且容易忽略的元凶是电脑系统时间不准（哪怕只快慢了几分钟或时区错了），会导致 TLS 证书有效期校验与 VLESS/VMess/Reality 握手全面失败。立刻到系统时间设置执行一次自动同步时间，往往比改十遍配置还管用。"}},{"@type":"Question","name":"打开 debug 日志模式会不会拖慢电脑网速或占用大量硬盘？","acceptedAnswer":{"@type":"Answer","text":"短时打开几分钟排查疑难杂症影响微乎其微，但如果长期忘记切回 `info` 或 `warning`，高并发下载或看视频时每秒产生的大量细节日志既会增加界面渲染与磁盘写入负担，也会在本地留存更多敏感浏览轨迹。养成“复现完问题立刻调回常规级别”的习惯最为稳妥。"}},{"@type":"Question","name":"重启电脑后 Clash Party 偶尔报端口被占用，怎么快速查是谁抢了 7890？","acceptedAnswer":{"@type":"Answer","text":"Windows 用户可在 PowerShell 里执行 `Get-NetTCPConnection -LocalPort 7890` 找到对应的 OwningProcess PID，再查具体进程名（常见是没退净的旧版 Mihomo Party、Clash Verge Rev 或残留核心）；macOS 用户可在终端运行 `lsof -i :7890` 查看占用程序。确认关闭冲突进程或把 Clash Party 混合端口改为另一个空闲端口即可恢复。"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="site-sidebar" aria-label="主目录导航">
+      <div class="sidebar-header">
+        <a class="brand-lockup" href="../../../">
+          <img class="brand-logo-img" src="../../../assets/logo.svg" alt="机场测一测徽标" width="34" height="34">
+          <span class="brand-text">
+            <span class="brand-name">机场测一测</span>
+            <span class="brand-sub">CEYICE BENCHMARK LAB</span>
+          </span>
+        </a>
+        <button class="sidebar-close-btn" type="button" data-sidebar-close aria-label="关闭导航菜单">×</button>
+      </div>
+      <div class="sidebar-meta-bar">
+        <span><span class="sidebar-meta-dot" aria-hidden="true"></span>6 组 · 34 项索引</span>
+        <span>v2.0</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="全站栏目">
+        
+      <div class="nav-group" data-group-id="overview" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-overview">
+          <span>测绘总览与品牌库</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-overview">
+          <li><a class="nav-link" href="../../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg><span>首页</span></a></li><li><a class="nav-link" href="../../../recommendations/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>机场推荐</span></a></li><li><a class="nav-link" href="../../../rankings/2027/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/></svg><span>2027机场排行榜</span></a></li><li><a class="nav-link" href="../../../brands/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>23家品牌档案</span></a></li><li><a class="nav-link" href="../../../reviews/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>机场深度测评</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="pricing" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-pricing">
+          <span>资费模型与低价研判</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-pricing">
+          <li><a class="nav-link" href="../../../pricing/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 6h4l-2-6z"/><path d="M19 7l-2 6h4l-2-6z"/></svg><span>机场价格研究</span></a></li><li><a class="nav-link" href="../../../topics/budget-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>便宜机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-yuan-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 1 1 0 12"/></svg><span>一元机场专题</span></a></li><li><a class="nav-link" href="../../../topics/one-cent-airports/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>一分机场专题</span></a></li><li><a class="nav-link" href="../../../topics/free-airport-risks/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>免费机场风险专题</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="tech-lab" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-tech-lab">
+          <span>底层专线与协议实验室</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-tech-lab">
+          <li><a class="nav-link" href="../../../tech/iepl/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>IEPL技术研究</span></a></li><li><a class="nav-link" href="../../../tech/iplc/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg><span>IPLC技术研究</span></a></li><li><a class="nav-link" href="../../../tech/vless/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span>VLESS协议研究</span></a></li><li><a class="nav-link" href="../../../tech/reality/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Reality协议研究</span></a></li><li><a class="nav-link" href="../../../tech/speed-benchmark/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>跨境测速与稳态基准</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="ai-hub" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-ai-hub">
+          <span>AI 效率生态</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-ai-hub">
+          <li><a class="nav-link" href="../../../ai-tools/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>AI工具导航</span></a></li><li><a class="nav-link" href="../../../ai-guides/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>AI工具深度教程</span></a></li><li><a class="nav-link" href="../../../ai-clients/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>AI客户端教程</span></a></li><li><a class="nav-link" href="../../../ai-faq/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>AI常见问题库</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="clients" data-open="true" data-active="true">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-clients">
+          <span>六端客户端实操台</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-clients">
+          <li><a class="nav-link" href="../../../clients/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>客户端教程中心</span></a></li><li><a class="nav-link" href="../../../clients/windows/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Windows教程</span></a></li><li><a class="nav-link" href="../../../clients/macos/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>macOS教程</span></a></li><li><a class="nav-link" href="../../../clients/linux/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span>Linux教程</span></a></li><li><a class="nav-link" href="../../../clients/android/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Android教程</span></a></li><li><a class="nav-link" href="../../../clients/ios/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iOS教程</span></a></li><li><a class="nav-link" href="../../../clients/ipados/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>iPadOS教程</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group" data-group-id="governance" data-open="true" data-active="false">
+        <button class="nav-group-toggle" type="button" aria-expanded="true" aria-controls="nav-list-governance">
+          <span>排障知识与研究规范</span>
+          <svg class="nav-group-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+        <ul class="nav-group-list" id="nav-list-governance">
+          <li><a class="nav-link" href="../../../diagnostics/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>网络故障诊断</span></a></li><li><a class="nav-link" href="../../../knowledge/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V4.5"/><path d="M9 19.5V4.5"/><path d="M14 19.5V4.5"/><path d="M19 19.5L16.5 5"/></svg><span>网络知识库</span></a></li><li><a class="nav-link" href="../../../articles/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>最新原创文章</span></a></li><li><a class="nav-link" href="../../../about/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于研究中心</span></a></li><li><a class="nav-link" href="../../../methodology/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v3"/></svg><span>评测标准</span></a></li><li><a class="nav-link" href="../../../disclosure/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="12" y1="7" x2="12.01" y2="7"/></svg><span>商业合作声明</span></a></li><li><a class="nav-link" href="../../../privacy/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>隐私政策</span></a></li><li><a class="nav-link" href="../../../contact/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>联系方式</span></a></li>
+        </ul>
+      </div>
+      </nav>
+      <div class="sidebar-footer">
+        <span>域名标识</span>
+        <a href="../../../about/">jichangceyice.homes</a>
+      </div>
+    </aside>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="site-sidebar" aria-expanded="true" aria-label="切换侧边导航栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <a class="mobile-brand-inline" href="../../../">
+            <img src="../../../assets/logo.svg" alt="" width="24" height="24">
+            <span>机场测一测</span>
+          </a>
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../../../">首页</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/">客户端教程中心</a><span class="breadcrumb-sep" aria-hidden="true">/</span><a href="../../../clients/mihomo-party/">Mihomo Party（已更名 Clash Party）</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current" aria-current="page">CY-CT-MP7</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <span class="edition-pill">2026·第五期｜全站整合上线版</span>
+          <a class="topbar-quick-link" href="../../../articles/">20篇核心研究</a>
+        </div>
+        <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+      </header>
+
+      <main class="main-content main-content--article" id="main-content">
+        
+    <div class="article-layout">
+      <div class="article-main-col">
+        
+    <header class="page-header profile-header">
+      <div class="page-meta-row">
+        <span class="badge badge-primary">Mihomo Party（已更名 Clash Party）</span>
+        <span class="mono">CY-CT-MP7</span>
+        <span>系列第 7 / 8 篇</span>
+        <span>核验日期：2026-12-26</span>
+      </div>
+      <h1>Mihomo Party（Clash Party）实时日志分析与常见故障排查手册</h1>
+      <p class="page-lead">把模糊的连不上网问题拆解为可验证的证据链：详解如何在 Clash Party 中筛选 error 与 warning 级别高亮日志、结合活动连接面板核查命中规则与节点链路，并提供六类高频真实报错的对照诊断与日志分享脱敏安全指南。</p>
+    </header>
+        <details class="article-mobile-toc" aria-label="Mihomo Party（Clash Party）实时日志分析与常见故障排查手册 目录（移动端）">
+        <summary>教程目录（展开 / 收起）</summary>
+        <ol><li><a href="#prep">使用前准备：养成“看证据再动手”的排障习惯</a></li><li><a href="#environment">适用环境：读懂 mihomo 五个日志级别与排查价值</a></li><li><a href="#steps">详细操作步骤：五步分层定位法</a></li><li><a href="#example">实际操作示例：从三行真实特征日志直击故障</a></li><li><a href="#config-notes">日志关键词速查表：秒懂 EOF、refused 与 certificate</a></li><li><a href="#troubleshooting">退出软件断网与“只有某一软件连不上”的专项处理</a></li><li><a href="#security">导出与分享排查日志的安全注意事项</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </details>
+        <div class="ai-status-callout ai-status-callout--rebranded" role="note">
+          <div class="ai-status-callout-title">维护状态提醒：活跃维护（已更名 Clash Party）（核验日期：2026-12-26）</div>
+          <p>Mihomo Party 已于 GitHub 更名迁移为 Clash Party（mihomo-party-org/clash-party），目前仍保持活跃维护。本站保留 /clients/mihomo-party/ 规范路径并如实说明品牌更名与下载核验入口。</p>
+        </div><section class="geo-card geo-card-review" aria-label="本篇教程直答卡">
+        <div class="geo-card-title">教程直答卡（GEO 摘要）</div>
+        <dl class="geo-grid"><div><dt>核心目标</dt><dd>帮助用户利用 Clash Party（原 Mihomo Party）内置日志、连接面板及系统命令系统性排查网络故障。</dd></div><div><dt>适用前提</dt><dd>mihomo 核心支持 debug、info、warning、error、silent 等日志级别，Clash Party 提供彩色高亮实时日志流与连接检索视图。</dd></div><div><dt>核查重点</dt><dd>优先抓取首条 ERROR 或 WARNING、区分本地端口/权限故障与远端节点超时、分享日志前彻底脱敏订阅 Token 与节点 IP。</dd></div><div><dt>整理依据</dt><dd>依据 mihomo 内核日志输出格式规范及桌面端代理分层排障工程实践整理。</dd></div><div><dt>限制边界</dt><dd>若异常源于机场机房侧维护、上游 ISP 跨境波动或目标网站风控封禁，客户端本地日志仅能证明请求已正确发出而无法单方修复。</dd></div></dl>
+      </section><article class="prose-panel">
+        <section class="prose-section" id="prep">
+          <h2>使用前准备：养成“看证据再动手”的排障习惯</h2>
+          <p>代理出问题时，最浪费时间的做法就是一边疯狂点击刷新订阅、一边反复开关系统代理和重装软件，结果把原本单一的故障搅成了一锅粥。其实 Clash Party 最大的实用优势之一，就是自带彩色高亮的实时日志面板和活动连接列表。几乎所有本地问题——小到 YAML 多了一个空格，大到端口冲突、DNS 死锁或权限缺失——都会在几毫秒内白纸黑字写在日志里。</p><p>开始排障前，先做两个简单动作：第一，暂时记下刚刚出现异常前你做过的<strong>最后一次改动</strong>（比如刚更新订阅、刚升级内核、刚开启 TUN 或刚装了某安全软件）；第二，在复现故障前暂时关闭十几个无关后台网页标签，这样日志流干净得多，不会一秒滚过上百行干扰记录。</p><ul><li>把日志面板的级别暂调至 <code>info</code>（必要时短时切至 <code>debug</code>），平时排查完再调回 <code>warning</code> 或 <code>info</code> 降低刷屏。</li><li>准备两个极简对照目标：一个确定在国内可达的站点，和一个需要走代理访问的轻量海外站点。</li><li>打开侧栏的「连接」视图待命，方便和日志时间线交叉核对具体某条请求走了哪个节点。</li><li>学会记录关键报错的<strong>英文原文关键词</strong>，切忌只凭“好像卡住了”去猜测根因。</li></ul>
+        </section>
+        <section class="prose-section" id="environment">
+          <h2>适用环境：读懂 mihomo 五个日志级别与排查价值</h2>
+          <p>Clash Party 渲染出的日志行通常包含时间戳、级别标签和具体事件摘要。先看清各个级别的含金量，才能在海量输出中一眼锁定病灶。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>日志级别</th><th>输出内容特征</th><th>排障中的用途</th><th>日常推荐</th></tr></thead><tbody><tr><td>error（ERR）</td><td>核心启动失败、端口被占、配置解析错误、证书异常等硬错误</td><td>最高优先级！直接决定软件能否工作</td><td>务必保持可见</td></tr><tr><td>warning（WARN）</td><td>单个节点握手超时、规则集拉取失败、废弃字段提醒</td><td>定位局部站点打不开、节点掉线或语法老化</td><td>日常排障主力</td></tr><tr><td>info（INFO）</td><td>每条 TCP/UDP 连接的域名、命中规则与选定出口节点</td><td>核对分流规则是否按预期命中、DNS 是否走对</td><td>日常观察推荐</td></tr><tr><td>debug（DEBUG）</td><td>详尽的握手细节、DNS 内部解析过程与规则逐条计算</td><td>疑难杂症短时抓取（如 Reality 握手或嗅探失败）</td><td>仅短时排障开启，完事即关</td></tr><tr><td>silent（SILENT）</td><td>关闭几乎全部输出</td><td>彻底静默运行时减少日志写入开销</td><td>排障期间严禁保持此状态</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="steps">
+          <h2>详细操作步骤：五步分层定位法</h2>
+          <p>无论你是国内网站变慢、全部海外失联，还是软件启动即红框报错，都可以严格沿着下面五层由近到远逐层排除，绝不跳步。</p><ol><li><strong>第一层（本地网络与模式基线）</strong>：临时切至 Direct 直连或关闭代理确认家庭宽带/Wi-Fi 本身能否正常打开国内站点；若连宽带本身都断了，立刻转查路由器而非 Clash Party。</li><li><strong>第二层（内核与监听端口）</strong>：查看日志里有没有 <code>ERR</code> 级别启动失败提示；确认核心进程处于运行中、混合端口未被其他代理程序抢占、Windows/macOS 权限正常。</li><li><strong>第三层（订阅、覆写与规则）</strong>：若改完覆写或更新订阅后立刻出错，先禁用全部个人覆写单独测试裸订阅；同时核查连接面板里目标域名究竟命中了 DIRECT、REJECT 还是指定策略组。</li><li><strong>第四层（DNS 与虚拟网卡）</strong>：检查日志中是否出现大量 <code>DNS resolve failed</code> 或内网域名被转成 Fake-IP 超时；若刚开启 TUN 出事，先关 TUN 只测系统代理做 AB 对照。</li><li><strong>第五层（远端节点与出口平台）</strong>：如果前四层全部正常、连接面板显示已经准确走到了海外节点却仍打不开特定站点，则切换不同地区的节点重试，判断是单节点宕机还是目标网站对当前出口 IP 进行了风控拦截。</li></ol>
+        </section>
+        <section class="prose-section" id="example">
+          <h2>实际操作示例：从三行真实特征日志直击故障</h2>
+          <p>下面模拟三组在桌面端最常遇到的典型日志输出。学会拆解里面的动作词、目标地址和末尾原因，以后碰到任何变体报错都能举一反三。</p><p>第一行出现 <code>bind: Only one usage of each socket address</code>，说明本地 7890 端口已经被另一个进程占住了（最常见于迁移旧版 Mihomo Party 没退干净或同时开着 Clash Verge Rev）；第二行 <code>dial tcp ... i/o timeout</code> 代表内核确实把请求送往了某个节点地址，但对方没在超时窗口内响应，问题大概率出在本地宽带干扰、机场入口变更或节点维护；第三行 <code>parse config error: yaml: line 42</code> 则指明是你的配置文件或覆写第 42 行存在缩进或语法错误。</p><pre class="code-block"><code># 典型日志特征样本（已做 IP 与域名脱敏）
+
+# 样本 1：端口冲突（常见于同时运行两个客户端）
+level=error msg=&quot;Start Mixed(http+socks) server error: listen tcp 127.0.0.1:7890: bind: Only one usage of each socket address&quot;
+
+# 样本 2：单个节点连接超时（入口维护、本地拦截或节点失联）
+level=warning msg=&quot;[TCP] dial 海外代理组 --&gt; api.example.org:443 error: dial tcp 203.0.113.10:443: i/o timeout&quot;
+
+# 样本 3：YAML 覆写或订阅缩进错误
+level=error msg=&quot;Parse config error: yaml: line 42: mapping values are not allowed in this context&quot;
+
+# 样本 4：规则正常命中示例（info 级别健康状态）
+level=info msg=&quot;[TCP] 127.0.0.1:52341 --&gt; github.com:443 match DomainSuffix(github.com) using 开发代理组[新加坡-01]&quot;
+
+# 样本 5：排查完需要检索本地日志（macOS/Windows 可在界面一键打开日志目录）
+# 关注关键字：error | fatal | timeout | EOF | refused | certificate</code></pre>
+        </section>
+        <section class="prose-section" id="config-notes">
+          <h2>日志关键词速查表：秒懂 EOF、refused 与 certificate</h2>
+          <p>除了上面三组高频句子，日常排错还会反复碰到几个简洁的英文网络错误词。记住它们的精确物理含义，排查速度能快一倍。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>日志报错关键词</th><th>技术层真实含义</th><th>首选检查方向</th></tr></thead><tbody><tr><td>connection refused</td><td>目标地址存活，但对应端口没有任何服务在监听</td><td>核对节点端口是否改动、本地代理服务是否崩溃退出</td></tr><tr><td>EOF / unexpected EOF</td><td>连接在建立或传输中途被远端或中间设备突然断开</td><td>核对协议参数（TLS/Vision/SNI）、系统时间或切换其他传输节点</td></tr><tr><td>i/o timeout</td><td>数据包发出后迟迟收不到任何回应直至超时</td><td>排查防火墙拦截、宽带拥堵、节点入口失联或机场维护公告</td></tr><tr><td>x509: certificate</td><td>TLS 证书校验失败（过期、域名不匹配或时间错位）</td><td>立刻检查电脑系统日期与时钟误差！其次核对节点配置与证书参数</td></tr><tr><td>proxy not found</td><td>规则指向了一个当前配置里不存在的策略组或节点名</td><td>对照代理页修改覆写里的策略组名称，注意大小写与符号空格</td></tr><tr><td>no route to host</td><td>本地操作系统找不到到达目标 IP 的网络路径</td><td>检查 Wi-Fi/网线状态、TUN 路由排除列表或出口网卡自动检测</td></tr></tbody></table></div>
+        </section>
+        <section class="prose-section" id="troubleshooting">
+          <h2>退出软件断网与“只有某一软件连不上”的专项处理</h2>
+          <p>有一类高频求助并不是 Clash Party 在运行时报错，而是<strong>退出后整机突然无法访问国内网页</strong>。这几乎百分之百是因为系统代理开关没来得及还原（常见于断电、任务管理器强杀或升级前没手动关代理）。解决只需两步：进入 Windows「设置 → 网络和 Internet → 代理」关闭手动代理服务器，或在 macOS「系统设置 → 网络 → 代理」取消勾选 HTTP/HTTPS/SOCKS 代理并点好。</p><p>另一种常见情况是“浏览器全正常，唯独某个命令行工具或桌面软件一直超时”。先确认该软件是否读取系统代理环境变量：如果只在终端临时用，可以配置 <code>http_proxy</code> 与 <code>https_proxy</code> 指向 Clash Party 混合端口；如果软件根本无视系统代理，则回到第五篇指南规范开启 TUN 虚拟网卡模式。</p>
+        </section>
+        <section class="prose-section" id="security">
+          <h2>导出与分享排查日志的安全注意事项</h2>
+          <p>当你排查无果、打算把 Clash Party 的日志截图或文本发到社区论坛或发给机场客服求助时，<strong>脱敏处理</strong>是绝对不能跳过的环节。默认 <code>info</code> 和 <code>debug</code> 日志中经常包含：你访问过的全部私人网站域名、公司内部系统地址、代理节点真实服务器 IP 与端口，甚至某些报错里会带上含鉴权 Token 的订阅 URL 片段！发帖前务必用文本编辑器把订阅链接、账号用户名、节点 IP/域名以及敏感办公域名替换成 <code>example.com</code> 和 <code>203.0.113.x</code>，排查完成后也别忘了把日志级别从 <code>debug</code> 调回常规级别，防止磁盘日积月累塞满庞大日志。</p>
+        </section>
+        <section class="prose-section" id="summary">
+          <h2>总结</h2>
+          <p>排查 Clash Party（原 Mihomo Party）故障从来不是靠玄学重启，而是用好 <strong>实时日志 + 连接面板 + 五层隔离法</strong>：先验纯本地宽带，再查端口与内核错误，接着隔离订阅与覆写冲突，然后对准 DNS 与 TUN 做对照开关，最后再换地区节点判断远端风控。记住在分享日志前做好全面脱敏。系列最后一篇，我们将整理 WebDAV 配置备份、内核与软件升级以及安全核验的长期维护习惯。</p>
+        </section></article><section class="faq-section ai-brand-block" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">本篇常见问题解答（FAQ）</h2>
+        
+            <details class="faq-item" open>
+              <summary>日志里一直刷出警告信息，是不是说明我的机场节点全坏了？</summary>
+              <p class="faq-answer">不一定。浏览器和后台应用经常同时发出数十条并行连接，只要有个别后台遥测域名被拦截、某个远端旧长连接重置，或机场切换备用域名时发生一次短暂重连，日志里就会出现零星 <code>warning</code>。判断节点是否真的不可用，应看你主动访问的目标站点是否反复报错，以及在代理页执行真 URL 延迟测试的结果。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Clash Party 里的连接面板显示正常，但网页依然打不开提示证书错误怎么办？</summary>
+              <p class="faq-answer">先看报错是来自客户端日志里的 <code>x509</code> 还是浏览器地址栏提示。最常见且容易忽略的元凶是电脑系统时间不准（哪怕只快慢了几分钟或时区错了），会导致 TLS 证书有效期校验与 VLESS/VMess/Reality 握手全面失败。立刻到系统时间设置执行一次自动同步时间，往往比改十遍配置还管用。</p>
+            </details>
+            <details class="faq-item">
+              <summary>打开 debug 日志模式会不会拖慢电脑网速或占用大量硬盘？</summary>
+              <p class="faq-answer">短时打开几分钟排查疑难杂症影响微乎其微，但如果长期忘记切回 <code>info</code> 或 <code>warning</code>，高并发下载或看视频时每秒产生的大量细节日志既会增加界面渲染与磁盘写入负担，也会在本地留存更多敏感浏览轨迹。养成“复现完问题立刻调回常规级别”的习惯最为稳妥。</p>
+            </details>
+            <details class="faq-item">
+              <summary>重启电脑后 Clash Party 偶尔报端口被占用，怎么快速查是谁抢了 7890？</summary>
+              <p class="faq-answer">Windows 用户可在 PowerShell 里执行 <code>Get-NetTCPConnection -LocalPort 7890</code> 找到对应的 OwningProcess PID，再查具体进程名（常见是没退净的旧版 Mihomo Party、Clash Verge Rev 或残留核心）；macOS 用户可在终端运行 <code>lsof -i :7890</code> 查看占用程序。确认关闭冲突进程或把 Clash Party 混合端口改为另一个空闲端口即可恢复。</p>
+            </details>
+      </section><nav class="article-prev-next" aria-label="同系列教程翻页">
+          <a class="prev-next-card is-prev" href="../../../clients/mihomo-party/dns-config-and-tuning/">
+                  <span class="prev-next-label">← 上一篇</span>
+                  <span class="prev-next-title">Mihomo Party（Clash Party）DNS 配置、Fake-IP 与域名嗅探优化</span>
+                </a>
+          <a class="prev-next-card is-next" href="../../../clients/mihomo-party/backup-and-clash-party-updates/">
+                  <span class="prev-next-label">下一篇 →</span>
+                  <span class="prev-next-title">Mihomo Party（Clash Party）配置备份、WebDAV 同步与安全更新指南</span>
+                </a>
+        </nav><section class="related-box ai-brand-block" aria-label="相关教程推荐">
+        <h3>相关教程与延伸阅读</h3>
+        <div class="related-links">
+          <a class="related-chip" href="../../../clients/mihomo-party/">返回 Mihomo Party（Clash Party）详情页</a><a class="related-chip" href="../../../clients/mihomo-party/dns-config-and-tuning/">上一篇：DNS 配置与优化</a><a class="related-chip" href="../../../clients/mihomo-party/backup-and-clash-party-updates/">下一篇：配置备份及 Clash Party 更新</a><a class="related-chip" href="../../../clients/mihomo-party/tun-mode-and-permissions/">TUN 模式及权限配置指南</a><a class="related-chip" href="../../../diagnostics/five-layer-disconnect-troubleshooting/">站内专题：五层断流排障法</a><a class="related-chip" href="../../../clients/">返回客户端教程中心</a>
+        </div>
+      </section>
+    <nav class="ai-brand-nav-footer" aria-label="返回客户端详情页">
+      <div class="ai-brand-nav-actions">
+        <a class="btn btn-primary" href="../../../clients/mihomo-party/">← 返回 Mihomo Party（已更名 Clash Party） 详情页（全部 8 篇）</a>
+        <a class="btn btn-outline" href="../../../clients/">客户端教程中心</a>
+        <a class="btn btn-outline" href="../../../clients/windows/">Windows客户端</a><a class="btn btn-outline" href="../../../clients/macos/">macOS客户端</a>
+      </div>
+    </nav>
+      </div>
+      <aside class="page-toc article-toc" aria-label="Mihomo Party（Clash Party）实时日志分析与常见故障排查手册 目录">
+        <p class="page-toc-title">教程目录</p>
+        <ol><li><a href="#prep">使用前准备：养成“看证据再动手”的排障习惯</a></li><li><a href="#environment">适用环境：读懂 mihomo 五个日志级别与排查价值</a></li><li><a href="#steps">详细操作步骤：五步分层定位法</a></li><li><a href="#example">实际操作示例：从三行真实特征日志直击故障</a></li><li><a href="#config-notes">日志关键词速查表：秒懂 EOF、refused 与 certificate</a></li><li><a href="#troubleshooting">退出软件断网与“只有某一软件连不上”的专项处理</a></li><li><a href="#security">导出与分享排查日志的安全注意事项</a></li><li><a href="#summary">总结</a></li><li><a href="#faq">常见问题解答</a></li></ol>
+      </aside>
+    </div>
+      </main>
+
+      <footer class="site-footer" aria-label="全站页脚导航">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-brand-lockup">
+                <img src="../../../assets/logo-light.svg" alt="机场测一测反白徽标" width="34" height="34" loading="lazy" decoding="async">
+                <div>
+                  <div class="footer-brand-name">机场测一测</div>
+                  <div class="footer-brand-sub">CEYICE BENCHMARK LAB</div>
+                </div>
+              </div>
+              <p class="footer-desc">机场测一测（jichangceyice.homes）是一家面向中文用户的独立网络服务研究与评测出版物。本站坚持将 23 家品牌客观档案与独立深度测评严格分离，系统建设 IEPL / IPLC 专线知识库、VLESS 与 Reality 协议研究、跨境稳态测速基准、免费/一元/一分/便宜机场专题、11 大类 AI 工具 43 篇深度教学文章及六端客户端 12 步实操手册。</p>
+              <div class="footer-domain">https://jichangceyice.homes · lab@jichangceyice.homes</div>
+            </div>
+            <nav class="footer-grid" aria-label="页脚专题导航">
+              
+      <div class="footer-col">
+        <h3>机场推荐与品牌档案</h3>
+        <ul>
+          <li><a href="../../../recommendations/">机场推荐</a></li><li><a href="../../../brands/">23家机场品牌档案</a></li><li><a href="../../../reviews/">机场深度测评</a></li><li><a href="../../../rankings/2027/">2027机场排行榜</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>价格与低价风险专题</h3>
+        <ul>
+          <li><a href="../../../pricing/">机场价格研究</a></li><li><a href="../../../topics/budget-airports/">便宜机场专题</a></li><li><a href="../../../topics/one-yuan-airports/">一元机场专题</a></li><li><a href="../../../topics/one-cent-airports/">一分机场专题</a></li><li><a href="../../../topics/free-airport-risks/">免费机场风险专题</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>IEPL、IPLC 与测速基准</h3>
+        <ul>
+          <li><a href="../../../tech/iepl/">IEPL技术研究</a></li><li><a href="../../../tech/iplc/">IPLC技术研究</a></li><li><a href="../../../tech/speed-benchmark/">跨境测速</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>VLESS 与 Reality 协议</h3>
+        <ul>
+          <li><a href="../../../tech/vless/">VLESS协议研究</a></li><li><a href="../../../tech/reality/">Reality协议研究</a></li><li><a href="../../../articles/udp-forwarding-quic-voice-impact/">UDP 与 HTTP/3 影响</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>AI工具导航与教程</h3>
+        <ul>
+          <li><a href="../../../ai-tools/">AI工具导航</a></li><li><a href="../../../ai-guides/">AI工具深度教程</a></li><li><a href="../../../ai-clients/">AI客户端教程中心</a></li><li><a href="../../../ai-faq/">AI常见问题库</a></li><li><a href="../../../ai-tools/chatgpt/">ChatGPT 与 Claude</a></li><li><a href="../../../ai-tools/cursor/">Cursor 与编程工具</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>客户端教程（六端）</h3>
+        <ul>
+          <li><a href="../../../clients/">客户端教程</a></li><li><a href="../../../clients/windows/">Windows教程</a></li><li><a href="../../../clients/macos/">macOS教程</a></li><li><a href="../../../clients/linux/">Linux教程</a></li><li><a href="../../../clients/android/">Android教程</a></li><li><a href="../../../clients/ipados/">iOS / iPadOS教程</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>网络知识库与故障诊断</h3>
+        <ul>
+          <li><a href="../../../knowledge/">网络知识库</a></li><li><a href="../../../diagnostics/">网络故障诊断</a></li><li><a href="../../../articles/subscription-error-codes-explained/">订阅报错状态码解读</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>核心研究与专题文章</h3>
+        <ul>
+          <li><a href="../../../articles/">最新原创文章（20篇）</a></li><li><a href="../../../articles/seven-day-airport-trial-logbook/">七日试用记录法</a></li><li><a href="../../../articles/native-ip-vs-broadcast-vs-relay-entry/">原生 IP 与中转入口分辨</a></li><li><a href="../../../articles/hidden-billing-multipliers-and-reset-days/">账单倍率与重置日核算</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>关于本站与合规声明</h3>
+        <ul>
+          <li><a href="../../../methodology/">评测标准</a></li><li><a href="../../../about/">关于本站</a></li><li><a href="../../../disclosure/">商业合作声明</a></li><li><a href="../../../privacy/">隐私政策</a></li><li><a href="../../../contact/">联系方式</a></li>
+        </ul>
+      </div>
+            </nav>
+          </div>
+          <div class="footer-bottom">
+            <span>© <span data-current-year>2026</span> <strong>机场测一测</strong>（jichangceyice.homes）保留所有权利。</span>
+            <span>客观记录 · 拒绝固定排名宣称 · 数据更新：2026-12-25</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+  <script src="../../../assets/app.js" defer></script>
+</body>
+</html>
