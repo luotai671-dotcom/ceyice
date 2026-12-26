@@ -405,11 +405,29 @@ async function run() {
       homeIds.join(',') === expectedIdOrder,
       `首页 23 家顺序与 services.json 固定顺序不一致：${homeIds.join(',')}`
     );
-    // 校验 Cloudflare 部署文件已生成
+    // 校验 Cloudflare Workers Static Assets _headers 合规，且不存在会触发 Error 100324 的绝对 URL _redirects
     const headersFile = await fs.readFile(path.join(DIST, '_headers'), 'utf8');
-    const redirectsFile = await fs.readFile(path.join(DIST, '_redirects'), 'utf8');
     check(headersFile.includes('Cache-Control:'), 'dist/_headers 缺少缓存配置');
-    check(redirectsFile.includes('https://jichangceyice.homes/:splat 301'), 'dist/_redirects 缺少规范 301 配置');
+    for (const line of headersFile.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('/')) {
+        const starCount = (trimmed.match(/\*/g) || []).length;
+        check(starCount <= 1, `dist/_headers 路径规则含多个通配符 *: ${trimmed}`);
+      }
+    }
+    let hasRedirects = false;
+    try {
+      const redirectsFile = await fs.readFile(path.join(DIST, '_redirects'), 'utf8');
+      hasRedirects = true;
+      for (const line of redirectsFile.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        check(!/^https?:\/\//i.test(trimmed), `dist/_redirects 含 Workers Assets 禁用的绝对 URL 规则（代码 100324）: ${trimmed}`);
+      }
+    } catch {
+      hasRedirects = false;
+    }
+    check(!hasRedirects, 'Workers Assets 模式下不应生成 dist/_redirects（规范域名 301 已移至 Worker 与 Cloudflare Redirect Rules）');
     const budgetIds = [...(htmlCache.get('/topics/budget-airports/') || '').matchAll(/data-service-id="([^"]+)"/g)].map(
       (m) => m[1]
     );

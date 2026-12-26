@@ -750,18 +750,16 @@ Sitemap: ${SITE.domain}/sitemap.xml
     '请将 Google Search Console 提供的真实 HTML 验证文件放置于 dist/ 根目录，并删除本占位文件。\n'
   );
 
-  // 11. Cloudflare Pages 缓存/安全响应头与规范域名 301 重定向配置
+  // 11. Cloudflare Workers Static Assets 缓存/安全响应头（不再生成含绝对 URL 的 _redirects，避免 Workers Error 100324）
   const headersCfg = `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-
-/*.html
-  Cache-Control: public, max-age=600, stale-while-revalidate=86400
 
 /sitemap.xml
   Cache-Control: public, max-age=3600
@@ -770,13 +768,6 @@ Sitemap: ${SITE.domain}/sitemap.xml
   Cache-Control: public, max-age=3600
 `;
   await writeOut('_headers', headersCfg);
-
-  const redirectsCfg = `# Cloudflare Pages 规范域名 301 重定向（www → 主域名；HTTPS 由 Cloudflare Always Use HTTPS 强制保障）
-https://www.jichangceyice.homes/* https://jichangceyice.homes/:splat 301
-http://www.jichangceyice.homes/* https://jichangceyice.homes/:splat 301
-http://jichangceyice.homes/* https://jichangceyice.homes/:splat 301
-`;
-  await writeOut('_redirects', redirectsCfg);
 
   // 12. 同步根目录 index.html 与 robots.txt（方便在项目根目录直接查看或双击打开，不污染 dist/ 部署目录）
   const distIndexHtml = await fs.readFile(path.join(DIST, 'index.html'), 'utf8');

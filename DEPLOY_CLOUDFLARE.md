@@ -14,9 +14,9 @@
    ```
 2. 确认构建产物 `dist/` 内包含：
    - `181` 个正式静态 HTML 页面 + `404.html`
-   - `_headers`（缓存与安全响应头）
-   - `_redirects`（`www` 与 `http` 规范 301 至 `https://jichangceyice.homes`）
-   - `sitemap.xml`（181 条正式 URL）、`robots.txt`、`site.webmanifest`
+   - `_headers`（缓存与安全响应头，每条路径规则最多 1 个 `*` 通配符）
+   - 不生成 `dist/_redirects`（Cloudflare Workers Static Assets 严禁在 `_redirects` 中使用绝对 URL，会触发 API 代码 `100324`；`www` / `http` → `https://jichangceyice.homes` 规范 301 已移至 `src/worker.js` 及 Cloudflare Dashboard 规则）
+   - `sitemap.xml`、`robots.txt`、`site.webmanifest`
    - **不包含** `server/`、`services.json`、`go-targets.json`、`offline-go-map.js`
 
 ## 二、Cloudflare Workers + Static Assets 部署（推荐 · 匹配 `npx wrangler deploy`）
@@ -48,7 +48,7 @@
 2. 在 Cloudflare **SSL/TLS**：
    - 加密模式设为 **Full (strict)**；
    - 开启 **Always Use HTTPS** 与 **Automatic HTTPS Rewrites**。
-3. 在 Cloudflare **Rules / Redirect Rules** 确认 `www.jichangceyice.homes/*` 以 HTTP `301` 跳转至 `https://jichangceyice.homes/$1`（同时 `dist/_redirects` 提供兜底）。
+3. 在 Cloudflare **Rules / Redirect Rules** 确认 `www.jichangceyice.homes/*` 以 HTTP `301` 跳转至 `https://jichangceyice.homes/$1`（因为静态资源直出默认不经过 Worker，Dashboard Redirect Rules 是最稳妥的兜底；若请求经过 Worker，`src/worker.js` 也会自动执行相同 301）。
 
 ## 五、上线后实网核验清单
 

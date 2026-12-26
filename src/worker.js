@@ -75,6 +75,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (
+      url.hostname === 'www.jichangceyice.homes' ||
+      (url.hostname === 'jichangceyice.homes' && url.protocol === 'http:')
+    ) {
+      url.protocol = 'https:';
+      url.hostname = 'jichangceyice.homes';
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (
       (request.method === 'GET' || request.method === 'HEAD') &&
       url.pathname.startsWith('/go/')
     ) {
